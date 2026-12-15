@@ -22,7 +22,8 @@ Set-Location $repo
 $cfg = Join-Path $out "task.yaml"
 "task_0:`n video_path: `"$($Video -replace '\\','/')`"`n audio_path: `"$($Audio -replace '\\','/')`"`n bbox_shift: $BboxShift" | Set-Content -Encoding ascii $cfg
 
-$ffbin = (& $conda run -n musetalk python -c "import os,sys; print(os.path.join(sys.prefix,'Library','bin'))" | Select-Object -Last 1).Trim()
+$ffbin = Join-Path (Split-Path (Split-Path $conda)) "envs\musetalk\Library\bin"
+if (-not (Test-Path (Join-Path $ffbin "ffmpeg.exe"))) { throw "ffmpeg not found in $ffbin" }
 $vramCsv = Join-Path $out "vram.csv"
 $smi = Start-Process nvidia-smi -ArgumentList "--query-gpu=memory.used --format=csv,noheader,nounits -l 1" -RedirectStandardOutput $vramCsv -PassThru -WindowStyle Hidden
 $extra = @(); if (-not $NoFp16) { $extra += "--use_float16" }
