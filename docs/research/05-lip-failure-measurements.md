@@ -13,7 +13,7 @@ Limits: letter-based not phoneme-based (English spelling adds noise); threshold 
 | English (5 clips) | 24 | **10 (42%)** | 0.75 | 0.17 | 0.20 |
 | Spanish (5 clips) | 27 | **2 (7%)** | 0.79 | 0.16 | 0.24 |
 | Real source clip (talking, silent) | - | closed frames 4% | - | **0.36** | - |
-Reading: the mouth opens to roughly half of what the real speaker's does (she is unusually expressive, so true "normal" is lower; calibrate with real speech), and in Spanish the lips almost never close on B/P/M/V. This matches the user's eye-test.
+~~Reading: the mouth opens to roughly half ...~~ **RETRACTED, see section 6**: the 0.36 reference was the Pexels woman, an unusually expressive talker, not a real norm. Real Spanish speakers have art_p90 about 0.155, the same as MuseTalk. Under-articulation is NOT supported. Closure is what differs.
 
 ## 3. Voice vs model (same Spanish text, 6 voices, neutral still source)
 | voice | LSE-D | LSE-C | closure_rate (of 12) |
@@ -37,3 +37,19 @@ Candidate directions, ranked by what fits 8 GB / EUR 0:
 3. **Targeted fine-tune of the small model**: LoRA/adapter on MuseTalk's UNet with a loss weighted toward bilabial frames (the plan's E1 idea moved from inference to training). MuseTalk's reported full training memory (54-80 GB/GPU) is for full training [secondary]; an adapter with gradient checkpointing and tiny batch might fit 8 GB **[assumption, to test]**. Needs Spanish + English talking video with audio; LIP-RTVE (Spanish, ~13 h) is NDA-gated [paper/repo], HDTF-style English is public.
 4. **Distillation** (big teacher -> small student): Lip Forcing reports a 1.3B student at 31 FPS and a SyncNet-based reward in the distillation, but its 14B teacher/student needs far more than 8 GB and the 1.3B weights are not released [paper/repo, 2026-07]. Watch for the release.
 5. Teeth/mouth restoration add-on (HDTR-Net style) for softness; general face restorers reportedly weak on teeth and flicker [paper].
+
+## 6. Calibration on real speakers (corrects section 2) [measured]
+Source: 7 Wikitongues interview clips from Wikimedia Commons (CC BY / CC BY-SA, real people facing camera, real speech with audio, 20 s segments, Whisper-small transcripts, internal testing only). Files in `testset/real/` (not in git). Tool: `harness/eval/run_real_calibration.py`. Results: `results/real_speakers_closure_calibration*.csv`.
+Usable: Spanish Andrea, David (large faces); English Sam, William (small faces, noisy), Sandra, James (James has only 3 B/P/M events). Spanish Regina excluded: she looks down, face tracker found her in 18% of frames.
+| | B/P/M events | closure_depth | art_p90 |
+|---|---|---|---|
+| Real Spanish (Andrea, David) | 42 | **0.23, 0.28** | 0.154, 0.157 |
+| Real English (Sam, William, Sandra, James) | 38 | 0.34, 0.45, 0.14, 0.73 | 0.30, 0.24, 0.43, 0.28 |
+| MuseTalk Spanish (5 clips) | 27 | **0.79** (0.51-1.01) | 0.14-0.21 |
+| MuseTalk English (5 clips) | 24 | **0.75** (0.54-0.98) | 0.13-0.21 |
+Findings:
+1. **Closure depth is the metric that separates real from generated.** Real speakers' lips reach about 25-40% of their normal speech gap at B/P/M; MuseTalk's reach about 75-80%, i.e. almost no extra closing. Holds in both languages.
+2. **Closure *rate* at a fixed 0.05 threshold is confounded**: real Spanish speakers' median speech gap (0.045-0.08) is already near the threshold, so they score 100% trivially. Use depth, not rate (v0 metric design flaw found by calibration; closure_rate kept in CSVs but should not be quoted).
+3. **Under-articulation retracted** (see section 2).
+4. Spanish is not harder than English for the *model* in this metric (depth 0.79 vs 0.75); the Spanish SyncNet weakness (LSE-C 4.6 vs 5.8) may be partly the TTS voice (section 3) and partly SyncNet's own English bias [assumption].
+Limits: 4 English speakers with small/low-res faces and mixed-language speech; letter-based alignment; one tracker (MediaPipe); real clips are casual speech vs scripted TTS sentences; 6 real speakers total.
