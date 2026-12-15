@@ -95,7 +95,7 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 & $conda run --no-capture-output -n musetalk python -m scripts.inference `
     --inference_config configs\inference\test.yaml --result_dir results\test `
     --unet_model_path models\musetalkV15\unet.pth --unet_config models\musetalkV15\musetalk.json `
-    --version v15 --ffmpeg_path "$ffbin"
+    --version v15 --use_float16 --ffmpeg_path "$ffbin"
 $code = $LASTEXITCODE
 $sw.Stop()
 Stop-Process -Id $smi.Id -Force
