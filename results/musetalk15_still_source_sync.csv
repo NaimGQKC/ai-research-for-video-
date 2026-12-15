@@ -1,0 +1,7 @@
+run,file,av_offset,lse_d,lse_c
+exp_still_default_s02_en,still_neutral_s02_en.mp4,-2,7.409,5.561
+exp_still_default_s06_es,still_neutral_s06_es.mp4,-1,7.917,4.889
+exp_still_margin25_s02_en,still_neutral_s02_en.mp4,-2,7.446,5.456
+exp_still_margin25_s06_es,still_neutral_s06_es.mp4,-2,7.970,4.632
+exp_still_raw_s02_en,still_neutral_s02_en.mp4,-2,7.316,5.497
+exp_still_raw_s06_es,still_neutral_s06_es.mp4,-2,7.741,5.035
