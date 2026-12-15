@@ -19,13 +19,17 @@ It also matches the product idea: the "hook" beats are the only talking-head par
 
 ## 3. Candidates, ordered by how well they fit 8 GB
 
+**Laptop facts (measured 2026-12-15):** Windows 11 Home, RTX 2080 Super 8 GB, 32 GB RAM, about 38 GB free disk. Consequences: disk is tight (install one model at a time, delete unused), and InfiniteTalk (needs 45 GB+ RAM per its creator) is out.
+
+**Order revised after reading the repos:** MuseTalk 1.5 goes first. Its README says it was tested on a 4 GB RTX 3050 Ti laptop in fp16 (an 8-second video took about 5 minutes) and ships Windows commands, MIT code licence **[verified, README]**. LatentSync's scripts assume Linux/bash, the repo's default setup is now the 18 GB 1.6, and the README doesn't say which config goes with 1.5, so it's second.
+
 | Tier | Model | What it is | 8 GB fit | Notes |
 |---|---|---|---|---|
 | 1 | LatentSync 1.5 | Mouth-area diffusion lip-sync on an existing video | Official README: 8 GB minimum **[verified via README as quoted in search; re-check on install]** | Lower face resolution than 1.6 (I believe 256 px; check) |
 | 1 | MuseTalk 1.5 | Mouth-area inpainting, built for speed | About 8 GB at 256×256 **[secondary]** | Known risk: soft teeth/mouth detail (assumption) |
 | 1 | SoulX-FlashHead Lite | 1.3B full avatar from one image | 5.8–6.4 GB **[secondary, sources differ]** | Benchmark: weaker mouth movement |
 | 2 | LatentSync 1.6 | Same, higher resolution (512 px) | Official: 18 GB **[verified via README]** | Try with half precision + CPU offload + smaller crop; may not fit |
-| 3 | InfiniteTalk (Q8 GGUF + block swap) | Big Wan-based avatar | Creator claims 8 GB VRAM **and 45 GB+ system RAM** at 540p **[secondary]** | No timings anywhere. Long shot, very slow, needs lots of RAM |
+| 3 | InfiniteTalk (Q8 GGUF + block swap) | Big Wan-based avatar | Creator claims 8 GB VRAM **and 45 GB+ system RAM** at 540p **[secondary]** | **Dropped: laptop has 32 GB RAM.** No timings anywhere either |
 
 Not on the €0 path (reference only): EchoMimicV3-Flash, LongCat-Video-Avatar, LiveAvatar, SoulX-FlashTalk, Wan2.2-S2V (34–61 GB).
 
@@ -107,4 +111,8 @@ Novelty check: one search found **no** paper that gives more compute to p/b/m fr
 3. HeyGen output for the same 10 scripts (for the blind comparison).
 4. 5 people willing to rate clips blind.
 
-Once 1 is known, I write the install and run scripts for the Tier 1 models.
+Item 1 is done (see section 3). Item 2 is replaced by a free-licence stock clip, test only, never published or shown to clients. Item 3 and 4 are needed once clips exist.
+
+## 11. Progress
+
+- `harness/windows/setup_musetalk.ps1`: installs MuseTalk 1.5 and runs its own demo once, recording time and peak VRAM. Untested; first run will show what breaks (most likely `mmcv` on Windows).
