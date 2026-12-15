@@ -12,7 +12,10 @@ if (-not ((& $conda env list) -match '(^|\s)latentsync(\s|$)')) {
     & $conda create -y -n latentsync -c conda-forge --override-channels python=3.10.13 ffmpeg; Check "conda create"
 }
 function InEnv { & $conda run --no-capture-output -n latentsync @args; Check ($args -join " ") }
-InEnv pip install -r requirements.txt
+# mediapipe 0.10.11 is gone from PyPI for Windows; 0.10.18 is the oldest left and still has the face-mesh API
+(Get-Content requirements.txt) -replace 'mediapipe==0.10.11','mediapipe==0.10.18' | Set-Content -Encoding ascii requirements.win.txt
+InEnv pip install -r requirements.win.txt
+InEnv pip install "numpy==1.26.4"      # keep numpy 1 after mediapipe
 # Weights, one file at a time from the 1.5 repo
 InEnv python -c "from huggingface_hub import list_repo_files; print('\n'.join(f for f in list_repo_files('ByteDance/LatentSync-1.5') if not f.startswith('.git') and f != 'README.md'))" | Out-File -Encoding ascii "$work\ls15_files.txt"
 Get-Content "$work\ls15_files.txt"
