@@ -1,0 +1,25 @@
+# Project: local talking-head video research
+
+Goal: prove (as research) that short talking-head clips can be made at near-zero cost on the user's own hardware, good enough for picky clients (real estate). Product comes last. Read `docs/research/01-quality-gate-plan.md` first.
+
+## How to work with this user
+- Short answers, simple language. Explain any jargon in a few words.
+- Budget is EUR 0: laptop only (Windows 11, RTX 2080 Super 8 GB VRAM, 32 GB RAM, ~38 GB free disk). No paid GPU rental.
+- The user gave freedom to decide and run things. Be strategic with tokens; don't ask for things you can find out yourself.
+- The user is not hands-on. Run commands yourself (this session runs locally on their laptop, in PowerShell).
+
+## State (2026-12-15)
+- Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
+- `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.
+- Same install was done on a Linux CPU box; these fixes are already in the script: numpy==1.23.5, setuptools==69.5.1, chumpy --no-build-isolation, download weights one file at a time (multi-file `--include` was unreliable), mmcv has a prebuilt Windows wheel (cu118, torch 2.0, py3.10).
+- Facts from that run: `scripts.inference` has a `--use_float16` flag (use it on the 8 GB card); it falls back to CPU if no GPU; it extracts face landmarks for EVERY frame of the input video even if the audio is short, so trim the video to the audio length to save time.
+- Not yet verified: any quality result, any GPU timing, Spanish performance.
+
+## Next steps
+1. Get the setup script to finish and the demo to run on the GPU. Record seconds and peak VRAM.
+2. Build the 10-sentence test: audio via edge-tts (free) or Windows voices, stock face clip (test only, never publish or show to clients), run MuseTalk on each, log time/VRAM.
+3. Make a blind comparison sheet for 5 raters (user has 5 volunteers) and compute lip-sync scores.
+4. Apply the pass/fail rule in the plan. Only then try: speech-weighted compute per chunk, and re-running only the bad chunk.
+5. Phone/cloud/product are parked.
+
+Commit and push work to the branch you are on. Do not open a pull request unless asked.
