@@ -8,7 +8,11 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 - The user gave freedom to decide and run things. Be strategic with tokens; don't ask for things you can find out yourself.
 - The user is not hands-on. Run commands yourself (this session runs locally on their laptop, in PowerShell).
 
-## State (2026-12-15)
+## State (2026-12-15, updated late evening)
+- DONE: MuseTalk 1.5 installed, runs fp16 on GPU. 10-sentence test run on a stock face; SyncNet scores + timing in `docs/research/02-musetalk-results.md`. Blind rating sheet built in `%USERPROFILE%\ai-video-work\blind_mt15\sheet` (needs the 5 volunteers; key in KEY_private.csv). Next: LatentSync 1.5 on the same 10 sentences, then compare.
+- git push triggers a GitHub sign-in popup that never completes: do NOT retry pushes; commit locally and push once at the end.
+
+## State before that (2026-12-15)
 - Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
 - `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.
 - Same install was done on a Linux CPU box; these fixes are already in the script: numpy==1.23.5, setuptools==69.5.1, chumpy --no-build-isolation, download weights one file at a time (multi-file `--include` was unreliable), mmcv has a prebuilt Windows wheel (cu118, torch 2.0, py3.10).
