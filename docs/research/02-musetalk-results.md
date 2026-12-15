@@ -46,6 +46,6 @@ Frame crops of s02: lips close on "B" and "p" (the known weak spot) and teeth sh
 - Source clip shows the woman already talking; remaining real mouth motion may bleed through. A calmer (closed-mouth) source may give cleaner results.
 
 ## 6. Pre-verdict
-Technically feasible on the laptop (runs, fits, ~3 min per 5 s clip). Quality is **not yet shown to be client-grade**: English sync is OK, Spanish is weak. Spanish is the likely first fail point for a Spanish real-estate market. Next: human ratings, then LatentSync 1.5 on the same 10 sentences.
+Technically feasible on the laptop (runs, fits, ~3 min per 5 s clip). Quality is **not yet shown to be client-grade**: English sync is OK, Spanish is weak. Spanish is the likely first fail point for a Spanish real-estate market. LatentSync 1.5 install attempted but blocked by disk space (C: nearly full; needs about 16 GB, 9.9 GB free). Next: human ratings, free disk, then LatentSync 1.5 on the same 10 sentences.
 
 Files: `results/musetalk15_sync_scores.csv`, `results/musetalk15_timing.csv`. Scripts: `harness/windows/run_musetalk.ps1`, `run_testset.ps1`, `harness/eval/score_sync.py`, `make_sheet.py`.

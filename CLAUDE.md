@@ -10,6 +10,7 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 
 ## State (2026-12-15, updated late evening)
 - DONE: MuseTalk 1.5 installed, runs fp16 on GPU. 10-sentence test run on a stock face; SyncNet scores + timing in `docs/research/02-musetalk-results.md`. Blind rating sheet built in `%USERPROFILE%\ai-video-work\blind_mt15\sheet` (needs the 5 volunteers; key in KEY_private.csv). Next: LatentSync 1.5 on the same 10 sentences, then compare.
+- BLOCKED (disk): `harness/windows/setup_latentsync.ps1` is fixed up for Windows (mediapipe 0.10.18, av 12.3.0, copies instead of symlinks) but the install ran out of disk. C: is 98% full (about 9.9 GB free after clearing pip/conda caches; LatentSync needs about 16 GB: ~6 GB env + ~8 GB weights). Needs the user to free about 10+ GB (or point the env/weights at another drive). Add `--no-cache-dir` to pip calls when rerunning. Do not delete user files.
 - git push triggers a GitHub sign-in popup that never completes: do NOT retry pushes; commit locally and push once at the end.
 
 ## State before that (2026-12-15)

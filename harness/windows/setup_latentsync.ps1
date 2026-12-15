@@ -15,8 +15,8 @@ function InEnv { & $conda run --no-capture-output -n latentsync @args; Check ($a
 # av 11.0.0 has no Windows wheel (needs a C++ compiler); 12.3.0 does.
 # mediapipe 0.10.11 is gone from PyPI for Windows; 0.10.18 is the oldest left and still has the face-mesh API
 (Get-Content requirements.txt) -replace 'mediapipe==0.10.11','mediapipe==0.10.18' -replace 'av==11.0.0','av==12.3.0' | Set-Content -Encoding ascii requirements.win.txt
-InEnv pip install -r requirements.win.txt
-InEnv pip install "numpy==1.26.4"      # keep numpy 1 after mediapipe
+InEnv pip install --no-cache-dir -r requirements.win.txt
+InEnv pip install --no-cache-dir "numpy==1.26.4"      # keep numpy 1 after mediapipe
 # Weights, one file at a time from the 1.5 repo
 InEnv python -c "from huggingface_hub import list_repo_files; print('\n'.join(f for f in list_repo_files('ByteDance/LatentSync-1.5') if not f.startswith('.git') and f != 'README.md'))" | Out-File -Encoding ascii "$work\ls15_files.txt"
 Get-Content "$work\ls15_files.txt"
