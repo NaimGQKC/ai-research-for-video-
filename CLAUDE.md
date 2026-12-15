@@ -13,6 +13,12 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 - BLOCKED (disk): `harness/windows/setup_latentsync.ps1` is fixed up for Windows (mediapipe 0.10.18, av 12.3.0, copies instead of symlinks) but the install ran out of disk. C: is 98% full (about 9.9 GB free after clearing pip/conda caches; LatentSync needs about 16 GB: ~6 GB env + ~8 GB weights). Needs the user to free about 10+ GB (or point the env/weights at another drive). Add `--no-cache-dir` to pip calls when rerunning. Do not delete user files.
 - git push triggers a GitHub sign-in popup that never completes: do NOT retry pushes; commit locally and push once at the end.
 
+## Direction change (2026-12-16)
+- User: this is RESEARCH first, not a product. Blocker = lips (user says MuseTalk lips are unacceptable, Spanish worst; video/identity fine). Question to answer: why do small models fail at lips and can a small model be made to get them right (closure on B/P/M, articulation, teeth, Spanish)?
+- Built `harness/eval/closure_metric.py` (closure rate, articulation, env corr). Findings in `docs/research/05-lip-failure-measurements.md`: Spanish closes lips on ~7% of B/P/M vs ~42% English; voice changes sync score but not closure. Landscape: `03-...`; voice cloning / product shape: `04-...`.
+- Needed from user: real speech video WITH audio (EN+ES, own face or consenting person) to calibrate the metric; free ~10 GB disk for LatentSync 1.5.
+- Next: calibrate metric, LatentSync 1.5 on same yardstick, then LoRA fine-tune idea with bilabial-weighted loss.
+
 ## State before that (2026-12-15)
 - Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
 - `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.
