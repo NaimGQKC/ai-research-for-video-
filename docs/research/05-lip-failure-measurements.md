@@ -53,3 +53,16 @@ Findings:
 3. **Under-articulation retracted** (see section 2).
 4. Spanish is not harder than English for the *model* in this metric (depth 0.79 vs 0.75); the Spanish SyncNet weakness (LSE-C 4.6 vs 5.8) may be partly the TTS voice (section 3) and partly SyncNet's own English bias [assumption].
 Limits: 4 English speakers with small/low-res faces and mixed-language speech; letter-based alignment; one tracker (MediaPipe); real clips are casual speech vs scripted TTS sentences; 6 real speakers total.
+
+## 7. Real human voices through MuseTalk; SyncNet on real video; audio shift [measured]
+Same audio as the real clips (20 s each) drives MuseTalk on the neutral still. Same-audio comparison, real mouth vs MuseTalk mouth:
+| speaker | real closure_depth | MuseTalk closure_depth | real LSE-D / LSE-C | MuseTalk LSE-D / LSE-C |
+|---|---|---|---|---|
+| Andrea (ES) | 0.23 | 0.74 | 8.72 / 5.65 | 9.47 / 4.09 |
+| David (ES) | 0.28 | 0.66 | 8.19 / 4.96 | 8.41 / 3.40 |
+| Sandra (EN) | 0.14 | 0.69 | 7.29 / 6.85 | 8.20 / 4.96 |
+| Sam (EN) | 0.34 | 0.61 | 9.51 / 4.13 | 9.33 / 3.31 |
+1. **The closure defect survives real human voices** (depth 0.6-0.74 vs 0.14-0.34 real). So it is not the TTS voice; it is the model.
+2. **It is language-independent in this metric.** The earlier "Spanish closure rate 7% vs English 42%" came from the flawed closure_rate (section 6, point 2); do not quote it.
+3. **SyncNet barely separates real from generated on casual speech**: real clips score LSE-C 4.1-6.9, MuseTalk 3.3-5.0 (earlier belief "real is about 8" came from clean lab datasets, not interview webcams). A mouth that never really closes still gets a similar SyncNet score. This supports building a closure-specific metric.
+4. **Audio shift is not a free win.** MuseTalk output always reads -2 frames (80 ms) on SyncNet vs 0 for real video. Shifting the audio by -80 ms makes the reading 0 but LSE-C does not improve (4.92 -> 4.92, 4.09 -> 3.90), so the offset is probably SyncNet reading MuseTalk's mouth shapes, not a lag to fix.

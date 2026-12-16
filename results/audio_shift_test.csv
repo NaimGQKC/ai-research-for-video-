@@ -1,0 +1,7 @@
+run,file,av_offset,lse_d,lse_c
+shift,base_s02_-0.08.mp4,0,8.054,4.922
+shift,base_s02_0.08.mp4,-4,8.329,4.515
+shift,base_s02_0.mp4,-2,7.908,4.919
+shift,realvoice_es_andrea_-0.08.mp4,0,9.628,3.899
+shift,realvoice_es_andrea_0.08.mp4,-4,9.222,4.231
+shift,realvoice_es_andrea_0.mp4,-2,9.466,4.093
