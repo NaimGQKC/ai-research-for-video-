@@ -28,6 +28,10 @@ $hub = Join-Path $env:USERPROFILE ".cache\torch\hub\checkpoints"; New-Item -Item
 foreach ($a in "2DFAN4-cd938726ad.zip","s3fd-619a316812.pth","vgg16-397923af.pth") { Copy-Item "checkpoints\auxiliary\$a" $hub -Force }
 # LatentSync only uses fp16 on compute capability > 7; Turing (2080 Super) is 7.5 and fp16 works fine, so allow >= 7
 (Get-Content scripts\inference.py) -replace "get_device_capability\(\)\[0\] > 7","get_device_capability()[0] >= 7" | Set-Content -Encoding utf8 scripts\inference.py
+# The code locks attention to FlashAttention only (needs Ampere+). Allow the memory-efficient/math backends too (work on Turing).
+foreach ($f in "latentsync\models\attention.py","latentsync\models\motion_module.py") {
+    (Get-Content $f) -replace "sdpa_kernel\(SDPBackend\.FLASH_ATTENTION\)","sdpa_kernel([SDPBackend.FLASH_ATTENTION, SDPBackend.EFFICIENT_ATTENTION, SDPBackend.MATH])" | Set-Content -Encoding utf8 $f
+}
 InEnv python -c "import torch; print('cuda:', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 Write-Host "SETUP DONE"
 Stop-Transcript | Out-Null
