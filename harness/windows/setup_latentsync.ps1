@@ -26,6 +26,8 @@ foreach ($f in (Get-Content "$work\ls15_files.txt" | Where-Object { $_.Trim() })
 # Auxiliary models normally linked into the torch cache (symlinks need admin on Windows, so copy)
 $hub = Join-Path $env:USERPROFILE ".cache\torch\hub\checkpoints"; New-Item -ItemType Directory -Force -Path $hub | Out-Null
 foreach ($a in "2DFAN4-cd938726ad.zip","s3fd-619a316812.pth","vgg16-397923af.pth") { Copy-Item "checkpoints\auxiliary\$a" $hub -Force }
+# LatentSync only uses fp16 on compute capability > 7; Turing (2080 Super) is 7.5 and fp16 works fine, so allow >= 7
+(Get-Content scripts\inference.py) -replace "get_device_capability\(\)\[0\] > 7","get_device_capability()[0] >= 7" | Set-Content -Encoding utf8 scripts\inference.py
 InEnv python -c "import torch; print('cuda:', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 Write-Host "SETUP DONE"
 Stop-Transcript | Out-Null
