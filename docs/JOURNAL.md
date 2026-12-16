@@ -113,3 +113,15 @@ Open: can we get about 10 minutes of video of a consenting person speaking Engli
 - Watched the real / before / after clips: the chin and the areas around the face clearly lack the detail of the real video. Acceptable for social media, where it would not be noticed.
 - No before-versus-after preference on the lips stated yet.
 - Render time measured: 6 to 7.5 minutes per 15-second clip on the laptop.
+
+## Owner's review and reading (2026-12-17)
+- Lips: no interesting difference between before and after. The trained version looks more smudged around the mouth.
+- The three goals, in the owner's words: (1) lips in sync with the audio, (2) the right mouth movements, (3) no loss of the real video's detail around the mouth. All on small computing power. Speed matters less.
+- Automatic scores disagreed with the owner's own look at the videos.
+- The crop-size test (`harness/eval/musetalk_crops.py`) was started and stopped by the owner. No results.
+
+## Correction: the shortcut is already known
+LatentSync's paper (arXiv 2412.09262, section 1) reports that lip-sync models guess the mouth from visual cues and ignore the audio. It also avoids landmark-based masks because their movement reveals the lips (section 3.1). So the general finding is **not ours**. What we saw is one instance: MuseTalk's chin-based crop, exploited by one-person fine-tuning. Whether that instance is reported elsewhere is unchecked.
+
+## Why run 1 may have smudged the mouth (likely, untested)
+We trained with average-difference and perceptual losses only. We skipped the lip-sync judge (SyncNet) and the sharpness stage that the model's authors use. So run 1 tests our recipe, not fine-tuning in general.
