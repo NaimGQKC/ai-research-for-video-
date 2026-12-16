@@ -41,8 +41,14 @@ def find_video(name):
 
 
 def runlog(name):
-    rows = [r for r in csv.DictReader(open(W / "runs" / "results.csv")) if r["name"] == name and r["exit_code"] == "0"]
-    return rows[-1] if rows else {}
+    """Last successful row for this run in runs/results.csv. Tolerant: older rows have commas inside the mode label,
+    so take name = first field, exit/seconds/peak = last three, mode = everything between."""
+    best = {}
+    for line in open(W / "runs" / "results.csv", encoding="utf-8-sig"):
+        f = line.strip().split(",")
+        if len(f) >= 5 and f[0] == name and f[-3] == "0":
+            best = {"name": name, "mode": ";".join(f[1:-3]), "exit_code": "0", "seconds": f[-2], "peak_vram_mib": f[-1]}
+    return best
 
 
 def sentence(id_):
@@ -50,7 +56,20 @@ def sentence(id_):
         if r["id"] == id_: return r["text"]
 
 
+def refill():
+    """Fill blank config/seconds/peak columns in the ledger from runs/results.csv."""
+    rows = list(csv.DictReader(open(LEDGER)))
+    for r in rows:
+        if not r["seconds"]:
+            rl = runlog(r["run"])
+            if rl: r["config"], r["seconds"], r["peak_vram_mib"] = rl["mode"], rl["seconds"], rl["peak_vram_mib"]
+    with open(LEDGER, "w", newline="") as f:
+        w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(rows)
+    print("refilled; blanks left:", sum(1 for r in rows if not r["seconds"]))
+
+
 def main(names):
+    if names == ["--refill"]: return refill()
     done = set()
     if LEDGER.exists(): done = {r["run"] for r in csv.DictReader(open(LEDGER))}
     new = not LEDGER.exists()
@@ -70,7 +89,7 @@ def main(names):
         c = cm.evaluate(v, sentence(sid), lang)
         g = frames(v); n = min(len(g), len(src))
         rat = {k: float(np.mean([sharp(g[i], b) / max(sharp(src[i], b), 1e-6) for i in range(n)])) for k, b in BOX.items()}
-        idea = name.split("_s")[0]
+        idea = re.sub(r"_s\d\d_(en|es)$", "", name)
         row = {"run": name, "idea": idea, "config": rl.get("mode", ""), "lang": lang, "seconds": rl.get("seconds", ""),
                "peak_vram_mib": rl.get("peak_vram_mib", ""), "lse_d": sy.get("lse_d", ""), "lse_c": sy.get("lse_c", ""),
                "closure_depth": round(c.get("closure_depth", float("nan")), 3), "art_p90": round(c.get("art_p90", float("nan")), 3),

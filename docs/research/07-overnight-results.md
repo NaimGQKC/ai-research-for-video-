@@ -1,0 +1,39 @@
+# 07 - Overnight experiment log (2026-12-16 night)
+
+All numbers: LatentSync 1.5, fp16, RTX 2080 Super, source clip `face.mp4` (moving real face), 3-5 s sentences. Master table: `results/ledger.csv` (quality + cost per run), `runs/profile_v2.csv` (stage times and per-stage memory peaks, outside git; copy in `results/`). Scoring tools: `harness/eval/score_runs.py` (all metrics), `profile_latentsync.py` (timing/memory, many configs in one process).
+Status legend: [measured] = number from a run; [n=1/2] = only 1-2 clips, inside the noise band until repeated on all 10 sentences; [invalid] = known bug.
+Noise warning: runs on the CPU/GPU overlapped in places (timings marked "contaminated" below); quality metrics are unaffected by overlap (fixed seed).
+
+## E2 Where the time goes [measured, warm run, 3.2 s of video, guidance 1.0, 20 steps]
+total 55-57 s = diffusion (UNet) 24-26 s + face detection/alignment 16 s + image encode/decode 5-6 s + paste-back 4 s + model I/O 5 s. With guidance 1.5 (default) the diffusion part doubles (45 s). First run in a fresh process is slower (warm-up, ~+20 s).
+=> The "real" generative work is under half of the cost; face alignment depends only on the source face, not on the audio.
+
+## E1 Fewer denoising steps [measured, n=2 clips (s02_en, s06_es), guidance 1.5]
+| steps | EN LSE-C / closure | ES LSE-C / closure |
+|---|---|---|
+| 20 | 6.27 / 0.43 | 5.92 / 0.50 |
+| 10 | 6.19 / 0.46 | 5.76 / 0.51 |
+| 5 | 6.26 / 0.45 | 5.80 / 0.53 |
+| 2 | 6.18 / 0.51 | 5.40 / 0.54 |
+(LSE-C higher = better sync; closure_depth lower = lips close more.) 20 -> 5 steps is inside the noise band; 2 steps starts to lose Spanish sync. Time: diffusion 45 s -> 6 s (guidance 1.5 -> 5 steps with guidance 1.0 measured 5.8 s).
+Not yet confirmed on all 10 sentences (batch r8 queued).
+
+## Guidance (classifier-free guidance, 1.5 vs 1.0) [measured, n=2]
+Guidance 1.0 halves the diffusion work but costs quality: closure 0.43 -> 0.62 (EN), 0.50 -> 0.65 (ES); LSE-C -0.9 (EN), -0.9 (ES). MuseTalk's closure was 0.74/0.79, so guidance 1.0 gives up most of LatentSync's closure advantage. Guidance is where the closure gain comes from: it is not a free saving.
+
+## E3 Memory [measured]
+- Resident weights after load: 2.9 GB fp16 (UNet 1.27 B params = 2.36 GiB, plus VAE, Whisper-tiny).
+- Steady-state peak with guidance 1.0 + VAE slicing: 3.2 GB (3 runs EN, 2 ES, and at 5 steps). Without VAE slicing: 5.0 GB.
+- Spikes to 6.4-6.8 GB occur the first time a new tensor shape is run. With the default (cuDNN v8 API) the cap env var does nothing; with `TORCH_CUDNN_V8_API_DISABLED=1 CUDNN_CONV_WSCAP_DBG=256` the spikes disappear (base 4.5 GB, g1.0+slicing 3.3 GB) at unchanged speed. This is a PyTorch/cuDNN artifact; the steady-state number is what would port to other runtimes.
+- Frames per chunk 16 -> 8 -> 4: sync gets worse (EN LSE-C 5.39 -> 5.36 -> 4.29; ES 5.03 -> 4.58), so smaller chunks are not a free memory lever.
+- Sequential guidance branches ("seq_cfg", first implementation): [invalid] it split the audio embeddings wrongly (LSE-C 0.5). Fixed in the profiler; rerun in batch r7.
+
+## E4 Reuse work [measured, n=1-2]
+- Face-alignment cache (compute once per source face): outputs identical (same LSE/closure to 3 decimals), time 49 s -> 24 s at 5 steps (timing partly contaminated by concurrent scoring).
+- Half frame rate (generate every 2nd frame, then interpolate 12.5 -> 25 fps): diffusion time halves (24 -> 11 s). Quality vs full-rate guidance 1.0: EN LSE-C 5.39 -> 5.78 (blend) / 5.92 (motion-compensated), closure 0.62 -> 0.64/0.65; ES LSE-C 5.03 -> 4.58 / 4.76, closure 0.65 -> 0.69/0.70. Eye-area sharpness drops (0.47 -> 0.42 blend / 0.46 mci). Verdict: no large loss detected on 2 clips, Spanish slightly worse; needs the 10-sentence check.
+
+## E7 Audio -> mouth opening, feasibility [measured, 6 real speakers, leave-one-speaker-out]
+Ridge regression on log-mel features (+-4 frames of context) predicting the frame-by-frame lip gap of a speaker it never saw: mean correlation 0.16-0.23 (loudness alone 0.14); finds closed-lip frames 31-33% of the time (chance 25%). Weak: ~2,900 frames of casual speech and a linear model is far too little to conclude. Not trivial; a fair test needs far more audio-video data and a nonlinear model.
+
+## Pending in this log
+E5 quantization (8-bit weights: peak 2.1 GB measured; quality pending), mask-limited paste-back (E9: stock code pastes the whole 256x256 face over the frame, which is why LatentSync's eye area is only 0.47x as sharp as the source), 10-sentence confirmation of the cheap settings, CPU-only run (E8), draft-and-verify (E6).

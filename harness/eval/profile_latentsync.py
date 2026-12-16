@@ -1,0 +1,188 @@
+"""Load LatentSync 1.5 ONCE, then run many configs on the same clips, timing every stage and recording true peak GPU memory.
+Run from the LatentSync repo dir with the latentsync env:   python profile_latentsync.py CONFIGS.json
+CONFIGS.json = list of {"name": "lsx_g1.0_s02_en", "steps": 20, "guidance": 1.5, "seq_cfg": false, "vae_slicing": false, "frames": 16}
+The clip is taken from the name suffix _sNN_xx -> testset/audio/sNN_xx.wav, source video testset/face.mp4.
+Writes runs/<name>/out.mp4, appends runs/results.csv (same format as run_latentsync.ps1; seconds = pure inference wall time,
+model already loaded; peak = torch max_memory_reserved MiB) and runs/profile.csv (stage split + allocated peak)."""
+import sys, os, re, time, json, csv, collections, pathlib, types
+import torch, cv2, numpy as np
+sys.path.insert(0, os.getcwd())
+from omegaconf import OmegaConf
+from diffusers import AutoencoderKL, DDIMScheduler
+from accelerate.utils import set_seed
+from latentsync.models.unet import UNet3DConditionModel
+from latentsync.pipelines.lipsync_pipeline import LipsyncPipeline
+from latentsync.whisper.audio2feature import Audio2Feature
+
+W = pathlib.Path(os.environ["USERPROFILE"]) / "ai-video-work"
+T = collections.defaultdict(float)
+PK = collections.defaultdict(float)     # peak allocated MiB inside each stage
+RUN = {"peak": 0.0}
+CUR = {"seq_cfg": False, "cache_face": False, "half": False, "mask_paste": False}
+
+
+def _begin():
+    RUN["peak"] = max(RUN["peak"], torch.cuda.max_memory_allocated() / 2 ** 20); torch.cuda.reset_peak_memory_stats()
+
+
+def _end(label):
+    p = torch.cuda.max_memory_allocated() / 2 ** 20
+    PK[label] = max(PK[label], p); RUN["peak"] = max(RUN["peak"], p)
+
+
+def timed(label, fn):
+    def f(*a, **k):
+        torch.cuda.synchronize(); _begin(); t = time.perf_counter()
+        r = fn(*a, **k)
+        torch.cuda.synchronize(); T[label] += time.perf_counter() - t; _end(label)
+        return r
+    return f
+
+
+for cls, meth, label in [(LipsyncPipeline, "affine_transform_video", "face_align"), (LipsyncPipeline, "restore_video", "paste_back"),
+                         (LipsyncPipeline, "decode_latents", "vae_decode"), (LipsyncPipeline, "prepare_mask_latents", "vae_enc_mask"),
+                         (LipsyncPipeline, "prepare_image_latents", "vae_enc_ref"), (Audio2Feature, "audio2feat", "audio_feat")]:
+    setattr(cls, meth, timed(label, getattr(cls, meth)))
+
+import latentsync.pipelines.lipsync_pipeline as LP
+import subprocess
+_read_video, _write_video = LP.read_video, LP.write_video
+LP.read_video = lambda *a, **k: (lambda fr: fr[::2] if CUR["half"] else fr)(_read_video(*a, **k))        # half-rate idea: every 2nd source frame
+LP.write_video = lambda path, frames, fps: _write_video(path, frames, 12.5 if CUR["half"] else fps)
+_aff_timed = LipsyncPipeline.affine_transform_video
+FACE_CACHE = {}
+
+
+def _aff_cached(self, video_frames):     # reuse idea: face detection/alignment depends only on the source video, not on the audio
+    if not CUR["cache_face"]: return _aff_timed(self, video_frames)
+    key = (len(video_frames), hash(video_frames[0].tobytes()[:20000]), hash(video_frames[-1].tobytes()[:20000]))
+    if key not in FACE_CACHE: FACE_CACHE[key] = _aff_timed(self, video_frames)
+    return FACE_CACHE[key]
+
+
+LipsyncPipeline.affine_transform_video = _aff_cached
+_orig_fwd = UNet3DConditionModel.forward
+
+
+def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
+    torch.cuda.synchronize(); _begin(); t = time.perf_counter()
+    if CUR["seq_cfg"] and sample.shape[0] == 2:      # run the two guidance branches one after the other: half the activation memory
+        nh = None if encoder_hidden_states is None else encoder_hidden_states.shape[0] // 2   # audio embeds are stacked as [2*frames, ...]
+        outs = [_orig_fwd(self, sample[i:i + 1], timestep,
+                          encoder_hidden_states=None if nh is None else encoder_hidden_states[i * nh:(i + 1) * nh], **k).sample
+                for i in range(2)]
+        r = types.SimpleNamespace(sample=torch.cat(outs))
+    else:
+        r = _orig_fwd(self, sample, timestep, encoder_hidden_states=encoder_hidden_states, **k)
+    torch.cuda.synchronize(); T["unet"] += time.perf_counter() - t; T["unet_calls"] += 1; _end("unet")
+    return r
+
+
+UNet3DConditionModel.forward = _fwd
+
+cfgs = json.load(open(sys.argv[1]))
+config = OmegaConf.load("configs/unet/stage2.yaml")
+from latentsync.utils.affine_transform import AlignRestore
+from latentsync.utils.image_processor import load_fixed_mask
+REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates
+_orig_restore = AlignRestore.restore_img
+
+
+def _restore_masked(self, input_img, face, affine_matrix):
+    """Mask-limited paste-back (idea: keep original pixels outside the mouth region). The stock code pastes the WHOLE 256x256
+    generated face crop back, which replaces eyes/forehead with a low-resolution copy. Here only the regenerated lower-face region is
+    pasted, with a feathered edge; everything else stays the original full-resolution frame."""
+    if not CUR["mask_paste"]: return _orig_restore(self, input_img, face, affine_matrix)
+    h, w, _ = input_img.shape; h_up, w_up = int(h * self.upscale_factor), int(w * self.upscale_factor)
+    up = cv2.resize(input_img, (w_up, h_up), interpolation=cv2.INTER_LANCZOS4)
+    inv = cv2.invertAffineTransform(affine_matrix); inv *= self.upscale_factor
+    if self.upscale_factor > 1: inv[:, 2] += 0.5 * self.upscale_factor
+    inv_face = cv2.warpAffine(face, inv, (w_up, h_up), flags=cv2.INTER_LANCZOS4)
+    m = cv2.warpAffine(REGION, inv, (w_up, h_up))
+    k = max(3, int((m.sum() ** 0.5) // 12) * 2 + 1)
+    m = cv2.GaussianBlur(m, (k, k), 0)[:, :, None]
+    return (m * inv_face + (1 - m) * up).clip(0, 255).astype(np.uint8)
+
+
+AlignRestore.restore_img = _restore_masked
+dtype = torch.float16
+t0 = time.perf_counter()
+scheduler = DDIMScheduler.from_pretrained("configs")
+whisper_path = "checkpoints/whisper/small.pt" if config.model.cross_attention_dim == 768 else "checkpoints/whisper/tiny.pt"
+audio_encoder = Audio2Feature(model_path=whisper_path, device="cuda", num_frames=config.data.num_frames,
+                              audio_feat_length=config.data.audio_feat_length)
+vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse", torch_dtype=dtype)
+vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
+unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "checkpoints/latentsync_unet.pt", device="cpu")
+unet = unet.to(dtype=dtype)
+
+
+def _deq_pre(mod, inp):      # expand this layer's compressed weights just before it runs
+    w = (mod._q.half() * mod._s).reshape(mod._q.shape[0], -1)
+    if mod._pad: w = w[:, :-mod._pad]
+    mod.weight.data = w.reshape(mod._wshape)
+
+
+def _deq_post(mod, inp, out):  # and free them right after
+    mod.weight.data = torch.empty(0, dtype=torch.float16, device=mod._q.device)
+
+
+def quantize_unet(net, bits, group):
+    """Weight-only quantization (idea: quantization). Weights live as int8 numbers + a scale per output channel (or per group of
+    `group` inputs); the fp16 weights are rebuilt one layer at a time. bits=4 is SIMULATED (values limited to 4-bit range but still
+    stored in int8, so real packed memory would be half of what is measured)."""
+    qmax = 2 ** (bits - 1) - 1; n = 0
+    for m in net.modules():
+        if isinstance(m, (torch.nn.Linear, torch.nn.Conv2d, torch.nn.Conv3d)) and m.weight.numel() >= 4096:
+            w = m.weight.data.float(); o = w.shape[0]; w2 = w.reshape(o, -1); g = group or w2.shape[1]
+            pad = (-w2.shape[1]) % g
+            if pad: w2 = torch.nn.functional.pad(w2, (0, pad))
+            w3 = w2.reshape(o, -1, g); scale = w3.abs().amax(dim=2, keepdim=True).clamp_min(1e-8) / qmax
+            m.register_buffer("_q", torch.round(w3 / scale).clamp(-qmax, qmax).to(torch.int8)); m.register_buffer("_s", scale.half())
+            m._wshape, m._pad = w.shape, pad
+            m.weight.data = torch.empty(0, dtype=torch.float16)
+            m.register_forward_pre_hook(_deq_pre); m.register_forward_hook(_deq_post); n += 1
+    return n
+
+
+QB, QG = int(os.environ.get("LS_QUANT", "0")), int(os.environ.get("LS_QGROUP", "0"))
+nparams = sum(p.numel() for p in unet.parameters())
+if QB: print(f"PROFILE quantized {quantize_unet(unet, QB, QG)} layers to {QB}-bit (group {QG or 'per-channel'})", flush=True)
+pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, denoising_unet=unet, scheduler=scheduler).to("cuda")
+load_s = time.perf_counter() - t0
+print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({nparams*2/2**30:.2f} GiB fp16), after load allocated {torch.cuda.memory_allocated()/2**20:.0f} MiB", flush=True)
+
+prof = W / "runs" / "profile_v2.csv"
+for c in cfgs:
+    name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
+    out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste"))
+    (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
+    import gc; gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
+    T.clear(); PK.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
+    t = time.perf_counter()
+    pipe(video_path=str(W / "testset" / "face.mp4"), audio_path=str(W / "testset" / "audio" / (m.group(1) + ".wav")),
+         video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16), video_fps=12.5 if c.get("half") else 25,
+         num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5), weight_dtype=dtype,
+         width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
+    torch.cuda.synchronize()
+    if c.get("half"):      # interpolate 12.5 -> 25 fps on CPU (counted in the cost); mode "blend" (cheap) or "mci" (motion compensated)
+        raw = out_dir / "out.mp4"; h = out_dir / "out_12p5.mp4"; raw.replace(h); ti = time.perf_counter()
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(h), "-vf", f"minterpolate=fps=25:mi_mode={c.get('interp', 'blend')}",
+                        "-c:v", "libx264", "-crf", "18", "-c:a", "copy", str(raw)])
+        T["interp"] += time.perf_counter() - ti
+    wall = time.perf_counter() - t
+    alloc = max(RUN["peak"], torch.cuda.max_memory_allocated() / 2 ** 20); res = torch.cuda.max_memory_reserved() / 2 ** 20
+    parts = {k: round(v, 1) for k, v in T.items()}
+    other = wall - sum(v for k, v in T.items() if k != "unet_calls")
+    mode = "lsx:" + ";".join(f"{k}={c[k]}" for k in ("steps", "guidance", "seq_cfg", "vae_slicing", "frames", "cache_face", "half", "interp", "mask_paste") if k in c)
+    with open(W / "runs" / "results.csv", "a") as f: f.write(f"{name},{mode},0,{round(wall)},{round(res)}\n")
+    new = not prof.exists()
+    with open(prof, "a", newline="") as f:
+        w = csv.writer(f)
+        if new: w.writerow(["name", "config", "wall_s", "peak_alloc_mib", "peak_reserved_mib", "unet_s", "unet_calls", "face_align_s", "audio_feat_s",
+                            "vae_enc_s", "vae_decode_s", "paste_back_s", "other_s", "pk_unet", "pk_vae_enc", "pk_vae_dec", "pk_face", "pk_paste"])
+        w.writerow([name, mode, round(wall, 1), round(alloc), round(res), parts.get("unet", 0), int(T["unet_calls"]), parts.get("face_align", 0),
+                    parts.get("audio_feat", 0), round(T["vae_enc_mask"] + T["vae_enc_ref"], 1), parts.get("vae_decode", 0), parts.get("paste_back", 0), round(other, 1),
+                    round(PK["unet"]), round(max(PK["vae_enc_mask"], PK["vae_enc_ref"])), round(PK["vae_decode"]), round(PK["face_align"]), round(PK["paste_back"])])
+    print(f"PROFILE {name} start_alloc={start_alloc:.0f}MiB wall={wall:.1f}s alloc={alloc:.0f}MiB reserved={res:.0f}MiB {parts} other={other:.1f}", flush=True)
