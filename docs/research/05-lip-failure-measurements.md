@@ -74,3 +74,14 @@ User watched all 10 MuseTalk clips: every one rates below 5/10 because of the li
 - lower face smoother and slightly paler than the real skin (pores/freckles lost): a soft patch on a sharp face, the likely "hovering" look.
 Quick measurement (`harness/eval/patch_check.py`, 80 frames, generated vs real source, Laplacian sharpness, 1 clip): mouth box 0.22x (MuseTalk) / 0.21x (LatentSync) of real sharpness; chin box 0.60x / 0.58x; eye-area control 0.82x / 0.47x. Reading: MuseTalk softens the lower face specifically (chin 0.60 vs eyes 0.82); LatentSync softens the whole frame (eyes 0.47). Confound: the mouth box sharpness also drops simply because the generated mouth shows less teeth/edge; chin is the cleaner number. Motion ("hovering" while moving) NOT measured yet.
 To measure next: patch blur vs rest of face (all clips), colour match at the seam, mouth-patch jitter relative to head motion, teeth visibility, mouth width vs source. Then re-rank directions: a closure-only fix would not lift these clips above 5/10.
+
+## 9. LatentSync 1.5 vs MuseTalk 1.5, same 10 sentences, same moving source clip [measured]
+LatentSync 1.5, 20 steps, fp16, 2080 Super: 138-201 s per 3-5 s clip, peak VRAM 6.5-6.9 GB (fits 8 GB). Needed two Turing patches (fp16 gate `>7` to `>=7`; attention locked to FlashAttention, now also allows efficient/math), both in `setup_latentsync.ps1`. Results: `results/latentsync15_*.csv`.
+| | MuseTalk EN | LatentSync EN | MuseTalk ES | LatentSync ES | real speakers |
+|---|---|---|---|---|---|
+| SyncNet LSE-D (lower better) | 8.06 | **7.01** | 8.68 | **7.03** | 7.3-9.5 |
+| SyncNet LSE-C (higher better) | 5.75 | **7.32** | 4.58 | **6.60** | 4.1-6.9 |
+| closure_depth (lower = lips close more; real 0.14-0.34) | 0.75 | **0.39** | 0.79 | **0.45** | ES 0.23-0.28 |
+1. **LatentSync is clearly better on both measures, in both languages**, and the gap is bigger in Spanish (LSE-C +2.0 vs +1.6). Closure depth roughly halves but is still above real speakers.
+2. Caveat: LatentSync is trained with a SyncNet loss, so SyncNet favours it by construction; its LSE-C now exceeds real video. Closure depth is the fairer comparison. Per-clip B/P/M counts are only 2-9, so single clips are noisy (range 0.23-0.62).
+3. It does not fix the other defects: soft lower face, missing/blurry teeth, small mouth (section 8). Human ratings still needed: whether this lifts clips above 5/10 is unknown.
