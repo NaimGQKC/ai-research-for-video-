@@ -100,3 +100,10 @@ Mouth position expressed in an eye-corner-based face frame (head movement and zo
 - Mouth width / eye distance: source 0.62, real speakers 0.58-0.64, LatentSync 0.59-0.61, MuseTalk 0.55-0.58 (narrower = the pursed mouth seen in the stills). Guidance 2.0 does not change it.
 - Nose-to-mouth distance / eye distance: source 0.445; both models 0.41-0.43 (the generated mouth sits about 5-7% closer to the nose). Different sentences than the source, so this is suggestive, not proof; real speakers vary 0.43-0.54 across people.
 - So what could read as "hovering": a systematic offset/size of the mouth patch and the visible soft, paler patch around it (sharpness 0.2 of real at the mouth, smoothed lower face), not motion instability. Not testable with these landmarks; needs the user's eye on specific clips.
+
+### LatentSync 1.6 vs 1.5, all 10 sentences, 5 steps, guidance 2.0, sequential guidance [measured, paired per sentence]
+| | EN LSE-C | EN LSE-D | EN closure | ES LSE-C | ES LSE-D | ES closure | mouth sharpness (EN/ES) | mean wall | peak GPU |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.5 | 7.72 | 6.94 | 0.36 | 6.69 | 7.28 | 0.40 | 0.23 / 0.23 | 52 s | 3.3 GB |
+| 1.6 | 7.46 | 6.72 | 0.31 | 6.45 | 7.24 | 0.38 | 0.25 / 0.25 | 121 s | 4.0 GB |
+Paired 1.6 minus 1.5 (mean +- sd over 10): LSE-C -0.25 +- 0.53, LSE-D -0.13 +- 0.36, closure -0.04 +- 0.08, mouth sharpness +0.022 +- 0.009. So: sync and closure equal within noise; mouth sharpness a small but consistent gain (0.23 -> 0.25 of real); 2.3x the time and 0.7 GB more memory. Not worth switching for a first on-device target; possible for a final high-quality render. (Chin/eye sharpness are not comparable here: the 1.5 runs used mask-only paste-back, the 1.6 runs did not because my mask-paste patch does not handle 1.6's tensor-based affine matrices. The earlier line "stock-paste" for the 1.5 guidance runs was wrong: those runs did use mask paste.)
