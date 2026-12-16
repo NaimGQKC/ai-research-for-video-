@@ -1,0 +1,3 @@
+run,idea,config,lang,seconds,peak_vram_mib,lse_d,lse_c,closure_depth,art_p90,sharp_eyes,sharp_mouth,sharp_chin,chin_vs_eyes,frames
+mt15_s02_en,mt15,fp16,en,217,7331,7.908,4.919,0.981,0.129,0.81,0.22,0.6,0.73,82
+ls15_s02_en,ls15,latentsync15:steps=20,en,126,7231,7.674,6.008,0.441,0.139,0.47,0.21,0.58,1.23,80
