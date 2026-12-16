@@ -19,6 +19,12 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 - Needed from user: real speech video WITH audio (EN+ES, own face or consenting person) to calibrate the metric; free ~10 GB disk for LatentSync 1.5.
 - Next: calibrate metric, LatentSync 1.5 on same yardstick, then LoRA fine-tune idea with bilabial-weighted loss.
 
+## State after the overnight run (2026-12-16) - read docs/research/07-overnight-results.md
+- LatentSync 1.5 at 5 steps (not 20), 8-bit weights, mask-only paste-back and a better final encode keeps sync/closure and restores eye sharpness (0.47 -> 0.87 of real); peak GPU memory 2-3 GB, about 7x cheaper on GPU. Guidance 2.0 beats 1.5 on sync and closure. Half frame rate costs Spanish sync. Frames-per-chunk < 16 hurts sync. Audio-to-mouth-opening regression from audio alone (little data) is weak.
+- LatentSync 1.6 (512 px) installed in conda env `latentsync16` (profile via `harness/eval/profile_latentsync.py`, env LS_CONFIG/LS_CKPT, run from `ai-video-work\LatentSync16`): fits in 8 GB, modest visual gain, 2-3x slower.
+- Everything is in results/ledger.csv (one row per run). Nothing has been pushed to GitHub (push popup problem): commit locally only.
+- Still needed from the user: whether LatentSync clips look above 5/10 by eye; blind ratings with the 5 volunteers.
+
 ## State before that (2026-12-15)
 - Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
 - `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.

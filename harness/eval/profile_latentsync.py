@@ -195,9 +195,10 @@ for c in cfgs:
     try:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()
-    except torch.cuda.OutOfMemoryError as e:     # record the failure (and how far it got) instead of losing the queue
+    except Exception as e:     # record the failure (and how far it got) instead of losing the queue
         pk = torch.cuda.max_memory_allocated() / 2 ** 20
-        print(f"PROFILE {name} OOM after {time.perf_counter() - t:.1f}s peak_alloc={pk:.0f}MiB total_gpu={torch.cuda.get_device_properties(0).total_memory / 2 ** 20:.0f}MiB", flush=True)
+        import traceback; traceback.print_exc()
+        print(f"PROFILE {name} FAILED ({type(e).__name__}) after {time.perf_counter() - t:.1f}s peak_alloc={pk:.0f}MiB total_gpu={torch.cuda.get_device_properties(0).total_memory / 2 ** 20:.0f}MiB", flush=True)
         with open(W / "runs" / "oom.csv", "a") as f: f.write(f"{name},{round(time.perf_counter() - t)},{round(pk)}\n")
         gc.collect(); torch.cuda.empty_cache(); continue
     if c.get("half"):      # interpolate 12.5 -> 25 fps on CPU (counted in the cost); mode "blend" (cheap) or "mci" (motion compensated)

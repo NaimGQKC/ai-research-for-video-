@@ -74,3 +74,10 @@ Implication for our results: LatentSync loses little quality going 20 -> 5 steps
 | 2.0 | 7.72 | 0.36 | 6.69 | 0.40 | 0.21 / 0.23 |
 | 3.0 | 7.59 | 0.30 | 6.70 | 0.40 | 0.25 / 0.26 |
 (real speakers: closure 0.14-0.34.) Guidance 2.0 improves both sync and closure in both languages over the default 1.5; 3.0 closes lips further but LSE-D gets worse (7.45 / 7.71) and mouth opening rises, so it may be exaggerating. Needs a human look before trusting: closure and SyncNet are proxies.
+
+### LatentSync 1.6 (512-pixel mouth) fits in 8 GB [measured, n=1 EN + 1 ES so far]
+- Setup note: the 1.6 code additionally needs kornia, kornia_rs, onnxruntime-gpu and insightface (face detector). insightface 0.7.3 has no Windows wheel and the C++ build tools are not installed, so I installed it from the hash-verified PyPI source with its unused compiled 3D-mesh module removed and replaced by a stub; face detection and landmarks do not use it. Done in a cloned conda env (`latentsync16`), the 1.5 env is untouched. Weights: ByteDance/LatentSync-1.6 `latentsync_unet.pt` 5.07 GB (+ whisper tiny).
+- Memory/time (5 steps, guidance 1.5, sequential guidance, VAE slicing): fp16 peak 3.9-4.0 GB; 8-bit weights 2.7 GB. Wall 83 s (EN, 3.2 s clip) and 124 s (ES, 4.6 s clip), vs 33-60 s for 1.5 at the same settings. The 512-px VAE decode (12-17 s) and UNet (52-75 s) dominate.
+- Quality, same two clips (1.5 stack -> 1.6): EN LSE-C 6.55 -> 6.26, closure 0.44 -> 0.43, mouth sharpness 0.20 -> 0.22, chin 0.78 -> 0.71; ES LSE-C 5.84 -> 5.46, closure 0.54 -> 0.61, mouth 0.23 -> 0.25. By eye (zoomed still, s02): cleaner lip edge and slightly more defined teeth than 1.5, shape more natural; skin still smooth. So: modest visual gain, no gain on sync/closure numbers, 2-3x the time. (1.6 numbers were run without mask-paste, so eye sharpness 0.54 is the stock paste; not comparable to the 0.87 column above.)
+- 8-bit weights again change nothing (EN LSE-C 6.26 -> 6.29, ES 5.46 -> 5.40).
+- A 10-sentence 1.6 run (with and without mask-paste, guidance 2.0) is queued; see ledger rows `lsx16_g20*`.
