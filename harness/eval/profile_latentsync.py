@@ -104,7 +104,9 @@ def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
 UNet3DConditionModel.forward = _fwd
 
 cfgs = json.load(open(sys.argv[1]))
-config = OmegaConf.load("configs/unet/stage2.yaml")
+import inspect, gc
+CFG_PATH = os.environ.get("LS_CONFIG", "configs/unet/stage2.yaml"); CKPT = os.environ.get("LS_CKPT", "checkpoints/latentsync_unet.pt")
+config = OmegaConf.load(CFG_PATH)
 from latentsync.utils.affine_transform import AlignRestore
 from latentsync.utils.image_processor import load_fixed_mask
 REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates
@@ -136,7 +138,7 @@ audio_encoder = Audio2Feature(model_path=whisper_path, device="cuda", num_frames
                               audio_feat_length=config.data.audio_feat_length)
 vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse", torch_dtype=dtype)
 vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
-unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "checkpoints/latentsync_unet.pt", device="cpu")
+unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), CKPT, device="cpu")
 unet = unet.to(dtype=dtype)
 
 
@@ -171,7 +173,8 @@ def quantize_unet(net, bits, group):
 QB, QG = int(os.environ.get("LS_QUANT", "0")), int(os.environ.get("LS_QGROUP", "0"))
 nparams = sum(p.numel() for p in unet.parameters())
 if QB: print(f"PROFILE quantized {quantize_unet(unet, QB, QG)} layers to {QB}-bit (group {QG or 'per-channel'})", flush=True)
-pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, denoising_unet=unet, scheduler=scheduler).to("cuda")
+_unet_kw = "unet" if "unet" in inspect.signature(LipsyncPipeline.__init__).parameters else "denoising_unet"   # 1.5 code vs 1.6 code
+pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, scheduler=scheduler, **{_unet_kw: unet}).to("cuda")
 load_s = time.perf_counter() - t0
 print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({nparams*2/2**30:.2f} GiB fp16), after load allocated {torch.cuda.memory_allocated()/2**20:.0f} MiB", flush=True)
 
@@ -181,14 +184,22 @@ for c in cfgs:
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
     CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode"))
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
-    import gc; gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
+    gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
     t = time.perf_counter()
-    pipe(video_path=str(W / "testset" / "face.mp4"), audio_path=str(W / "testset" / "audio" / (m.group(1) + ".wav")),
-         video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16), video_fps=12.5 if c.get("half") else 25,
-         num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5), weight_dtype=dtype,
-         width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
-    torch.cuda.synchronize()
+    call_kw = dict(video_path=str(W / "testset" / "face.mp4"), audio_path=str(W / "testset" / "audio" / (m.group(1) + ".wav")),
+                   video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16),
+                   video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
+                   weight_dtype=dtype, width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
+    ok_args = inspect.signature(pipe.__call__).parameters
+    try:
+        pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
+        torch.cuda.synchronize()
+    except torch.cuda.OutOfMemoryError as e:     # record the failure (and how far it got) instead of losing the queue
+        pk = torch.cuda.max_memory_allocated() / 2 ** 20
+        print(f"PROFILE {name} OOM after {time.perf_counter() - t:.1f}s peak_alloc={pk:.0f}MiB total_gpu={torch.cuda.get_device_properties(0).total_memory / 2 ** 20:.0f}MiB", flush=True)
+        with open(W / "runs" / "oom.csv", "a") as f: f.write(f"{name},{round(time.perf_counter() - t)},{round(pk)}\n")
+        gc.collect(); torch.cuda.empty_cache(); continue
     if c.get("half"):      # interpolate 12.5 -> 25 fps on CPU (counted in the cost); mode "blend" (cheap) or "mci" (motion compensated)
         raw = out_dir / "out.mp4"; h = out_dir / "out_12p5.mp4"; raw.replace(h); ti = time.perf_counter()
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(h), "-vf", f"minterpolate=fps=25:mi_mode={c.get('interp', 'blend')}",

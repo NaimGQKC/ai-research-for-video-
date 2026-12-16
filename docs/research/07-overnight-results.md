@@ -52,3 +52,25 @@ E5 quantization (8-bit weights: peak 2.1 GB measured; quality pending), mask-lim
 - [LiveFace model card](https://huggingface.co/creatora/liveface/blob/main/README.md): claims per-avatar decoders of 1.3-12 M parameters distilled from a server teacher, 30+ FPS on budget phones, offline. Proprietary, self-reported, unverified. Note it matches the user's "one-time personalisation in the cloud, light run on the phone" shape.
 - [VoiceNet (Interspeech 2025)](https://www.isca-archive.org/interspeech_2025/jin25b_interspeech.html): on-device phoneme alignment, ~6 ms on phone CPUs; a possible front-end for an audio -> mouth-shape step.
 Implication for our results: LatentSync loses little quality going 20 -> 5 steps (E1), which is consistent with these few-step/one-step directions; the in-house test of a one-step student is the natural next experiment if one of these releases weights.
+
+## Results added later in the night (all LatentSync 1.5 unless stated; 10 sentences = 5 EN + 5 ES; SyncNet favours LatentSync, so read sync as relative)
+
+### Stack of cheap settings keeps quality [measured, n=10]
+| setting | EN LSE-C | EN closure | ES LSE-C | ES closure | eye sharpness vs real |
+|---|---|---|---|---|---|
+| 20 steps, stock paste (baseline) | 7.32 | 0.38 | 6.60 | 0.45 | 0.47 |
+| 5 steps + mask-only paste + crf-12 encode | 7.26 | 0.42 | 6.35 | 0.47 | 0.87 |
+| same + 8-bit weights | 7.27 | 0.41 | 6.35 | 0.48 | 0.87 |
+| same + 8-bit + half frame rate (generate 12.5 fps, interpolate to 25) | 7.56 | 0.43 | 5.88 | 0.50 | ~0.76 |
+- Mask-only paste (paste back only the regenerated lower face over the original frame) restores the eyes/forehead: eye sharpness 0.47 -> 0.72 (stock encode) -> 0.87 (with better final encode). The stock encode (OpenCV mp4v intermediate + x264 with `-q:v 0`, which x264 ignores) costs about as much sharpness as the model does; the untouched source passed through the same chain keeps only 0.74-0.8.
+- Quantisation: simulated 8-bit and 4-bit (group 64) weights give the same sync and closure as fp16 on 2 clips (LSE-C EN 5.39 -> 5.63/5.67, ES 5.03 -> 5.06/5.23). Peak GPU memory 2.1 GB with 8-bit (real int4 packing not tested; only simulated).
+- Half frame rate: fine for English, costs Spanish sync (LSE-C 6.35 -> 5.88). Not free.
+- Corrected sequential guidance (split the two guidance passes to save memory) gives the same quality as the normal path (the earlier "invalid" result was my bug) and 3.2-3.3 GB peak.
+
+### Guidance strength is the lever for the lips [measured, n=5 per language, 5 steps]
+| guidance | EN LSE-C | EN closure | ES LSE-C | ES closure | art_p90 (mouth opening) |
+|---|---|---|---|---|---|
+| 1.5 | 7.26 | 0.42 | 6.35 | 0.47 | 0.19 / 0.21 |
+| 2.0 | 7.72 | 0.36 | 6.69 | 0.40 | 0.21 / 0.23 |
+| 3.0 | 7.59 | 0.30 | 6.70 | 0.40 | 0.25 / 0.26 |
+(real speakers: closure 0.14-0.34.) Guidance 2.0 improves both sync and closure in both languages over the default 1.5; 3.0 closes lips further but LSE-D gets worse (7.45 / 7.71) and mouth opening rises, so it may be exaggerating. Needs a human look before trusting: closure and SyncNet are proxies.
