@@ -18,7 +18,7 @@ W = pathlib.Path(os.environ["USERPROFILE"]) / "ai-video-work"
 T = collections.defaultdict(float)
 PK = collections.defaultdict(float)     # peak allocated MiB inside each stage
 RUN = {"peak": 0.0}
-CUR = {"seq_cfg": False, "cache_face": False, "half": False, "mask_paste": False}
+CUR = {"seq_cfg": False, "cache_face": False, "half": False, "mask_paste": False, "hq": False}
 
 
 def _begin():
@@ -48,7 +48,27 @@ import latentsync.pipelines.lipsync_pipeline as LP
 import subprocess
 _read_video, _write_video = LP.read_video, LP.write_video
 LP.read_video = lambda *a, **k: (lambda fr: fr[::2] if CUR["half"] else fr)(_read_video(*a, **k))        # half-rate idea: every 2nd source frame
-LP.write_video = lambda path, frames, fps: _write_video(path, frames, 12.5 if CUR["half"] else fps)
+_sub_run = subprocess.run
+
+
+def _run_hq(cmd, *a, **k):    # the stock final encode "-c:v libx264 -q:v 0" is low quality (x264 ignores qscale): use crf 12 instead
+    if CUR["hq"] and isinstance(cmd, str) and "-q:v 0 -q:a 0" in cmd:
+        cmd = cmd.replace("-c:v libx264 -c:a aac -q:v 0 -q:a 0", "-c:v libx264 -crf 12 -pix_fmt yuv420p -c:a aac -b:a 192k")
+    return _sub_run(cmd, *a, **k)
+
+
+subprocess.run = _run_hq
+
+
+def _write_video_hq(path, frames, fps):   # stock writer uses OpenCV mp4v (lossy, soft); pipe raw frames to x264 crf 10 instead
+    h, w = frames[0].shape[:2]
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps),
+                          "-i", "-", "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", str(path)], stdin=subprocess.PIPE)
+    for fr in frames: p.stdin.write(np.ascontiguousarray(fr, dtype=np.uint8).tobytes())
+    p.stdin.close(); p.wait()
+
+
+LP.write_video = lambda path, frames, fps: (_write_video_hq if CUR["hq"] else _write_video)(path, frames, 12.5 if CUR["half"] else fps)
 _aff_timed = LipsyncPipeline.affine_transform_video
 FACE_CACHE = {}
 
@@ -65,6 +85,9 @@ _orig_fwd = UNet3DConditionModel.forward
 
 
 def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
+    if not CUR.get("shape_printed"):
+        CUR["shape_printed"] = True
+        print("PROFILE unet input shapes:", tuple(sample.shape), sample.dtype, "timestep", getattr(timestep, "shape", timestep), "audio", None if encoder_hidden_states is None else tuple(encoder_hidden_states.shape), "kwargs", list(k), flush=True)
     torch.cuda.synchronize(); _begin(); t = time.perf_counter()
     if CUR["seq_cfg"] and sample.shape[0] == 2:      # run the two guidance branches one after the other: half the activation memory
         nh = None if encoder_hidden_states is None else encoder_hidden_states.shape[0] // 2   # audio embeds are stacked as [2*frames, ...]
@@ -156,7 +179,7 @@ prof = W / "runs" / "profile_v2.csv"
 for c in cfgs:
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste"))
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode"))
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     import gc; gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
@@ -175,7 +198,7 @@ for c in cfgs:
     alloc = max(RUN["peak"], torch.cuda.max_memory_allocated() / 2 ** 20); res = torch.cuda.max_memory_reserved() / 2 ** 20
     parts = {k: round(v, 1) for k, v in T.items()}
     other = wall - sum(v for k, v in T.items() if k != "unet_calls")
-    mode = "lsx:" + ";".join(f"{k}={c[k]}" for k in ("steps", "guidance", "seq_cfg", "vae_slicing", "frames", "cache_face", "half", "interp", "mask_paste") if k in c)
+    mode = "lsx:" + ";".join(f"{k}={c[k]}" for k in ("steps", "guidance", "seq_cfg", "vae_slicing", "frames", "cache_face", "half", "interp", "mask_paste", "hq_encode") if k in c)
     with open(W / "runs" / "results.csv", "a") as f: f.write(f"{name},{mode},0,{round(wall)},{round(res)}\n")
     new = not prof.exists()
     with open(prof, "a", newline="") as f:

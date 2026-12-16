@@ -16,7 +16,12 @@ total 55-57 s = diffusion (UNet) 24-26 s + face detection/alignment 16 s + image
 | 5 | 6.26 / 0.45 | 5.80 / 0.53 |
 | 2 | 6.18 / 0.51 | 5.40 / 0.54 |
 (LSE-C higher = better sync; closure_depth lower = lips close more.) 20 -> 5 steps is inside the noise band; 2 steps starts to lose Spanish sync. Time: diffusion 45 s -> 6 s (guidance 1.5 -> 5 steps with guidance 1.0 measured 5.8 s).
-Not yet confirmed on all 10 sentences (batch r8 queued).
+**Confirmed on all 10 sentences** [measured, paired per sentence vs the 20-step baseline, guidance 1.5]:
+| | LSE-D | LSE-C | closure_depth | mouth sharpness |
+|---|---|---|---|---|
+| 5 steps - 20 steps | +0.03 +- 0.18 | -0.05 +- 0.20 | +0.013 +- 0.021 | -0.017 +- 0.005 |
+| 2 steps - 20 steps | +0.49 +- 0.33 | -0.53 +- 0.39 | +0.080 +- 0.093 | +0.001 +- 0.012 |
+Means (EN / ES): 20 steps LSE-C 7.32 / 6.60, closure 0.38 / 0.45; 5 steps 7.38 / 6.44, 0.40 / 0.46; 2 steps 6.98 / 5.89, 0.47 / 0.52; MuseTalk 5.75 / 4.58, 0.74 / 0.79. So 5 steps is indistinguishable from 20 (inside the sentence-to-sentence noise), and even 2 steps stays clearly ahead of MuseTalk on both measures.
 
 ## Guidance (classifier-free guidance, 1.5 vs 1.0) [measured, n=2]
 Guidance 1.0 halves the diffusion work but costs quality: closure 0.43 -> 0.62 (EN), 0.50 -> 0.65 (ES); LSE-C -0.9 (EN), -0.9 (ES). MuseTalk's closure was 0.74/0.79, so guidance 1.0 gives up most of LatentSync's closure advantage. Guidance is where the closure gain comes from: it is not a free saving.
