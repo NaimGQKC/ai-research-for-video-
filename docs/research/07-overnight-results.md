@@ -93,3 +93,10 @@ A 3.2 s clip (80 frames) at 5 steps with guidance needs 5 chunks x 5 steps x 2 =
 - 1.6: about 58 min (8 threads).
 Plus VAE and face alignment on the CPU (not measured here; on the GPU they were 20-30% of the time). Conclusion: today's model is not interactive on a CPU-only laptop even at 5 steps; per clip it is minutes-to-an-hour. Only a few-step/one-step distilled student (the FlashLips / Lip Forcing direction) would change this by 10-50x. Dynamic int8 on the Linear layers alone gives just 15-20% because convolutions dominate; a real int8 conv path would be needed.
 Phone (tier A) was not measured: no phone available; the CPU numbers above are an upper bound on difficulty, not a phone test.
+
+### Does the mouth "hover" / jitter? Mouth-stability metric [measured; `harness/eval/mouth_stability.py`, `results/mouth_stability.csv`]
+Mouth position expressed in an eye-corner-based face frame (head movement and zoom cancel), 4 sentences x 4 methods + 6 real speakers + the source clip.
+- Jerkiness (RMS second difference of mouth height/sideways position/width): generated clips are INSIDE the real-speaker range (mouth-height accel 0.011-0.018 generated vs 0.012-0.035 real; source 0.014). So the "hovering" the user sees is not frame-to-frame jitter of the mouth position.
+- Mouth width / eye distance: source 0.62, real speakers 0.58-0.64, LatentSync 0.59-0.61, MuseTalk 0.55-0.58 (narrower = the pursed mouth seen in the stills). Guidance 2.0 does not change it.
+- Nose-to-mouth distance / eye distance: source 0.445; both models 0.41-0.43 (the generated mouth sits about 5-7% closer to the nose). Different sentences than the source, so this is suggestive, not proof; real speakers vary 0.43-0.54 across people.
+- So what could read as "hovering": a systematic offset/size of the mouth patch and the visible soft, paler patch around it (sharpness 0.2 of real at the mouth, smoothed lower face), not motion instability. Not testable with these landmarks; needs the user's eye on specific clips.
