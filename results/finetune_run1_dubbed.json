@@ -1,0 +1,22 @@
+{
+ "en_before": {
+  "follows_new_speech": 0.686,
+  "follows_old_footage": 0.153,
+  "movement_vs_real": 0.846
+ },
+ "en_after": {
+  "follows_new_speech": 0.499,
+  "follows_old_footage": 0.522,
+  "movement_vs_real": 0.767
+ },
+ "es_before": {
+  "follows_new_speech": 0.671,
+  "follows_old_footage": 0.04,
+  "movement_vs_real": 0.876
+ },
+ "es_after": {
+  "follows_new_speech": 0.588,
+  "follows_old_footage": 0.46,
+  "movement_vs_real": 0.839
+ }
+}

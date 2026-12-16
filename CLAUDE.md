@@ -29,6 +29,11 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 - Keep `docs/JOURNAL.md` up to date (plain language, for a future paper): every key experiment, human rating and withdrawn claim.
 - User's review: LatentSync teeth look strange; MuseTalk about 5/10; computer voice sounds fake. Do not launch new research until the plan in the journal is agreed.
 
+## Fine-tune run 1 (2026-12-16) - read the end of docs/JOURNAL.md
+- Scores improved on a paired test but real dubbing got worse: MuseTalk's chin-based crop leaks mouth opening. Always check wrong-audio and dubbed-video results.
+- Chin-free crop code is written but never run (`harness/finetune/rebox.py`, then `train.py`, `evaluate.py`, `dub.py`). Do not start training until the user says so.
+- Laptop throttles the CPU after a critical-battery sleep; training then runs about 2x slower.
+
 ## State before that (2026-12-15)
 - Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
 - `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.

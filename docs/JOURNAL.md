@@ -75,3 +75,36 @@ Open: can we get about 10 minutes of video of a consenting person speaking Engli
 - Automatic test, on the held-out speech: the model sees his real frame with the mouth hidden, a reference picture from another moment, and the audio. We check (a) does the drawn mouth open and close when his does, (b) does it close when he closes, (c) how close the lower face looks to the real one, (d) sharpness.
 - Two controls: the best this pipeline could ever produce, and the same model fed the wrong audio (a model that really listens must score clearly worse then).
 - What counts as better: (a) and (c) both improve on the untrained model in both languages, and the human rater agrees on the side-by-side clips. Scores alone do not count.
+
+## Fine-tune run 1: result (2026-12-16)
+4,000 steps of the small add-on plus the last layers, on the 8 GB laptop. About 3.5 hours, including restarts. Numbers: `results/finetune_run1_paired.csv` and `results/finetune_run1_dubbed.json`.
+
+**Paired test (held-out speech, mouth hidden, his own frames)**, untrained -> trained, English / Spanish:
+| | untrained | trained | best possible |
+|---|---|---|---|
+| Mouth follows his real mouth | 0.63 / 0.61 | 0.82 / 0.82 | 0.99 |
+| Lower-face error (lower is better) | 19.3 / 18.3 | 9.0 / 9.2 | 3.6 / 4.8 |
+| Amount of mouth movement vs real | 0.94 / 1.02 | 0.74 / 0.56 | 1.00 |
+
+**It was misleading.** With the wrong audio the trained model still followed the mouth (0.30 / 0.19; untrained about 0).
+
+**Cause found:** MuseTalk cuts the face crop down to the chin, so an open mouth makes a taller crop. The crop's shape alone predicts mouth opening (0.62 English, 0.34 Spanish), with no audio. Fine-tuning learned to read it.
+
+**Real dubbing (new audio on other footage, one 15 s clip per language):**
+| | untrained | trained |
+|---|---|---|
+| Follows the new speech | 0.69 / 0.67 | 0.50 / 0.59 |
+| Copies the original footage | 0.15 / 0.04 | 0.52 / 0.46 |
+
+**Verdict: run 1 made dubbing worse.** By the rules fixed beforehand it does not count as better. The trained face may look more like him, but no human has rated the clips yet (`review/finetune_en.mp4`, `finetune_es.mp4`). In sampled frames its teeth look like a pale smudge.
+
+**What this teaches (possible paper material):**
+1. A test that hides the mouth of the same frame can be fooled by the shape of the crop. Always add a wrong-audio control and a dubbing test.
+2. Fine-tuning MuseTalk on one person with its own crop can teach it to copy the footage.
+3. Unchecked: whether others have reported this crop shortcut. Search before claiming it as new.
+"Closes when he closes" (97%) is also unreliable here: a mouth that barely moves passes it.
+
+## Next (not started; waiting for the owner)
+1. Retrain with a crop that ignores the chin (written, not yet run: `harness/finetune/chinfree.py`, `rebox.py`, `dub.py`).
+2. Owner's idea: train mouth-first, then the whole lower face, and compare with the usual mix. Only after step 1.
+3. Owner is reading the papers first.
