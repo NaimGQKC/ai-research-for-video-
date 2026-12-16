@@ -1,0 +1,64 @@
+# Research journal (plain language)
+
+The running story of the project, kept so it can become a paper. Newest entries go at the bottom of the timeline.
+Full numbers: `research/07-overnight-results.md` and `../results/ledger.csv`.
+
+## The question
+Can a talking-head video (a real clip whose mouth is redrawn to match new audio) look convincing when made on cheap hardware: a laptop now, a phone later? Why do small models fail at the mouth, and can that be fixed?
+
+## Words used here
+- **Model**: the program that draws the new mouth. **MuseTalk** and **LatentSync** are two free ones.
+- **Steps**: how many times LatentSync refines the picture. More steps = slower. MuseTalk does it in one.
+- **Guidance**: how hard the model is pushed to follow the audio.
+- **Sync score**: an automatic judge (SyncNet) of whether lips and sound match. A stand-in for a human, not a human.
+- **Lip closing**: whether lips actually shut on B, P and M.
+- **8-bit**: storing the model's numbers more roughly so it takes less memory.
+- **Fine-tuning**: training an existing model further on our own examples.
+- **Weights**: the trained numbers that make up a model. Without them a published method cannot be run.
+
+## Timeline
+| Date (2026) | What we did | What we learned |
+|---|---|---|
+| 12-15 | Plan; MuseTalk on the laptop; 10 test sentences (5 English, 5 Spanish) | It runs on 8 GB. Video and identity look fine, lips do not |
+| 12-16 | Compared with real speakers | Real lips close much more than MuseTalk's. Real human voices do not fix it, so it is the model |
+| 12-16 | LatentSync 1.5 on the same sentences | Better on automatic scores, slower |
+| 12-16 night | Made LatentSync cheaper | 5 steps scores like 20; 8-bit scores like full; 2-3 GB of memory |
+| 12-16 night | Fixed how the face is pasted back and saved | Eyes and forehead much sharper |
+| 12-16 night | LatentSync 1.6 (draws a bigger mouth) | Hardly better, about 2x slower |
+| 12-16 night | CPU only (no graphics card) | About 13 minutes per 3-second clip |
+| 12-16 | Human review of side-by-side clips | See below. Automatic scores missed the teeth problem |
+
+## Human judgement (the one that counts)
+One rater (project owner), not blind.
+- Before the overnight run: every MuseTalk clip below 5/10 because of the lips.
+- MuseTalk, first review clip: 5/10. Looks "pretty okay"; some skin paler than it should be; lips do not follow the audio well enough.
+- LatentSync 1.5 and 1.6: first view worse than MuseTalk because of strange teeth; second view "not that bad", lips partly aligned, teeth still stand out. 1.5 and 1.6 look alike.
+- The computer voice does not sound real.
+
+## Findings worth a paper (so far)
+1. Automatic scores and the human eye disagree: scores preferred LatentSync, the eye noticed teeth that no score measures.
+2. Much of the blur came from the surrounding code (paste-back and saving), not the model.
+3. A 20-step model gives the same scores with 5 steps.
+
+## Corrections (claims we withdrew or must limit)
+- "Spanish closes lips far less than English": came from a flawed measure. Withdrawn.
+- "Small models barely move the lips": not supported after comparing with real speakers. Withdrawn.
+- "Cheap setup has the same quality": true for the automatic scores only. Teeth were not measured and no human compared cheap against original.
+- "Guidance 2.0 is best": by scores. In stills, stronger guidance gives harsher teeth and mouth.
+
+## Not done yet (needed before any paper)
+- Blind ratings by several people.
+- More than one face (everything so far is one stock clip, test only).
+- A score that notices bad teeth.
+- Testing the ideas from recent papers (FlashLips and others). **Not tested**: we found no downloadable code or weights. Their claims are unverified.
+- Licences of the models and of the footage.
+
+## Planning (open, nothing launched)
+Options:
+- **A. Fine-tune MuseTalk.** Start from the one you liked most. Unknown: whether its training fits in 8 GB.
+- **B. Own two-part system for one person.** Part 1 turns audio into mouth shape; part 2 draws only the mouth, learned from that person's real footage, so the teeth are theirs and not invented. Most interesting, most risk.
+- **C. Polish only** (colour match, soften teeth). Quick, little research value.
+
+Proposed: B as the research question, A as the thing to beat.
+Proposed success bar: 7/10 average on lips, 5 volunteers, blind.
+Open: can we get about 10 minutes of video of a consenting person speaking English and Spanish?

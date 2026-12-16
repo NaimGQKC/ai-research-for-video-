@@ -25,6 +25,10 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 - Everything is in results/ledger.csv (one row per run). Nothing has been pushed to GitHub (push popup problem): commit locally only.
 - Still needed from the user: whether LatentSync clips look above 5/10 by eye; blind ratings with the 5 volunteers.
 
+## Journal and planning (2026-12-16)
+- Keep `docs/JOURNAL.md` up to date (plain language, for a future paper): every key experiment, human rating and withdrawn claim.
+- User's review: LatentSync teeth look strange; MuseTalk about 5/10; computer voice sounds fake. Do not launch new research until the plan in the journal is agreed.
+
 ## State before that (2026-12-15)
 - Plan written: gate = lip-sync a real/stock clip with MuseTalk 1.5 first, then LatentSync 1.5. Test = 10 sentences (EN/ES) in the plan doc.
 - `harness/windows/setup_musetalk.ps1` installs MuseTalk 1.5 and runs its demo with timing and peak VRAM. Its first run failed on a conda-path bug (fixed). Rerun it and fix whatever breaks next. Install lives in `%USERPROFILE%\ai-video-work`.
