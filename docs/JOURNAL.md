@@ -108,3 +108,8 @@ Open: can we get about 10 minutes of video of a consenting person speaking Engli
 1. Retrain with a crop that ignores the chin (written, not yet run: `harness/finetune/chinfree.py`, `rebox.py`, `dub.py`).
 2. Owner's idea: train mouth-first, then the whole lower face, and compare with the usual mix. Only after step 1.
 3. Owner is reading the papers first.
+
+## Human judgement on fine-tune run 1 (owner, not blind)
+- Watched the real / before / after clips: the chin and the areas around the face clearly lack the detail of the real video. Acceptable for social media, where it would not be noticed.
+- No before-versus-after preference on the lips stated yet.
+- Render time measured: 6 to 7.5 minutes per 15-second clip on the laptop.
