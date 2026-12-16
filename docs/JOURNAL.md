@@ -62,3 +62,9 @@ Options:
 Proposed: B as the research question, A as the thing to beat.
 Proposed success bar: 7/10 average on lips, 5 volunteers, blind.
 Open: can we get about 10 minutes of video of a consenting person speaking English and Spanish?
+
+## Decision (2026-12-16): option A, train MuseTalk further on one person
+- Footage: Steve Kaufmann, 13 minutes, several languages including English and Spanish (Wikitongues, Wikimedia Commons, CC BY-SA 4.0). Source details in `ai-video-work/testset/train_raw/steve_source.json`. Research only: clips with words he did not say stay private.
+- MuseTalk's official training needs about 32 GB+ of graphics memory (its README); we have 8. Plan: train only a small add-on (LoRA), one picture at a time. Not yet tried.
+- Test plan (proposed, waiting for go-ahead): (1) keep some English and Spanish speech aside, never trained on; (2) run MuseTalk as it is on that speech with his real voice; (3) train the add-on on the rest; (4) run again; (5) rate blind, real video vs before vs after.
+- Stop rule: if "after" does not look clearly better than "before" to the human rater, drop A.
