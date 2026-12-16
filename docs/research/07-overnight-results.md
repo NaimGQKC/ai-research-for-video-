@@ -81,3 +81,15 @@ Implication for our results: LatentSync loses little quality going 20 -> 5 steps
 - Quality, same two clips (1.5 stack -> 1.6): EN LSE-C 6.55 -> 6.26, closure 0.44 -> 0.43, mouth sharpness 0.20 -> 0.22, chin 0.78 -> 0.71; ES LSE-C 5.84 -> 5.46, closure 0.54 -> 0.61, mouth 0.23 -> 0.25. By eye (zoomed still, s02): cleaner lip edge and slightly more defined teeth than 1.5, shape more natural; skin still smooth. So: modest visual gain, no gain on sync/closure numbers, 2-3x the time. (1.6 numbers were run without mask-paste, so eye sharpness 0.54 is the stock paste; not comparable to the 0.87 column above.)
 - 8-bit weights again change nothing (EN LSE-C 6.26 -> 6.29, ES 5.46 -> 5.40).
 - A 10-sentence 1.6 run (with and without mask-paste, guidance 2.0) is queued; see ledger rows `lsx16_g20*`.
+
+### E8: no-GPU laptop (tier B) feasibility, UNet only [measured]
+One UNet call = 16 frames, batch 1, fp32 on the CPU (i7-10875H, 8 cores/16 threads; a typical corporate laptop is probably 2-3x slower). `results/cpu_unet_bench.csv`.
+| | 4 threads | 8 threads | 16 threads | 8 threads, int8 Linear layers |
+|---|---|---|---|---|
+| LatentSync 1.5 (256 px) | 23.5 s | 15.6 s | 11.7 s | 12.8 s |
+| LatentSync 1.6 (512 px) | 104.9 s | 70.0 s | 55.2 s | 61.6 s |
+A 3.2 s clip (80 frames) at 5 steps with guidance needs 5 chunks x 5 steps x 2 = 50 calls:
+- 1.5: about 13 min (8 threads) to 20 min (4 threads), ~10 min with int8 or 16 threads; guidance 1.0 halves it (but loses the closure gain).
+- 1.6: about 58 min (8 threads).
+Plus VAE and face alignment on the CPU (not measured here; on the GPU they were 20-30% of the time). Conclusion: today's model is not interactive on a CPU-only laptop even at 5 steps; per clip it is minutes-to-an-hour. Only a few-step/one-step distilled student (the FlashLips / Lip Forcing direction) would change this by 10-50x. Dynamic int8 on the Linear layers alone gives just 15-20% because convolutions dominate; a real int8 conv path would be needed.
+Phone (tier A) was not measured: no phone available; the CPU numbers above are an upper bound on difficulty, not a phone test.

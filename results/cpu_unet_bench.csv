@@ -1,0 +1,9 @@
+resolution,variant,threads,seconds_per_unet_call
+256,fp32,4,23.54
+256,fp32,8,15.61
+256,fp32,16,11.74
+256,int8-linear,8,12.78
+512,fp32,4,104.93
+512,fp32,8,69.95
+512,fp32,16,55.17
+512,int8-linear,8,61.61
