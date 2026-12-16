@@ -37,3 +37,13 @@ Ridge regression on log-mel features (+-4 frames of context) predicting the fram
 
 ## Pending in this log
 E5 quantization (8-bit weights: peak 2.1 GB measured; quality pending), mask-limited paste-back (E9: stock code pastes the whole 256x256 face over the frame, which is why LatentSync's eye area is only 0.47x as sharp as the source), 10-sentence confirmation of the cheap settings, CPU-only run (E8), draft-and-verify (E6).
+
+## Literature leads (web search, 2026-12-16 night; NOT verified, titles/claims from search snippets only)
+- [FlashLips (arXiv 2512.20033, CVPR 2026)](https://arxiv.org/abs/2512.20033v1): two stages, (1) a compact ONE-STEP latent editor trained with reconstruction losses only (no diffusion, no GAN) using a reference identity, a masked frame and a low-dimensional "lips pose" vector; (2) an audio -> lips-pose transformer (flow matching). Claims 109 FPS. This is exactly the "audio to mouth shape first, then a tiny renderer" idea. No code/weights found in search; [project page](https://azinonos.github.io/FlashLips/). Parameter count unknown.
+- [Lip Forcing (arXiv 2606.11180)](https://arxiv.org/pdf/2606.11180): distils a 50-step lip-sync teacher into a 2-step streaming student; 1.3B student 31 FPS. Weights for the 1.3B student were not released (earlier finding).
+- [TempoSyncDiff (arXiv 2603.06057)](https://arxiv.org/pdf/2603.06057.pdf): teacher-student consistency distillation for few-step audio-driven talking heads; CC BY-NC-ND 4.0 (research prototype).
+- [MobilePortrait (arXiv 2407.05712)](https://arxiv.org/abs/2407.05712v2): lightweight one-shot head avatar, claims >100 FPS on mobile; audio-driven input supported.
+- [ComplexSync](https://arxiv.org/pdf/2609.29225): diffusion lip-sync with single-step distillation, claims >70 FPS (device/size not stated in snippet).
+- [LiveFace model card](https://huggingface.co/creatora/liveface/blob/main/README.md): claims per-avatar decoders of 1.3-12 M parameters distilled from a server teacher, 30+ FPS on budget phones, offline. Proprietary, self-reported, unverified. Note it matches the user's "one-time personalisation in the cloud, light run on the phone" shape.
+- [VoiceNet (Interspeech 2025)](https://www.isca-archive.org/interspeech_2025/jin25b_interspeech.html): on-device phoneme alignment, ~6 ms on phone CPUs; a possible front-end for an audio -> mouth-shape step.
+Implication for our results: LatentSync loses little quality going 20 -> 5 steps (E1), which is consistent with these few-step/one-step directions; the in-house test of a one-step student is the natural next experiment if one of these releases weights.
