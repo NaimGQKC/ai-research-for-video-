@@ -22,7 +22,7 @@ models = [a.split("=", 1) for a in sys.argv[3:]]
 d = np.load(data)
 idx, lat, mlat, audio, crops, is_test = (d[k] for k in ("idx", "lat", "mlat", "audio", "crops", "is_test"))
 test = np.where(is_test)[0]
-train = np.where(~is_test)[0]
+train = np.where(~is_test & (crops.mean((1, 2, 3)) > 40))[0]
 rng = np.random.default_rng(7)
 refs = rng.choice(train, size=len(test))  # same reference pictures for every model
 lang = np.array(["en" if HELD_OUT["en_speech"][0] <= idx[i] / FPS < HELD_OUT["en_speech"][1] else "es" for i in test])

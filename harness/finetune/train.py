@@ -22,7 +22,7 @@ ap.add_argument("out")
 ap.add_argument("--steps", type=int, default=4000)
 ap.add_argument("--batch", type=int, default=4)
 ap.add_argument("--rank", type=int, default=16)
-ap.add_argument("--save_every", type=int, default=1000)
+ap.add_argument("--save_every", type=int, default=500)
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 torch.manual_seed(41)
@@ -69,7 +69,7 @@ vae.train()
 vgg = Vgg()
 
 d = np.load(args.data)
-train = np.where(~d["is_test"])[0]
+train = np.where(~d["is_test"] & (d["crops"].mean((1, 2, 3)) > 40))[0]  # drop the black fade-in
 idx, lat, mlat, audio, crops = d["idx"], d["lat"], d["mlat"], d["audio"], d["crops"]
 print("training frames", len(train), flush=True)
 
@@ -97,8 +97,19 @@ def save(step):
     torch.save({k: v.half() for k, v in sd.items()}, os.path.join(args.out, f"unet_step{step}.pth"))
 
 
+ckpt = os.path.join(args.out, "resume.pt")
+first = 1
+if os.path.exists(ckpt):  # carry on after a sleep, crash or restart
+    c = torch.load(ckpt, map_location=DEV)
+    for p, v in zip(lora_params + tail, c["params"]):
+        p.data.copy_(v)
+    opt.load_state_dict(c["opt"])
+    scaler.load_state_dict(c["scaler"])
+    first = c["step"] + 1
+    random.seed(41 + first)
+    print("resuming from step", first, flush=True)
 order, t0, running = [], time.time(), []
-for step in range(1, args.steps + 1):
+for step in range(first, args.steps + 1):
     if len(order) < args.batch:
         order = [int(i) for i in train]
         random.shuffle(order)
@@ -122,9 +133,13 @@ for step in range(1, args.steps + 1):
     scaler.step(opt)
     scaler.update()
     running.append(loss.item())
-    if step % 100 == 0 or step == 10:
-        print(f"step {step} loss {np.mean(running[-100:]):.4f} {(time.time()-t0)/step:.2f}s/step "
+    if step % 50 == 0 or step == 10:
+        print(f"step {step} loss {np.mean(running[-200:]):.4f} {(time.time()-t0)/(step-first+1):.2f}s/step "
               f"peak {torch.cuda.max_memory_allocated()/2**30:.1f}GB", flush=True)
     if step % args.save_every == 0 or step == args.steps:
-        save(step)
+        torch.save({"step": step, "params": [p.detach().cpu() for p in lora_params + tail],
+                    "opt": opt.state_dict(), "scaler": scaler.state_dict()}, ckpt + ".tmp")
+        os.replace(ckpt + ".tmp", ckpt)
+        if step % 1000 == 0 or step == args.steps:
+            save(step)
         print("saved step", step, flush=True)
