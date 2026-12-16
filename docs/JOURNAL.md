@@ -68,3 +68,10 @@ Open: can we get about 10 minutes of video of a consenting person speaking Engli
 - MuseTalk's official training needs about 32 GB+ of graphics memory (its README); we have 8. Plan: train only a small add-on (LoRA), one picture at a time. Not yet tried.
 - Test plan (proposed, waiting for go-ahead): (1) keep some English and Spanish speech aside, never trained on; (2) run MuseTalk as it is on that speech with his real voice; (3) train the add-on on the rest; (4) run again; (5) rate blind, real video vs before vs after.
 - Stop rule: if "after" does not look clearly better than "before" to the human rater, drop A.
+
+## Fine-tune test: rules fixed before training (2026-12-16)
+- Go-ahead given by the project owner.
+- Never trained on: 0:20-0:35 (English speech), 3:20-3:35 (Spanish speech), 0:48-1:03 and 3:48-4:03 (the footage whose mouth gets redrawn). Code: `harness/finetune/split.py`.
+- Automatic test, on the held-out speech: the model sees his real frame with the mouth hidden, a reference picture from another moment, and the audio. We check (a) does the drawn mouth open and close when his does, (b) does it close when he closes, (c) how close the lower face looks to the real one, (d) sharpness.
+- Two controls: the best this pipeline could ever produce, and the same model fed the wrong audio (a model that really listens must score clearly worse then).
+- What counts as better: (a) and (c) both improve on the untrained model in both languages, and the human rater agrees on the side-by-side clips. Scores alone do not count.

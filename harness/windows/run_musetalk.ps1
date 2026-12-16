@@ -8,6 +8,7 @@ param(
     [Parameter(Mandatory)][string]$Name,
     [int]$BboxShift = 0,
     [switch]$NoFp16,
+    [string]$Unet = "models\musetalkV15\unet.pth",   # other weights, e.g. a fine-tuned one
     [string]$Extra = ""   # extra MuseTalk flags as ONE string, e.g. -Extra '--parsing_mode raw'
 )
 $ErrorActionPreference = "Stop"
@@ -31,7 +32,7 @@ $flags = @($Extra -split "\s+" | Where-Object { $_ }); if (-not $NoFp16) { $flag
 $sw = [Diagnostics.Stopwatch]::StartNew()
 & $conda run --no-capture-output -n musetalk python -m scripts.inference `
     --inference_config $cfg --result_dir $out `
-    --unet_model_path models\musetalkV15\unet.pth --unet_config models\musetalkV15\musetalk.json `
+    --unet_model_path $Unet --unet_config models\musetalkV15\musetalk.json `
     --version v15 --ffmpeg_path $ffbin @flags
 $code = $LASTEXITCODE
 $sw.Stop()
