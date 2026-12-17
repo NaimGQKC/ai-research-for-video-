@@ -61,3 +61,21 @@ class Vgg(torch.nn.Module):
             a, b = block(a), block(b)
             total = total + (a - b).abs().mean()
         return total
+
+
+def load_judge(wav_path):
+    """LatentSync's lip-sync judge as shipped with MuseTalk, plus a function giving its audio input for a frame."""
+    from omegaconf import OmegaConf
+    from musetalk.data import audio as mel_audio
+    from musetalk.models.syncnet import SyncNet
+    cfg = OmegaConf.load("./configs/training/syncnet.yaml")
+    judge = SyncNet(OmegaConf.to_container(cfg.model))
+    judge.load_state_dict(torch.load(cfg.ckpt.inference_ckpt_path, map_location="cpu")["state_dict"])
+    judge = judge.to(DEV).eval().requires_grad_(False)
+    spec = mel_audio.melspectrogram(mel_audio.load_wav(wav_path, 16000)).T
+
+    def mel(frame):
+        start = int(80 * frame / 25)
+        return torch.from_numpy(np.ascontiguousarray(spec[start:start + 52].T))[None, None].float().to(DEV)
+
+    return judge, mel

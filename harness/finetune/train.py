@@ -23,6 +23,10 @@ ap.add_argument("--steps", type=int, default=4000)
 ap.add_argument("--batch", type=int, default=4)
 ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--save_every", type=int, default=500)
+ap.add_argument("--stride", type=int, default=1, help="train on every Nth frame")
+ap.add_argument("--sync", type=float, default=0.0, help="weight of the lip-sync judge (MuseTalk uses 0.05)")
+ap.add_argument("--wav", help="16 kHz audio of the whole video, needed with --sync")
+ap.add_argument("--mouth_first", type=int, default=0, help="score only the mouth for the first N steps")
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 torch.manual_seed(41)
@@ -69,8 +73,16 @@ vae.train()
 vgg = Vgg()
 
 d = np.load(args.data)
-train = np.where(~d["is_test"] & (d["crops"].mean((1, 2, 3)) > 40))[0]  # drop the black fade-in
-idx, lat, mlat, audio, crops = d["idx"], d["lat"], d["mlat"], d["audio"], d["crops"]
+idx, lat, mlat, audio, crops, is_test = (d[k] for k in ("idx", "lat", "mlat", "audio", "crops", "is_test"))
+usable = ~is_test & (crops.mean((1, 2, 3)) > 40)  # no held-out speech, no black fade-in
+train = np.where(usable & (idx % args.stride == 0))[0]
+if args.sync:
+    from common import load_judge
+    judge, mel = load_judge(args.wav)
+    # runs of 16 consecutive training frames, the length the judge looks at
+    starts = [k for k in range(len(idx) - 15) if idx[k + 15] - idx[k] == 15 and usable[k:k + 16].all()]
+    assert args.batch < 16
+    print("judge windows", len(starts), flush=True)
 print("training frames", len(train), flush=True)
 
 
@@ -108,12 +120,17 @@ if os.path.exists(ckpt):  # carry on after a sleep, crash or restart
     first = c["step"] + 1
     random.seed(41 + first)
     print("resuming from step", first, flush=True)
-order, t0, running = [], time.time(), []
+order, t0, running, agreement = [], time.time(), [], []
 for step in range(first, args.steps + 1):
     if len(order) < args.batch:
         order = [int(i) for i in train]
         random.shuffle(order)
-    ids = [order.pop() for _ in range(args.batch)]
+    if args.sync:
+        start = random.choice(starts)
+        offset = random.randrange(16 - args.batch + 1)
+        ids = list(range(start + offset, start + offset + args.batch))  # consecutive frames
+    else:
+        ids = [order.pop() for _ in range(args.batch)]
     refs = [other_frame(i) for i in ids]
     inp = torch.from_numpy(np.concatenate([mlat[ids], lat[refs]], axis=1)).to(DEV).float()
     target = torch.from_numpy(lat[ids]).to(DEV).float()
@@ -124,8 +141,24 @@ for step in range(first, args.steps + 1):
         img = vae.decode(pred / sf).sample
         low_p, low_r = img[:, :, 128:], real[:, :, 128:]
         mouth = (img[:, :, 140:236, 56:200] - real[:, :, 140:236, 56:200]).abs().mean()
-        loss = ((pred - target).abs().mean() + (low_p - low_r).abs().mean() + mouth
-                + 0.05 * vgg(low_p, low_r))
+        if step <= args.mouth_first:
+            zone = (slice(None), slice(None), slice(17, 30), slice(7, 25))  # the mouth, in the small picture
+            loss = ((pred[zone] - target[zone]).abs().mean() + mouth
+                    + 0.05 * vgg(img[:, :, 140:236, 56:200], real[:, :, 140:236, 56:200]))
+        else:
+            loss = ((pred - target).abs().mean() + (low_p - low_r).abs().mean() + mouth
+                    + 0.05 * vgg(low_p, low_r))
+        if args.sync:
+            # the judge sees 16 frames: the real ones, with the model's frames put in their places
+            window = to_img(crops[start:start + 16])[:, :, 128:]
+            window = torch.cat([window[:offset], low_p.float(), window[offset + args.batch:]])
+            eyes = judge.get_image_embed(window.reshape(1, 48, 128, 256))
+    if args.sync:
+        with torch.no_grad():
+            ears = judge.get_audio_embed(mel(int(idx[start])))
+        agree = torch.nn.functional.cosine_similarity(ears.float(), eyes.float()).clamp(1e-6, 1)
+        loss = loss - args.sync * agree.log().mean()
+        agreement.append(agree.item())
     opt.zero_grad(set_to_none=True)
     scaler.scale(loss).backward()
     scaler.unscale_(opt)
@@ -135,7 +168,8 @@ for step in range(first, args.steps + 1):
     running.append(loss.item())
     if step % 50 == 0 or step == 10:
         print(f"step {step} loss {np.mean(running[-200:]):.4f} {(time.time()-t0)/(step-first+1):.2f}s/step "
-              f"peak {torch.cuda.max_memory_allocated()/2**30:.1f}GB", flush=True)
+              f"peak {torch.cuda.max_memory_allocated()/2**30:.1f}GB"
+              + (f" judge {np.mean(agreement[-200:]):.3f}" if args.sync else ""), flush=True)
     if step % args.save_every == 0 or step == args.steps:
         torch.save({"step": step, "params": [p.detach().cpu() for p in lora_params + tail],
                     "opt": opt.state_dict(), "scaler": scaler.state_dict()}, ckpt + ".tmp")
