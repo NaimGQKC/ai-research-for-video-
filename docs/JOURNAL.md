@@ -141,3 +141,7 @@ Every dubbing result is scored the same way. A score alone does not count: the o
 
 ### E1 result: crop and paste variants (untrained model) - not promising
 Follows new speech (English / Spanish): standard 0.69 / 0.67, mouth-only paste 0.67 / 0.65, crop at 85% 0.60 / 0.58, crop at 70% 0.34 / 0.36. Copies old footage rises from 0.15 / 0.04 to 0.55 / 0.49 at 70%. Tight crops also produce a visible double chin in sampled frames. The higher chin "detail" at tight crops is original footage left in place, not a better drawing. Mouth detail did not improve (about 0.1-0.2 of the real footage in every variant). Likely cause, untested: the model was trained on one framing and breaks outside it. Numbers: `results/e1_crops.json`.
+
+### E2 result: audio-only mouth opening - passes its rule
+A tiny model (0.19M weights) that never sees the face predicts how open his mouth is from the audio. Held-out speech, same frames and same "truth" for both: audio-only **0.72 / 0.70**, untrained MuseTalk 0.63 / 0.61, plain loudness 0.08 / 0.03 (English / Spanish). So the audio holds more mouth information than MuseTalk uses. Limits: the tiny model learned from his own footage and MuseTalk did not; this measures opening only, not lip shape or teeth.
+Check on the lip-sync judge before E4: on held-out speech it picks right audio over wrong audio 76% of the time (chance 50%). Good enough to train with, too weak to grade with.
