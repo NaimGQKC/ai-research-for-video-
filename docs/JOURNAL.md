@@ -138,3 +138,6 @@ Owner's go-ahead: try everything, one by one, report at the end. Baseline is unt
 | E5 | Mouth-first training order (owner's idea) | beats E3 on the same rule |
 
 Every dubbing result is scored the same way. A score alone does not count: the owner's eye decides.
+
+### E1 result: crop and paste variants (untrained model) - not promising
+Follows new speech (English / Spanish): standard 0.69 / 0.67, mouth-only paste 0.67 / 0.65, crop at 85% 0.60 / 0.58, crop at 70% 0.34 / 0.36. Copies old footage rises from 0.15 / 0.04 to 0.55 / 0.49 at 70%. Tight crops also produce a visible double chin in sampled frames. The higher chin "detail" at tight crops is original footage left in place, not a better drawing. Mouth detail did not improve (about 0.1-0.2 of the real footage in every variant). Likely cause, untested: the model was trained on one framing and breaks outside it. Numbers: `results/e1_crops.json`.

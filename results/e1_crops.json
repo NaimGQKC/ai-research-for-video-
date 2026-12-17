@@ -1,0 +1,67 @@
+{
+ "en_standard": {
+  "follows_new_speech": 0.686,
+  "copies_old_footage": 0.154,
+  "movement_vs_real": 0.845,
+  "mouth_detail": 0.194,
+  "chin_detail": 0.26
+ },
+ "en_mouth_only": {
+  "follows_new_speech": 0.669,
+  "copies_old_footage": 0.167,
+  "movement_vs_real": 0.843,
+  "mouth_detail": 0.196,
+  "chin_detail": 0.26
+ },
+ "en_tight85": {
+  "follows_new_speech": 0.597,
+  "copies_old_footage": 0.305,
+  "movement_vs_real": 0.763,
+  "mouth_detail": 0.196,
+  "chin_detail": 0.608
+ },
+ "en_tight70": {
+  "follows_new_speech": 0.335,
+  "copies_old_footage": 0.552,
+  "movement_vs_real": 0.339,
+  "mouth_detail": 0.131,
+  "chin_detail": 0.687
+ },
+ "es_standard": {
+  "follows_new_speech": 0.667,
+  "copies_old_footage": 0.038,
+  "movement_vs_real": 0.86,
+  "mouth_detail": 0.138,
+  "chin_detail": 0.192
+ },
+ "es_mouth_only": {
+  "follows_new_speech": 0.648,
+  "copies_old_footage": 0.073,
+  "movement_vs_real": 0.86,
+  "mouth_detail": 0.138,
+  "chin_detail": 0.192
+ },
+ "es_tight85": {
+  "follows_new_speech": 0.577,
+  "copies_old_footage": 0.265,
+  "movement_vs_real": 0.831,
+  "mouth_detail": 0.125,
+  "chin_detail": 0.462
+ },
+ "es_tight70": {
+  "follows_new_speech": 0.357,
+  "copies_old_footage": 0.491,
+  "movement_vs_real": 0.427,
+  "mouth_detail": 0.09,
+  "chin_detail": 0.565
+ },
+ "seconds_by_stage_all_runs": {
+  "audio": 1.1,
+  "find face": 334.6,
+  "picture encode": 127.5,
+  "lip model": 41.3,
+  "picture decode": 121.9,
+  "paste back": 980.2,
+  "save video": 75.2
+ }
+}
