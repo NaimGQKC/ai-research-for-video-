@@ -125,3 +125,16 @@ LatentSync's paper (arXiv 2412.09262, section 1) reports that lip-sync models gu
 
 ## Why run 1 may have smudged the mouth (likely, untested)
 We trained with average-difference and perceptual losses only. We skipped the lip-sync judge (SyncNet) and the sharpness stage that the model's authors use. So run 1 tests our recipe, not fine-tuning in general.
+
+## Round 2: plan and pass rules (2026-12-17, written before running)
+Owner's go-ahead: try everything, one by one, report at the end. Baseline is untrained MuseTalk dubbing: follows the new speech 0.69 / 0.67, copies the old footage 0.15 / 0.04 (English / Spanish, 15 s each).
+
+| # | Experiment | Counts as promising if |
+|---|---|---|
+| E1 | Crop and paste variants, no training | more mouth/chin detail than standard without following the speech worse |
+| E2 | Audio-only model predicts mouth opening | matches his real mouth better than MuseTalk does on held-out speech (above 0.63 / 0.61) |
+| E3 | Fine-tune with the chin-free crop | in dubbing, follows the new speech better than untrained and copies the footage no more |
+| E4 | Fine-tune with the lip-sync judge (only if it fits in 8 GB) | same rule as E3 |
+| E5 | Mouth-first training order (owner's idea) | beats E3 on the same rule |
+
+Every dubbing result is scored the same way. A score alone does not count: the owner's eye decides.
