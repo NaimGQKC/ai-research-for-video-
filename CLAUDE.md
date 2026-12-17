@@ -49,3 +49,7 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 5. Phone/cloud/product are parked.
 
 Commit and push work to the branch you are on. Do not open a pull request unless asked.
+
+## Round 2 paused (2026-12-17, at the owner's request - laptop heat worry). Do not restart GPU work until they say so.
+- E1 not promising, E2 passed (both in docs/JOURNAL.md). E3 training finished: `ai-video-work/ft/run2/unet_step4000.pth`.
+- Left to do: finish E3 tests (`harness/eval/dubtest.py`: `base` done, `basechinfree` and `chinfree` not; then `harness/finetune/evaluate.py` on `ft/data2`), then E4 (lip-sync judge, short memory fit test first; training already peaks at 7.2 GB without it) and E5 (`train.py --mouth_first 2000`), both with `--stride 3`. Report to the owner when all are tried.
