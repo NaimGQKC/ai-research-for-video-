@@ -145,3 +145,6 @@ Follows new speech (English / Spanish): standard 0.69 / 0.67, mouth-only paste 0
 ### E2 result: audio-only mouth opening - passes its rule
 A tiny model (0.19M weights) that never sees the face predicts how open his mouth is from the audio. Held-out speech, same frames and same "truth" for both: audio-only **0.72 / 0.70**, untrained MuseTalk 0.63 / 0.61, plain loudness 0.08 / 0.03 (English / Spanish). So the audio holds more mouth information than MuseTalk uses. Limits: the tiny model learned from his own footage and MuseTalk did not; this measures opening only, not lip shape or teeth.
 Check on the lip-sync judge before E4: on held-out speech it picks right audio over wrong audio 76% of the time (chance 50%). Good enough to train with, too weak to grade with.
+
+## Correction: the "7x cheaper" figure (2026-12-17, found while writing the web report)
+The earlier "about 7x less GPU work" compared 20 passes at guidance 1.5 with 5 passes at guidance 1.0, and guidance 1.0 loses quality. Supported: 4x fewer passes at equal scores (guidance 1.5). Public write-up: `docs/website/research-report.md`.

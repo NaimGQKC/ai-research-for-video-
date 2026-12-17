@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making talking-head video on a laptop | AI Research Lab</title>
+<style>
+body{margin:0;background:#fff;color:#1d2125;font:17px/1.65 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.35rem;margin:44px 0 10px;padding-top:20px;border-top:1px solid #e3e6e9}
+h3{font-size:1.1rem;margin:28px 0 8px}a{color:#0b5cab}.t{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:14px 0}th,td{border:1px solid #e3e6e9;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f4f6f8}
+</style>
+</head>
+<body>
+<main>
+<h1>Making talking-head video on a laptop</h1>
+<p><strong>AI Research Lab · Progress report · December 2026 · Work in progress</strong></p>
+<h2>In short</h2>
+<p>We are testing whether a real video of a person can have its mouth redrawn to match new speech, convincingly, on ordinary hardware and without renting cloud graphics cards.</p>
+<p>Today the answer is <strong>not yet</strong>. The video and the person's identity look good. The lips do not yet pass a demanding human eye. We now understand much better why, and we have two leads worth following.</p>
+<h2>The question</h2>
+<p>Three things have to be right at once:</p>
+<ol>
+<li><strong>Timing:</strong> the lips move in step with the audio.</li>
+<li><strong>Shape:</strong> the mouth makes the right movements, for example closing fully on B, P and M.</li>
+<li><strong>Detail:</strong> the redrawn area keeps the sharpness and skin texture of the real video.</li>
+</ol>
+<p>And it should run on modest hardware: our test machine is a laptop with an older graphics card (RTX 2080 Super, 8 GB of memory). The longer-term hope is a weak office laptop or a phone.</p>
+<h2>What we tested</h2>
+<p>We used two freely available models that redraw only the mouth area of a real video:</p>
+<ul>
+<li><a href="https://github.com/TMElyralab/MuseTalk">MuseTalk 1.5</a>, which draws the mouth in a single pass.</li>
+<li><a href="https://github.com/bytedance/LatentSync">LatentSync 1.5 and 1.6</a>, which refine the picture over several passes.</li>
+</ul>
+<p>The first tests used 10 short sentences, 5 in English and 5 in Spanish, spoken by a computer voice over one test face.</p>
+<h2>How we measured</h2>
+<ul>
+<li><strong>Sync score (SyncNet):</strong> a standard automatic judge of whether lips and sound match.</li>
+<li><strong>Lip closing:</strong> our own experimental measure of how far the lips close on B, P and M, compared with real speakers.</li>
+<li><strong>Sharpness:</strong> fine detail in the generated video compared with the real footage.</li>
+<li><strong>Human eye:</strong> one internal rater, not blind. A proper blind test with several people is still to be done.</li>
+</ul>
+<p>Automatic scores are stand-ins. Where they disagreed with the human eye, we trust the eye.</p>
+<h2>Results</h2>
+<h3>1. The bigger model does better on scores, but not automatically to the eye</h3>
+<div class="t"><table>
+<thead>
+<tr>
+<th>10 sentences, average</th>
+<th>MuseTalk (English / Spanish)</th>
+<th>LatentSync 1.5 (English / Spanish)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sync confidence, higher is better</td>
+<td>5.75 / 4.58</td>
+<td>7.32 / 6.60</td>
+</tr>
+<tr>
+<td>Gap left open on B, P, M, lower is better</td>
+<td>0.75 / 0.79</td>
+<td>0.39 / 0.45</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most real speakers we measured left a gap of about 0.14 to 0.45. LatentSync's sync score is favoured by the way it was trained, so it flatters that model. To the human rater, LatentSync's teeth looked strange, something no score caught.</p>
+<h3>2. The missing lip closing comes from the model, not the voice</h3>
+<p>We fed real human speech into MuseTalk instead of a computer voice. The lips still closed far less than the real speaker's did. Changing the voice moved the sync score, but not the closing.</p>
+<h3>3. A cheaper setup kept the same scores</h3>
+<p>With LatentSync 1.5:</p>
+<ul>
+<li>5 refinement passes instead of 20 gave the same sync and lip-closing scores.</li>
+<li>Storing the model at lower precision (8-bit) did too.</li>
+<li>Peak graphics memory fell from about 6.7 GB to about 2.2 GB.</li>
+</ul>
+<p>This has not been compared by eye against the expensive setup, and the scores do not measure teeth.</p>
+<h3>4. Part of the blur was in the surrounding code</h3>
+<p>The standard code pasted the whole redrawn face back and saved the video with a weak compression setting. Pasting back only the lower face and saving properly raised eye-area sharpness from 47% to 87% of the real footage. The mouth itself is still soft, at roughly 20% to 25% of real detail.</p>
+<h3>5. Without a graphics card it is far too slow</h3>
+<p>On the laptop's processor alone, the main model needs about 13 minutes for a 3-second clip.</p>
+<h2>Training the model on one person</h2>
+<p>We then tried to teach MuseTalk one specific speaker from about 13 minutes of freely licensed video, keeping some speech aside to test on.</p>
+<p><strong>The first attempt looked like a success and was not.</strong> On the standard test, how well the mouth followed the real one jumped from 0.63 to 0.82 in English (1.0 is perfect). But the trained model still followed the mouth when we gave it the <strong>wrong audio</strong>.</p>
+<p>The reason: the face crop the model receives stops at the chin. An open mouth makes a taller crop, so the model could read the answer from the shape of the picture instead of listening. On real dubbing, where new speech goes over different footage, it got <strong>worse</strong>:</p>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Real dubbing (English / Spanish)</th>
+<th>Before training</th>
+<th>After training</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follows the new speech</td>
+<td>0.69 / 0.67</td>
+<td>0.50 / 0.59</td>
+</tr>
+<tr>
+<td>Copies the original footage</td>
+<td>0.15 / 0.04</td>
+<td>0.52 / 0.46</td>
+</tr>
+</tbody>
+</table></div>
+<p>This kind of shortcut is already known in the field; <a href="https://arxiv.org/abs/2412.09262">LatentSync's authors describe it</a>. The lesson we take from it: <strong>always test with wrong audio and on real dubbing.</strong></p>
+<h2>Second round</h2>
+<div class="t"><table>
+<thead>
+<tr>
+<th>Experiment</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Different crop sizes and paste methods, no training</td>
+<td>No improvement. Tight crops produced a double chin and followed the speech worse</td>
+</tr>
+<tr>
+<td>A very small model that predicts mouth opening from audio only, never seeing the face</td>
+<td><strong>Promising.</strong> 0.72 / 0.70 against MuseTalk's 0.63 / 0.61 on unheard speech</td>
+</tr>
+<tr>
+<td>Retraining with a crop that leaves out the chin</td>
+<td>Trained. Testing not finished</td>
+</tr>
+<tr>
+<td>Training with an automatic lip-sync judge in the loop</td>
+<td>Not run yet</td>
+</tr>
+<tr>
+<td>Training on the mouth first, then the whole lower face</td>
+<td>Not run yet</td>
+</tr>
+</tbody>
+</table></div>
+<p>The audio-only result comes with limits: the small model learned from that one speaker and MuseTalk did not, and it predicts only how open the mouth is, not its shape or the teeth. Still, it suggests the audio carries more mouth information than the video model currently uses.</p>
+<h2>What we withdrew along the way</h2>
+<ul>
+<li>"Spanish closes the lips far less than English": caused by a flawed first measure.</li>
+<li>"Small models barely move the lips": not supported once compared with real speakers.</li>
+<li>"The cheap setup is about 7 times cheaper": the figure mixed in a setting that lowers quality. The supported statement is 4 times fewer refinement passes.</li>
+<li>"The first training run improved the model": it had learned a shortcut.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>One test face for the model comparisons and one speaker for training.</li>
+<li>Small test sets: differences between close results may be noise.</li>
+<li>One human rater, not blind.</li>
+<li>No automatic measure yet for bad teeth.</li>
+<li>Research only. No footage of real people saying words they did not say is published.</li>
+</ul>
+<h2>Next steps</h2>
+<ol>
+<li>Finish testing the chin-free training.</li>
+<li>Try training with the lip-sync judge and the mouth-first order.</li>
+<li>Explore predicting mouth movement from audio first, then drawing it.</li>
+<li>Run a blind rating with several people.</li>
+</ol>
+<h2>Related work</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2412.09262">LatentSync (ByteDance)</a></li>
+<li><a href="https://github.com/TMElyralab/MuseTalk">MuseTalk</a></li>
+<li><a href="https://arxiv.org/abs/2512.20033">FlashLips</a>, which reports a fast two-stage approach close to our third next step. We have not tested it, and found no downloadable code when we looked.</li>
+</ul>
+</main>
+</body>
+</html>

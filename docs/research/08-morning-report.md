@@ -9,7 +9,7 @@ Tell me: is B or C above 5/10 on the lips? Which one is best? Are the lips still
 (The videos use the stock test face. Test only, never show to clients.)
 
 ## What I found (all measured on this laptop, 10 sentences, English + Spanish)
-1. **The cheap setup is as good as the expensive one.** LatentSync with 5 steps instead of 20, 8-bit weights, and a smarter paste-back keeps the same lip-sync and lip-closing scores. About 7x less GPU work. Memory use drops from 6-7 GB to 2-3 GB.
+1. **The cheap setup is as good as the expensive one.** LatentSync with 5 steps instead of 20, 8-bit weights, and a smarter paste-back keeps the same lip-sync and lip-closing scores. About 4x fewer refinement passes (an earlier "7x" mixed in a lower-quality setting). Memory use drops from 6-7 GB to 2-3 GB.
 2. **The "soft face" was partly our own pipeline.** The stock code pastes a low-resolution copy of the whole face back and saves with a weak encoder. Pasting back only the mouth area and encoding properly brings eye sharpness from 47% to 87% of the real video. No model change needed.
 3. **Stronger "guidance" (how hard the model follows the audio) helps the lips.** Setting 2.0 beats the default 1.5 on both sync and lip-closing, in both languages. At 3.0 lips close even more but sync gets worse, so it is probably over-doing it. Needs your eye.
 4. **Both small models (MuseTalk, LatentSync) are still clearly softer at the mouth than a real video** (mouth sharpness about 0.2 of real). That is the remaining gap, and 1.6 (bigger mouth image) only moves it from 0.23 to 0.25 while being 2.3x slower. Not worth it yet.
