@@ -7,7 +7,7 @@ PYM=/c/Users/anaim/anaconda3/envs/musetalk/python.exe
 PYS=/c/Users/anaim/anaconda3/envs/syncnet/python.exe
 export PATH="/c/Users/anaim/anaconda3/envs/musetalk/Library/bin:$PATH" PYTHONUTF8=1
 export PYTHONPATH=C:/Users/anaim/ai-video-work/MuseTalk
-until grep -q "^done" $W/ft/p5/run.log; do sleep 20; done
+until true; do sleep 1; done
 echo "P1 start $(date +%H:%M)"
 mkdir -p $W/p1/clips
 cd $W/MuseTalk

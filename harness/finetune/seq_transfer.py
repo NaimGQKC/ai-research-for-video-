@@ -32,8 +32,10 @@ test = np.where(is_test)[0]
 bright = ~is_test & (crops.mean((1, 2, 3)) > 40)
 pool_ids = np.where(bright)[0]                         # every bright training frame
 N = len(pool_ids)
-refs = np.random.default_rng(7).choice(np.where(bright)[0], size=len(test))   # same reference pictures as before
 lang = np.array(["en" if HELD_OUT["en_speech"][0] <= idx[i] / FPS < HELD_OUT["en_speech"][1] else "es" for i in test])
+# ONE fixed reference picture per language clip (P5 used a random one per frame, which made the mouth area jitter in the eye clips)
+_rr = np.random.default_rng(11).choice(np.where(bright)[0], size=2)
+refs = np.where(lang == "en", _rr[0], _rr[1])
 wrong = np.empty_like(test)
 for code in ("en", "es"):
     where = np.where(lang == code)[0]

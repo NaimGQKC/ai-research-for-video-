@@ -135,6 +135,9 @@ for r in rows:
     if secs * 25 > len(driver) - 1 or (args.max_seconds and secs > args.max_seconds):
         skipped.append(f"{r['id']}\t{secs:.2f}s vs footage {foot_seconds:.2f}s")
         continue
+    if os.path.exists(os.path.join(args.out, f"{args.tag}_{r['id']}.mp4")):   # resume after an interruption
+        print(args.tag, r["id"], "already done, skipped", flush=True)
+        continue
     chunks = chunks_for(r["wav"])
     count = min(len(driver), len(chunks))
     video = []

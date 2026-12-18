@@ -1,0 +1,13 @@
+file,left,right
+pair01.mp4,greedyW,seqA
+pair02.mp4,greedyW,seqA
+pair03.mp4,greedyW,seqA
+pair04.mp4,greedyW,seqA
+pair05.mp4,seqA,greedyW
+pair06.mp4,seqA,greedyW
+pair07.mp4,seqA,greedyW
+pair08.mp4,greedyW,seqA
+pair09.mp4,seqA,base
+pair10.mp4,base,seqA
+pair11.mp4,seqA,base
+pair12.mp4,base,seqA
