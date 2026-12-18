@@ -1,0 +1,12 @@
+{
+ "T_fail_q90": 0.6105831609117983,
+ "n_events": 44,
+ "clips": [
+  "en_james",
+  "en_sam",
+  "en_william",
+  "es_andrea",
+  "es_david"
+ ],
+ "note": "es_regina excluded (face found in under half the frames); computed before any generated clip was scored"
+}

@@ -1,0 +1,7 @@
+id,lang,speech_s,n_events,n_isolated,frames,face_found
+en_sam,en,18.759,12,7,501,1.0
+en_william,en,19.88,15,11,501,1.0
+en_james,en,13.393,3,3,500,1.0
+es_andrea,es,18.999,19,15,501,1.0
+es_regina,es,19.68,11,2,503,0.185
+es_david,es,17.197,13,8,501,1.0
