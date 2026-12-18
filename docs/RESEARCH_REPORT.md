@@ -73,11 +73,13 @@ Base for all: untrained MuseTalk on 750 held-out frames (375 EN + 375 ES, 30 one
 - **P6 sequence-aware choice of the real mouth** (match a 5-frame window and pay a cost for switching donors, Viterbi). Donor changes per second 19.7 (nearest frame) to 1.47 (**92.6% fewer**, 95% range 91.3-93.8%); flicker vs real 1.41 to 1.08 (plain MuseTalk 0.69); mouth follows 0.63 to 0.66 (plain 0.65); wrong audio about 0.05. **Owner's eye: no longer fast-frame jitter, a bit more detail, but one lip goes over the other, things twitch, "you automatically know it's AI"; below the quality threshold.** The numbers passed; the eye did not.
 - **Mild time-smoothed sharpening of MuseTalk's own mouth** (strength 0.7, detail averaged over 3 frames). Flicker 0.78-0.88 of real; **10 judged pairs: sharpened better 6, tie 4, plain better 0**; owner: teeth not fake, a "cheap baseline" he prefers, "not a big enough change". **Standing baseline.**
 - **P7a replace the mouth** (real mouth from the footage replaces the generated mouth instead of adding detail; union mask, colour match). Flicker 1.01 vs real; mouth follows 0.59 (plain 0.65; with longer donor holds 0.44); donor changes 1.47 per second. **Owner's eye: "much crispier, I can clearly see the difference"; teeth very good; but a halo of diffusion remains around the mouth (the mask sat on MuseTalk's soft crop), and it twitches and shifts mouth shape between frames, so it still looks like AI. "Mouth follows the speech much, much worse" than the number says.** Verdict: first clear visual gain, not yet realistic.
-- **P7b (running)** precise, smooth replacement. r1: tight fixed-size mask pasted on the real sharp frame (removes the halo); r2: smoothed target and donor change cost that depends on how similar the old and new mouths look; r3: plus 3-frame cross-fade. New shape-jerk metric; wrong-audio check; 8 blind pairs for the owner.
+- **P7b (numbers in; owner's eye pending)** precise, smooth replacement. r1: tight fixed-size mask pasted on the real sharp frame (removes the halo); r2: smoothed target and donor change cost that depends on how similar the old and new mouths look; r3: plus 3-frame cross-fade. New shape-jerk metric; wrong-audio check; 8 blind pairs for the owner.
 - **P1 script difficulty (running)** 212 clips (53 matched easy/hard sentence pairs: EN 28 pairs, ES 25; two voices each; domains real estate and physio) through untouched MuseTalk, scored by isolated B/P/M events with a fixed failure threshold (T_fail 0.61 from 44 events of 5 real speakers). Question: do scripts with fewer lip-closing sounds really reduce visible closure failures? Under 30 pairs per language, so marked **weak**.
 - **Not yet run:** P2 timing shift (audio shifted 80 ms instead of video), P3a faces / P3b mouth damping, P4 cross-person audio model, teeth-only detail (P7), other AIs' ideas (section 6).
 
 ---
+
+P7b numbers [measured, same 750 frames; relative to real footage]: contour jerk plain 0.96, sharpened 0.89, P7a 1.14, r1 1.19, **r2 0.96, r3 0.90**; flicker 0.67 / 0.79 / 1.01 / 1.20 / 1.06 / 1.01; mouth follows real 0.650 / 0.649 / 0.592 / 0.656 / 0.660 / 0.633; donor changes per second 0 / 0 / 1.47 / 1.47 / 1.87 / 1.87; **wrong audio (r3) 0.10** (about 0, no leak). The jerk metric ranks the owner's verdict correctly (P7a twitchy above 1, plain below 1), so it looks useful. My own frame check: tight mask on the real frame removes the halo; skin texture around the mouth is the real footage; no visible seam or doubled lips. Caveat: these arms are pasted onto the real driver frame, the baseline's surroundings are MuseTalk's own crop, so part of the crispness comes from the real frame.
 
 ## 5. What we learned about how to do this kind of research (useful as posts)
 - Always run a **wrong-audio control**; a model that does as well with wrong audio is cheating (found in run 1).
@@ -129,7 +131,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 ---
 
 ## 9. Log of updates (add a line per test)
-- 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. P7b and P1 running. This report created.
+- 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): P7b numbers in (jerk metric validated against owner's P7a verdict; r2/r3 pass the numeric rules); 8 blind pairs sent; P1 clips all generated, scoring running.
 
 ---
 
