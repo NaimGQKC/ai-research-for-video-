@@ -81,6 +81,8 @@ Base for all: untrained MuseTalk on 750 held-out frames (375 EN + 375 ES, 30 one
 
 P7b numbers [measured, same 750 frames; relative to real footage]: contour jerk plain 0.96, sharpened 0.89, P7a 1.14, r1 1.19, **r2 0.96, r3 0.90**; flicker 0.67 / 0.79 / 1.01 / 1.20 / 1.06 / 1.01; mouth follows real 0.650 / 0.649 / 0.592 / 0.656 / 0.660 / 0.633; donor changes per second 0 / 0 / 1.47 / 1.47 / 1.87 / 1.87; **wrong audio (r3) 0.10** (about 0, no leak). The jerk metric ranks the owner's verdict correctly (P7a twitchy above 1, plain below 1), so it looks useful. My own frame check: tight mask on the real frame removes the halo; skin texture around the mouth is the real footage; no visible seam or doubled lips. Caveat: these arms are pasted onto the real driver frame, the baseline's surroundings are MuseTalk's own crop, so part of the crispness comes from the real frame.
 
+P7c [measured, same 750 frames]: longer context (11-frame window, lip-corner feature added) = r4. Mouth follows real 0.549 (r3 0.633, plain 0.650), contour jerk 0.93 (r3 0.90), flicker 1.03, donor changes 1.13/s (r3 1.87), wrong audio 0.14. **Result: fewer jumps but the mouth follows the speech worse; not better than r3 on the numbers, so not sent for viewing.** Reading: a longer window averages away the fast opening and closing that lip-sync needs; context has to enter differently (for example a short window plus a movement-direction term, or the audio predictor choosing donors).
+
 ## 5. What we learned about how to do this kind of research (useful as posts)
 - Always run a **wrong-audio control**; a model that does as well with wrong audio is cheating (found in run 1).
 - **View a clip yourself before showing it**, and compare its frame-to-frame change with real footage (random reference bug).
@@ -133,6 +135,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): P7c (longer context) done: follows speech worse than r3, no gain; not sent to owner.
 - 2026-12-18 (late): P1 script test done: no useful effect (lips already close well on this presenter).
 - 2026-12-18 (late): P7b numbers in (jerk metric validated against owner's P7a verdict; r2/r3 pass the numeric rules); 8 blind pairs sent; P1 clips all generated, scoring running.
 

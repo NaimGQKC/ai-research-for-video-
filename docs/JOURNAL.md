@@ -218,3 +218,6 @@ Settings as in the protocol (T_fail 0.611, fixed pooled denominator per language
 
 ## 2026-12-18 (round 3): owner's eye on P7a (replace the generated mouth with a real one)
 Owner: much crisper than plain MuseTalk, "I don't even need to say left or right"; teeth "very, very good". Problems: a halo of diffusion around the mouth (the mask was too wide and sat on MuseTalk's soft crop), and the mouth twitches and changes shape between frames, so it "loses the realism"; follows the speech "much, much worse" than the 0.59 number suggested. Owner's idea: the system misses context between frames; the mask should cover as little as possible but must adapt per frame. Verdict: first clear visual gain over the baseline; not yet realistic. Led to P7b (tight mask on the real frame, smoother donor choice, cross-fade, shape-jerk metric) and P7c (longer window, lip-corner feature).
+
+## 2026-12-18 (round 3): P7c longer context (negative)
+11-frame window plus lip-corner height for choosing the real mouth. Mouth follows real 0.549 (P7b r3 0.633, plain 0.650), contour jerk 0.926, donor changes 1.13 per second (r3 1.87), wrong audio 0.14. Fewer jumps but worse following; no gain over r3, so not shown to owner. Results in results/round3/p7c_scores.csv.
