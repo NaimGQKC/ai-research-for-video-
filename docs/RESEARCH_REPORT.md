@@ -74,7 +74,7 @@ Base for all: untrained MuseTalk on 750 held-out frames (375 EN + 375 ES, 30 one
 - **Mild time-smoothed sharpening of MuseTalk's own mouth** (strength 0.7, detail averaged over 3 frames). Flicker 0.78-0.88 of real; **10 judged pairs: sharpened better 6, tie 4, plain better 0**; owner: teeth not fake, a "cheap baseline" he prefers, "not a big enough change". **Standing baseline.**
 - **P7a replace the mouth** (real mouth from the footage replaces the generated mouth instead of adding detail; union mask, colour match). Flicker 1.01 vs real; mouth follows 0.59 (plain 0.65; with longer donor holds 0.44); donor changes 1.47 per second. **Owner's eye: "much crispier, I can clearly see the difference"; teeth very good; but a halo of diffusion remains around the mouth (the mask sat on MuseTalk's soft crop), and it twitches and shifts mouth shape between frames, so it still looks like AI. "Mouth follows the speech much, much worse" than the number says.** Verdict: first clear visual gain, not yet realistic.
 - **P7b (numbers in; owner's eye pending)** precise, smooth replacement. r1: tight fixed-size mask pasted on the real sharp frame (removes the halo); r2: smoothed target and donor change cost that depends on how similar the old and new mouths look; r3: plus 3-frame cross-fade. New shape-jerk metric; wrong-audio check; 8 blind pairs for the owner.
-- **P1 script difficulty (running)** 212 clips (53 matched easy/hard sentence pairs: EN 28 pairs, ES 25; two voices each; domains real estate and physio) through untouched MuseTalk, scored by isolated B/P/M events with a fixed failure threshold (T_fail 0.61 from 44 events of 5 real speakers). Question: do scripts with fewer lip-closing sounds really reduce visible closure failures? Under 30 pairs per language, so marked **weak**.
+- **P1 script difficulty (done: no useful effect on this presenter)** 212 clips (53 matched easy/hard sentence pairs: EN 28 pairs, ES 25; two voices each; domains real estate and physio) through untouched MuseTalk, scored by isolated B/P/M events with a fixed failure threshold (T_fail 0.61 from 44 events of 5 real speakers). Question: do scripts with fewer lip-closing sounds really reduce visible closure failures? Under 30 pairs per language, so marked **weak**. **Result [measured]:** isolated closure sounds per second easy 0.08/0.12, hard 1.05/1.15 (EN/ES); failed closures per second easy 0.007/0.012, hard 0.051/0.074; hard minus easy 0.044 (95% 0.019-0.071) EN and 0.062 (0.019-0.106) ES, far below the 0.5 needed. About 5-6% of hard-script closure sounds fail (real speakers 10% by construction of the threshold); mean normalised depth about 0.40 against 0.33 for real speakers. **Verdict: no useful effect: lips close well enough on this presenter, so script wording cannot buy much.** The earlier closure problem (depth 0.75) came mostly from the other, more expressive stock face, which supports choosing the presenter's face as a lever (P3a, not yet run). One face, one run.
 - **Not yet run:** P2 timing shift (audio shifted 80 ms instead of video), P3a faces / P3b mouth damping, P4 cross-person audio model, teeth-only detail (P7), other AIs' ideas (section 6).
 
 ---
@@ -114,7 +114,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 | C3 | Replacing the mouth with a real one is clearly crisper by eye than plain MuseTalk | [eye] ("clearly") | P7a | One rater, 10 clips, halo and twitch remain |
 | C4 | Mild time-smoothed sharpening never lost to plain (6 wins, 4 ties) | [eye] | light-sharpening test | Small gain, one rater |
 | D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only | Round 1 | No human check of cheap vs original |
-| X1 | Script difficulty effect, other faces, other languages beyond EN/ES | **Not yet known** | P1 pending | Need at least 4 faces |
+| X1 | On this presenter, script wording does not matter for lip closure (hard minus easy 0.04-0.06 failed closures per second, far below the 0.5 rule) | [measured], 53 pairs, cluster bootstrap | `results/round3/p1_*` | One face, weak pair count; other faces may differ |
+| X2 | Closure failures are mostly a property of the face (stock expressive face depth 0.75; this presenter about 0.40, near real speakers 0.33) | Suggestive, two faces only | P1 vs round 1 | Different metric versions; needs P3a with 4+ faces |
 
 ---
 
@@ -132,6 +133,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): P1 script test done: no useful effect (lips already close well on this presenter).
 - 2026-12-18 (late): P7b numbers in (jerk metric validated against owner's P7a verdict; r2/r3 pass the numeric rules); 8 blind pairs sent; P1 clips all generated, scoring running.
 
 ---

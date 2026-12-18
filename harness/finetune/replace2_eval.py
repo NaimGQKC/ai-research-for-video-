@@ -23,7 +23,7 @@ lang = np.array(["en" if HELD_OUT["en_speech"][0] <= idx[i] / FPS < HELD_OUT["en
 if QUICK:
     sel = np.concatenate([np.where(lang == "en")[0][:40], np.where(lang == "es")[0][:40]])
     test, crops, gens, gens_w, gpts, lang = test[sel], crops[sel], gens[sel], gens_w[sel], gpts[sel], lang[sel]
-dw = init_model("./musetalk/utils/dwpose/rtmpose-l_8xb32-270e_coco-ubody-wholebody-384x288.py", "./models/dwpose/dw-ll_ucoco_384.pth", device="cpu")
+dw = init_model("./musetalk/utils/dwpose/rtmpose-l_8xb32-270e_coco-ubody-wholebody-384x288.py", "./models/dwpose/dw-ll_ucoco_384.pth", device=os.environ.get("DWDEV", "cuda:0"))
 def keypoints(c): return inference_topdown(dw, c)[0].pred_instances.keypoints[0][23:91].astype(np.float32)
 def feature(p):
     eye = np.linalg.norm(p[36] - p[45]); gap = np.mean([np.linalg.norm(p[a] - p[b]) for a, b in ((61, 67), (62, 66), (63, 65))])
