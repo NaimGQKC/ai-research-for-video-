@@ -1,0 +1,13 @@
+id	lang	voice	rate	text
+p1	en	en-US-AriaNeural	+0%	Your pain in the lower back may come from weak muscles around the pelvis, so we start with gentle movements and build up slowly.
+p2	en	en-US-AriaNeural	+0%	Please breathe in through your nose, hold for a moment, and then let your shoulders drop as you breathe out.
+p3	en	en-US-AriaNeural	+0%	Many patients recover from a knee operation faster when they practise the exercises every morning and every evening.
+p4	en	en-US-AriaNeural	+0%	If the pain gets worse or the swelling does not go down after three days, book an appointment and we will check it together.
+p5	es	es-ES-ElviraNeural	+0%	El dolor en la espalda baja puede venir de músculos débiles alrededor de la pelvis, así que empezamos con movimientos suaves y vamos subiendo poco a poco.
+p6	es	es-ES-ElviraNeural	+0%	Respira por la nariz, mantén el aire un momento y deja caer los hombros mientras sueltas lentamente.
+p7	es	es-ES-ElviraNeural	+0%	Muchos pacientes se recuperan mejor de una operación de rodilla si hacen los ejercicios cada mañana y cada noche.
+p8	es	es-ES-ElviraNeural	+0%	Si el dolor empeora o la hinchazón no baja después de tres días, pide una cita y lo revisaremos juntos.
+p1s	en	en-US-AriaNeural	-20%	Your pain in the lower back may come from weak muscles around the pelvis, so we start with gentle movements and build up slowly.
+p3s	en	en-US-AriaNeural	-20%	Many patients recover from a knee operation faster when they practise the exercises every morning and every evening.
+p5s	es	es-ES-ElviraNeural	-20%	El dolor en la espalda baja puede venir de músculos débiles alrededor de la pelvis, así que empezamos con movimientos suaves y vamos subiendo poco a poco.
+p7s	es	es-ES-ElviraNeural	-20%	Muchos pacientes se recuperan mejor de una operación de rodilla si hacen los ejercicios cada mañana y cada noche.
