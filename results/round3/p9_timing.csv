@@ -1,0 +1,11 @@
+stage,tight_s,official_s,note
+load_models,11.62,9.07,once per session
+extract_frames,9.63,10.25,ffmpeg to png at 1080p
+audio_features,3.94,4.01,Whisper-tiny
+landmarks_boxes,95.97,97.12,DWPose + face detector on every 1080p frame; cacheable per footage
+vae_encode,9.68,9.93,cacheable per footage
+unet_vae_decode,16.88,17.41,the GPU core: 250 frames
+paste_back,82.74,65.99,full 1080p float blend; not optimised (+DWPose on generated crop for tight)
+encode,9.67,9.82,x264 crf 18
+total,240.18,223.63,10.0 s of video 250 frames
+peak_vram_gb,7.41,7.41,8 GB card (includes DWPose and Whisper)

@@ -145,6 +145,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): full-size 10 s run of the tight recipe: 240 s on this laptop (224 s official), core 17 s; blind pair sent; novelty check written.
 - 2026-12-18 (late): owner's eye on P8: tight paste of MuseTalk's own mouth clearly beats MuseTalk's usual paste. First clear pass. Next: full-size timing run, novelty check.
 - 2026-12-18 (late): owner's eye on P7d: tight paste is most of the gain; P8 control sent.
 - 2026-12-18 (late): P7d numbers in (tight union mask, rotation, own-mouth control); wrong-audio 0.174 fails the 0.15 rule; 6 pairs sent.
@@ -162,6 +163,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 4. Licences and consent: footage is CC BY-SA (research use); a product needs per-client footage and consent; MuseTalk and LatentSync weights have their own terms (check before commercial use).
 5. Repeats with different seeds where randomness exists.
 6. A clean comparison with published numbers (we have not checked other papers' reported results at the source).
+
+## 10b. Time and memory, 10-second clip at current quality [measured, one run, `docs/research/14-timing-10s.md`]
+1080p, 250 frames, RTX 2080 Super: **240 s total with our tight paste (224 s with MuseTalk's own paste-back)**, 7.4 GB peak GPU memory. The neural core (UNet + decode) is only **17 s**; face landmarks 96 s, paste-back 83 s, encode 10 s, frame extraction 10 s, VAE encode 10 s. Landmarks and VAE encode (106 s) can be cached per person. Projection (not measured): about 45-55 s per 10-second script for a returning client after simple optimisations. This is the baseline for the speed phase.
 
 ## 11. Roadmap
 - **Now:** P7b (tight mask, smoother and context-aware donor choice, cross-fade), then longer context (about half a second plus movement direction), an adaptive mask that follows the lip contour each frame, and the audio-only predictor as the controller that picks the mouth. Teeth-only detail test (P7).

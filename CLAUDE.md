@@ -63,3 +63,7 @@ Commit and push work to the branch you are on. Do not open a pull request unless
 
 ## Master report (2026-12-18)
 `docs/RESEARCH_REPORT.md` is the file the owner uses for LinkedIn posts and papers. After every test: add a dated line to its section 9, update the claims table (section 7), and put any withdrawn claim in section 8. Standing baseline by eye: mild time-smoothed sharpening of MuseTalk's own mouth. Current lead: replace the generated mouth with a real one chosen from the person's own footage (P7a clearly crisper, but halo and twitching; P7b running). One GPU job at a time; never suspend GPU processes by hand.
+
+## Round 3 outcome (2026-12-18, late) - read docs/RESEARCH_REPORT.md
+- Win by the owner's eye: MuseTalk's OWN mouth pasted with a TIGHT mouth-only mask onto the real frame (`harness/product/tight_inference.py`, crop-level test `harness/finetune/tight_paste_eval.py`) beats MuseTalk's usual lower-face paste-back; mild sharpening on top = no clear difference. Real-mouth library methods (P5-P7) not needed for the main gain. Full-size 10 s: 240 s total (core UNet 17 s; landmarks 96 s and paste 83 s not optimised). Novelty: tight paste is a known pattern (`docs/research/13-novelty-check.md`).
+- Next: owner's verdict on `review\full10_pair.mp4` (key KEY_full10_private.csv), then optimisation phase (cache landmarks/latents per person, paste on face region only, GPU encode), teeth/chin checks, more faces.

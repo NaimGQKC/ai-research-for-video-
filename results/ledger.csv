@@ -150,3 +150,5 @@ lsx16_g20_s07_es,lsx16_g20,lsx:steps=5;guidance=2.0;seq_cfg=True;vae_slicing=Tru
 lsx16_g20_s08_es,lsx16_g20,lsx:steps=5;guidance=2.0;seq_cfg=True;vae_slicing=True;cache_face=True;hq_encode=True,es,107,4338,7.401,6.099,0.265,0.275,0.55,0.26,0.71,1.29,96
 lsx16_g20_s09_es,lsx16_g20,lsx:steps=5;guidance=2.0;seq_cfg=True;vae_slicing=True;cache_face=True;hq_encode=True,es,115,4336,7.639,5.947,0.428,0.262,0.54,0.26,0.7,1.31,104
 lsx16_g20_s10_es,lsx16_g20,lsx:steps=5;guidance=2.0;seq_cfg=True;vae_slicing=True;cache_face=True;hq_encode=True,es,136,4336,6.364,7.219,0.247,0.326,0.54,0.24,0.72,1.33,123
+p9_tight10_1080p,mt15_tight_paste,fp16;tight mouth paste;1080p 10s,en,240,7587,,,,,,,,,250
+p9_official10_1080p,mt15_official_paste,fp16;jaw paste;1080p 10s,en,224,7587,,,,,,,,,250
