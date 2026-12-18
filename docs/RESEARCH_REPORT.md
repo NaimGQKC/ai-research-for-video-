@@ -105,6 +105,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ---
 
+**Novelty check (quick, 2026-12-18; details and links in `docs/research/13-novelty-check.md`):** the tight paste-back is a known design pattern (LiveSync, SyncAnyone paste only the generated region; JOLT3D notes the chin cannot change) and real-mouth retrieval is an old idea (Video Rewrite 1997). So **do not claim a new method**. What we add: measurements on a laptop, controls and negative results, and the clear by-eye win on a hard face. All second-hand claims unverified until a proper literature search.
+
 ## 7. Claims table (what we can say, with what limits)
 
 | ID | Claim | Strength | Source | Limit |
