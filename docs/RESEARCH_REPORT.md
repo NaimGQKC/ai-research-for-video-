@@ -88,6 +88,8 @@ P7d [measured, same 750 frames; owner's eye pending]: changes: mouth rotated to 
 
 **Owner's eye on P7d [eye, 1 rater, 6 clips]:** sharpened baseline vs r5: video 1 r5 "so good", almost no diffusion, follows the sound; videos 2-3 r5 better quality, teeth normal, but the movement over the overlap is unnatural (for a plain social clip he would still pick the baseline in video 3). MuseTalk's own mouth pasted tight vs r5: in 2 of 3 pairs he could not tell them apart (one had odd teeth placement and movement in both); the third he could tell and liked. **Reading: most of the visible gain seems to come from limiting MuseTalk's drawing to the mouth area (the rest stays the real frame), not from borrowing a real mouth.** Caveat: our "plain MuseTalk" arm is the raw 256 px crop; MuseTalk's own paste-back already keeps the real upper face and uses the lower half of the face, so the gain on the upper face is overstated. Control built: P8 (official-like lower-half paste vs tight paste vs tight plus mild sharpening, no donors), 4 clips sent.
 
+**P8 (owner's eye): MuseTalk's own mouth, no borrowed mouth [eye, 1 rater, 4 clips; flicker 0.69 official-like, 0.95 tight].** Tight mouth-only paste vs MuseTalk's usual lower-half paste: tight clearly better in both clips ("excellent", little diffusion, teeth very good). Tight vs tight plus mild sharpening: no clear difference. **This is the first result that passes the owner's quality bar on a hard face (many wrinkles and skin volumes).** Interpretation: the visible diffusion comes mostly from letting the generated image replace the whole lower face. The borrowed-real-mouth method (P5-P7) is therefore not needed for the main gain, and it adds the twitching, teeth and seam problems.
+
 ## 5. What we learned about how to do this kind of research (useful as posts)
 - Always run a **wrong-audio control**; a model that does as well with wrong audio is cheating (found in run 1).
 - **View a clip yourself before showing it**, and compare its frame-to-frame change with real footage (random reference bug).
@@ -119,7 +121,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 | C1 | Adding real detail on top of a generated mouth gives lip doubling and twitching | [eye] | P6 | One face |
 | C2 | Sequence-aware choice cuts donor switching by 92% but is not enough by eye | [measured] + [eye] | P6 | One face |
 | C3 | Replacing the mouth with a real one is clearly crisper by eye than plain MuseTalk | [eye] ("clearly") | P7a | One rater, 10 clips, halo and twitch remain |
-| C5 | Limiting MuseTalk's own drawing to a tight mouth area, rest from the real frame, removes most of the visible diffusion (owner could not tell it from the borrowed-mouth version in 2 of 3 pairs) | [eye], 1 rater, 3 pairs; P8 test pending | P7d | The raw-crop "plain" arm overstates the gain vs MuseTalk's own paste-back |
+| C5 | Limiting MuseTalk's own drawing to a tight mouth area, rest from the real frame, removes most of the visible diffusion; clearly better than MuseTalk's usual lower-face paste (2/2 clear), indistinguishable from the borrowed-mouth version in 2 of 3 pairs | [eye], 1 rater, 4+3 pairs; crop level only | P7d | The raw-crop "plain" arm overstates the gain vs MuseTalk's own paste-back |
 | C4 | Mild time-smoothed sharpening never lost to plain (6 wins, 4 ties) | [eye] | light-sharpening test | Small gain, one rater |
 | D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only | Round 1 | No human check of cheap vs original |
 | X1 | On this presenter, script wording does not matter for lip closure (hard minus easy 0.04-0.06 failed closures per second, far below the 0.5 rule) | [measured], 53 pairs, cluster bootstrap | `results/round3/p1_*` | One face, weak pair count; other faces may differ |
@@ -141,6 +143,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): owner's eye on P8: tight paste of MuseTalk's own mouth clearly beats MuseTalk's usual paste. First clear pass. Next: full-size timing run, novelty check.
 - 2026-12-18 (late): owner's eye on P7d: tight paste is most of the gain; P8 control sent.
 - 2026-12-18 (late): P7d numbers in (tight union mask, rotation, own-mouth control); wrong-audio 0.174 fails the 0.15 rule; 6 pairs sent.
 - 2026-12-18 (late): P7c (longer context) done: follows speech worse than r3, no gain; not sent to owner.
