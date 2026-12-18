@@ -6,7 +6,7 @@ H=$R/harness
 export PATH="/c/Users/anaim/anaconda3/envs/musetalk/Library/bin:$PATH" PYTHONUTF8=1
 until grep -q "P1 GEN" $W/ft/run_p1.log; do sleep 30; done
 mkdir -p $W/p1/small
-python - <<'PY' > $W/p1/p2_list.txt
+python - <<'PY' | tr -d "\r" > $W/p1/p2_list.txt
 import csv, random, collections
 random.seed(41)
 rows=list(csv.DictReader(open('C:/Users/anaim/ai-video-work/p1/audio/pairs.tsv',encoding='utf-8'),delimiter='\t'))
