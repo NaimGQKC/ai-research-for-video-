@@ -54,3 +54,9 @@ Commit and push work to the branch you are on. Do not open a pull request unless
 - All of E1-E5 tried. E2 passes; E3 marginal; E5 = E3; E4 best at following speech (+0.07) but blurriest mouth (batch 2, 6000 steps: batch 4 spills past 8 GB). The owner's eye decides: blind clips in `ai-video-work\review\sbs` and `review\offset` (keys private). Numbers in `results/round2/`.
 - Scripts for unattended runs: `harness/overnight/` (guard.py freezes a job at 87 C). In Git Bash, Windows python needs `C:/...` paths in NAME=weights,file arguments with `MSYS_NO_PATHCONV=1`; give background jobs `< /dev/null`; set `PYTHONUTF8=1`; set `PYTHONPATH` to the MuseTalk folder for the judge.
 - Not yet run: mouth restorer, mouth-zoom retrain, taste model, reference/shot-size tests, larger physio script set. Nothing new without the owner's go.
+
+## Round 3 plan (2026-12-18) - owner agreed the direction, rules now binding
+- Owner's blind pick: untrained MuseTalk beat all fine-tunes (E3/E4/E5) on the English clip. Core problem is MOUTH QUALITY (blur), not sync. Do not fine-tune further without a new reason.
+- Read `docs/RESEARCH_RULES.md` (binding: pre-registered pass rules, >=30 items per condition, matched conditions, no looped footage, controls, independent audit before and after) and `docs/research/10-round3-protocol.md` (script lever, timing shift, face choice + mouth damping, cross-person audio-only model). Scout report: `docs/research/10-scout-report.md` (when finished).
+- The round-2 physio clips and offset clips are NOT valid evidence (looped 6 s face, tiny counts).
+
