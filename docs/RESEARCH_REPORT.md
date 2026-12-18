@@ -83,6 +83,8 @@ P7b numbers [measured, same 750 frames; relative to real footage]: contour jerk 
 
 P7c [measured, same 750 frames]: longer context (11-frame window, lip-corner feature added) = r4. Mouth follows real 0.549 (r3 0.633, plain 0.650), contour jerk 0.93 (r3 0.90), flicker 1.03, donor changes 1.13/s (r3 1.87), wrong audio 0.14. **Result: fewer jumps but the mouth follows the speech worse; not better than r3 on the numbers, so not sent for viewing.** Reading: a longer window averages away the fast opening and closing that lip-sync needs; context has to enter differently (for example a short window plus a movement-direction term, or the audio predictor choosing donors).
 
+P7d [measured, same 750 frames; owner's eye pending]: changes: mouth rotated to match head tilt; mask = tight union of generated, donor and real mouth outlines (7 px margin); mean colour match plus pull of mouth colour toward the generated mouth (donor teeth looked grey-blue); r6 = same with seamless (Poisson) blending; plus a control: **MuseTalk's own mouth pasted by the same tight mask on the real frame (base_tight)**. Results: mouth follows real: plain 0.650, sharpened 0.649, **base_tight 0.730**, r3 0.633, **r5 0.627**, r6 0.672; flicker vs real 0.67 / 0.79 / 0.80 / 1.02 / **0.95** / 1.15; contour jerk 0.96 / 0.89 / 0.96 / 0.92 / **0.93** / 1.04; donor changes 1.87/s for r3, r5, r6. **Wrong audio r5 0.174 (rule was below 0.15; r3 was 0.10): fails the strict leak rule**, likely because the tight mask outline follows the real mouth. r6 flickers more than real (1.15) so its clips were not sent. Caveat: base_tight scores higher on "mouth follows" than plain MuseTalk although its mouth is the same, so part of this metric is measurement (crisper frame, easier landmark finding); compare arms only on the same frame type. My frame check: pale patch under the nose much reduced, grey-blue teeth less, no seam visible.
+
 ## 5. What we learned about how to do this kind of research (useful as posts)
 - Always run a **wrong-audio control**; a model that does as well with wrong audio is cheating (found in run 1).
 - **View a clip yourself before showing it**, and compare its frame-to-frame change with real footage (random reference bug).
@@ -135,6 +137,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
+- 2026-12-18 (late): P7d numbers in (tight union mask, rotation, own-mouth control); wrong-audio 0.174 fails the 0.15 rule; 6 pairs sent.
 - 2026-12-18 (late): P7c (longer context) done: follows speech worse than r3, no gain; not sent to owner.
 - 2026-12-18 (late): P1 script test done: no useful effect (lips already close well on this presenter).
 - 2026-12-18 (late): P7b numbers in (jerk metric validated against owner's P7a verdict; r2/r3 pass the numeric rules); 8 blind pairs sent; P1 clips all generated, scoring running.
