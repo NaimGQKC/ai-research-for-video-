@@ -1,0 +1,5 @@
+arm,flicker_vs_real
+plain_crop,0.683
+official_like,0.689
+tight,0.948
+tight_sharp,0.973
