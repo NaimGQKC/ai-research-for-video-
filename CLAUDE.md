@@ -60,3 +60,6 @@ Commit and push work to the branch you are on. Do not open a pull request unless
 - Read `docs/RESEARCH_RULES.md` (binding: pre-registered pass rules, >=30 items per condition, matched conditions, no looped footage, controls, independent audit before and after) and `docs/research/10-round3-protocol.md` (script lever, timing shift, face choice + mouth damping, cross-person audio-only model). Scout report: `docs/research/10-scout-report.md` (when finished).
 - The round-2 physio clips and offset clips are NOT valid evidence (looped 6 s face, tiny counts).
 
+
+## Master report (2026-12-18)
+`docs/RESEARCH_REPORT.md` is the file the owner uses for LinkedIn posts and papers. After every test: add a dated line to its section 9, update the claims table (section 7), and put any withdrawn claim in section 8. Standing baseline by eye: mild time-smoothed sharpening of MuseTalk's own mouth. Current lead: replace the generated mouth with a real one chosen from the person's own footage (P7a clearly crisper, but halo and twitching; P7b running). One GPU job at a time; never suspend GPU processes by hand.

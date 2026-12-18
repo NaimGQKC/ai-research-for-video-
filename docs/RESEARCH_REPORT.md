@@ -1,0 +1,152 @@
+# Research report: talking-head video on a laptop (master file)
+
+Living document. Everything done so far, with the numbers, the verdicts and the limits, so it can be turned into LinkedIn posts or a paper later.
+Source of truth behind it: `docs/JOURNAL.md` (day by day), `docs/research/` (protocols and detail), `results/` (numbers and the run ledger), `harness/` (code). Every number below comes from a file there.
+Last updated: 2026-12-18 (late). Update rule: after every test, add a dated line to section 9 and move any claim in section 7 if its status changes.
+
+How to read the labels:
+- **[measured]** a number from our own run. **[eye]** the project owner's blind or side-by-side judgement. **[unverified]** a claim about someone else's work we did not read at the source.
+- **One person's footage, one run** unless said otherwise. Nothing here is proven for other faces.
+
+---
+
+## 1. Summary
+
+**Question.** Can a real talking-head clip have its mouth redrawn for new speech (English and Spanish), well enough for picky clients, on one ordinary laptop (RTX 2080 Super, 8 GB, EUR 0 budget), and eventually on weak hardware?
+
+**Where we are.** Video and identity look good with free models. The mouth does not yet pass a demanding eye. After four rounds of tests we know much more about why, and we have one lead that clearly improved crispness: **replacing the generated mouth with a real mouth picked from the person's own footage**. It is not yet realistic because the mouth twitches and shifts shape between frames. Work now focuses on making that choice smooth and context-aware.
+
+**Headline findings (all preliminary, one face):**
+1. Automatic scores and the human eye disagree, repeatedly. Several of our own metrics gave wrong answers. (Section 7, claims A1-A4.)
+2. Fine-tuning MuseTalk on one person did not beat the untrained model by eye, and one version learned a shortcut that fooled our test. (B1-B3.)
+3. Most of the mouth blur is lost inside the model, not in the image compressor. (B4.)
+4. Adding real detail on top of the generated mouth fails (lips double, twitching). Replacing the mouth by a real one is clearly crisper by eye. (C1-C3.)
+5. A cheap, mild, time-smoothed sharpening of MuseTalk's own mouth never lost to plain MuseTalk and is the standing baseline. (C4.)
+
+---
+
+## 2. Setup
+
+- **Hardware:** Windows 11 laptop, RTX 2080 Super (8 GB video memory), 32 GB RAM, about 38 GB free disk. Temperature guard: a job is frozen at 87 C and resumed at 78 C.
+- **Models:** MuseTalk 1.5 (draws the mouth in one pass at 256 px) and LatentSync 1.5 / 1.6 (refines over several passes). Open weights.
+- **Footage:** (a) a 6-second stock face clip, test only, never shown publicly; (b) 13 minutes of one adult presenter (Steve Kaufmann, Wikitongues, CC BY-SA 4.0; English and Spanish), used for per-person tests. Clips with words he did not say stay private; (c) 7 real speakers, 20 seconds each, for calibration.
+- **Judges:** SyncNet (automatic lip-sync), our own metrics, and the **project owner's eye** (single rater; the final judge by our rules). Not yet: several blind raters.
+- **Rules:** `docs/RESEARCH_RULES.md` (pass rules before running, at least 30 items per condition, controls, wrong-audio control, independent audit, owner's eye final).
+
+---
+
+## 3. What we measure, and how trustworthy it is
+
+| Measure | What it says | Trust |
+|---|---|---|
+| Sync score (SyncNet LSE-C/LSE-D) | Do lips and sound match | Biased toward models trained on SyncNet (LatentSync). Misses teeth and blur. |
+| Lip closing on B/P/M (our own) | Do lips actually close on those sounds | Noisy (5-20 events per clip). The first version produced a wrong claim (section 8). Version 2 uses isolated events and a threshold from real speakers; not fully validated. |
+| Mouth sharpness (Laplacian variance vs real) | Fine detail in the mouth area | **Easy to inflate**: plain sharpening scores 1.3 against 0.3 for plain MuseTalk, and a random real mouth scores 0.68. Never a pass criterion. |
+| Mouth follows real mouth (correlation of lip opening) | Does the drawn mouth open and close when the real one does | Fine for timing of opening only. **Hides twitching and shape shifts** (owner saw "much worse" than 0.59). |
+| Wrong-audio control | Same test with unrelated audio; a model that listens must fall to about 0 | Strong check against shortcuts. |
+| Donor changes per second | In real-mouth methods, how often the borrowed mouth jumps to another place in the footage | Good diagnostic of flicker, not enough alone (see C2). |
+| Flicker vs real footage | Frame-to-frame change inside the mouth area relative to real video | 1.0 = same as real. Below 1 can also mean frozen. |
+| Shape jerk (new, P7b) | Second difference of lip opening, width and the whole lip contour, vs real | Being validated against the owner's verdict. |
+| **Owner's eye** | Looks real or not | Final. One rater, so no claim about other people. |
+
+---
+
+## 4. Experiments in order
+
+### Round 1: baselines (2026-12-15/16)
+- **R1.1 MuseTalk 1.5 on 10 sentences (5 EN, 5 ES), stock face.** Runs fp16 on 8 GB. Owner: lips below 5/10, identity and video fine. Files `docs/research/02-musetalk-results.md`.
+- **R1.2 LatentSync 1.5 on the same sentences.** Sync confidence 7.32 / 6.60 (EN/ES) against MuseTalk 5.75 / 4.58 [measured]; closure gap 0.39 / 0.45 against 0.75 / 0.79. Owner: teeth look strange, no score catches this.
+- **R1.3 Voice vs model.** Six voices on the same Spanish text: voice changes sync by up to 1.6 points, closure stays 17-25% for all. So the closure problem is the model, not the voice (one sentence pair, indicative).
+- **R1.4 Cheaper LatentSync.** 5 passes instead of 20 and 8-bit weights keep the sync and closure scores; peak GPU memory 6.7 to 2.2 GB; eye sharpness 0.47 to 0.87 of real after fixing the paste-back and encode; **4x fewer passes** at equal scores (an earlier "7x" claim was withdrawn). LatentSync 1.6 (512 px): modest visual gain, 2-3x slower. CPU only: about 13 minutes per 3-second clip. Files `docs/research/07-overnight-results.md`, `results/ledger.csv`.
+
+### Round 2: fine-tuning one person (2026-12-16/18)
+- **F1 Fine-tune run 1** (small add-on + last layers, 4,000 steps, 3.5 h). The paired test looked great (mouth follows real 0.63 to 0.82) but with **wrong audio** it still followed (0.30/0.19 against about 0): the model read the **crop shape** (MuseTalk cuts the crop at the chin, so an open mouth makes a taller crop). In real dubbing it got worse: follows new speech 0.69 to 0.50, copies old footage 0.15 to 0.52 [measured]. Withdrawn as an improvement.
+- **E1 Crop variants, no training:** no variant improved mouth detail; tight crops copy the old footage and add a double chin.
+- **E2 Audio-only mouth-opening model** (0.19M weights, never sees the face): matches his real mouth at **0.72 / 0.70** against untrained MuseTalk 0.63 / 0.61 (EN/ES). Learning curve levels off near 8 minutes of footage; 2 minutes already match MuseTalk. Opening only; one person.
+- **E3 / E5 / E4 fine-tunes with a chin-free crop** (E3 standard, E5 mouth-first order, E4 with a lip-sync judge at batch 2, 6000 steps). Paired test: shortcut gone (wrong-audio about 0). Dubbing (follows new speech / copies old footage / mouth detail): untrained 0.694 / 0.024 / 0.149; E3 0.718 / 0.078 / 0.109; E5 0.733 / 0.072 / 0.106; **E4 0.762 / 0.051 / 0.093**. Mouth sharpness vs real: 0.31 (untrained), 0.37, 0.37, 0.31. So sync-judge training improves timing and blurs the mouth. **Owner's blind eye picked the untrained model over all fine-tunes** (English clip).
+- **Ceiling test:** a real frame passed through the image compressor alone keeps 0.77 of the real mouth sharpness while the models give 0.31-0.37, so the blur is mostly **inside the model**.
+- Round 2 physio script clips were **not valid evidence** (looped 6-second face, too few events); redone as the planned test P1.
+
+### Round 3: real-mouth methods (2026-12-18)
+Base for all: untrained MuseTalk on 750 held-out frames (375 EN + 375 ES, 30 one-second blocks), same wrong-audio set.
+- **P5 detail transfer** (add the fine-detail layer of a matched real mouth on top of the generated one). Sharpness vs real (median): plain 0.31, matched 0.61, plain sharpening 0.78 (x2: 1.29), **random real mouth 0.68**. Bootstrap (30 blocks): matched minus plain +0.33 (95% 0.29 to 0.38). Mouth follows real 0.669 plain, 0.664 matched; wrong audio about 0 for all arms. Lesson: sharpness proves nothing. The 12 viewing clips were **invalid** (a different random reference picture for each frame made the mouth area jitter); withdrawn. New rule: compare each clip's frame-to-frame change with real footage before showing it.
+- **P6 sequence-aware choice of the real mouth** (match a 5-frame window and pay a cost for switching donors, Viterbi). Donor changes per second 19.7 (nearest frame) to 1.47 (**92.6% fewer**, 95% range 91.3-93.8%); flicker vs real 1.41 to 1.08 (plain MuseTalk 0.69); mouth follows 0.63 to 0.66 (plain 0.65); wrong audio about 0.05. **Owner's eye: no longer fast-frame jitter, a bit more detail, but one lip goes over the other, things twitch, "you automatically know it's AI"; below the quality threshold.** The numbers passed; the eye did not.
+- **Mild time-smoothed sharpening of MuseTalk's own mouth** (strength 0.7, detail averaged over 3 frames). Flicker 0.78-0.88 of real; **10 judged pairs: sharpened better 6, tie 4, plain better 0**; owner: teeth not fake, a "cheap baseline" he prefers, "not a big enough change". **Standing baseline.**
+- **P7a replace the mouth** (real mouth from the footage replaces the generated mouth instead of adding detail; union mask, colour match). Flicker 1.01 vs real; mouth follows 0.59 (plain 0.65; with longer donor holds 0.44); donor changes 1.47 per second. **Owner's eye: "much crispier, I can clearly see the difference"; teeth very good; but a halo of diffusion remains around the mouth (the mask sat on MuseTalk's soft crop), and it twitches and shifts mouth shape between frames, so it still looks like AI. "Mouth follows the speech much, much worse" than the number says.** Verdict: first clear visual gain, not yet realistic.
+- **P7b (running)** precise, smooth replacement. r1: tight fixed-size mask pasted on the real sharp frame (removes the halo); r2: smoothed target and donor change cost that depends on how similar the old and new mouths look; r3: plus 3-frame cross-fade. New shape-jerk metric; wrong-audio check; 8 blind pairs for the owner.
+- **P1 script difficulty (running)** 212 clips (53 matched easy/hard sentence pairs: EN 28 pairs, ES 25; two voices each; domains real estate and physio) through untouched MuseTalk, scored by isolated B/P/M events with a fixed failure threshold (T_fail 0.61 from 44 events of 5 real speakers). Question: do scripts with fewer lip-closing sounds really reduce visible closure failures? Under 30 pairs per language, so marked **weak**.
+- **Not yet run:** P2 timing shift (audio shifted 80 ms instead of video), P3a faces / P3b mouth damping, P4 cross-person audio model, teeth-only detail (P7), other AIs' ideas (section 6).
+
+---
+
+## 5. What we learned about how to do this kind of research (useful as posts)
+- Always run a **wrong-audio control**; a model that does as well with wrong audio is cheating (found in run 1).
+- **View a clip yourself before showing it**, and compare its frame-to-frame change with real footage (random reference bug).
+- **A pass on numbers is not a pass on the eye** (P6). Our metrics told us "92% fewer jumps, flicker 1.08" and the owner still saw AI.
+- Sharpness scores can be gamed by plain sharpening. Use them as diagnostics only.
+- Running two GPU jobs and manually suspending them wedged the card; run one GPU job at a time.
+- Independent design audit before running caught a mechanical bias in our closure metric and too few samples.
+
+---
+
+## 6. Ideas from outside (collected 2026-12-18; claims second-hand)
+Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-ais.md`; triage in `12-other-ai-ideas-triage.md`). **Unverified** unless we say otherwise. Agreed ideas: sequence-aware real-mouth choice (now built, P6), rigid teeth as a real asset (queued), reference-based quality score such as DISTS fitted to the owner's clicks, E4 as a controller only, closure repair with real closing gestures, product-side options (cutaways at risky moments, templates of real clips with AI voice over B-roll, scripts matched to existing footage, smaller face on screen). Traps they agreed on: more fine-tuning with sync pressure, forcing 10-18 GB models into 8 GB, generic face restorers as the fix.
+
+---
+
+## 7. Claims table (what we can say, with what limits)
+
+| ID | Claim | Strength | Source | Limit |
+|---|---|---|---|---|
+| A1 | Automatic scores and the human eye disagree on mouth quality | Repeated, several runs | Rounds 1-3 | One rater |
+| A2 | Sharpness score is gameable (plain sharpening 0.78-1.3 vs plain 0.31; random real mouth 0.68) | [measured], cluster bootstrap | `results/round3/p5_*`, `p6_*` | One face |
+| A3 | SyncNet favours models trained on SyncNet | Known from the LatentSync paper [unverified by us beyond our scores] | Round 1 | |
+| A4 | "Mouth follows real mouth" correlation hides twitching | [eye] vs [measured] on P7a | P7a | One rater |
+| B1 | One-person fine-tuning with MuseTalk's chin crop learns the crop shape (shortcut) | [measured] with wrong-audio control | `results/finetune_run1_*` | The general shortcut idea is known (LatentSync paper, section 1); our instance is not claimed as new |
+| B2 | Sync-judge training improves timing and lowers mouth detail | [measured] | `results/round2/` | One person, one run, batch 2 |
+| B3 | By the owner's eye the untrained model beat all fine-tunes | [eye], blind, English clip | journal | One rater, one clip |
+| B4 | Most blur is lost inside the model (ceiling 0.77 vs models 0.31-0.37) | [measured] | `results/round2/` | One person |
+| B5 | Audio alone predicts mouth opening better than MuseTalk (0.72 vs 0.63) | [measured] | E2 | Same person, opening only |
+| C1 | Adding real detail on top of a generated mouth gives lip doubling and twitching | [eye] | P6 | One face |
+| C2 | Sequence-aware choice cuts donor switching by 92% but is not enough by eye | [measured] + [eye] | P6 | One face |
+| C3 | Replacing the mouth with a real one is clearly crisper by eye than plain MuseTalk | [eye] ("clearly") | P7a | One rater, 10 clips, halo and twitch remain |
+| C4 | Mild time-smoothed sharpening never lost to plain (6 wins, 4 ties) | [eye] | light-sharpening test | Small gain, one rater |
+| D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only | Round 1 | No human check of cheap vs original |
+| X1 | Script difficulty effect, other faces, other languages beyond EN/ES | **Not yet known** | P1 pending | Need at least 4 faces |
+
+---
+
+## 8. Withdrawn or corrected claims (publish these too; they are part of the result)
+- "Spanish closes lips far less than English" (7% vs 42%): flawed metric; withdrawn.
+- "Small models barely move the lips": not supported against real speakers.
+- "Cheap setup has the same quality": true for scores only.
+- "7x cheaper": really 4x fewer passes at equal scores.
+- "Fine-tune run 1 improved the model": paired scores were fooled by the crop shape.
+- First script-difficulty test (12 physio clips, looped 6-second face): invalid; redone as P1.
+- First P5 viewing clips: invalid (random reference per frame).
+- Earlier sharpness reading "real detail transfer works because sharpness 0.31 to 0.61": a random real mouth gets 0.68, and plain sharpening 0.78; so sharpness says nothing.
+
+---
+
+## 9. Log of updates (add a line per test)
+- 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. P7b and P1 running. This report created.
+
+---
+
+## 10. Gaps before a paper
+1. Blind ratings by several people (now one rater).
+2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
+3. A validated score for realism (DISTS-style, fitted to the owner's blind clicks) and a validated shape-jerk metric.
+4. Licences and consent: footage is CC BY-SA (research use); a product needs per-client footage and consent; MuseTalk and LatentSync weights have their own terms (check before commercial use).
+5. Repeats with different seeds where randomness exists.
+6. A clean comparison with published numbers (we have not checked other papers' reported results at the source).
+
+## 11. Roadmap
+- **Now:** P7b (tight mask, smoother and context-aware donor choice, cross-fade), then longer context (about half a second plus movement direction), an adaptive mask that follows the lip contour each frame, and the audio-only predictor as the controller that picks the mouth. Teeth-only detail test (P7).
+- **Then:** speed and size. Make the winning pipeline fast on CPU/GPU, aiming at the edge-device level (like on-device models on phones). Measure time per second of video and peak memory for each stage.
+- **Product (parked until the mouth is solved):** one-time recording session per client, real clips plus AI voice, cutaways at risky moments, scripts matched to the footage.
+
+## 12. Where things are
+- Day-by-day story: `docs/JOURNAL.md`. Protocols and pass rules: `docs/research/10-round3-protocol.md`, `docs/RESEARCH_RULES.md`. Public progress report draft: `docs/website/research-report.md`. Numbers: `results/` (`ledger.csv`, `round2/`, `round3/`).
+- Code: `harness/finetune/` (fine-tuning, P5 `transfer_eval.py`, P6 `seq_transfer.py`, `light_sharp.py`, P7a `replace_eval.py`, P7b `replace2_eval.py`), `harness/eval/` (closure and sync metrics, batch generator), `harness/testset/script_bank.py`, `harness/overnight/` (guard and runners).
+- Clips and keys (outside git, owner-only): `C:\Users\anaim\ai-video-work\review\` (keys are `KEY_*_private.csv`).
