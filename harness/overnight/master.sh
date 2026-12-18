@@ -6,10 +6,13 @@ H=$R/harness
 PYM=/c/Users/anaim/anaconda3/envs/musetalk/python.exe
 export PATH="/c/Users/anaim/anaconda3/envs/musetalk/Library/bin:$PATH"
 G="$PYM $H/overnight/guard.py --"
-M=$W/ft/data2/multipliers.json
+PYMC=C:/Users/anaim/anaconda3/envs/musetalk/python.exe
+HC=C:/Users/anaim/ai-research-for-video-/harness
+WC=C:/Users/anaim/ai-video-work   # Windows-style path: needed inside NAME=weights,multipliers arguments
+M=$WC/ft/data2/multipliers.json
 # wait for stage A to finish
-until grep -q STAGE_A_EVAL_DONE $W/ft/stage_a.log; do sleep 20; done
-echo "MARK A done"
+true
+echo "MARK restart 3"
 # B: physio sentences through untouched MuseTalk, closure scores
 bash $H/overnight/stage_b.sh > $W/ft/stage_b.log 2>&1
 echo "MARK B done"
@@ -34,13 +37,13 @@ echo "MARK E4 fit rc=$rc batch=$BATCH"
 if [ $rc -eq 0 ]; then
   $G $PYM $H/finetune/train.py $W/ft/data2/data.npz $W/ft/run3 --steps 4000 --batch $BATCH --stride 3 --sync 0.05 --wav $W/ft/data2/full16k.wav > $W/ft/train3.log 2>&1
   echo "MARK E4 train rc=$?"
-  $G $PYM $H/eval/dubtest.py $W/ft/clips $W/ft/dub e4=$W/ft/run3/unet_step4000.pth,$M > $W/ft/dub_e4.log 2>&1
+  MSYS_NO_PATHCONV=1 $PYM $HC/overnight/guard.py -- $PYMC $HC/eval/dubtest.py $WC/ft/clips $WC/ft/dub e4=$WC/ft/run3/unet_step4000.pth,$M > $W/ft/dub_e4.log 2>&1
   echo "MARK E4 dub rc=$?"
 fi
 # E5: mouth-first order
 $G $PYM $H/finetune/train.py $W/ft/data2/data.npz $W/ft/run4 --steps 4000 --stride 3 --mouth_first 2000 > $W/ft/train4.log 2>&1
 echo "MARK E5 train rc=$?"
-$G $PYM $H/eval/dubtest.py $W/ft/clips $W/ft/dub e5=$W/ft/run4/unet_step4000.pth,$M > $W/ft/dub_e5.log 2>&1
+MSYS_NO_PATHCONV=1 $PYM $HC/overnight/guard.py -- $PYMC $HC/eval/dubtest.py $WC/ft/clips $WC/ft/dub e5=$WC/ft/run4/unet_step4000.pth,$M > $W/ft/dub_e5.log 2>&1
 echo "MARK E5 dub rc=$?"
 MODELS="base=models/musetalkV15/unet.pth"
 [ -f $W/ft/run3/unet_step4000.pth ] && MODELS="$MODELS e4=$W/ft/run3/unet_step4000.pth"

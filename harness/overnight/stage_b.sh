@@ -5,6 +5,7 @@ R=/c/Users/anaim/ai-research-for-video-
 H=$R/harness
 PYM=/c/Users/anaim/anaconda3/envs/musetalk/python.exe
 PYS=/c/Users/anaim/anaconda3/envs/syncnet/python.exe
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 export PATH="/c/Users/anaim/anaconda3/envs/musetalk/Library/bin:$PATH"
 FF=/c/Users/anaim/anaconda3/envs/musetalk/Library/bin
 mkdir -p $R/results/physio
@@ -21,12 +22,12 @@ task_0:
 YAML
     $PYM $H/overnight/guard.py -- $PYM -m scripts.inference --inference_config $out/task.yaml --result_dir $out \
       --unet_model_path models/musetalkV15/unet.pth --unet_config models/musetalkV15/musetalk.json \
-      --version v15 --ffmpeg_path $FF --use_float16 > $out/log.txt 2>&1
+      --version v15 --ffmpeg_path $FF --use_float16 < /dev/null > $out/log.txt 2>&1
     echo "RAN $name rc=$?"
   fi
   vid=$(ls $out/v15/*.mp4 2>/dev/null | head -1)
   if [ -n "$vid" ]; then
-    $PYS $H/eval/closure_metric.py $R/results/physio/$name.csv --text "$text" --lang $lang "$vid" > $out/closure.txt 2>&1
+    $PYS $H/eval/closure_metric.py $R/results/physio/$name.csv --text "$text" --lang $lang "$vid" < /dev/null > $out/closure.txt 2>&1
     echo "SCORED $name rc=$?"
   fi
 done

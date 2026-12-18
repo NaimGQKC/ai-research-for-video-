@@ -50,6 +50,7 @@ Goal: prove (as research) that short talking-head clips can be made at near-zero
 
 Commit and push work to the branch you are on. Do not open a pull request unless asked.
 
-## Round 2 paused (2026-12-17, at the owner's request - laptop heat worry). Do not restart GPU work until they say so.
-- E1 not promising, E2 passed (both in docs/JOURNAL.md). E3 training finished: `ai-video-work/ft/run2/unet_step4000.pth`.
-- Left to do: finish E3 tests (`harness/eval/dubtest.py`: `base` done, `basechinfree` and `chinfree` not; then `harness/finetune/evaluate.py` on `ft/data2`), then E4 (lip-sync judge, short memory fit test first; training already peaks at 7.2 GB without it) and E5 (`train.py --mouth_first 2000`), both with `--stride 3`. Report to the owner when all are tried.
+## Round 2 finished (2026-12-18) - read the end of docs/JOURNAL.md
+- All of E1-E5 tried. E2 passes; E3 marginal; E5 = E3; E4 best at following speech (+0.07) but blurriest mouth (batch 2, 6000 steps: batch 4 spills past 8 GB). The owner's eye decides: blind clips in `ai-video-work\review\sbs` and `review\offset` (keys private). Numbers in `results/round2/`.
+- Scripts for unattended runs: `harness/overnight/` (guard.py freezes a job at 87 C). In Git Bash, Windows python needs `C:/...` paths in NAME=weights,file arguments with `MSYS_NO_PATHCONV=1`; give background jobs `< /dev/null`; set `PYTHONUTF8=1`; set `PYTHONPATH` to the MuseTalk folder for the judge.
+- Not yet run: mouth restorer, mouth-zoom retrain, taste model, reference/shot-size tests, larger physio script set. Nothing new without the owner's go.

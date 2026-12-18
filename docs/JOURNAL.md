@@ -156,3 +156,40 @@ Spanish: no dedicated open Spanish lip-sync model found in one search. MuseTalk'
 
 ### Scope note (2026-12-18): narrow or broad is decided by results
 Owner does not want to focus only on real estate (physiotherapists and other small businesses too). Plan: real estate is the test bench. Add a second script set in a physio style (free-form, 8-10 s, medical words) and run every lever on both sets. Levers that do not depend on the business: mouth restorer, mouth-zoom retrain, taste model, designed recording, cut rhythm, timing offset. Levers that depend on repeated scripts: templates and word bank, script linter, Spanish dialect wording, short exposure. Decision rule (written before running): template levers help real estate but not physio -> narrow wedge on repetitive-script businesses; the business-independent levers lift both -> broad.
+
+## Round 2 results (run overnight 2026-12-18; all numbers measured, one person's footage, one run each)
+Run order and scripts: `harness/overnight/`. A temperature guard froze each job at 87 C and resumed it after cooling. Numbers are in `results/round2/`.
+
+### Paired test (held-out speech, 750 frames; mouth hidden, model redraws it)
+| Model | Follows real mouth | With wrong audio | Mouth opens (share of real range) | Mouth sharpness vs real |
+|---|---|---|---|---|
+| Untrained | 0.67 | -0.01 | 0.93 | 0.31 |
+| E3 chin-free, 4000 steps | 0.77 | 0.03 | 0.63 | 0.37 |
+| E5 mouth-first | 0.77 | 0.00 | 0.59 | 0.37 |
+| E4 with lip-sync judge | 0.73 | 0.03 | 0.72 | 0.31 |
+The shortcut from run 1 is gone: with the wrong audio all three fall to about zero (run 1 stayed at 0.30 / 0.19). The "closes when the real mouth closes" column (0.94-0.97) is not trusted: the trained models open less overall, so they close easily, and with wrong audio the same column is about 0.5.
+
+### Dubbing test (new speech over other footage; mean of the four pairings)
+| Model | Follows new speech | Copies old footage | Mouth opening vs real | Mouth detail | 
+|---|---|---|---|---|
+| Untrained, MuseTalk crop | 0.694 | 0.024 | 0.96 | 0.149 |
+| Untrained, chin-free crop | 0.694 | -0.016 | 0.93 | 0.140 |
+| E3 chin-free fine-tune | 0.718 | 0.078 | 0.89 | 0.109 |
+| E5 mouth-first | 0.733 | 0.072 | 0.88 | 0.106 |
+| E4 judge (batch 2, 6000 steps) | 0.762 | 0.051 | 0.96 | 0.093 |
+Verdicts against the rules written before running:
+- **E3: marginal, not a clean pass.** Follows the speech slightly better (+0.02), copies the footage slightly more (0.08 against 0.02), mouth is blurrier. Avoids run 1's failure (copying 0.5).
+- **E5: no real difference from E3** (+0.015 follows, copying the same). Mouth-first order did not help on these numbers.
+- **E4: the best at following the speech (+0.07) and the only one that keeps the mouth opening at real size.** Copying is a little above untrained (0.05 against 0.02) and its mouth detail is the lowest of all. So the lip-sync judge fixes timing and movement but not the blur. Caveats: it ran at batch 2 and 6000 steps (batch 4 needs 8.3 GB and spilled into system memory at 13.7 s per step, over 14x slower), so it is not a like-for-like comparison with E3 and E5.
+- Across all models, Spanish speech is followed better than English speech in this test (E4: 0.81 against 0.72). Not explained.
+The owner's eye decides: blind side-by-side clips in `ai-video-work\review\sbs` (key in KEY_private.csv).
+
+### Physio-style sentences through untouched MuseTalk (12 clips)
+Closure depth (lower = lips close more) ranges from 0.48 to 1.04 between sentences, with 5-20 bilabial letters per clip. Normal-speed means: English 0.75, Spanish 0.77. Speech 20% slower: no consistent effect (two clips better, one worse, one unchanged). The spread between sentences is as large as any effect, so this test cannot say whether script difficulty matters. Needs many more sentences per condition. `results/round2/physio_musetalk_untouched.csv`.
+
+### Audio-only learning curve (3 random draws per size, held-out English / Spanish)
+1 min of footage: 0.55 / 0.54. 2 min: 0.66 / 0.65. 4 min: 0.66 / 0.65. 8 min: 0.75 / 0.71. All (about 10 min): 0.75 / 0.70. It levels off near 8 minutes. 2 minutes already matches untrained MuseTalk (0.63 / 0.61). Still one person, opening only, not shape or teeth.
+
+### Not run, and mistakes made on the way
+- Not run: reference-picture choice, shot size, personal mouth restorer, mouth-zoom retrain, taste model. The timing-offset clips were made for the owner's eye only (`ai-video-work\review\offset`, key private), no scores.
+- Mistakes (fixed, cost time only): Git Bash path style broke the dubbing arguments; a loop swallowed its own input; a Chinese character crashed the MuseTalk log; the judge loader missed the MuseTalk import path. None changed a result.

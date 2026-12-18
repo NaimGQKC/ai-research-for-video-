@@ -1,0 +1,51 @@
+{
+ "en_on_en": {
+  "follows_new_speech": 0.702,
+  "copies_old_footage": 0.127,
+  "movement_vs_real": 0.805,
+  "mouth_detail": 0.117,
+  "chin_detail": 0.334
+ },
+ "en_on_es": {
+  "follows_new_speech": 0.651,
+  "copies_old_footage": 0.109,
+  "movement_vs_real": 0.826,
+  "mouth_detail": 0.091,
+  "chin_detail": 0.246
+ },
+ "es_on_en": {
+  "follows_new_speech": 0.816,
+  "copies_old_footage": 0.04,
+  "movement_vs_real": 0.966,
+  "mouth_detail": 0.136,
+  "chin_detail": 0.342
+ },
+ "es_on_es": {
+  "follows_new_speech": 0.703,
+  "copies_old_footage": 0.035,
+  "movement_vs_real": 0.957,
+  "mouth_detail": 0.091,
+  "chin_detail": 0.247
+ },
+ "mean": {
+  "follows_new_speech": 0.718,
+  "copies_old_footage": 0.078,
+  "movement_vs_real": 0.888,
+  "mouth_detail": 0.109,
+  "chin_detail": 0.292
+ },
+ "mean_en_speech": {
+  "follows_new_speech": 0.676,
+  "copies_old_footage": 0.118,
+  "movement_vs_real": 0.816,
+  "mouth_detail": 0.104,
+  "chin_detail": 0.29
+ },
+ "mean_es_speech": {
+  "follows_new_speech": 0.759,
+  "copies_old_footage": 0.038,
+  "movement_vs_real": 0.962,
+  "mouth_detail": 0.114,
+  "chin_detail": 0.294
+ }
+}
