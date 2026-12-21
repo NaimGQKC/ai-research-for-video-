@@ -1,0 +1,10 @@
+# 27 - P22: is the scorer fooled by ANY jaw motion? Controls for the jaw warp (pre-registered 2026-12-21, before running and before seeing P21)
+
+Why: P21 moves the real jaw to follow the generated one. If SyncNet rewards any loosely speech-like jaw motion, a high P21 score would mean nothing.
+Setup: same 24 sentences / window as P19 and P21; arms official, m7, w7 (matched warp), x7 (WRONG timing: the jaw of the time-reversed frame, mouth unchanged), e7 (no generator: jaw moved by audio loudness only, mouth unchanged). Warp code identical across w7/x7/e7; only the jaw target differs.
+Recovery R(a) = (LSE-C(a) - LSE-C(m7)) / (LSE-C(official) - LSE-C(m7)), bootstrap over sentences.
+Pass rules (fixed now):
+1. The warp is REAL (timing matters) if R(w7) - R(x7) >= 0.3 with the 95 % interval above 0.
+2. Loudness baseline: if R(e7) >= 0.8 x R(w7), a trivial loudness rule does the job as well as the generated landmarks (then SyncNet is mostly reading a loudness-to-jaw link; report as a metric weakness, and the cheap rule becomes the candidate to eye-test).
+3. If R(x7) >= 0.5, any jaw motion games the score: then NO claim of sync improvement from any warp may be made from SyncNet; only the owner's eye counts.
+Limits: one face; time reversal keeps amplitude statistics but not smoothness exactly; SyncNet proxy.
