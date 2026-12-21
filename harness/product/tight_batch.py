@@ -13,7 +13,7 @@ from musetalk.utils.utils import get_video_fps, datagen, load_all_model
 import musetalk.utils.preprocessing as pre
 from musetalk.utils.preprocessing import coord_placeholder
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("items"); ap.add_argument("out")
-ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--cfgw", type=float, default=1.0, help="P18: silence-referenced audio extrapolation weight; pred = pred_silence + w*(pred_audio - pred_silence); 1.0 = off"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
+ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--regions", nargs="*", default=[], choices=["j", "c"], help="P19: add the generated jaw (j) or cheek (c) area to the tight mask"); ap.add_argument("--cfgw", type=float, default=1.0, help="P18: silence-referenced audio extrapolation weight; pred = pred_silence + w*(pred_audio - pred_silence); 1.0 = off"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
 ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work/w_batch"); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.makedirs(a.work, exist_ok=True)
 FF = os.path.join(os.path.dirname(sys.executable), "Library", "bin", "ffmpeg.exe")
@@ -47,15 +47,20 @@ else:
 assert len(lat) == len(frames) == len(coords) == len(real_lm), f"index misalignment: lat {len(lat)} frames {len(frames)} coords {len(coords)} lm {len(real_lm)} (a frame without a detected face?)"
 def hull(lm, shape, grow):
     m = np.zeros(shape[:2], np.float32); cv2.fillConvexPoly(m, cv2.convexHull(lm.astype(np.int32)), 1.0); return cv2.dilate(m, np.ones((grow, grow), np.uint8))
-def tight(ori, res, box, rlm, margin):
+def region_pts(rlm, region):   # P19: extra generated area on top of the tight mouth mask (68-point layout: jaw 0-16, nose 27-35, mouth 48-67)
+    if region == "j": return [rlm[[4, 5, 6, 7, 8, 9, 10, 11, 12, 48, 54, 57]]]
+    if region == "c": return [rlm[[1, 2, 3, 4, 5, 48, 31]], rlm[[11, 12, 13, 14, 15, 54, 35]]]
+    return []
+def tight(ori, res, box, rlm, margin, region=None):
     x1, y1, x2, y2 = box; bw, bh = x2 - x1, y2 - y1; s = bw / 256.0
     g = cv2.resize(res.astype(np.uint8), (bw, bh)); out = ori.copy()
     glm = merge_data_samples(inference_topdown(pre.model, cv2.resize(res.astype(np.uint8), (256, 256)))).pred_instances.keypoints[0][23:91][48:68] * np.array([bw / 256.0, bh / 256.0]) + np.array([x1, y1])
     shp = ori.shape; grow = max(3, int(margin * s) | 1); k = max(3, int(31 * s) | 1); k2 = max(3, int(13 * s) | 1)
-    pts = np.concatenate([glm, rlm[48:68]]); pad = grow + k + int(2.5 * s * 5) + 12
+    extra = region_pts(rlm, region); pts = np.concatenate([glm, rlm[48:68]] + extra); pad = grow + k + int(2.5 * s * 5) + 12
     RX1 = max(0, int(pts[:, 0].min()) - pad); RY1 = max(0, int(pts[:, 1].min()) - pad); RX2 = min(shp[1], int(pts[:, 0].max()) + pad); RY2 = min(shp[0], int(pts[:, 1].max()) + pad)
     sh = np.array([RX1, RY1]); rshape = (RY2 - RY1, RX2 - RX1, 3)
     hm = np.maximum(hull(glm - sh, rshape, grow), hull(rlm[48:68] - sh, rshape, grow))
+    for e in extra: hm = np.maximum(hm, hull(e - sh, rshape, grow))
     X1, Y1, X2, Y2 = max(RX1, x1), max(RY1, y1), min(RX2, x2), min(RY2, y2)
     full = ori[RY1:RY2, RX1:RX2].astype(np.float32); gf = full.copy(); gf[Y1 - RY1:Y2 - RY1, X1 - RX1:X2 - RX1] = g[Y1 - y1:Y2 - y1, X1 - x1:X2 - x1]
     core = hm > .5; ring = (cv2.dilate(core.astype(np.uint8), np.ones((k, k), np.uint8)) - cv2.dilate(core.astype(np.uint8), np.ones((k2, k2), np.uint8))) > 0
@@ -70,7 +75,7 @@ def detail(before, after, p):
     return [lap(after, b) / lap(before, b) for b in boxes + (cheek,)]
 if a.freeze >= 0:   # P16: frozen source = one frame repeated (frames, boxes, landmarks and latents all taken from that frame)
     k = a.freeze; frames = [frames[k]] * len(frames); coords = [coords[k]] * len(coords); real_lm = [real_lm[k]] * len(real_lm); lat = [lat[k]] * len(lat)
-arms = ["official"] + [f"m{m}" for m in a.margins]
+arms = ["official"] + [f"m{m}" for m in a.margins] + [f"{r}{a.margins[0]}" for r in a.regions]
 if a.cfgw != 1.0:   # P18: features of 4 s of true silence, same pipeline as real audio
     sil_wav = os.path.join(a.work, "silence_t.wav"); subprocess.run([FF, "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", "4", sil_wav], check=True)
     sfeat, sln = apr.get_audio_feature(sil_wav); sil_chunks = apr.get_whisper_chunk(sfeat, dev, wdt, whisper, sln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
@@ -94,7 +99,7 @@ for r in rows:
     for i, res in enumerate(res_list):
         x1, y1, x2, y2 = coords[S + i]; y2 = min(y2 + 10, H); ori = frames[S + i]
         for arm in arms:
-            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]))
+            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]), arm[0] if arm[0] in "jc" else None)
             stats[arm].append(detail(ori, comb, real_lm[S + i])); pipes[arm].stdin.write(np.ascontiguousarray(cv2.resize(comb, (640, int(round(H * 640 / W / 2) * 2)), interpolation=cv2.INTER_AREA)).tobytes())
     for arm in arms: pipes[arm].stdin.close(); pipes[arm].wait(); d = np.median(np.array(stats[arm]), axis=0); rep.append([r["id"], arm, n] + [round(float(v), 3) for v in d])
     print(r["id"], "done", round(time.time() - t0, 1), "s paste", flush=True)
