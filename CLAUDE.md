@@ -67,3 +67,11 @@ Commit and push work to the branch you are on. Do not open a pull request unless
 ## Round 3 outcome (2026-12-18, late) - read docs/RESEARCH_REPORT.md
 - Win by the owner's eye: MuseTalk's OWN mouth pasted with a TIGHT mouth-only mask onto the real frame (`harness/product/tight_inference.py`, crop-level test `harness/finetune/tight_paste_eval.py`) beats MuseTalk's usual lower-face paste-back; mild sharpening on top = no clear difference. Real-mouth library methods (P5-P7) not needed for the main gain. Full-size 10 s: 240 s total (core UNet 17 s; landmarks 96 s and paste 83 s not optimised). Novelty: tight paste is a known pattern (`docs/research/13-novelty-check.md`).
 - Next: owner's verdict on `review\full10_pair.mp4` (key KEY_full10_private.csv), then optimisation phase (cache landmarks/latents per person, paste on face region only, GPU encode), teeth/chin checks, more faces.
+
+## 2026-12-21 session (owner away at lunch, told me to keep testing) - read the end of docs/JOURNAL.md
+- Lit review done: `docs/research/15-literature-review.md` + `lit/`. FlashLips = no code; Lip Forcing 14B needs 37-50 GB (owner decided: NOT pursuing it, no rented compute, EUR 0). Tight mouth mask is published (UniSync); safe claim = "no-training fix for MuseTalk 1.5 + human test". Spanish-gap claim stays WITHDRAWN.
+- Sync: SyncNet offset +1 frame everywhere; tight paste lowers confidence (4.65 vs 6.32 on 10 s). Silent-audio test: no source-mouth copying. P12 (reference frame decides closure?) = negative.
+- Faster pipeline: `harness/product/tight_fast.py` (cache + ROI paste, 43 s for 5.5 s clip warm). Batch/sweep: `harness/product/tight_batch.py`.
+- Running: P13 mask-margin sweep (`docs/research/18-p13-mask-margin-sweep.md`, `harness/overnight/run_p13.sh`, log `ai-video-work/p13_master.log`). Clips are 3 s from now on (owner's request). Owner cares about "feels real" by eye more than the closure metric.
+- Plan for learning from FlashLips at small scale: `docs/research/16-mini-flashlips-plan.md` (T1 more references, T2 lips-vector predictor, T3 scaling study). Not started.
+- Windows gotchas: when a Windows python is called from bash with MSYS_NO_PATHCONV=1, ALL paths passed to it (also inside guard.py ... -- cmd) must be `C:/...`.
