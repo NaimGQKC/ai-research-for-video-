@@ -75,7 +75,7 @@ for r in rows:
     if all(os.path.exists(os.path.join(a.out, f"{arm}_{r['id']}.mp4")) for arm in arms): continue
     wav = os.path.join(a.work, f"{r['id']}_t.wav"); subprocess.run([FF, "-y", "-v", "error", "-i", r["wav"], "-t", str(a.seconds), "-ar", "16000", "-ac", "1", wav], check=True)
     feat, ln = apr.get_audio_feature(wav); chunks = apr.get_whisper_chunk(feat, dev, wdt, whisper, ln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
-    S = a.start; n = min(len(chunks), len(frames) - S, int(a.seconds * fps)); gen = datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev); res_list = []
+    S = int(r.get('start') or a.start); n = min(len(chunks), len(frames) - S, int(a.seconds * fps)); gen = datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev); res_list = []
     with torch.no_grad():
         for wb, lb in gen:
             pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample; res_list += list(vae.decode_latents(pr))
