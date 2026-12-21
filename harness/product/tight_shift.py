@@ -34,7 +34,14 @@ while True:
     frames.append(fr)
 cap.release(); fps = get_video_fps(a.video); H, W = frames[0].shape[:2]
 st = os.stat(a.video); key = hashlib.md5(f"{os.path.abspath(a.video)}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:12]; cpath = os.path.join(a.work, f"cache_{key}.pt" if a.latent == "sample" else f"cache_{key}_mode.pt")
-if os.path.exists(cpath):
+spath = os.path.join(a.work, f"cache_{key}.pt")
+if a.latent == "mode" and not os.path.exists(cpath) and os.path.exists(spath):   # P15: reuse boxes/landmarks of the sample cache, recompute only the latents (so the arms differ in nothing else)
+    C = torch.load(spath, weights_only=False); coords, real_lm = C["coords"], C["real_lm"]; lat = []
+    for bb, fr in zip(coords, frames):
+        if bb == coord_placeholder: continue
+        x1, y1, x2, y2 = bb; y2 = min(y2 + 10, fr.shape[0]); lat.append(vae.get_latents_for_unet(cv2.resize(fr[y1:y2, x1:x2], (256, 256), interpolation=cv2.INTER_LANCZOS4)))
+    torch.save({"coords": coords, "real_lm": real_lm, "lat": lat}, cpath)
+elif os.path.exists(cpath):
     C = torch.load(cpath, weights_only=False); coords, real_lm, lat = C["coords"], C["real_lm"], C["lat"]
 else:
     from tqdm import tqdm
@@ -49,6 +56,7 @@ else:
         if bb == coord_placeholder: continue
         x1, y1, x2, y2 = bb; y2 = min(y2 + 10, fr.shape[0]); lat.append(vae.get_latents_for_unet(cv2.resize(fr[y1:y2, x1:x2], (256, 256), interpolation=cv2.INTER_LANCZOS4)))
     torch.save({"coords": coords, "real_lm": real_lm, "lat": lat}, cpath)
+assert len(lat) == len(frames) == len(coords) == len(real_lm), f"index misalignment: lat {len(lat)} frames {len(frames)} coords {len(coords)} lm {len(real_lm)} (a frame without a detected face?)"
 def hull(lm, shape, grow):
     m = np.zeros(shape[:2], np.float32); cv2.fillConvexPoly(m, cv2.convexHull(lm.astype(np.int32)), 1.0); return cv2.dilate(m, np.ones((grow, grow), np.uint8))
 def tight(ori, res, box, rlm, margin):

@@ -44,6 +44,7 @@ else:
         if bb == coord_placeholder: continue
         x1, y1, x2, y2 = bb; y2 = min(y2 + 10, fr.shape[0]); lat.append(vae.get_latents_for_unet(cv2.resize(fr[y1:y2, x1:x2], (256, 256), interpolation=cv2.INTER_LANCZOS4)))
     torch.save({"coords": coords, "real_lm": real_lm, "lat": lat}, cpath)
+assert len(lat) == len(frames) == len(coords) == len(real_lm), f"index misalignment: lat {len(lat)} frames {len(frames)} coords {len(coords)} lm {len(real_lm)} (a frame without a detected face?)"
 def hull(lm, shape, grow):
     m = np.zeros(shape[:2], np.float32); cv2.fillConvexPoly(m, cv2.convexHull(lm.astype(np.int32)), 1.0); return cv2.dilate(m, np.ones((grow, grow), np.uint8))
 def tight(ori, res, box, rlm, margin):

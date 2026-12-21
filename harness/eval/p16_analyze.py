@@ -13,11 +13,13 @@ out = {}; gaps = {}
 for w in wins:
     d = {a: load(w, a) for a in ("official", "m7", "m24")}
     ids = sorted(i for i in d["official"] if all(i in d[a] and not np.isnan(d[a][i][0]) for a in d) and not np.isnan(d["official"][i][0]))
-    gaps[w] = np.array([d["official"][i][0] - d["m7"][i][0] for i in ids]); g24 = np.array([d["official"][i][0] - d["m24"][i][0] for i in ids])
-    out[w] = {"n": len(ids), "LSE_C": {a: round(float(np.mean([d[a][i][0] for i in ids])), 3) for a in d}, "gap_official_minus_m7": boot(gaps[w]), "gap_official_minus_m24": boot(g24),
+    gaps[w] = dict(zip(ids, [d["official"][i][0] - d["m7"][i][0] for i in ids])); g24 = np.array([d["official"][i][0] - d["m24"][i][0] for i in ids])
+    out[w] = {"n": len(ids), "LSE_C": {a: round(float(np.mean([d[a][i][0] for i in ids])), 3) for a in d}, "gap_official_minus_m7": boot(list(gaps[w].values())), "gap_official_minus_m24": boot(g24),
               "offset_mean": {a: round(float(np.mean([d[a][i][2] for i in ids])), 2) for a in d}, "energy": en.get(w)}
-n = min(len(gaps["w0"]), len(gaps["frozen"]))
-diff = gaps["w0"][:n] - gaps["frozen"][:n]; out["highest_minus_frozen_gap"] = boot(diff)   # same sentence order (ids sorted) assumed identical sets
+common = sorted(set(gaps["w0"]) & set(gaps["frozen"]))   # paired by sentence id, not by position
+diff = np.array([gaps["w0"][i] - gaps["frozen"][i] for i in common]); out["highest_minus_frozen_gap"] = boot(diff); out["paired_sentences"] = len(common)
+from scipy.stats import spearmanr   # descriptive, n = 4 natural windows
+nat = ["w0", "w86", "w172", "w258"]; out["spearman_energy_vs_gap_n4"] = [round(float(x), 3) for x in spearmanr([en[w] for w in nat], [out[w]["gap_official_minus_m7"][0] for w in nat])]
 fz = out["frozen"]["gap_official_minus_m7"][0]; dd = out["highest_minus_frozen_gap"]
 out["rule"] = {"a_frozen_gap_below_0.5": bool(fz < 0.5), "b_highest_exceeds_frozen_by_0.7_and_CI_above_0": bool(dd[0] >= 0.7 and dd[1] > 0)}
 out["verdict"] = "SUPPORTED" if all(out["rule"].values()) else "REJECTED/NOT SUPPORTED"

@@ -2,7 +2,7 @@
 import csv, json, re, glob, os, hashlib
 import cv2, numpy as np, torch
 R = "results/round3/"; P = "C:/Users/anaim/ai-video-work/p14/"; WB = "C:/Users/anaim/ai-video-work/product_work/w_batch/"
-FACES = {"stock": "C:/Users/anaim/ai-video-work/v10_stock.mp4", "driver": "C:/Users/anaim/ai-video-work/ft/clips/en_driver.mp4"}
+FACES = {"driver": "C:/Users/anaim/ai-video-work/ft/clips/en_driver.mp4"}   # ONE presenter (the "stock" clip is the same footage; audit E6)
 arms = ["sample_adv0", "sample_adv40", "sample_adv80", "mode_adv0"]; rng = np.random.default_rng(0); out = {}
 def num(x):
     try: return float(x)
@@ -43,5 +43,12 @@ for face, vid in FACES.items():
     ch = {a: np.array([mouth_change(f"{P}{face}/{a}_{i}.mp4", src, lm, W) for i in ids]) for a in ("sample_adv0", "mode_adv0")}
     res["P15"] = {"flicker_ratio_sample": round(float(ch["sample_adv0"].mean()), 3), "flicker_ratio_mode": round(float(ch["mode_adv0"].mean()), 3), "mode_minus_sample": boot(ch["mode_adv0"] - ch["sample_adv0"]),
                   "LSE_C_mode_minus_sample": boot([sync[("mode_adv0", i)][0] - sync[("sample_adv0", i)][0] for i in ids])}
+    r0, r40 = res["sample_adv0"], res["sample_adv40"]; r80 = res["sample_adv80"]
+    # P14 rule (docs/research/19): d = 40 passes if share of offset-0 clips >= 0.6 and LSE-C not lower than d = 0 by more than 0.2 (same for d = 80 reported)
+    res["P14_rule"] = {"adv40_share_offset0_ge_0.6": bool(r40["share_offset0"] >= 0.6), "adv40_LSEC_drop_le_0.2": bool(r40["LSE_C_minus_adv0"][1] >= -0.2 or r40["LSE_C"] >= r0["LSE_C"] - 0.2),
+                       "adv80_share_offset0": r80["share_offset0"]}
+    res["P14_verdict"] = "PASS" if all(v for k, v in res["P14_rule"].items() if k.startswith("adv40")) else "FAIL"
+    # P15 rule (docs/research/20): mode passes if LSE-C not lower by > 0.2, flicker ratio lower by >= 5 % with the 95 % interval below 0; opening check (c) is by eye
+    p15 = res["P15"]; res["P15_verdict"] = "PASS (a,b; c by eye)" if (p15["LSE_C_mode_minus_sample"][0] >= -0.2 and p15["mode_minus_sample"][2] < 0 and p15["mode_minus_sample"][0] <= -0.05 * p15["flicker_ratio_sample"]) else "FAIL"
     out[face] = res
 json.dump(out, open(R + "p14_p15_summary.json", "w"), indent=1); print(json.dumps(out, indent=1))
