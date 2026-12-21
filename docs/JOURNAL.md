@@ -278,3 +278,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 ### 2026-12-21 (night): P19 - the missing piece is the jaw
 - Adding only the generated jaw/chin back recovers 83% of the lost sync score; cheeks 21%. Rule met. It costs the real skin texture on the chin.
 - New idea (P21): move the real chin pixels to follow the generated jaw instead of pasting them.
+- P20: his real voice on the wrong moment of footage loses 1.42, so the words not matching is the cause, not the computer voice. Full chain: matching words 0.11, mismatched 1.42, jaw added back recovers 83%. The "+1 frame lag" looks tied to the computer voice.

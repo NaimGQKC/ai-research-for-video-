@@ -128,7 +128,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 | D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only, 10 sentences, one face, no confidence interval | Round 1 | No human check of cheap vs original. Memory result is LatentSync 1.5 (6.7 to 2.2 GB peak = 3x), the tight-paste fix is MuseTalk: do not fuse them in one sentence |
 | X1 | On this presenter, script wording does not matter for lip closure (hard minus easy 0.04-0.06 failed closures per second, far below the 0.5 rule) | [measured], 53 pairs, cluster bootstrap | `results/round3/p1_*` | One face, weak pair count; other faces may differ. Audit: wording was wrong. The 0.5 failures/s threshold was unreachable; hard scripts fail about 7x more per second than easy ones (0.051 vs 0.007) but rarely in absolute terms (about 1 per 20 s) |
 | X2 | Closure failures are mostly a property of the face (stock expressive face depth 0.75; this presenter about 0.40, near real speakers 0.33) | Suggestive, two faces only | P1 vs round 1 | UNSUPPORTED (audit): compares two metric versions on two footages, and the 'stock' face is the same footage as the presenter (see section 8). Needs real second faces |
-
+| E1 | In dubbing, keeping the source jaw costs sync: tight mouth paste scores about 1.1-1.4 SyncNet confidence below the usual paste with mismatched words, 0.11 with matching words; adding the generated jaw back recovers 83% | [measured], SyncNet only, pre-set rules | P13, P17, P19, P20 | One presenter, 3 s clips, no human judgment; similar mask-width leakage effects are published (KeySync 2505.00497) |
 ---
 
 ## 8. Withdrawn or corrected claims (publish these too; they are part of the result)
@@ -166,6 +166,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-21: P16 done (150 clips, one presenter): tight paste still loses 0.78 SyncNet confidence with a FROZEN source frame (moving footage 0.90-1.39; no link to jaw-motion energy). The leftover-jaw-motion explanation is NOT supported as the main cause. Exploratory: scores were ~1 point higher in the frozen window, but that window also fixed the model's input frame (confounded; do not cite). Details `docs/research/21-p16-source-jaw-motion.md`.
 - 2026-12-21: P17 done (20 windows, own speech, one presenter): tight paste costs only 0.11 SyncNet confidence (-0.03..0.24) versus 1.28 in dubbing, so the paste itself is not the cause. Not yet separated from voice type (real voice here, computer voice in dubbing): P20 queued. The +1 frame offset is mostly absent on own speech, so the earlier 'constant lag' claim is narrowed to the dubbing set-up.
 - 2026-12-21: P19 (24 dubbing sentences, one presenter): adding the generated jaw/chin to the tight paste recovers 83% of the SyncNet gap (0.78-0.87), cheeks 21%; pre-set rule met. Cost: chin skin detail drops back to the usual paste's level. P21 (warp real jaw to follow the generated one) queued.
+- 2026-12-21: P20 (own real voice on mismatched footage, 20 windows): tight paste loses 1.42 (1.18-1.66), so word mismatch, not the computer voice, causes the gap (own matching words: 0.11). The +1 frame offset appears mainly with the computer voice.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

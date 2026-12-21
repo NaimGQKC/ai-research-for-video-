@@ -1,0 +1,67 @@
+{
+ "windows": 20,
+ "dropped": [],
+ "official": {
+  "LSE_C": 5.195,
+  "LSE_D": 7.86,
+  "offset_mean": 0.4
+ },
+ "m7": {
+  "LSE_C": 3.772,
+  "LSE_D": 8.909,
+  "offset_mean": 0.35
+ },
+ "m24": {
+  "LSE_C": 4.117,
+  "LSE_D": 8.544,
+  "offset_mean": 0.35
+ },
+ "G_official_minus_m7_all": [
+  1.422,
+  1.182,
+  1.656
+ ],
+ "G_official_minus_m24_all": [
+  1.078,
+  0.842,
+  1.311
+ ],
+ "G_official_minus_m7_EN": [
+  1.16,
+  0.881,
+  1.455
+ ],
+ "G_official_minus_m24_EN": [
+  0.743,
+  0.507,
+  0.995
+ ],
+ "G_official_minus_m7_ES": [
+  1.684,
+  1.37,
+  1.952
+ ],
+ "G_official_minus_m24_ES": [
+  1.413,
+  1.115,
+  1.705
+ ],
+ "offsets": {
+  "official": {
+   "-1": 1,
+   "0": 10,
+   "1": 9
+  },
+  "m7": {
+   "-1": 1,
+   "0": 11,
+   "1": 8
+  },
+  "m24": {
+   "-1": 1,
+   "0": 11,
+   "1": 8
+  }
+ },
+ "verdict": "WORD MISMATCH IS THE CAUSE"
+}
