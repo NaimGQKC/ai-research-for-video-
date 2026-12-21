@@ -31,7 +31,33 @@ Method: web search + page reads by sub-agents. Tags: [read] = the agent read the
 - Nothing released that fits in 8 GB except the MuseTalk / LatentSync family (to be checked in part C).
 - Our niche is therefore not "beat the frontier". It is "what can be done with released small models on a laptop, and what do they get wrong in a language the frontier never tested".
 
-## 3. Open points (filled in when A/B/C finish)
-- A: closure / Spanish / metrics prior work.
-- B: tight-mask and paste-back prior art, mouth restoration, real-mouth retrieval (proper novelty verdict).
-- C: which released models fit 8 GB, quantisation/step reduction prior art.
+## 3. Findings from the three topic reviews (full notes in `docs/research/lit/`)
+Tags as above. These were done by sub-agents mostly from abstracts and some full pages; verify any number before quoting.
+
+### A. Closure, languages, metrics (`lit/A_closure_language_metrics.md`)
+- Lip-closure rate on B/P/M exists only for 3D face meshes (Audio2Face-3D, 2508.16401) [read]. In video: HighSync (2605.16918) has a closure score on SILENT audio (MuseTalk 0.68, LatentSync 0.81) [read]; PVSync (2610.09223) scores visemes and correlates with humans better than LSE-C (0.83 vs 0.34), code "upon acceptance" [read].
+- Multilingual: MuEx/MTFB (2510.06612, 12 languages incl. Spanish) blames English-dominated data but does not test MuseTalk or LatentSync [read]. MultiTalk (2406.14272) shows English-trained 3D models degrade on Italian/French [read].
+- NOT found anywhere: closure rate per language for MuseTalk or LatentSync; a link from Whisper/wav2vec features to Spanish closure; any report of a systematic +1 frame (40 ms) SyncNet offset.
+- SyncNet critiques: not shift-invariant (2405.04327); Wav2Lip tops LSE-C yet loses with humans. Human studies in this field are small (5-10 raters).
+- Silent-audio tests expose "lip leakage" from the crop (2511.08613; HighSync) - a control we should add.
+
+### B. Masks, paste-back, mouth quality (`lit/B_masks_pasteback_mouth_quality.md`)
+- Closest prior art for our paste-back: UniSync (2603.03882): tight mouth mask, dilate, Gaussian blur, weighted blend; its ablation without blur is worse [read]. So "tight mask + feather" is PUBLISHED.
+- KeySync (2505.00497) ablates the INPUT mask: mouth-only mask = best image quality but severe lip leakage (LipLeak 0.38, LipScore 0.23) [read]. A warning that a tight mask can leak/lose sync, which matches our lower SyncNet confidence with tight paste.
+- HighSync (2605.16918): crop height tracks mouth opening and leaks lip state - same as our chin-crop finding, so ours is a confirmation, not new.
+- Real-mouth retrieval is a crowded line (Video Rewrite 1997, SyncTalkFace, retrieve-warp-refine 2309.00030, DINet, EfficientSync, RGOR 2609.38019 which says MuseTalk 1.5 gives blurry "average" mouths) [abstract].
+- No controlled GFPGAN/CodeFormer ablation found in any lip-sync paper.
+- Safe claim: "for MuseTalk 1.5, a tight feathered mouth-only paste-back beats the default lower-face paste-back by human judgment, with no training", scoped to one model, citing UniSync and KeySync. Not claimable: a new mask, "mask-free", leak-free sync. Ring colour match: not found, but standard compositing.
+
+### C. Efficiency and runnable models (`lit/C_efficiency_runnable_models.md`)
+- Released and possibly runnable with tricks: TBDub (Apache-2.0, 2-step student, 12.6 GB DiT file, ~15 GiB peak at 512 px, has CPU offload); VidDub (Wan2.1-VACE-1.3B based, 2 DMD steps, README says 16-20 GB+, source-available licence). Both would need 8-bit weights or offload for 8 GB; untested by anyone.
+- Not runnable: Lip Forcing (14B only, 1.3B "coming soon"), FlashLips (no code), X-Dub (~21 GB), ComplexSync/TurboTalk/Hallo-Live (no code confirmed).
+- Wan-based models: the Wan VAE does not support slicing/tiling in diffusers, so our VAE-slicing trick would not carry over.
+- Our 6.7 -> ~2.1-2.7 GB result: no paper found that reports 5 steps + sequential guidance + VAE slicing + int8 on a lip-sync model with a memory table and sync parity. Not found is not proven absent. Each ingredient is generic: the contribution is a measured engineering ablation.
+- Published LSE numbers are self-reported on other clips: any new model must be run on our own yardstick.
+
+## 4. What this changes
+1. We did not miss a drop-in model: the "frontier" models are not runnable on 8 GB or not released. Re-check Lip Forcing 1.3B and FlashLips code monthly.
+2. Our tight-paste recipe is a re-discovery (UniSync) applied to MuseTalk, with a human test. Say so. KeySync says to expect leakage; we should test with silent audio and report the SyncNet drop.
+3. The open, unclaimed ground is MEASUREMENT: closure per language on released small models (our Spanish ~7% vs English ~42%), the +1 frame offset, and why Spanish fails. This is where a paper could live.
+4. Next experiments suggested by the review: (a) silent-audio leak test for official vs tight paste; (b) closure per language on more voices/faces with a calibrated metric; (c) try TBDub/VidDub 8-bit on a short chunk (needs owner OK for downloading 10+ GB; disk is tight); (d) Whisper vs other audio features as the cause of the Spanish gap.
