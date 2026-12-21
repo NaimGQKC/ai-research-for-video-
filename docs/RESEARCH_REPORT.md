@@ -163,6 +163,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-21: P12 (does the reference frame decide lip closure?) done, FAILED the pre-set rule: closed-mouth reference makes failed closures slightly worse (0.164 vs 0.116, 53 sentences, 293 events per arm); open reference 0.147. Reference mouth state is not the cause. Negative result.
 - 2026-12-21: independent audit (`lit/E6_independent_audit.md`) and wave-2 literature reports (E1 viewers, E3 perception science, E4 real-time stacks, E5 delivery) are in. Claims table rows downgraded as above. New tests queued: P16 (is the sync loss caused by real jaw motion staying in the frame?), P14 (audio advance 0/40/80 ms), P15 (deterministic mode vs random-sample VAE latents). P14/P15 run on the presenter only.
 - 2026-12-21: P13 mask-margin sweep (288 clips, one presenter): tight paste LSE-C -1.28 / -1.06 / -0.80 vs usual paste at margins 7 / 14 / 24; pre-set 0.5 tolerance failed for all; no good middle. Details `docs/research/18-p13-mask-margin-sweep.md`.
+- 2026-12-21: P16 done (150 clips, one presenter): tight paste still loses 0.78 SyncNet confidence with a FROZEN source frame (moving footage 0.90-1.39; no link to jaw-motion energy). The leftover-jaw-motion explanation is NOT supported as the main cause. Exploratory: a still source raises scores ~1 point for every paste (needs a control). Details `docs/research/21-p16-source-jaw-motion.md`.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

@@ -264,3 +264,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - P13 done (288 clips, one presenter): tight paste loses 1.28 LSE-C vs the usual paste at margin 7, 1.06 at 14, 0.80 at 24. Rule failed for every margin: no "good middle". Chin detail is 0.99 vs 0.25 (by construction).
 - Independent audit (agent, `docs/research/lit/E6_independent_audit.md`): found (1) my "two faces" were one face (stock clip = first 10 s of the presenter clip); (2) tight-paste sync cost was missing from the claims table; (3) the eye tests used the footage's own speech, so they never tested dubbing; (4) the P8 "clear win" is 2 pairs and one rater. All four are accepted. Report section 7/8/9 corrected. Withdrawn: "tight paste keeps sync", "two faces", "dozens of tests", and the strength of the "preferred in blind side-by-sides" line.
 - Next: P16 (does real jaw motion in the frame explain the sync loss? 5 source windows incl. a frozen one), then P14 (audio advance) and P15 (mode vs sample latents), presenter only.
+
+### 2026-12-21 (evening): P16 - my explanation was wrong
+- Expected: tight paste loses sync because the real jaw keeps moving to the old speech; freeze the source and the loss disappears. Result: with a frozen source the loss is still 0.78 (was 0.90-1.39 on moving footage) and it does not grow with jaw motion. Rule failed; hypothesis withdrawn as the main cause.
+- Next separator: P17 (the footage's own speech). If the loss stays there too, the cause is the paste itself (seam/blur/no generated jaw), not the source.
+- Side observation, not yet a claim: a still source scores ~1 point higher for both pastes. Needs a control (SyncNet might just like still heads).
