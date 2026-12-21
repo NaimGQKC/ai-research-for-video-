@@ -69,19 +69,22 @@ def jaw_warp(ori, rlm, disp, s):   # P21: move the REAL chin/jaw pixels towards 
     gx, gy = np.meshgrid(np.arange(x1, x2, 4), np.arange(y1, y2, 4)); G = np.stack([gx.ravel(), gy.ravel()], 1) / sc
     F = U(((G[:, None] - Q[None]) ** 2).sum(-1)) @ coef[:m] + np.hstack([np.ones((len(G), 1)), G]) @ coef[m:]
     F = cv2.resize(F.reshape(gy.shape + (2,)).astype(np.float32), (x2 - x1, y2 - y1), interpolation=cv2.INTER_LINEAR)
-    w = np.zeros((y2 - y1, x2 - x1), np.float32); e = int(20 * s) + 1; w[e:-e, e:-e] = 1; w = cv2.GaussianBlur(w, (0, 0), e / 2.0)[..., None]
+    e = int(20 * s) + 1; w = np.zeros((y2 - y1 + 2 * e, x2 - x1 + 2 * e), np.float32)
+    w[0 if y1 <= 0 else 2 * e: w.shape[0] if y2 >= ori.shape[0] - 1 else -2 * e, 0 if x1 <= 0 else 2 * e: w.shape[1] if x2 >= ori.shape[1] - 1 else -2 * e] = 1
+    w = cv2.GaussianBlur(w, (0, 0), e / 2.0)[e:-e, e:-e]
+    face = np.zeros((y2 - y1, x2 - x1), np.float32); cv2.fillConvexPoly(face, cv2.convexHull((rl[list(range(0, 17)) + [27, 31, 35]] - [x1, y1]).astype(np.int32)), 1.0)
+    face = cv2.GaussianBlur(cv2.dilate(face, np.ones((int(30 * s) | 1,) * 2, np.uint8)), (0, 0), 8 * s); w = (w * face)[..., None]
     xx, yy = np.meshgrid(np.arange(x1, x2, dtype=np.float32), np.arange(y1, y2, dtype=np.float32)); F = F * w
     out = ori.copy(); out[y1:y2, x1:x2] = cv2.remap(ori, xx + F[..., 0], yy + F[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); return out
 def gen_lm(res, box):   # 68 face landmarks of a generated crop, in full-frame coordinates
     x1, y1, x2, y2 = box; bw, bh = x2 - x1, y2 - y1
     return merge_data_samples(inference_topdown(pre.model, cv2.resize(res.astype(np.uint8), (256, 256)))).pred_instances.keypoints[0][23:91] * np.array([bw / 256.0, bh / 256.0]) + np.array([x1, y1])
-def loud_jaw(rlm, gmean, gstd, z):   # P22 control: jaw target from audio loudness only; mean and spread matched to the generated jaw of the same clip
-    J = list(range(4, 13)) + [55, 56, 57, 58, 59]; g = rlm.astype(float).copy(); g[J, 1] = rlm[27:36, 1].mean() + gmean + gstd * z; return g
 def tight(ori, res, box, rlm, margin, region=None, g68=None, disp=None):
     x1, y1, x2, y2 = box; bw, bh = x2 - x1, y2 - y1; s = bw / 256.0
     g = cv2.resize(res.astype(np.uint8), (bw, bh)); out = ori.copy()
     g68 = gen_lm(res, box) if g68 is None else g68; glm = g68[48:68]
-    if region in ("w", "x", "e"): ori = jaw_warp(ori, rlm, disp, s); out = ori.copy()
+    if region in ("w", "x", "e"):
+        ori = jaw_warp(ori, rlm, disp, s); out = ori.copy(); rlm = rlm.astype(np.float64); rlm[list(range(4, 13)) + [55, 56, 57, 58, 59]] -= disp
     shp = ori.shape; grow = max(3, int(margin * s) | 1); k = max(3, int(31 * s) | 1); k2 = max(3, int(13 * s) | 1)
     extra = region_pts(rlm, region); pts = np.concatenate([glm, rlm[48:68]] + extra); pad = grow + k + int(2.5 * s * 5) + 12
     RX1 = max(0, int(pts[:, 0].min()) - pad); RY1 = max(0, int(pts[:, 1].min()) - pad); RX2 = min(shp[1], int(pts[:, 0].max()) + pad); RY2 = min(shp[0], int(pts[:, 1].max()) + pad)
@@ -127,16 +130,17 @@ for r in rows:
     boxes = [(coords[S + i][0], coords[S + i][1], coords[S + i][2], min(coords[S + i][3] + 10, H)) for i in range(N)]
     glms = [gen_lm(res_list[i], boxes[i]) for i in range(N)] if len(arms) > 1 else []
     disps = {}
-    for arm in arms:
-        if arm[0] not in "wxe": continue
-        ss = [(bx[2] - bx[0]) / 256.0 for bx in boxes]
-        if arm[0] in "wx": tg = glms
-        # x: same displacements as the warp (identical size), shifted by half the clip below
-        else:
-            rel = np.array([g[J, 1] - g[27:36, 1].mean() for g in glms]); zz = np.clip((env - env.mean()) / max(env.std(), 1e-6), -2, 2)
-            tg = [loud_jaw(real_lm[S + i], rel.mean(0), rel.std(0), zz[i]) for i in range(N)]
-        disps[arm] = smooth_seq([jaw_disp(real_lm[S + i], tg[i], ss[i]) for i in range(N)])
-        if arm[0] == "x": disps[arm] = np.roll(disps[arm], N // 2, axis=0)
+    if any(arm[0] in "wxe" for arm in arms):   # H4 fix: detector bias (crop vs full frame) removed by running the same detector on the real crop
+        r68 = [gen_lm(cv2.resize(frames[S + i][boxes[i][1]:boxes[i][3], boxes[i][0]:boxes[i][2]], (256, 256), interpolation=cv2.INTER_LANCZOS4), boxes[i]) for i in range(N)]
+        cal = [real_lm[S + i].astype(np.float64) + (glms[i] - r68[i]) for i in range(N)]
+    if any(arm[0] in "wxe" for arm in arms):
+        base = smooth_seq([jaw_disp(real_lm[S + i], cal[i], (boxes[i][2] - boxes[i][0]) / 256.0) for i in range(N)]); base[:, :, 0] = 0.0   # vertical only, same for every arm
+        zz = np.clip((env - env.mean()) / max(env.std(), 1e-6), -2, 2); zz = np.convolve(np.pad(zz, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
+        for arm in arms:
+            if arm[0] == "w": disps[arm] = base
+            if arm[0] == "x": disps[arm] = np.roll(base, N // 2, axis=0)   # WRONG timing: identical movements, shifted by half the clip
+            if arm[0] == "e":   # loudness only: per point the same mean and spread as the warp; louder = jaw lower (negative displacement)
+                d = np.zeros_like(base); d[:, :, 1] = base[:, :, 1].mean(0) - base[:, :, 1].std(0) * ((zz - zz.mean()) / max(zz.std(), 1e-6))[:, None]; disps[arm] = d
     for arm in arms:
         pipes[arm] = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x" + str(int(round(H * 640 / W / 2) * 2)), "-r", str(fps), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", os.path.join(a.out, f"{arm}_{r['id']}.mp4")], stdin=subprocess.PIPE)
     for i, res in enumerate(res_list):
@@ -144,6 +148,8 @@ for r in rows:
         for arm in arms:
             comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]), arm[0] if arm[0] in "jcwxe" else None, glms[i], disps[arm][i] if arm in disps else None)
             stats[arm].append(detail(ori, comb, real_lm[S + i])); pipes[arm].stdin.write(np.ascontiguousarray(cv2.resize(comb, (640, int(round(H * 640 / W / 2) * 2)), interpolation=cv2.INTER_AREA)).tobytes())
+    with open(os.path.join(a.out, "disp.csv"), "a", newline="") as f:
+        for arm in disps: csv.writer(f).writerow([r["id"], arm, round(float(np.abs(disps[arm][:, :, 1]).mean()), 3), round(float(disps[arm][:, :, 1].mean()), 3), round(float(disps[arm][:, :, 1].std(0).mean()), 3)])
     for arm in arms: pipes[arm].stdin.close(); pipes[arm].wait(); d = np.median(np.array(stats[arm]), axis=0); rep.append([r["id"], arm, n] + [round(float(v), 3) for v in d])
     print(r["id"], "done", round(time.time() - t0, 1), "s paste", flush=True)
     with open(os.path.join(a.out, "details.csv"), "w", newline="") as f:

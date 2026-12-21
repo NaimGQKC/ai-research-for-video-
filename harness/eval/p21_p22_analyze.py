@@ -8,7 +8,12 @@ B = [rng.integers(0, len(ids), len(ids)) for _ in range(3000)]
 def rec(a, b=slice(None)): return (V[a][b].mean() - V["m7"][b].mean()) / (V["official"][b].mean() - V["m7"][b].mean())
 def ci(f): v = [f(b) for b in B]; return [round(float(f(slice(None))), 3)] + np.percentile(v, [2.5, 97.5]).round(3).tolist()
 out = {"sentences": len(ids), "dropped": sorted(set(d["official"]) - set(ids))}
-for a in ARMS: out[a] = {"LSE_C": round(float(V[a].mean()), 3), "offsets": dict(collections.Counter(d[a][i][2] for i in ids))}
+for a in ARMS:
+    lsd = float(np.mean([d[a][i][1] for i in ids])); out[a] = {"LSE_C": round(float(V[a].mean()), 3), "LSE_D": round(lsd, 3), "plateau": round(lsd + float(V[a].mean()), 3), "offsets": dict(collections.Counter(d[a][i][2] for i in ids))}
+if os.path.exists(W + "/disp.csv"):
+    for a in ARMS:
+        s_ = [r for r in csv.reader(open(W + "/disp.csv")) if r[1] == a]
+        if s_: out[a]["jaw_disp_px_meanabs_mean_std"] = [round(float(np.mean([float(r[k]) for r in s_])), 2) for k in (2, 3, 4)]
 for a in ARMS[2:]: out["recovery_" + a] = ci(lambda b, a=a: rec(a, b))
 det = list(csv.DictReader(open(W + "/details.csv")))
 for a in ARMS:
