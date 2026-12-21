@@ -13,7 +13,7 @@ from musetalk.utils.utils import get_video_fps, datagen, load_all_model
 import musetalk.utils.preprocessing as pre
 from musetalk.utils.preprocessing import coord_placeholder
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("items"); ap.add_argument("out")
-ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
+ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--cfgw", type=float, default=1.0, help="P18: silence-referenced audio extrapolation weight; pred = pred_silence + w*(pred_audio - pred_silence); 1.0 = off"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
 ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work/w_batch"); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.makedirs(a.work, exist_ok=True)
 FF = os.path.join(os.path.dirname(sys.executable), "Library", "bin", "ffmpeg.exe")
@@ -70,15 +70,23 @@ def detail(before, after, p):
 if a.freeze >= 0:   # P16: frozen source = one frame repeated (frames, boxes, landmarks and latents all taken from that frame)
     k = a.freeze; frames = [frames[k]] * len(frames); coords = [coords[k]] * len(coords); real_lm = [real_lm[k]] * len(real_lm); lat = [lat[k]] * len(lat)
 arms = ["official"] + [f"m{m}" for m in a.margins]
+if a.cfgw != 1.0:   # P18: features of 4 s of true silence, same pipeline as real audio
+    sil_wav = os.path.join(a.work, "silence_t.wav"); subprocess.run([FF, "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=16000:cl=mono", "-t", "4", sil_wav], check=True)
+    sfeat, sln = apr.get_audio_feature(sil_wav); sil_chunks = apr.get_whisper_chunk(sfeat, dev, wdt, whisper, sln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
 rows = list(csv.DictReader(open(a.items, encoding="utf-8"), delimiter="\t")); rep = []
 for r in rows:
     if all(os.path.exists(os.path.join(a.out, f"{arm}_{r['id']}.mp4")) for arm in arms): continue
     wav = os.path.join(a.work, f"{r['id']}_t.wav"); subprocess.run([FF, "-y", "-v", "error", "-i", r["wav"], "-t", str(a.seconds), "-ar", "16000", "-ac", "1", wav], check=True)
     feat, ln = apr.get_audio_feature(wav); chunks = apr.get_whisper_chunk(feat, dev, wdt, whisper, ln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
     S = int(r.get('start') or a.start); n = min(len(chunks), len(frames) - S, int(a.seconds * fps)); gen = datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev); res_list = []
+    if a.cfgw != 1.0:
+        gen_s = datagen(whisper_chunks=sil_chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev)
     with torch.no_grad():
         for wb, lb in gen:
-            pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample; res_list += list(vae.decode_latents(pr))
+            pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample
+            if a.cfgw != 1.0:
+                wbs, lbs = next(gen_s); ps = unet.model(lbs.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wbs)).sample; pr = ps + a.cfgw * (pr - ps)
+            res_list += list(vae.decode_latents(pr))
     t0 = time.time(); stats = {arm: [] for arm in arms}; pipes = {}
     for arm in arms:
         pipes[arm] = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x" + str(int(round(H * 640 / W / 2) * 2)), "-r", str(fps), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", os.path.join(a.out, f"{arm}_{r['id']}.mp4")], stdin=subprocess.PIPE)
