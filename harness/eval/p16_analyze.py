@@ -18,8 +18,7 @@ for w in wins:
               "offset_mean": {a: round(float(np.mean([d[a][i][2] for i in ids])), 2) for a in d}, "energy": en.get(w)}
 common = sorted(set(gaps["w0"]) & set(gaps["frozen"]))   # paired by sentence id, not by position
 diff = np.array([gaps["w0"][i] - gaps["frozen"][i] for i in common]); out["highest_minus_frozen_gap"] = boot(diff); out["paired_sentences"] = len(common)
-from scipy.stats import spearmanr   # descriptive, n = 4 natural windows
-nat = ["w0", "w86", "w172", "w258"]; out["spearman_energy_vs_gap_n4"] = [round(float(x), 3) for x in spearmanr([en[w] for w in nat], [out[w]["gap_official_minus_m7"][0] for w in nat])]
+nat = ["w0", "w86", "w172", "w258"]; out["spearman_energy_vs_gap_n4"] = round(float(np.corrcoef(np.argsort(np.argsort([en[w] for w in nat])), np.argsort(np.argsort([out[w]["gap_official_minus_m7"][0] for w in nat])))[0, 1]), 3)   # Spearman by ranks, descriptive
 fz = out["frozen"]["gap_official_minus_m7"][0]; dd = out["highest_minus_frozen_gap"]
 out["rule"] = {"a_frozen_gap_below_0.5": bool(fz < 0.5), "b_highest_exceeds_frozen_by_0.7_and_CI_above_0": bool(dd[0] >= 0.7 and dd[1] > 0)}
 out["verdict"] = "SUPPORTED" if all(out["rule"].values()) else "REJECTED/NOT SUPPORTED"
