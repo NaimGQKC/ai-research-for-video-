@@ -274,3 +274,7 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 ### 2026-12-21 (night): P17 - with his own words the tight-paste penalty almost vanishes
 - Gap usual-vs-tight: 0.11 with own speech, 1.28 with new words in a computer voice. So the paste itself (seam, blur) is not the problem.
 - Open: voice type vs word mismatch (P20, queued). The +1 frame lag also mostly disappears on own speech, so that claim is narrowed.
+
+### 2026-12-21 (night): P19 - the missing piece is the jaw
+- Adding only the generated jaw/chin back recovers 83% of the lost sync score; cheeks 21%. Rule met. It costs the real skin texture on the chin.
+- New idea (P21): move the real chin pixels to follow the generated jaw instead of pasting them.

@@ -1,0 +1,70 @@
+{
+ "sentences": 24,
+ "official": {
+  "LSE_C": 5.045,
+  "LSE_D": 8.844,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.137,
+   0.25,
+   0.846
+  ]
+ },
+ "m7": {
+  "LSE_C": 3.936,
+  "LSE_D": 9.479,
+  "offsets": {
+   "1": 20,
+   "2": 4
+  },
+  "detail_mouth_chin_cheek": [
+   0.198,
+   0.989,
+   1.0
+  ]
+ },
+ "j7": {
+  "LSE_C": 4.853,
+  "LSE_D": 9.006,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.148,
+   0.272,
+   0.938
+  ]
+ },
+ "c7": {
+  "LSE_C": 4.169,
+  "LSE_D": 9.276,
+  "offsets": {
+   "1": 23,
+   "2": 1
+  },
+  "detail_mouth_chin_cheek": [
+   0.165,
+   0.988,
+   0.834
+  ]
+ },
+ "recovery_j7": [
+  0.827,
+  0.777,
+  0.873
+ ],
+ "recovery_c7": [
+  0.21,
+  0.154,
+  0.268
+ ],
+ "j7_minus_c7_recovery": [
+  0.617,
+  0.526,
+  0.699
+ ],
+ "gap_official_minus_m7": 1.109,
+ "verdict": "JAW"
+}

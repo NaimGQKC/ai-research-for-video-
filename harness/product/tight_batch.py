@@ -13,7 +13,7 @@ from musetalk.utils.utils import get_video_fps, datagen, load_all_model
 import musetalk.utils.preprocessing as pre
 from musetalk.utils.preprocessing import coord_placeholder
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("items"); ap.add_argument("out")
-ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--regions", nargs="*", default=[], choices=["j", "c"], help="P19: add the generated jaw (j) or cheek (c) area to the tight mask"); ap.add_argument("--cfgw", type=float, default=1.0, help="P18: silence-referenced audio extrapolation weight; pred = pred_silence + w*(pred_audio - pred_silence); 1.0 = off"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
+ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--regions", nargs="*", default=[], choices=["j", "c", "w"], help="P19: add the generated jaw (j) or cheek (c) area to the tight mask"); ap.add_argument("--cfgw", type=float, default=1.0, help="P18: silence-referenced audio extrapolation weight; pred = pred_silence + w*(pred_audio - pred_silence); 1.0 = off"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
 ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work/w_batch"); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.makedirs(a.work, exist_ok=True)
 FF = os.path.join(os.path.dirname(sys.executable), "Library", "bin", "ffmpeg.exe")
@@ -51,10 +51,31 @@ def region_pts(rlm, region):   # P19: extra generated area on top of the tight m
     if region == "j": return [rlm[[4, 5, 6, 7, 8, 9, 10, 11, 12, 48, 54, 57]]]
     if region == "c": return [rlm[[1, 2, 3, 4, 5, 48, 31]], rlm[[11, 12, 13, 14, 15, 54, 35]]]
     return []
-def tight(ori, res, box, rlm, margin, region=None):
+def jaw_warp(ori, rlm, g68, s, state):   # P21: move the REAL chin/jaw pixels to where the generated jaw is (keeps real skin, borrows the motion)
+    J = list(range(4, 13)) + [55, 56, 57, 58, 59]; rl = rlm.astype(np.float64); gl = g68.astype(np.float64)
+    disp = rl[J] - gl[J]                                   # output point gl takes its pixel from rl
+    disp = disp - (rl[27:36] - gl[27:36]).mean(0)          # remove landmark bias / head offset measured on the nose
+    n = np.linalg.norm(disp, axis=1, keepdims=True); disp = disp * np.minimum(1.0, 18 * s / np.maximum(n, 1e-6))
+    if state.get("d") is not None: disp = 0.5 * state["d"] + 0.5 * disp   # light temporal smoothing
+    state["d"] = disp
+    anchors = np.concatenate([rl[[0, 1, 2, 14, 15, 16]], rl[27:36], rl[36:48], rl[[6, 8, 10]] + np.array([0, 70 * s]), rl[[2, 14]] + np.array([0, 90 * s])])
+    P = np.concatenate([gl[J], anchors]); V = np.concatenate([disp, np.zeros((len(anchors), 2))])
+    def U(r2): return 0.5 * r2 * np.log(r2 + 1e-9)
+    sc = 100.0 * s; Q = P / sc; m = len(Q)
+    K = U(((Q[:, None] - Q[None]) ** 2).sum(-1)) + 1e-2 * np.eye(m); A = np.hstack([np.ones((m, 1)), Q])
+    coef = np.linalg.solve(np.block([[K, A], [A.T, np.zeros((3, 3))]]), np.vstack([V, np.zeros((3, 2))]))
+    x1, y1 = np.maximum((rl[J].min(0) - 60 * s).astype(int), 0); x2, y2 = np.minimum((rl[J].max(0) + 60 * s).astype(int), [ori.shape[1] - 1, ori.shape[0] - 1])
+    gx, gy = np.meshgrid(np.arange(x1, x2, 4), np.arange(y1, y2, 4)); G = np.stack([gx.ravel(), gy.ravel()], 1) / sc
+    F = U(((G[:, None] - Q[None]) ** 2).sum(-1)) @ coef[:m] + np.hstack([np.ones((len(G), 1)), G]) @ coef[m:]
+    F = cv2.resize(F.reshape(gy.shape + (2,)).astype(np.float32), (x2 - x1, y2 - y1), interpolation=cv2.INTER_LINEAR)
+    w = np.zeros((y2 - y1, x2 - x1), np.float32); e = int(20 * s) + 1; w[e:-e, e:-e] = 1; w = cv2.GaussianBlur(w, (0, 0), e / 2.0)[..., None]
+    xx, yy = np.meshgrid(np.arange(x1, x2, dtype=np.float32), np.arange(y1, y2, dtype=np.float32)); F = F * w
+    out = ori.copy(); out[y1:y2, x1:x2] = cv2.remap(ori, xx + F[..., 0], yy + F[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); return out
+def tight(ori, res, box, rlm, margin, region=None, state=None):
     x1, y1, x2, y2 = box; bw, bh = x2 - x1, y2 - y1; s = bw / 256.0
     g = cv2.resize(res.astype(np.uint8), (bw, bh)); out = ori.copy()
-    glm = merge_data_samples(inference_topdown(pre.model, cv2.resize(res.astype(np.uint8), (256, 256)))).pred_instances.keypoints[0][23:91][48:68] * np.array([bw / 256.0, bh / 256.0]) + np.array([x1, y1])
+    g68 = merge_data_samples(inference_topdown(pre.model, cv2.resize(res.astype(np.uint8), (256, 256)))).pred_instances.keypoints[0][23:91] * np.array([bw / 256.0, bh / 256.0]) + np.array([x1, y1]); glm = g68[48:68]
+    if region == "w": ori = jaw_warp(ori, rlm, g68, s, state); out = ori.copy()
     shp = ori.shape; grow = max(3, int(margin * s) | 1); k = max(3, int(31 * s) | 1); k2 = max(3, int(13 * s) | 1)
     extra = region_pts(rlm, region); pts = np.concatenate([glm, rlm[48:68]] + extra); pad = grow + k + int(2.5 * s * 5) + 12
     RX1 = max(0, int(pts[:, 0].min()) - pad); RY1 = max(0, int(pts[:, 1].min()) - pad); RX2 = min(shp[1], int(pts[:, 0].max()) + pad); RY2 = min(shp[0], int(pts[:, 1].max()) + pad)
@@ -93,13 +114,13 @@ for r in rows:
             if a.cfgw != 1.0:
                 wbs, lbs = next(gen_s); ps = unet.model(lbs.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wbs)).sample; pr = ps + a.cfgw * (pr - ps)
             res_list += list(vae.decode_latents(pr))
-    t0 = time.time(); stats = {arm: [] for arm in arms}; pipes = {}
+    t0 = time.time(); stats = {arm: [] for arm in arms}; pipes = {}; states = {arm: {} for arm in arms}
     for arm in arms:
         pipes[arm] = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x" + str(int(round(H * 640 / W / 2) * 2)), "-r", str(fps), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", os.path.join(a.out, f"{arm}_{r['id']}.mp4")], stdin=subprocess.PIPE)
     for i, res in enumerate(res_list):
         x1, y1, x2, y2 = coords[S + i]; y2 = min(y2 + 10, H); ori = frames[S + i]
         for arm in arms:
-            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]), arm[0] if arm[0] in "jc" else None)
+            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]), arm[0] if arm[0] in "jcw" else None, states[arm])
             stats[arm].append(detail(ori, comb, real_lm[S + i])); pipes[arm].stdin.write(np.ascontiguousarray(cv2.resize(comb, (640, int(round(H * 640 / W / 2) * 2)), interpolation=cv2.INTER_AREA)).tobytes())
     for arm in arms: pipes[arm].stdin.close(); pipes[arm].wait(); d = np.median(np.array(stats[arm]), axis=0); rep.append([r["id"], arm, n] + [round(float(v), 3) for v in d])
     print(r["id"], "done", round(time.time() - t0, 1), "s paste", flush=True)

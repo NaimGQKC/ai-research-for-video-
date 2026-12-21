@@ -165,6 +165,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-21: P13 mask-margin sweep (288 clips, one presenter): tight paste LSE-C -1.28 / -1.06 / -0.80 vs usual paste at margins 7 / 14 / 24; pre-set 0.5 tolerance failed for all; no good middle. Details `docs/research/18-p13-mask-margin-sweep.md`.
 - 2026-12-21: P16 done (150 clips, one presenter): tight paste still loses 0.78 SyncNet confidence with a FROZEN source frame (moving footage 0.90-1.39; no link to jaw-motion energy). The leftover-jaw-motion explanation is NOT supported as the main cause. Exploratory: scores were ~1 point higher in the frozen window, but that window also fixed the model's input frame (confounded; do not cite). Details `docs/research/21-p16-source-jaw-motion.md`.
 - 2026-12-21: P17 done (20 windows, own speech, one presenter): tight paste costs only 0.11 SyncNet confidence (-0.03..0.24) versus 1.28 in dubbing, so the paste itself is not the cause. Not yet separated from voice type (real voice here, computer voice in dubbing): P20 queued. The +1 frame offset is mostly absent on own speech, so the earlier 'constant lag' claim is narrowed to the dubbing set-up.
+- 2026-12-21: P19 (24 dubbing sentences, one presenter): adding the generated jaw/chin to the tight paste recovers 83% of the SyncNet gap (0.78-0.87), cheeks 21%; pre-set rule met. Cost: chin skin detail drops back to the usual paste's level. P21 (warp real jaw to follow the generated one) queued.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
