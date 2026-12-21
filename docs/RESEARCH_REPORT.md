@@ -155,6 +155,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-18 (late): P7b numbers in (jerk metric validated against owner's P7a verdict; r2/r3 pass the numeric rules); 8 blind pairs sent; P1 clips all generated, scoring running.
 
 ---
+- 2026-12-21: literature review (`docs/research/15-literature-review.md`, `lit/`): FlashLips has no code, Lip Forcing 14B needs 37-50 GB; tight feathered mouth mask is published (UniSync) so claim only 'no-training fix for MuseTalk + human test'. Full-size SyncNet: +1 frame offset, tight paste lowers confidence (4.65 vs 6.32 on 10 s). Mouth opening not smaller with tight paste; lips rarely close in the 5.5 s clip. Silent-audio test: no copying of the source mouth (corr 0.02-0.11) but lips closed only 4-5% of frames even on silence. Fast pipeline (`harness/product/tight_fast.py`): 5.5 s clip 109 s cold, 43 s with per-person cache (same VRAM 7.41 GB); output within 46 dB PSNR of the old pipeline, run-to-run noise 49 dB.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

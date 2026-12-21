@@ -1,0 +1,8 @@
+clock 1380 MHz, 49
+An error occurred while trying to fetch models\sd-vae: Error no file named diffusion_pytorch_model.safetensors found in directory models\sd-vae.
+TIMING {'load_models': 14.14, 'read_frames': 0.87, 'audio_features': 6.15, 'landmarks_boxes': 52.86, 'vae_encode': 5.93, 'unet_vae_decode': 11.09, 'paste_and_encode': 14.28, 'mux': 3.32, 'total': 108.69, 'frames': 137, 'seconds_of_video': 5.48, 'peak_vram_gb': 7.41}
+clock 300 MHz, 66
+An error occurred while trying to fetch models\sd-vae: Error no file named diffusion_pytorch_model.safetensors found in directory models\sd-vae.
+TIMING {'load_models': 10.17, 'read_frames': 0.8, 'audio_features': 4.18, 'cache_load': 0.04, 'cache_hit': 1, 'unet_vae_decode': 10.81, 'paste_and_encode': 14.12, 'mux': 2.95, 'total': 43.07, 'frames': 137, 'seconds_of_video': 5.48, 'peak_vram_gb': 7.41}
+clock 300 MHz, 62
+ALLDONE
