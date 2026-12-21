@@ -1,0 +1,106 @@
+{
+ "stock": {
+  "sentences": 36,
+  "official": {
+   "LSE_C": 5.268,
+   "LSE_D": 8.671,
+   "mouth_detail": 0.138,
+   "chin_detail": 0.243,
+   "cheek_detail": 0.841
+  },
+  "m7": {
+   "LSE_C": 3.991,
+   "LSE_D": 9.484,
+   "mouth_detail": 0.196,
+   "chin_detail": 0.987,
+   "cheek_detail": 1.0,
+   "LSE_C_minus_official": [
+    -1.277,
+    -1.436,
+    -1.129
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  },
+  "m14": {
+   "LSE_C": 4.228,
+   "LSE_D": 9.223,
+   "mouth_detail": 0.163,
+   "chin_detail": 0.965,
+   "cheek_detail": 1.0,
+   "LSE_C_minus_official": [
+    -1.04,
+    -1.158,
+    -0.92
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  },
+  "m24": {
+   "LSE_C": 4.484,
+   "LSE_D": 8.969,
+   "mouth_detail": 0.141,
+   "chin_detail": 0.915,
+   "cheek_detail": 0.998,
+   "LSE_C_minus_official": [
+    -0.784,
+    -0.895,
+    -0.673
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  }
+ },
+ "driver": {
+  "sentences": 36,
+  "official": {
+   "LSE_C": 5.352,
+   "LSE_D": 8.599,
+   "mouth_detail": 0.138,
+   "chin_detail": 0.25,
+   "cheek_detail": 0.846
+  },
+  "m7": {
+   "LSE_C": 4.071,
+   "LSE_D": 9.378,
+   "mouth_detail": 0.196,
+   "chin_detail": 0.988,
+   "cheek_detail": 1.0,
+   "LSE_C_minus_official": [
+    -1.281,
+    -1.388,
+    -1.168
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  },
+  "m14": {
+   "LSE_C": 4.293,
+   "LSE_D": 9.141,
+   "mouth_detail": 0.161,
+   "chin_detail": 0.964,
+   "cheek_detail": 1.0,
+   "LSE_C_minus_official": [
+    -1.059,
+    -1.158,
+    -0.963
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  },
+  "m24": {
+   "LSE_C": 4.548,
+   "LSE_D": 8.887,
+   "mouth_detail": 0.141,
+   "chin_detail": 0.913,
+   "cheek_detail": 0.998,
+   "LSE_C_minus_official": [
+    -0.803,
+    -0.877,
+    -0.731
+   ],
+   "rule_a_sync_within_0.5": false,
+   "rule_b_chin_detail_ok": true
+  }
+ }
+}
