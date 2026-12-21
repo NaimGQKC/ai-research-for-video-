@@ -1,0 +1,76 @@
+{
+ "sentences": 24,
+ "dropped": [],
+ "official": {
+  "LSE_C": 5.077,
+  "LSE_D": 8.826,
+  "plateau": 13.903,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.137,
+   0.249,
+   0.847
+  ],
+  "jitter_vs_source": 0.801
+ },
+ "m7": {
+  "LSE_C": 3.903,
+  "LSE_D": 9.509,
+  "plateau": 13.412,
+  "offsets": {
+   "1": 22,
+   "2": 2
+  },
+  "detail_mouth_chin_cheek": [
+   0.198,
+   0.988,
+   1.0
+  ],
+  "jitter_vs_source": 0.917
+ },
+ "j7": {
+  "LSE_C": 4.863,
+  "LSE_D": 8.982,
+  "plateau": 13.845,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.148,
+   0.271,
+   0.938
+  ],
+  "jitter_vs_source": 0.84
+ },
+ "w7": {
+  "LSE_C": 4.408,
+  "LSE_D": 9.102,
+  "plateau": 13.51,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.218,
+   1.018,
+   0.812
+  ],
+  "jitter_vs_source": 0.967
+ },
+ "recovery_j7": [
+  0.818,
+  0.772,
+  0.864
+ ],
+ "recovery_w7": [
+  0.43,
+  0.314,
+  0.531
+ ],
+ "rule": {
+  "recovery_ge_0.5_and_lower_above_0.3": false,
+  "chin_detail_ge_0.75": true
+ },
+ "verdict_numeric": "FAIL"
+}
