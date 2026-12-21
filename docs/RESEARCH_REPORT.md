@@ -122,12 +122,12 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 | B5 | Audio alone predicts mouth opening better than MuseTalk (0.72 vs 0.63) | [measured] | E2 | Same person, opening only |
 | C1 | Adding real detail on top of a generated mouth gives lip doubling and twitching | [eye] | P6 | One face |
 | C2 | Sequence-aware choice cuts donor switching by 92% but is not enough by eye | [measured] + [eye] | P6 | One face |
-| C3 | Replacing the mouth with a real one is clearly crisper by eye than plain MuseTalk | [eye] ("clearly") | P7a | One rater, 10 clips, halo and twitch remain |
-| C5 | Limiting MuseTalk's own drawing to a tight mouth area, rest from the real frame, removes most of the visible diffusion; clearly better than MuseTalk's usual lower-face paste (2/2 clear), indistinguishable from the borrowed-mouth version in 2 of 3 pairs | [eye], 1 rater, 4+3 pairs; crop level only | P7d | The raw-crop "plain" arm overstates the gain vs MuseTalk's own paste-back |
+| C3 | Replacing the mouth with a real one is clearly crisper by eye than plain MuseTalk | [eye] ("clearly") | P7a | One rater, 10 clips, halo and twitch remain. Audit 2026-12-21: crispness came from pasting onto the real frame, not from the real mouth itself (see C5 and P8) |
+| C5 | Limiting MuseTalk's own drawing to a tight mouth area, rest from the real frame, removes most of the visible diffusion; clearly better than MuseTalk's usual lower-face paste (2/2 clear), indistinguishable from the borrowed-mouth version in 2 of 3 pairs | [eye], 1 rater, 4+3 pairs; crop level only | P7d | The raw-crop "plain" arm overstates the gain vs MuseTalk's own paste-back. Audit 2026-12-21 (lit/E6): the pairs used the footage's OWN speech, so the real jaw/cheek motion left in the frame was in sync; under DUBBING it is not. Our P13 sync check shows tight paste lowers SyncNet confidence by 1.3 (36 of 36 sentences). Also: P8 headline = 2 clear pairs, one rater, "usual paste" arm is our re-implementation, not MuseTalk's face-parsing get_image. Read as: promising, not proven. P16 tests the jaw-motion explanation |
 | C4 | Mild time-smoothed sharpening never lost to plain (6 wins, 4 ties) | [eye] | light-sharpening test | Small gain, one rater |
-| D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only | Round 1 | No human check of cheap vs original |
-| X1 | On this presenter, script wording does not matter for lip closure (hard minus easy 0.04-0.06 failed closures per second, far below the 0.5 rule) | [measured], 53 pairs, cluster bootstrap | `results/round3/p1_*` | One face, weak pair count; other faces may differ |
-| X2 | Closure failures are mostly a property of the face (stock expressive face depth 0.75; this presenter about 0.40, near real speakers 0.33) | Suggestive, two faces only | P1 vs round 1 | Different metric versions; needs P3a with 4+ faces |
+| D1 | LatentSync cheap setup: 4x fewer passes, 2.2 GB peak, same sync/closure scores | [measured], scores only, 10 sentences, one face, no confidence interval | Round 1 | No human check of cheap vs original. Memory result is LatentSync 1.5 (6.7 to 2.2 GB peak = 3x), the tight-paste fix is MuseTalk: do not fuse them in one sentence |
+| X1 | On this presenter, script wording does not matter for lip closure (hard minus easy 0.04-0.06 failed closures per second, far below the 0.5 rule) | [measured], 53 pairs, cluster bootstrap | `results/round3/p1_*` | One face, weak pair count; other faces may differ. Audit: wording was wrong. The 0.5 failures/s threshold was unreachable; hard scripts fail about 7x more per second than easy ones (0.051 vs 0.007) but rarely in absolute terms (about 1 per 20 s) |
+| X2 | Closure failures are mostly a property of the face (stock expressive face depth 0.75; this presenter about 0.40, near real speakers 0.33) | Suggestive, two faces only | P1 vs round 1 | UNSUPPORTED (audit): compares two metric versions on two footages, and the 'stock' face is the same footage as the presenter (see section 8). Needs real second faces |
 
 ---
 
@@ -139,6 +139,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - "Fine-tune run 1 improved the model": paired scores were fooled by the crop shape.
 - First script-difficulty test (12 physio clips, looped 6-second face): invalid; redone as P1.
 - First P5 viewing clips: invalid (random reference per frame).
+- 2026-12-21 audit (lit/E6): 'two faces' in P12 and P13 were ONE face (`v10_stock.mp4` is the first 10 s of the presenter clip; PSNR 52 dB, same room). No test since round 1 meets the 4-faces rule. Stock-face and presenter results must not be pooled or called replication.
+- 2026-12-21 audit: 'tight paste keeps sync' is NOT established; it lowers SyncNet confidence (LSE-C) by 1.3 on P13 (36/36 sentences), 1.3-1.7 on the 5 s and 10 s clips; no margin up to 24 fixes it (stock arm). Any text that says 'same sync' for the tight paste is withdrawn.
+- 2026-12-21 audit: the deck/post line 'preferred in my blind side-by-sides' rests on 2 crop-level pairs on original speech (plus 3 more) and one rater; say 'by my own eye in a few comparisons'.
+- 2026-12-21 audit: 'dozens of controlled tests' is about 8 numerically scored experiments with 30+ units, all on one face; say 'a series of single-face experiments'.
 - Earlier sharpness reading "real detail transfer works because sharpness 0.31 to 0.61": a random real mouth gets 0.68, and plain sharpening 0.78; so sharpness says nothing.
 
 ---
@@ -157,6 +161,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 ---
 - 2026-12-21: literature review (`docs/research/15-literature-review.md`, `lit/`): FlashLips has no code, Lip Forcing 14B needs 37-50 GB; tight feathered mouth mask is published (UniSync) so claim only 'no-training fix for MuseTalk + human test'. Full-size SyncNet: +1 frame offset, tight paste lowers confidence (4.65 vs 6.32 on 10 s). Mouth opening not smaller with tight paste; lips rarely close in the 5.5 s clip. Silent-audio test: no copying of the source mouth (corr 0.02-0.11) but lips closed only 4-5% of frames even on silence. Fast pipeline (`harness/product/tight_fast.py`): 5.5 s clip 109 s cold, 43 s with per-person cache (same VRAM 7.41 GB); output within 46 dB PSNR of the old pipeline, run-to-run noise 49 dB.
 - 2026-12-21: P12 (does the reference frame decide lip closure?) done, FAILED the pre-set rule: closed-mouth reference makes failed closures slightly worse (0.164 vs 0.116, 53 sentences, 293 events per arm); open reference 0.147. Reference mouth state is not the cause. Negative result.
+- 2026-12-21: independent audit (`lit/E6_independent_audit.md`) and wave-2 literature reports (E1 viewers, E3 perception science, E4 real-time stacks, E5 delivery) are in. Claims table rows downgraded as above. New tests queued: P16 (is the sync loss caused by real jaw motion staying in the frame?), P14 (audio advance 0/40/80 ms), P15 (deterministic mode vs random-sample VAE latents). P14/P15 run on the presenter only.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

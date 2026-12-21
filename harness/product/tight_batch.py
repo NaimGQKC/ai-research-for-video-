@@ -13,7 +13,7 @@ from musetalk.utils.utils import get_video_fps, datagen, load_all_model
 import musetalk.utils.preprocessing as pre
 from musetalk.utils.preprocessing import coord_placeholder
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("items"); ap.add_argument("out")
-ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0)
+ap.add_argument("--margins", type=int, nargs="+", default=[7, 14, 24]); ap.add_argument("--seconds", type=float, default=3.0); ap.add_argument("--start", type=int, default=0, help="first source frame to use (P16: different source windows)"); ap.add_argument("--freeze", type=int, default=-1, help="P16: hold this single source frame for the whole clip (no source motion)")
 ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work/w_batch"); a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True); os.makedirs(a.work, exist_ok=True)
 FF = os.path.join(os.path.dirname(sys.executable), "Library", "bin", "ffmpeg.exe")
@@ -67,13 +67,15 @@ def detail(before, after, p):
     boxes = ((mx1 - 10, my1 - 10, mx2 + 10, my2 + 10), (mx1, my2 + 5, mx2, int(p[8][1])))   # mouth, chin band below the mouth
     cheek = (int(p[1][0]), int(p[29][1]), int(p[48][0]) - 15, int(p[8][1]))               # left cheek band, beside the mouth
     return [lap(after, b) / lap(before, b) for b in boxes + (cheek,)]
+if a.freeze >= 0:   # P16: frozen source = one frame repeated (frames, boxes, landmarks and latents all taken from that frame)
+    k = a.freeze; frames = [frames[k]] * len(frames); coords = [coords[k]] * len(coords); real_lm = [real_lm[k]] * len(real_lm); lat = [lat[k]] * len(lat)
 arms = ["official"] + [f"m{m}" for m in a.margins]
 rows = list(csv.DictReader(open(a.items, encoding="utf-8"), delimiter="\t")); rep = []
 for r in rows:
     if all(os.path.exists(os.path.join(a.out, f"{arm}_{r['id']}.mp4")) for arm in arms): continue
     wav = os.path.join(a.work, f"{r['id']}_t.wav"); subprocess.run([FF, "-y", "-v", "error", "-i", r["wav"], "-t", str(a.seconds), "-ar", "16000", "-ac", "1", wav], check=True)
     feat, ln = apr.get_audio_feature(wav); chunks = apr.get_whisper_chunk(feat, dev, wdt, whisper, ln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
-    n = min(len(chunks), len(frames), int(a.seconds * fps)); gen = datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[:n], batch_size=8, delay_frame=0, device=dev); res_list = []
+    S = a.start; n = min(len(chunks), len(frames) - S, int(a.seconds * fps)); gen = datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev); res_list = []
     with torch.no_grad():
         for wb, lb in gen:
             pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample; res_list += list(vae.decode_latents(pr))
@@ -81,10 +83,10 @@ for r in rows:
     for arm in arms:
         pipes[arm] = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x" + str(int(round(H * 640 / W / 2) * 2)), "-r", str(fps), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", os.path.join(a.out, f"{arm}_{r['id']}.mp4")], stdin=subprocess.PIPE)
     for i, res in enumerate(res_list):
-        x1, y1, x2, y2 = coords[i]; y2 = min(y2 + 10, H); ori = frames[i]
+        x1, y1, x2, y2 = coords[S + i]; y2 = min(y2 + 10, H); ori = frames[S + i]
         for arm in arms:
-            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[i], int(arm[1:]))
-            stats[arm].append(detail(ori, comb, real_lm[i])); pipes[arm].stdin.write(np.ascontiguousarray(cv2.resize(comb, (640, int(round(H * 640 / W / 2) * 2)), interpolation=cv2.INTER_AREA)).tobytes())
+            comb = get_image(copy.deepcopy(ori), cv2.resize(res.astype(np.uint8), (x2 - x1, y2 - y1)), [x1, y1, x2, y2], mode="jaw", fp=fp) if arm == "official" else tight(ori, res, [x1, y1, x2, y2], real_lm[S + i], int(arm[1:]))
+            stats[arm].append(detail(ori, comb, real_lm[S + i])); pipes[arm].stdin.write(np.ascontiguousarray(cv2.resize(comb, (640, int(round(H * 640 / W / 2) * 2)), interpolation=cv2.INTER_AREA)).tobytes())
     for arm in arms: pipes[arm].stdin.close(); pipes[arm].wait(); d = np.median(np.array(stats[arm]), axis=0); rep.append([r["id"], arm, n] + [round(float(v), 3) for v in d])
     print(r["id"], "done", round(time.time() - t0, 1), "s paste", flush=True)
     with open(os.path.join(a.out, "details.csv"), "w", newline="") as f:
