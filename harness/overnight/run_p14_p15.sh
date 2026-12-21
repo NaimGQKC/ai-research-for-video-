@@ -3,7 +3,7 @@
 W=/c/Users/anaim/ai-video-work; R=/c/Users/anaim/ai-research-for-video-
 PYM=C:/Users/anaim/anaconda3/envs/musetalk/python.exe; PYS=C:/Users/anaim/anaconda3/envs/syncnet/python.exe
 export PATH="/c/Users/anaim/anaconda3/envs/musetalk/Library/bin:$PATH" PYTHONUTF8=1 MSYS_NO_PATHCONV=1 PYTHONPATH=C:/Users/anaim/ai-video-work/MuseTalk
-until grep -q "P19 ALL DONE" $W/p19_master.log; do sleep 30; done
+until grep -q "P20 ALL DONE" $W/p20_master.log; do sleep 30; done
 mkdir -p $W/p14
 cd $W/MuseTalk
 for face in driver:C:/Users/anaim/ai-video-work/ft/clips/en_driver.mp4; do   # one presenter only (audit: stock = first 10 s of driver)

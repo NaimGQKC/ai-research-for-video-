@@ -1,0 +1,5 @@
+# 25 - P20: own voice, wrong words (pre-registered 2026-12-21, before running)
+
+Why: P17 (own speech on the matching footage) shows almost no tight-paste penalty (0.11) versus 1.28 in dubbing (P13). But the two runs differ in TWO ways: (a) words match or not match the footage, and (b) P13 used a computer (TTS) voice, P17 a real human voice. P20 keeps the real voice and breaks only the match.
+Setup: the same four clips and the same 20 audio windows as P17, but each window's audio drives the footage of a DIFFERENT window of the same clip (window k audio on window (k+2) mod 5; no overlap). Arms official and tight m7 (m24 also written). SyncNet LSE-C/D/offset. One presenter.
+Pass rule (fixed now). G = LSE-C(official) - LSE-C(m7), mean over 20, 95 % bootstrap. "Word mismatch is the cause" if G >= 0.64 with lower bound > 0.3. "The computer voice (or something else in P13) was the cause" if the upper bound of G is < 0.64. Anything else = both contribute / inconclusive. Also report the offset distribution (dubbing runs showed +1 frame on every clip; own-speech P17 showed mostly 0).

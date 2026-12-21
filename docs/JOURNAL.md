@@ -270,3 +270,7 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Next separator: P17 (the footage's own speech). If the loss stays there too, the cause is the paste itself (seam/blur/no generated jaw), not the source.
 - Side observation, not yet a claim: a still source scores ~1 point higher for both pastes. Needs a control (SyncNet might just like still heads).
 - Correction: freezing the source also froze MuseTalk's input frame, so the '~1 point higher' side observation mixes two causes. See `research/lit/G1_what_syncnet_sees.md`, which also says SyncNet looks at the whole face plus neck, not just the mouth.
+
+### 2026-12-21 (night): P17 - with his own words the tight-paste penalty almost vanishes
+- Gap usual-vs-tight: 0.11 with own speech, 1.28 with new words in a computer voice. So the paste itself (seam, blur) is not the problem.
+- Open: voice type vs word mismatch (P20, queued). The +1 frame lag also mostly disappears on own speech, so that claim is narrowed.

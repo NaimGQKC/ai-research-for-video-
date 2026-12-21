@@ -1,0 +1,75 @@
+{
+ "windows": 20,
+ "dropped": [],
+ "official": {
+  "LSE_C": 5.83,
+  "LSE_D": 7.27,
+  "offset_mean": 0.35
+ },
+ "m7": {
+  "LSE_C": 5.719,
+  "LSE_D": 7.224,
+  "offset_mean": 0.1
+ },
+ "m24": {
+  "LSE_C": 5.729,
+  "LSE_D": 7.176,
+  "offset_mean": 0.2
+ },
+ "src": {
+  "LSE_C": 6.346,
+  "LSE_D": 6.956,
+  "offset_mean": -0.15
+ },
+ "G_official_minus_m7_all": [
+  0.111,
+  -0.033,
+  0.241
+ ],
+ "G_official_minus_m24_all": [
+  0.101,
+  -0.018,
+  0.203
+ ],
+ "src_minus_official_all": [
+  0.516,
+  0.029,
+  0.953
+ ],
+ "G_official_minus_m7_EN": [
+  0.074,
+  -0.043,
+  0.211
+ ],
+ "G_official_minus_m24_EN": [
+  0.076,
+  -0.016,
+  0.17
+ ],
+ "src_minus_official_EN": [
+  0.796,
+  0.261,
+  1.353
+ ],
+ "G_official_minus_m7_ES": [
+  0.147,
+  -0.111,
+  0.351
+ ],
+ "G_official_minus_m24_ES": [
+  0.126,
+  -0.107,
+  0.304
+ ],
+ "src_minus_official_ES": [
+  0.237,
+  -0.548,
+  0.943
+ ],
+ "rule": {
+  "leakage_supported_upper_below_0.64": true,
+  "gap_smaller_than_dubbing_by_0.5": true,
+  "seam_blur_favoured_G_ge_0.9_lower_above_0.5": false
+ },
+ "verdict": "LEAKAGE SUPPORTED"
+}
