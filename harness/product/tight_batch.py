@@ -57,9 +57,6 @@ def jaw_disp(rlm, g68, s):   # per-frame displacement of jaw / lower-lip points:
     n = np.linalg.norm(disp, axis=1, keepdims=True); return disp * np.minimum(1.0, 18 * s / np.maximum(n, 1e-6))
 def smooth_seq(D):   # centred 3-frame filter (no lag), edges repeated
     D = np.asarray(D); P = np.concatenate([D[:1], D, D[-1:]]); return 0.25 * P[:-2] + 0.5 * P[1:-1] + 0.25 * P[2:]
-def repose(g68, rlm_from, rlm_to):   # map landmarks of one frame into the head pose of another (similarity fit on nose and eyes, which speech does not move)
-    idx = list(range(27, 48)); M, _ = cv2.estimateAffinePartial2D(rlm_from[idx].astype(np.float32), rlm_to[idx].astype(np.float32), method=cv2.LMEDS)
-    return g68 @ M[:, :2].T + M[:, 2]
 def jaw_warp(ori, rlm, disp, s):   # P21: move the REAL chin/jaw pixels towards the generated jaw; output point (real - disp) takes its pixel from the real point
     J = list(range(4, 13)) + [55, 56, 57, 58, 59]; rl = rlm.astype(np.float64); gl = rl.copy(); gl[J] = rl[J] - disp
     anchors = np.concatenate([rl[[0, 1, 2, 14, 15, 16]], rl[27:36], rl[36:48], rl[[6, 8, 10]] + np.array([0, 70 * s]), rl[[2, 14]] + np.array([0, 90 * s])])
@@ -133,12 +130,13 @@ for r in rows:
     for arm in arms:
         if arm[0] not in "wxe": continue
         ss = [(bx[2] - bx[0]) / 256.0 for bx in boxes]
-        if arm[0] == "w": tg = glms
-        elif arm[0] == "x": tg = [repose(glms[(i + N // 2) % N], real_lm[S + (i + N // 2) % N], real_lm[S + i]) for i in range(N)]   # WRONG timing: half-clip circular shift, moved into the current head pose
+        if arm[0] in "wx": tg = glms
+        # x: same displacements as the warp (identical size), shifted by half the clip below
         else:
             rel = np.array([g[J, 1] - g[27:36, 1].mean() for g in glms]); zz = np.clip((env - env.mean()) / max(env.std(), 1e-6), -2, 2)
             tg = [loud_jaw(real_lm[S + i], rel.mean(0), rel.std(0), zz[i]) for i in range(N)]
         disps[arm] = smooth_seq([jaw_disp(real_lm[S + i], tg[i], ss[i]) for i in range(N)])
+        if arm[0] == "x": disps[arm] = np.roll(disps[arm], N // 2, axis=0)
     for arm in arms:
         pipes[arm] = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "640x" + str(int(round(H * 640 / W / 2) * 2)), "-r", str(fps), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", os.path.join(a.out, f"{arm}_{r['id']}.mp4")], stdin=subprocess.PIPE)
     for i, res in enumerate(res_list):
