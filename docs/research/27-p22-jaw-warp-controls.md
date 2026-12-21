@@ -8,3 +8,5 @@ Pass rules (fixed now):
 2. Loudness baseline: if R(e7) >= 0.8 x R(w7), a trivial loudness rule does the job as well as the generated landmarks (then SyncNet is mostly reading a loudness-to-jaw link; report as a metric weakness, and the cheap rule becomes the candidate to eye-test).
 3. If R(x7) >= 0.5, any jaw motion games the score: then NO claim of sync improvement from any warp may be made from SyncNet; only the owner's eye counts.
 Limits: one face; time reversal keeps amplitude statistics but not smoothness exactly; SyncNet proxy.
+
+**Amendment made before P22 ran (after red-team H2 and code review H1):** (1) the "wrong timing" jaw is now a half-clip circular shift (time reversal was nearly correct in the middle of the clip); (2) the loudness jaw now has the same mean and spread as the generated jaw of the same clip; (3) warp smoothing is a centred 3-frame filter (no lag) instead of the 0.5/0.5 running average that P21 used, so P22's w7 is not identical to P21's w7. Rules unchanged. Report also LSE-D (best-match term) and the plateau (LSE-D + LSE-C) for each arm, and the mean jaw displacement applied per arm.
