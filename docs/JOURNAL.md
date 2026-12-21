@@ -269,3 +269,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Expected: tight paste loses sync because the real jaw keeps moving to the old speech; freeze the source and the loss disappears. Result: with a frozen source the loss is still 0.78 (was 0.90-1.39 on moving footage) and it does not grow with jaw motion. Rule failed; hypothesis withdrawn as the main cause.
 - Next separator: P17 (the footage's own speech). If the loss stays there too, the cause is the paste itself (seam/blur/no generated jaw), not the source.
 - Side observation, not yet a claim: a still source scores ~1 point higher for both pastes. Needs a control (SyncNet might just like still heads).
+- Correction: freezing the source also froze MuseTalk's input frame, so the '~1 point higher' side observation mixes two causes. See `research/lit/G1_what_syncnet_sees.md`, which also says SyncNet looks at the whole face plus neck, not just the mouth.
