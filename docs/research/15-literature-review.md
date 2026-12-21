@@ -89,3 +89,10 @@ F1 dubbing source-motion leakage, F2 open voices, F3 small-n human-study design,
 
 ### 6.1 New queue order (one GPU job at a time)
 P16 scoring (running) -> **P17 matched audio** -> P14 audio advance + P15 mode vs sample. Then: dubbing eye test v2 (owner + naive volunteers; 0 GPU), decoder swap check (verify which VAE MuseTalk actually ships first), silence-extrapolation test, directional mask widening (jaw band vs cheek band), jaw-landmark damping, voice test (needs downloads: ask owner).
+
+### 6.2 F6 Spanish (reported 2026-12-21 night)
+- Parrell 2011 (EMA, 2 northern-peninsular speakers) [read page]: phrase-initial /b/ lip aperture ~1.4 mm, phrase-medial /b/ 3.4-3.5 mm (always spirantised), /p/ 1.3-1.4 mm everywhere. Medial constrictions last ~22 ms (/b/) and ~40 ms (/p/), i.e. up to one 25 fps frame (40 ms): REAL footage can miss medial closures at 25 fps. Consequence: our old 7%-vs-42% Spanish closure claim is explained by phonetics plus a frame-rate/metric limit, not by model failure; any closure metric needs per-phoneme classes (/p/, /m/, /b/ after pause/nasal, /b/ between vowels), a +-1 frame window and a real-footage baseline per class. Closure metric counts as valid only if /p/ and /m/ close in >=80% of real tokens (F6 proposal).
+- Whisper-tiny: ~65% English training data, Spanish ~1.6%; zero-shot MLS WER tiny 19.2 (ES) vs 15.7 (EN), large-v2 4.2 vs 6.2: going tiny from large degrades Spanish ~4.6x vs English ~2.5x [secondary figures, garbled source]. MuseTalk gives each 25 fps frame 10 encoder steps (200 ms) from 5 layers. Candidate (untested): a stronger audio encoder would help Spanish more than English, but nothing published tests it for lip-sync.
+- Spanish 7.8 vs English 6.2 syllables/s (Pellegrino 2011): a 200 ms window holds ~1.6 vs ~1.2 syllables (our computation).
+- Datasets: MuAViC 178 h Spanish CC-BY-NC (repo archived); TalkVid CC BY-NC, signed agreement, clips from YouTube; LIP-RTVE 13 h licence unknown. Downloads need the owner's OK. MFA Spain-Spanish dictionary/acoustic model v2.0.0 (CC BY 4.0) for alignment; WhisperX supports Spanish.
+- Nothing published measures MuseTalk or LatentSync per language.
