@@ -174,6 +174,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P18 silence-referenced audio extrapolation: w=1.5 +0.18 sync only and visible lip/teeth artefacts, w=2.0 worse (failed).
 - 2026-12-22: P25 (8 new faces): warp v2 (upper lip held, constant part removed) recovers 0.50 (0.36-0.64) of the tight-paste loss vs 0.33 for v1; +0.17 (0.07-0.29). Pre-set rule passed. SyncNet only.
 - 2026-12-22: P26 mic protection: sync unchanged (-0.06), does not explain the weaker warp on mic speakers. Stage profile (doc 33): landmarks + warp dominate the run time, not the generator.
+- 2026-12-22: Fast pipeline with the jaw warp (`harness/product/dub_fast.py`, doc 34): same pixels as the reference steps (mouth/jaw 61-66 dB before encoding; one presenter, 3 s sentences). With the person cached and models loaded: 8-10 s for a 3 s clip (old steps about 56 s), 23-83 s for 10 s (median about 50 s). Cold start about 2 minutes, new person 2 minutes once. Not real time; laptop processor was throttled. No eye check or SyncNet on these outputs.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
