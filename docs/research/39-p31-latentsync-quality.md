@@ -28,3 +28,7 @@ So the ghost comes from the guidance strength, not from the seed or the referenc
 ## Next, rule written before the run
 `ref15` = closed-mouth reference + guidance 1.5, all 5 tuning clips. Candidate for the held-out test if mean LSE-C is at least 5.5 (ours 4.43, first LatentSync run 6.12)
 and I see no ghost lips in 8 stills per clip.
+
+## Result of `ref15`, 5 tuning clips
+LSE-C 6.30 (first LatentSync run 6.12, ours 4.43), above ours on 5 of 5. No ghost lips in 8 stills per clip. Both parts of the rule met: it goes to a held-out test (doc 40).
+Seen in the stills: teeth on en_sudha still a bit slab-like; en_william opens the mouth very little. About 5 minutes per 3 s clip.
