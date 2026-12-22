@@ -185,6 +185,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-22: P28 finished: fastest variant (lower-face decoding + half-precision landmarks) 10 s clip in 10.9 s against 16.0 s (-32 %, 5 runs each, cooled starts), sync unchanged on 32 clips, but the picture rule failed, so not adopted. Not real time.
 
+- 2026-12-22: P30, all mouth fixes together (corners, lip colour, mild sharpening + grain; doc 38), 29 held-out clips: sync +0.00 (-0.07..0.09), no added flicker. Eye test open, no quality claim yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

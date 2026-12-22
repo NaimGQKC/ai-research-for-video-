@@ -13,3 +13,7 @@ Clips: the 29 of doc 37 (one short of 30; same five faces as tuning).
 2. Flicker of lip lightness: pk / s7 median at most 1.2, no clip above 1.5.
 3. Eye: 14 blind pairs, s7 against pk. Adopt if sign test p < 0.05 with at least 10 decided pairs and new faults on at most 2 of 14. The owner's eye decides.
 CPU only, no design audit.
+
+## Held-out results, 29 clips
+Sync met: LSE-C 4.289 to 4.292, +0.00 (-0.07..0.09). Flicker met: median 1.00, max 1.16. Eye test open: `ai-video-work/review/p30_all_fixes/p30_blind.mp4` (14 pairs, 42 s).
+It replaces the P27 and P29 videos for the owner; those two stay unanswered unless we need to know which fix did what.
