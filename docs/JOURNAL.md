@@ -279,3 +279,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Adding only the generated jaw/chin back recovers 83% of the lost sync score; cheeks 21%. Rule met. It costs the real skin texture on the chin.
 - New idea (P21): move the real chin pixels to follow the generated jaw instead of pasting them.
 - P20: his real voice on the wrong moment of footage loses 1.42, so the words not matching is the cause, not the computer voice. Full chain: matching words 0.11, mismatched 1.42, jaw added back recovers 83%. The "+1 frame lag" looks tied to the computer voice.
+
+### 2026-12-22: owner's first look at the jaw warp; work paused by owner
+- Blind 4-clip, 3-way video (usual paste / mouth only / mouth + warp; letters shuffled per clip; key in ai-video-work/review/warp_blind). Owner: "loved C, A was good, B I didn't like"; "surprisingly good". Per-clip picks not yet given, so no method can be named the winner. 4 clips, one rater, one face.
+- Owner's view: novelty does not matter; what matters is that it works, can run on small hardware and can be optimised.
+- Paused: P23 (8 new faces) after es_marta and es_jordi were generated (nothing scored); P14/P15/P18 not started. Resume with harness/overnight/run_p23.sh, then run_p14_p15.sh and run_p18.sh (each waits for the one before; finished clips are skipped).
