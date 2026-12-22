@@ -1,0 +1,21 @@
+{
+ "new": "crop16",
+ "base": "ref",
+ "clips": 32,
+ "unscored": [],
+ "lse_c_new": 4.302,
+ "lse_c_base": 4.315,
+ "diff": -0.013,
+ "ci95": [
+  -0.069,
+  0.09
+ ],
+ "rule_lower_bound_above_-0.10": true,
+ "per_face": {
+  "en_kendra": 0.127,
+  "en_omar": 0.042,
+  "en_sudha": -0.024,
+  "en_william": 0.008,
+  "presenter": -0.068
+ }
+}

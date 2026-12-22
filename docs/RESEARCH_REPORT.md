@@ -183,6 +183,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P28, decoding only the lower face (doc 36): decoder step 37 to 20 ms per frame, but the pre-set picture rule FAILED (one face of five, worst frame 29 dB against a limit of 35). Off by default. Sync scoring and full timing still open.
 - 2026-12-22: P29, lips are drawn too dark, partly by our own colour match on beards (doc 37). Fix on held-out clips: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met; no added flicker. Eye test open, so no quality claim.
 
+- 2026-12-22: P28 finished: fastest variant (lower-face decoding + half-precision landmarks) 10 s clip in 10.9 s against 16.0 s (-32 %, 5 runs each, cooled starts), sync unchanged on 32 clips, but the picture rule failed, so not adopted. Not real time.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

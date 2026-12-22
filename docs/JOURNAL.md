@@ -311,3 +311,5 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Much of this morning's slowness was the throttled processor: the same code now takes about 5 s for a 3 s clip and about 16 s for a 10 s clip.
 - P28, drawing only the lower face: nearly twice as fast for that step, but it broke the picture rule on the bearded face. Part of that is fine stripes on the shirt collar moving slightly. Rule stands as failed; switched off by default.
 - P29: the model draws lips too dark, and our colour match made it worse on beards. Fix: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met. Blind video waiting for the owner.
+- P28 timing: 10.9 s for a 10 s clip with everything on, against 16.0 s. Sync unchanged, but the picture rule failed on one face, so it stays optional.
+- Owner (evening): likes the current videos, wants shorter updates. Next: the lips are too smooth.

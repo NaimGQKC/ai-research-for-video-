@@ -35,3 +35,10 @@ Diagnosis (`harness/product/speed/diagnose_crop.py`, en_omar_0, en_omar_4 and tw
 more frames of the clip hardly helps, and mouth points move 1.1 px at most in that test. In the difference pictures for en_omar_4 the change sits on the striped shirt
 collar beside the jaw: a slightly different jaw bend moves fine stripes. I could not see it by eye in the four frames I looked at. en_omar_0's worst frame was not traced.
 This is an explanation after the fact; the rule stands as failed, so `--vae full` remains the default.
+
+Sync (rule 2), 32 clips: crop - ref = +0.02 (-0.02..0.10), crop16 - ref = -0.01 (-0.07..0.09): both met.
+Speed (rule 3), 10 s clip, warm, 5 runs each in rotating order, every run started at 65 C or below (`results/round3/p28_timing.jsonl`):
+full 15.97 s (15.9-16.2), crop 12.10 s (-24.2 %: just misses the 25 % rule), crop16 10.92 s (-31.6 %: met). 3 s clip, one run each: 5.2, 4.5, 4.1 s.
+
+**Verdict:** no arm meets all three rules (rule 1 failed for both), so the default stays `full`. crop16 is 32 % faster with sync unchanged and is available with
+`--vae crop --lm flip16`. It is NOT real time (10.9 s for 10 s). To adopt it, the picture difference on en_omar needs an eye check with its own rule written first.
