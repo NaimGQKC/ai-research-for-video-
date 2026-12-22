@@ -313,3 +313,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - P29: the model draws lips too dark, and our colour match made it worse on beards. Fix: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met. Blind video waiting for the owner.
 - P28 timing: 10.9 s for a 10 s clip with everything on, against 16.0 s. Sync unchanged, but the picture rule failed on one face, so it stays optional.
 - Owner (evening): likes the current videos, wants shorter updates. Next: the lips are too smooth.
+
+### 2026-12-22 (evening): owner's decision, speed is good enough, quality only
+- Owner: clients value quality, not generation speed; HeyGen takes about 5 minutes for a 30 s video (owner's figure, not checked). Minutes per clip, or even overnight, is fine as long as people can retry. Stop speed work.
+- So the faster decoder (P28) is parked. Slower, better options are back on the table: LatentSync 1.6 (512 px, already installed), more passes, several tries and pick the best.
+- After quality: the other things a product needs.
