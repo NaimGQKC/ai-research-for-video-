@@ -12,7 +12,7 @@ dev = torch.device("cuda"); T = {}
 def lap(name, t0): torch.cuda.synchronize(); T[name] = T.get(name, 0.0) + time.perf_counter() - t0
 src = open(REPO + "harness/product/tight_batch_v2.py", encoding="utf-8").read()
 for n in ast.parse(src).body:
-    if isinstance(n, ast.FunctionDef) and n.name in ("jaw_disp", "smooth_seq", "jaw_warp", "hull", "gen_lm", "tight"): exec(compile(ast.Module([n], []), "tb", "exec"))
+    if isinstance(n, ast.FunctionDef) and n.name in ("jaw_disp", "smooth_seq", "jaw_warp", "region_pts", "hull", "gen_lm", "tight"): exec(compile(ast.Module([n], []), "tb", "exec"))
 t = time.perf_counter()
 vae, unet, pe = load_all_model("./models/musetalkV15/unet.pth", "sd-vae", "./models/musetalkV15/musetalk.json", dev)
 pe = pe.half().to(dev); vae.vae = vae.vae.half().to(dev); unet.model = unet.model.half().to(dev); ts = torch.tensor([0], device=dev)
@@ -30,6 +30,7 @@ for warm in (0, 1):   # first pass warms up CUDA; only the second is reported
         for wb, lb in datagen(whisper_chunks=chunks[:N], vae_encode_latents=lat[:N], batch_size=8, delay_frame=0, device=dev):
             t = time.perf_counter(); pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample; lap("unet", t)
             t = time.perf_counter(); res_list += list(vae.decode_latents(pr)); lap("vae_decode", t)
+    N = len(res_list)   # Whisper can give one chunk fewer than 3 s * 25 fps
     boxes = [(coords[i][0], coords[i][1], coords[i][2], min(coords[i][3] + 10, H)) for i in range(N)]
     t = time.perf_counter(); g = [gen_lm(res_list[i], boxes[i]) for i in range(N)]; lap("landmarks_generated_face", t)
     t = time.perf_counter(); r68 = [gen_lm(cv2.resize(frames[i][boxes[i][1]:boxes[i][3], boxes[i][0]:boxes[i][2]], (256, 256), interpolation=cv2.INTER_LANCZOS4), boxes[i]) for i in range(N)]; lap("landmarks_real_face_cacheable", t)

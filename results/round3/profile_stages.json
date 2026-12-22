@@ -1,0 +1,48 @@
+{
+ "load_models_once": {
+  "seconds_for_3s_clip": 14.99,
+  "ms_per_frame": 202.5
+ },
+ "read_75_frames": {
+  "seconds_for_3s_clip": 0.78,
+  "ms_per_frame": 10.6
+ },
+ "audio_whisper": {
+  "seconds_for_3s_clip": 0.59,
+  "ms_per_frame": 8.0
+ },
+ "unet": {
+  "seconds_for_3s_clip": 3.02,
+  "ms_per_frame": 40.8
+ },
+ "vae_decode": {
+  "seconds_for_3s_clip": 2.98,
+  "ms_per_frame": 40.3
+ },
+ "landmarks_generated_face": {
+  "seconds_for_3s_clip": 15.69,
+  "ms_per_frame": 212.1
+ },
+ "landmarks_real_face_cacheable": {
+  "seconds_for_3s_clip": 16.7,
+  "ms_per_frame": 225.6
+ },
+ "warp_offsets": {
+  "seconds_for_3s_clip": 0.02,
+  "ms_per_frame": 0.2
+ },
+ "jaw_warp_pixels": {
+  "seconds_for_3s_clip": 12.52,
+  "ms_per_frame": 169.2
+ },
+ "mouth_paste": {
+  "seconds_for_3s_clip": 2.26,
+  "ms_per_frame": 30.6
+ },
+ "encode_1080p": {
+  "seconds_for_3s_clip": 6.2,
+  "ms_per_frame": 83.7
+ },
+ "_gpu_peak_GB": 6.9,
+ "_clock_temp": "300 MHz, 49"
+}

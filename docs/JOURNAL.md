@@ -290,3 +290,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - "Tight paste only loses when words mismatch" holds pooled (0.91 vs 0.15) but only 5 of 8 faces, so the pre-set rule failed.
 - The warp is weak on new faces (0.30), worse for the headset-mic speakers. Rule failed.
 - P25: the warp fixes work on 8 new faces: recovery 0.50 (upper lip held + constant movement removed) vs 0.33 for the first version. Pre-set rule passed. Not yet judged by eye.
+- P26: protecting the headset mic keeps sync but does not explain the weaker Spanish results. Speed profile: face landmarks and the warp take most of the time, not the model (`research/33-stage-profile.md`).

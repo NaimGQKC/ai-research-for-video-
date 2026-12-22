@@ -173,6 +173,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P14 audio advance 40 ms fixes the +1 offset on 71% of clips but lowers LSE-C 0.33 (failed). P15 deterministic vs random latent sample: no difference (failed, negative).
 - 2026-12-22: P18 silence-referenced audio extrapolation: w=1.5 +0.18 sync only and visible lip/teeth artefacts, w=2.0 worse (failed).
 - 2026-12-22: P25 (8 new faces): warp v2 (upper lip held, constant part removed) recovers 0.50 (0.36-0.64) of the tight-paste loss vs 0.33 for v1; +0.17 (0.07-0.29). Pre-set rule passed. SyncNet only.
+- 2026-12-22: P26 mic protection: sync unchanged (-0.06), does not explain the weaker warp on mic speakers. Stage profile (doc 33): landmarks + warp dominate the run time, not the generator.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

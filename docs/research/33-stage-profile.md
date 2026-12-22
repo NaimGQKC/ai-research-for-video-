@@ -1,0 +1,4 @@
+# 33 - Where the time goes (2026-12-22, one 3 s clip, this laptop, throttled; `harness/eval/profile_stages.py`, `results/round3/profile_stages.json`)
+
+ms per frame: UNet 41, VAE decode 40, mouth paste 31, encode 1080p 84, jaw warp pixels 169, face landmarks on the generated face 212, landmarks on the real face 226 (can be computed once per person), audio 8. Peak GPU memory 6.9 GB.
+Reading: the two landmark passes and the warp are most of the time, not the generator. Obvious cuts (estimates, not measured): cache the real-face landmarks per person (-226), replace the landmark model with MediaPipe (measured 12 ms on one CPU core by agent J1; needs an A/B), cache the warp weights (agent I2 measured 4-5x cheaper), hardware video encoder. Together that could take about 800 ms per frame to under 250. One run on a throttled machine: absolute numbers will differ, the ranking is what matters.
