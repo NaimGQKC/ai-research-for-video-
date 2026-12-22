@@ -32,3 +32,8 @@ and I see no ghost lips in 8 stills per clip.
 ## Result of `ref15`, 5 tuning clips
 LSE-C 6.30 (first LatentSync run 6.12, ours 4.43), above ours on 5 of 5. No ghost lips in 8 stills per clip. Both parts of the rule met: it goes to a held-out test (doc 40).
 Seen in the stills: teeth on en_sudha still a bit slab-like; en_william opens the mouth very little. About 5 minutes per 3 s clip.
+
+## Copying check on the same 5 clips (`harness/eval/silent_leak.py`, best lag within 3 frames)
+Mean similarity of the mouth opening to the ORIGINAL footage: ours 0.30, first LatentSync run 0.48, `ref15` 0.39. en_sudha stays high in both LatentSync runs (0.75, 0.77).
+Widest opening (90th percentile, share of mouth width): ours 0.17, first run 0.20, `ref15` 0.135. So `ref15` opens the mouth less than ours: it may look calmer, or look like mumbling.
+Five clips, descriptive only. (`ref15` still had the last-chunk reference fault in these runs.)
