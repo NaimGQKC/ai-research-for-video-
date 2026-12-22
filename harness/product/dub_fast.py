@@ -271,9 +271,9 @@ class FrameReader:
 
 
 class Dubber:
-    def __init__(self, cache_dir="C:/Users/anaim/ai-video-work/dub_cache", lm_mode="flip", encoder="nvenc", workers=6, batch=8, unet_batch=16, jit=False):
+    def __init__(self, cache_dir="C:/Users/anaim/ai-video-work/dub_cache", lm_mode="flip", encoder="nvenc", workers=6, batch=8, unet_batch=16, jit=False, vae_mode="full"):
         self.cache_dir, self.lm_mode, self.encoder, self.workers, self.batch = cache_dir, lm_mode, encoder, workers, batch
-        self.unet_batch = unet_batch
+        self.unet_batch = unet_batch; self.vae_mode = vae_mode; self.cropper = None
         os.makedirs(cache_dir, exist_ok=True)
         self.load_times = Timer(); self.people = {}; self.mon = GpuMonitor()
         with self.load_times("import_libraries"):
@@ -294,6 +294,10 @@ class Dubber:
             self.lm = Landmarker(dev)
         self.unet_fn = lambda x, a: self.unet.model(x, self.ts, encoder_hidden_states=a).sample
         self.vae_fn = lambda z: self.vae.vae.decode(z).sample
+        if vae_mode == "crop":   # doc 36: decode only the rows below the mask, with GroupNorm averages taken from full decodes of the same clip
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "speed"))
+            from crop_decode import CropDecoder
+            self.cropper = CropDecoder(self.vae.vae, 28)
         if jit:
             with self.load_times("jit_trace", sync=True):
                 self._trace()
@@ -325,7 +329,7 @@ class Dubber:
             tv = torch.jit.trace(Decoder(self.vae.vae).eval(), (torch.zeros((1, 4, 32, 32), device=self.dev, dtype=self.vae.vae.dtype),), check_trace=False); torch.cuda.empty_cache()
             self.lm.trace(); torch.cuda.empty_cache()
             self.unet_fn = lambda x_, a_: tu(x_, self.ts, a_)
-            self.vae_fn = tv
+            if self.cropper is None: self.vae_fn = tv
             x = torch.zeros((self.unet_batch, 8, 32, 32), device=self.dev, dtype=self.wdt); au = torch.zeros((self.unet_batch, 50, 384), device=self.dev, dtype=self.wdt)
             for _ in range(2):   # the first two calls of a traced graph are its profiling and optimising runs
                 self.unet_fn(x, au); self.vae_fn(torch.zeros((self.batch, 4, 32, 32), device=self.dev, dtype=self.vae.vae.dtype))
@@ -420,7 +424,18 @@ class Dubber:
         img = (img / 2 + 0.5).clamp(0, 1).float().mul(255).round().to(torch.uint8)
         return img.permute(0, 2, 3, 1).flip(-1).contiguous().cpu().numpy()
 
-    def dub(self, video, audio, out, seconds=None, ref_cache=None, keep=False):
+    def decode_clip_crop(self, pr, tops):
+        """Crop decode of a whole clip; `tops` = upper 112 rows of the real crops (N, 112, 256, 3), used only by the landmark network."""
+        n = len(pr); z = ((1 / self.vae.scaling_factor) * pr).to(self.vae.vae.dtype)
+        _, st = self.cropper.record(z[torch.linspace(0, n - 1, min(8, n)).round().long().to(z.device)])
+        st = [tuple(t.mean(0, keepdim=True) for t in l) for l in st]
+        for i in range(0, n, self.batch):
+            self.mon.wait_if_hot()
+            img = self.cropper.crop(z[i:i + self.batch], st, "fixed")
+            img = (img / 2 + 0.5).clamp(0, 1).float().mul(255).round().to(torch.uint8).permute(0, 2, 3, 1).flip(-1).contiguous().cpu().numpy()
+            yield i, np.concatenate([tops(i, i + len(img)), img], 1)
+
+    def dub(self, video, audio, out, seconds=None, ref_cache=None, keep=False, start=0):
         """Returns (timings dict, extras). keep=True also returns the full-size frames before encoding (for checks)."""
         timer = Timer(); t0 = time.perf_counter(); torch.cuda.reset_peak_memory_stats()
         P, reader = self.person(video, timer, ref_cache)
@@ -434,24 +449,44 @@ class Dubber:
             feat, ln = self.apr.get_audio_feature(wav)
             chunks = self.apr.get_whisper_chunk(feat, self.dev, self.wdt, self.whisper, ln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
         n = len(chunks) if not seconds else min(len(chunks), int(seconds * fps))
-        src = [j if j < L else 2 * L - 1 - j for j in (i % (2 * L) for i in range(n))]   # footage shorter than the audio: play it back and forth
+        src = [j if j < L else 2 * L - 1 - j for j in ((start + i) % (2 * L) for i in range(n))]   # footage shorter than the audio: play it back and forth
         if reader is None:
             reader = FrameReader(video, count=max(src) + 1)   # decodes while the GPU generates
         boxes = [P["boxes"][k] for k in src]
         res, glm = [], []
         t_gpu = time.perf_counter()
-        with torch.no_grad():
-            for u in range(0, n, self.unet_batch):
-                self.mon.wait_if_hot()
-                with timer("unet", sync=True):   # a bigger batch here: the UNet's time is mostly per call, not per frame
-                    lb = torch.cat([P["lat"][k] for k in src[u:u + self.unet_batch]], 0).to(self.dev, dtype=self.wdt)
-                    pr = self.unet_fn(lb, self.pe(chunks[u:u + self.unet_batch]))
-                for i in range(0, len(pr), self.batch):
+        if self.cropper is not None:
+            with torch.no_grad():
+                with timer("unet", sync=True):
+                    pr = []
+                    for u in range(0, n, self.unet_batch):
+                        self.mon.wait_if_hot()
+                        pr.append(self.unet_fn(torch.cat([P["lat"][k] for k in src[u:u + self.unet_batch]], 0).to(self.dev, dtype=self.wdt), self.pe(chunks[u:u + self.unet_batch])))
+                    pr = torch.cat(pr)
+                tops = lambda i, j: np.stack([crop256(reader.get(src[q]), boxes[q])[:112] for q in range(i, j)])
+                it = self.decode_clip_crop(pr, tops)
+                while True:
                     with timer("vae_decode", sync=True):
-                        r = self.decode(pr[i:i + self.batch])
+                        got = next(it, None)
+                    if got is None:
+                        break
+                    i, r = got
                     with timer("landmarks_generated_face", sync=True):
                         pts = self.lm(list(r), self.lm_mode, self.batch)[:, 23:91]
-                    res.extend(r); glm.extend(to_frame(p, bx) for p, bx in zip(pts, boxes[u + i:u + i + self.batch]))
+                    res.extend(r); glm.extend(to_frame(p, bx) for p, bx in zip(pts, boxes[i:i + self.batch]))
+        else:
+            with torch.no_grad():
+                for u in range(0, n, self.unet_batch):
+                    self.mon.wait_if_hot()
+                    with timer("unet", sync=True):   # a bigger batch here: the UNet's time is mostly per call, not per frame
+                        lb = torch.cat([P["lat"][k] for k in src[u:u + self.unet_batch]], 0).to(self.dev, dtype=self.wdt)
+                        pr = self.unet_fn(lb, self.pe(chunks[u:u + self.unet_batch]))
+                    for i in range(0, len(pr), self.batch):
+                        with timer("vae_decode", sync=True):
+                            r = self.decode(pr[i:i + self.batch])
+                        with timer("landmarks_generated_face", sync=True):
+                            pts = self.lm(list(r), self.lm_mode, self.batch)[:, 23:91]
+                        res.extend(r); glm.extend(to_frame(p, bx) for p, bx in zip(pts, boxes[u + i:u + i + self.batch]))
         timer.add("gpu_phase_wall", time.perf_counter() - t_gpu); gpu_in_phase = self.mon.summary(t_gpu)
         with timer("jaw_offsets"):   # jaw_disp + smooth_seq + x zeroed + clip mean removed
             D = []
@@ -516,7 +551,7 @@ class Dubber:
         info = {"frames": n, "video_seconds": round(n / fps, 2), "enrol_or_cache_load_s": round(enrol_s, 2), "script_s": round(script_s, 2),
                 "total_s": round(time.perf_counter() - t0, 2), "stages_s": {k: round(v, 3) for k, v in timer.t.items()},
                 "torch_peak_allocated_GB": round(torch.cuda.max_memory_allocated() / 2**30, 2), "torch_peak_reserved_GB": round(torch.cuda.max_memory_reserved() / 2**30, 2),
-                "gpu": self.mon.summary(t0), "gpu_during_generation": gpu_in_phase, "lm": self.lm_mode, "encoder": self.encoder, "workers": self.workers, "unet_batch": self.unet_batch}
+                "gpu": self.mon.summary(t0), "gpu_during_generation": gpu_in_phase, "lm": self.lm_mode, "encoder": self.encoder, "workers": self.workers, "unet_batch": self.unet_batch, "vae": self.vae_mode}
         return info, {"frames": kept, "res": res, "glm": glm, "disp": disp, "src": src, "boxes": boxes, "person": P}
 
 
@@ -526,7 +561,8 @@ def main():
     ap.add_argument("--seconds", type=float, default=None, help="use only the first N seconds of the audio")
     ap.add_argument("--cache", default="C:/Users/anaim/ai-video-work/dub_cache"); ap.add_argument("--lm", default="flip", choices=["noflip", "flip", "noflip16", "flip16"])
     ap.add_argument("--encoder", default="nvenc", choices=list(ENCODERS)); ap.add_argument("--workers", type=int, default=6); ap.add_argument("--batch", type=int, default=8)
-    ap.add_argument("--unet-batch", type=int, default=16)
+    ap.add_argument("--unet-batch", type=int, default=16); ap.add_argument("--vae", default="full", choices=["full", "crop"], help="crop = decode only the lower face (doc 36)")
+    ap.add_argument("--start", type=int, default=0, help="first source frame to use")
     ap.add_argument("--jit", default="auto", choices=["auto", "on", "off"], help="trace the networks at start-up (~15 s, pays off from the second job); auto = only with --jobs")
     ap.add_argument("--report", help="append one JSON line per job to this file")
     a = ap.parse_args()
@@ -537,11 +573,11 @@ def main():
             ap.error("give AUDIO and OUT, or --jobs")
         jobs = [(a.audio, a.out, a.seconds)]
     started = time.perf_counter() - T_PROCESS
-    D = Dubber(a.cache, a.lm, a.encoder, a.workers, a.batch, a.unet_batch, a.jit == "on" or (a.jit == "auto" and len(jobs) > 1))
+    D = Dubber(a.cache, a.lm, a.encoder, a.workers, a.batch, a.unet_batch, a.jit == "on" or (a.jit == "auto" and len(jobs) > 1), a.vae)
     load = {k: round(v, 2) for k, v in D.load_times.t.items()}; load["python_and_torch_import"] = round(started, 2)
     print("MODEL_LOAD", json.dumps(load), flush=True)
     for k, (wav, out, sec) in enumerate(jobs):
-        info, _ = D.dub(a.video, wav, out, sec)
+        info, _ = D.dub(a.video, wav, out, sec, start=a.start)
         info.update(job=k, out=out, process_age_s=round(time.perf_counter() - T_PROCESS, 2), model_load_s=load)
         print("TIMING", json.dumps(info), flush=True)
         if a.report:
