@@ -169,6 +169,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-21: P20 (own real voice on mismatched footage, 20 windows): tight paste loses 1.42 (1.18-1.66), so word mismatch, not the computer voice, causes the gap (own matching words: 0.11). The +1 frame offset appears mainly with the computer voice.
 - 2026-12-22: P22 (fixed jaw warp + controls, one presenter): warping the REAL jaw toward the generated one recovers 0.53 (0.43-0.62) of the tight-paste sync loss with real chin skin kept (1.03); the same movements at the wrong time give -0.24, loudness-only 0.25. The warp itself is old (Video Rewrite 1997). P21's warp number is invalid (landmark bug). P23 (8 new faces, approved open-licence videos) started.
 - 2026-12-22: P23, 8 new openly licensed faces (360 clips, SyncNet only): adding the generated jaw recovers 0.77 (0.70-0.84) of the tight-paste loss on all 8 (pre-set rule passed). Loss is 0.91 with mismatched words vs 0.15 with matching words, but only 5/8 faces (rule needed 6). The jaw warp recovers only 0.30 (0.07-0.47) (rule failed), worse for headset-mic speakers.
+- 2026-12-22: P24, two warp fixes (upper lip held; constant movement removed) keep sync (0.50 / 0.52 vs 0.51). MediaPipe landmark module (`harness/product/landmarks_mp.py`, licence-cleaner than DWPose): 3.3% of face width mean difference, 12 ms per frame CPU; not yet A/B tested in the pipeline.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
