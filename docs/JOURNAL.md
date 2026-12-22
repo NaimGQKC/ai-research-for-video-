@@ -318,3 +318,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Owner: clients value quality, not generation speed; HeyGen takes about 5 minutes for a 30 s video (owner's figure, not checked). Minutes per clip, or even overnight, is fine as long as people can retry. Stop speed work.
 - So the faster decoder (P28) is parked. Slower, better options are back on the table: LatentSync 1.6 (512 px, already installed), more passes, several tries and pick the best.
 - After quality: the other things a product needs.
+- Owner decision (2026-12-22 evening): NO training of our own model, not even the one-night trial. Reason: the goal is a very good, working tool on small hardware for this commercial use, not research prestige, and nothing that might be worse. Owner also saw "weird overlaps" on some P30 pictures; which ones is not yet known.
