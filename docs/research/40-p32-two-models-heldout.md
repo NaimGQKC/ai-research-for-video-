@@ -23,3 +23,14 @@ Failures (no face found, crash) are counted and reported, not dropped silently.
   now also blocks adoption, not only the sync claim.
 - One seed: every statement is about one run per clip.
 - 31 clips come from only 20 different footage windows (presenter: 15 clips, 4 windows).
+
+## Results so far (31 of 31 clips generated and scored, no failures; one run per clip)
+- Rule 1 (eye, decides): OPEN. 14 blind pairs sent to the owner (`ai-video-work/review/p32_two_models/`, keys private). 5 faces: 3, 3, 3, 3, 2 pairs, no footage window twice.
+- Rule 2 (sync, supporting): MET. LSE-C 6.77 against 4.98, +1.79 (95 % +1.04..+2.67), higher on 28 of 31 clips. LatentSync was trained with a SyncNet loss, so part of this may be the score favouring it.
+  en_kendra gains almost nothing (+0.15).
+- Rule 3 (copying): MET, but not by much. Similarity to the original mouth 0.39 against 0.23, +0.16 (95 % +0.06..+0.27, limit 0.20, and the interval goes over it). Highest on en_sudha (+0.29).
+  So LatentSync does lean on the old mouth more than ours; every sync claim must say so.
+- Rule 4 (reported): lip lightness changes 0.85 per frame against 0.69 (ours) and 0.65 (real), so `ls` flickers about 23 % more than ours.
+- Mouth opening (90th percentile, share of mouth width): `ls` 0.16, ours 0.21, original footage 0.20 (different words). Lips closed: 24 %, 14 %, 19 % of frames.
+- Spanish: 4 clips only, 6.70 against 4.72; too few for a claim.
+Files: `results/round3/p32_sync.csv`, `p32_sync.json`, `p32_lips.csv`; scripts `harness/product/seam/p32_render.py`, `harness/eval/p32_lips.py`, `harness/overnight/run_p32_score.sh`.

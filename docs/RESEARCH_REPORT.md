@@ -130,6 +130,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 | X2 | Closure failures are mostly a property of the face (stock expressive face depth 0.75; this presenter about 0.40, near real speakers 0.33) | Suggestive, two faces only | P1 vs round 1 | UNSUPPORTED (audit): compares two metric versions on two footages, and the 'stock' face is the same footage as the presenter (see section 8). Needs real second faces |
 | E1 | In dubbing, keeping the source jaw costs sync: tight mouth paste scores about 1.1-1.4 SyncNet confidence below the usual paste with mismatched words, 0.11 with matching words; adding the generated jaw back recovers 83% | [measured], SyncNet only, pre-set rules | P13, P17, P19, P20 | One presenter at first; P23: jaw recovery repeats on 8 more faces (0.77), mismatch-only loss only 5/8; a real-pixel jaw warp (v2) recovers 0.50 on them. 3 s clips, no human judgment; similar mask-width leakage effects are published (KeySync 2505.00497) |
 | E2 | By eye, the jaw warp (v2) is better than pasting the mouth alone; against MuseTalk's usual paste it is not clearly better; 3 of 8 faces were unusable with every version | [eye], blind, one outside rater, 5 rankable clips of 8 | `results/round3/morning_ratings.csv` | 5/5 over mouth-only (p about 0.06), 3/5 over usual paste. A lead only |
+| E3 | LatentSync 1.6 (guidance 1.5, closed-mouth reference) scores higher on sync than MuseTalk 1.5 + our package: LSE-C +1.79 (95 % 1.04..2.67) | [measured], SyncNet only, pre-set rule, 31 held-out clips | P32, `results/round3/p32_sync.json` | Trained with a SyncNet loss, so the score favours it; copies the original mouth more (+0.16); 5 faces, same faces as tuning; one seed; no human answer yet. Not a claim that it looks better |
 ---
 
 ## 8. Withdrawn or corrected claims (publish these too; they are part of the result)
@@ -186,6 +187,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P28 finished: fastest variant (lower-face decoding + half-precision landmarks) 10 s clip in 10.9 s against 16.0 s (-32 %, 5 runs each, cooled starts), sync unchanged on 32 clips, but the picture rule failed, so not adopted. Not real time.
 
 - 2026-12-22: P30, all mouth fixes together (corners, lip colour, mild sharpening + grain; doc 38), 29 held-out clips: sync +0.00 (-0.07..0.09), no added flicker. Eye test open, no quality claim yet.
+
+- 2026-12-22: P31/P32, slower model (LatentSync 1.6, 20 passes, about 5 min per 3 s clip) against our MuseTalk package (docs 39, 40). Ghost lips traced to guidance 2.0, reduced at 1.5 (one clip). On 31 held-out clips, 5 faces: LSE-C +1.79 (1.04..2.67), but it copies the old mouth somewhat more (+0.16, 0.06..0.27) and its lips flicker about 23 % more. Eye test open, so no quality claim.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

@@ -326,3 +326,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Thin blurred band around the lips is noticeable, but far smaller than the full-face blur of the old paste.
 - Owner's target: a 45-second clip with some movement that can be posted on social media. Also asks how much footage of a person is needed, and for more faces and real viewers.
 - Reading: first impressions only, not blind answers. "Very similar" means the package has NOT been shown to be better. The rule in doc 38 stays open.
+
+### 2026-12-22 (night): slower model against ours on 31 held-out clips (P31, P32)
+- LatentSync 1.6 drew pale "ghost lips" on one man. Cause: guidance 2.0 (how hard it is pushed to follow the sound). At 1.5 nearly gone. My first guess, that it came from seeing the old mouth, was wrong.
+- Showing it a closed-mouth frame as the example gave better sync on both clips tried. The design check found a bug in this (wrong example frames in the last half second); fixed before the big run, the earlier 5-clip numbers stand with that fault.
+- 31 new clips: follows the speech better by the score (6.77 against 4.98), copies the old mouth a bit more, opens the mouth less, lips flicker a bit more. Waiting for the owner's eye: 14 blind pairs.
