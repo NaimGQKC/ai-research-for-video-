@@ -1,0 +1,176 @@
+{
+ "faces": 8,
+ "windows": {
+  "matched": 40,
+  "mismatch": 40
+ },
+ "per_face": {
+  "es_marta": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": -0.639,
+   "G_mismatch": 0.781,
+   "J": 0.714,
+   "Rw": 0.256,
+   "Rx": -0.207
+  },
+  "es_jordi": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": 0.298,
+   "G_mismatch": 1.416,
+   "J": 0.727,
+   "Rw": 0.189,
+   "Rx": -0.163
+  },
+  "es_jesus": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": -0.294,
+   "G_mismatch": 0.709,
+   "J": 0.687,
+   "Rw": -0.288,
+   "Rx": -0.099
+  },
+  "es_gema": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": 0.361,
+   "G_mismatch": 0.461,
+   "J": 0.8,
+   "Rw": 0.462,
+   "Rx": -1.148
+  },
+  "en_kendra": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": 1.595,
+   "G_mismatch": 1.708,
+   "J": 0.802,
+   "Rw": 0.515,
+   "Rx": -0.265
+  },
+  "en_sudha": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": -0.633,
+   "G_mismatch": 0.252,
+   "J": 0.908,
+   "Rw": 0.206,
+   "Rx": 0.579
+  },
+  "en_william": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": 0.028,
+   "G_mismatch": 0.443,
+   "J": 0.774,
+   "Rw": 0.478,
+   "Rx": 0.026
+  },
+  "en_omar": {
+   "n": [
+    5,
+    5
+   ],
+   "G_matched": 0.475,
+   "G_mismatch": 1.525,
+   "J": 0.795,
+   "Rw": 0.362,
+   "Rx": -0.203
+  }
+ },
+ "G_matched": [
+  0.149,
+  -0.31,
+  0.67
+ ],
+ "G_mismatch": [
+  0.912,
+  0.528,
+  1.292
+ ],
+ "G_mismatch_minus_matched": [
+  0.763,
+  0.385,
+  1.147
+ ],
+ "J": [
+  0.767,
+  0.696,
+  0.837
+ ],
+ "Rw": [
+  0.298,
+  0.068,
+  0.472
+ ],
+ "Rx": [
+  -0.219,
+  -0.417,
+  -0.051
+ ],
+ "Rw_minus_Rx": [
+  0.517,
+  0.199,
+  0.799
+ ],
+ "LSE_C_matched": {
+  "official": 4.314,
+  "m7": 4.165,
+  "j7": 4.268,
+  "w7": 4.22
+ },
+ "LSE_C_mismatch": {
+  "official": 3.778,
+  "m7": 2.866,
+  "j7": 3.566,
+  "w7": 3.137,
+  "x7": 2.666
+ },
+ "by_language_es": {
+  "G_matched": -0.068,
+  "G_mismatch": 0.841,
+  "J": 0.726,
+  "Rw": 0.141
+ },
+ "by_language_en": {
+  "G_matched": 0.366,
+  "G_mismatch": 0.982,
+  "J": 0.803,
+  "Rw": 0.432
+ },
+ "chin_detail_w7_median": 0.96,
+ "rule_A": {
+  "faces_meeting": 5,
+  "need": 6,
+  "pooled_above_0": true,
+  "pass": false
+ },
+ "rule_B": {
+  "J_ge_0.6_low_above_0.4": true,
+  "faces_with_gap": 7,
+  "faces_J_ge_0.5": 7,
+  "pass": true
+ },
+ "rule_C": {
+  "Rw_ge_0.4_low_above_0.2": false,
+  "timing_ge_0.3": true,
+  "chin_ok": true,
+  "pass": false
+ }
+}

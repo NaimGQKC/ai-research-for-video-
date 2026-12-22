@@ -284,3 +284,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Blind 4-clip, 3-way video (usual paste / mouth only / mouth + warp; letters shuffled per clip; key in ai-video-work/review/warp_blind). Owner: "loved C, A was good, B I didn't like"; "surprisingly good". Per-clip picks not yet given, so no method can be named the winner. 4 clips, one rater, one face.
 - Owner's view: novelty does not matter; what matters is that it works, can run on small hardware and can be optimised.
 - Paused: P23 (8 new faces) after es_marta and es_jordi were generated (nothing scored); P14/P15/P18 not started. Resume with harness/overnight/run_p23.sh, then run_p14_p15.sh and run_p18.sh (each waits for the one before; finished clips are skipped).
+
+### 2026-12-22 (night): P23, eight new people
+- Jaw effect repeats on all 8 faces (adding the drawn jaw recovers 0.77). This is the first result here that holds across people.
+- "Tight paste only loses when words mismatch" holds pooled (0.91 vs 0.15) but only 5 of 8 faces, so the pre-set rule failed.
+- The warp is weak on new faces (0.30), worse for the headset-mic speakers. Rule failed.
