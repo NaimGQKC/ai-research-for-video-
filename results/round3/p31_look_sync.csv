@@ -1,0 +1,16 @@
+run,file,av_offset,lse_d,lse_c
+sync,ls20_en_kendra_1.mp4,0,7.012,8.528
+sync,ls20_en_omar_3.mp4,1,10.078,4.295
+sync,ls20_en_sudha_2.mp4,0,9.066,4.911
+sync,ls20_en_william_1.mp4,0,9.127,4.995
+sync,ls20_enph05hb.mp4,0,7.014,7.875
+sync,ours_en_kendra_1.mp4,2,7.862,7.632
+sync,ours_en_omar_3.mp4,-2,10.006,3.188
+sync,ours_en_sudha_2.mp4,3,10.894,1.067
+sync,ours_en_william_1.mp4,-2,9.851,3.395
+sync,ours_enph05hb.mp4,1,7.803,6.852
+sync,source_en_kendra_1.mp4,-15,12.433,2.690
+sync,source_en_omar_3.mp4,-6,13.697,0.987
+sync,source_en_sudha_2.mp4,8,12.693,1.035
+sync,source_en_william_1.mp4,7,11.889,1.479
+sync,source_enph05hb.mp4,14,13.293,2.684

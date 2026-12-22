@@ -80,7 +80,23 @@ def _aff_cached(self, video_frames):     # reuse idea: face detection/alignment 
     return FACE_CACHE[key]
 
 
-LipsyncPipeline.affine_transform_video = _aff_cached
+def _aff_keep(self, video_frames):
+    r = _aff_cached(self, video_frames); CUR["faces"], CUR["chunk"] = r[0], 0; return r
+
+
+LipsyncPipeline.affine_transform_video = _aff_keep
+_ref_orig = LipsyncPipeline.prepare_image_latents
+
+
+def _ref_mapped(self, images, *a, **k):   # P31: the reference picture comes from another frame of the same clip (ref_map: frame -> frame), so the old mouth shape is not shown
+    m = CUR.get("ref_map")
+    if m:
+        n = len(images); at = CUR["chunk"] * n; CUR["chunk"] += 1; idx = [m[min(q, len(m) - 1)] for q in range(at, at + n)]
+        new = self.image_processor.prepare_masks_and_masked_images(CUR["faces"][idx], affine_transform=False)[0]; assert new.shape == images.shape; images = new.to(images)
+    return _ref_orig(self, images, *a, **k)
+
+
+LipsyncPipeline.prepare_image_latents = _ref_mapped
 _orig_fwd = UNet3DConditionModel.forward
 
 
@@ -185,7 +201,7 @@ prof = W / "runs" / "profile_v2.csv"
 for c in cfgs:
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode"))
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map")
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20

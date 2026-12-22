@@ -7,3 +7,11 @@ Earlier finding (doc 07): at 5 passes 1.6 was hardly sharper than 1.5 and the ow
 
 Note: the first 10 runs failed at the paste step, because our mask-only paste was written for the 1.5 code (numpy) and 1.6 passes tensors. Fixed in
 `harness/eval/profile_latentsync.py`; the raw faces are now saved too (`runs/<name>/raw.npz`), so new pasting can be tried without generating again.
+
+## First look, 20 passes, 5 tuning clips (about 5 minutes per 3 s clip, 4.3 GB)
+- By my eye on 4 stills per clip: lip colour, lip texture and teeth are much closer to the person on en_william, en_kendra and most of en_omar; en_omar has ghost lips in two of
+  four stills, en_sudha has a slab of teeth. So the "worse on none" rule is NOT met as it stands.
+- Sync LSE-C (`results/round3/p31_look_sync.csv`): LatentSync 6.12, ours 4.43, untouched footage with the new sound 1.77; LatentSync above ours on 5 of 5.
+  Caution: LatentSync was trained with a SyncNet loss, so this score favours it. n = 5, tuning clips.
+- Guess for the ghosts: the model sees the original frame, old mouth included, as its reference. Test `ref`: the reference is the nearest frame with a nearly closed mouth
+  (lowest 20 % of lip gap). Same seed, everything else equal. Keep it if ghosts go on en_omar and sync does not drop by more than 0.3 on average.
