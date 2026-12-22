@@ -4,3 +4,6 @@ Facts: SyncNet reports offset +1 frame (40 ms; +1 = generated lips LATE, i.e. au
 Setup: tight margin 7, ONE presenter only (the audit found the "stock" clip is the first 10 s of the driver clip; so earlier "two faces" were one), 24 hard sentences (12 EN, 12 ES), 3.0 s clips, advance d in {0, 40, 80} ms, 24 x 2 x 3 = 144 clips (`harness/product/tight_shift.py`, scoring with `score_sync.py`). Same generated-frame pipeline otherwise.
 Pass rule (fixed now): d = 40 ms passes if on BOTH faces (a) the share of clips with SyncNet offset 0 rises from the d=0 share to >= 0.6 and the mean offset moves by about -1, and (b) mean LSE-C is not lower than at d=0 by more than 0.2 (95 % bootstrap over sentences). d = 80 is the over-correction control (should give offset -1). If it passes, the owner gets a blind d=0 vs d=40 pair (by eye only on the sync question).
 Limits: SyncNet offset is whole frames only; no check yet that humans see the change; two faces; TTS voices only.
+
+## Result (2026-12-22; 24 sentences, one presenter): FAILED
+d=0: offset +1 on 88%, LSE-C 3.89. d=40 ms: offset 0 on 71% (rule needed >= 60%) but LSE-C 3.56 (-0.33, 95% -0.46..-0.19; rule allowed -0.2). d=80 ms: offset -1 on 79%, LSE-C -0.53. Advancing the audio moves the offset but costs confidence; do not use.

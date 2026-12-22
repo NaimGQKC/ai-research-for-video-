@@ -1,0 +1,68 @@
+{
+ "driver": {
+  "sentences": 24,
+  "sample_adv0": {
+   "LSE_C": 3.889,
+   "LSE_D": 9.512,
+   "offset_mean": 1.12,
+   "share_offset0": 0.0,
+   "share_offset_plus1": 0.88,
+   "share_offset_minus1": 0.0
+  },
+  "sample_adv40": {
+   "LSE_C": 3.561,
+   "LSE_D": 9.775,
+   "offset_mean": 0.21,
+   "share_offset0": 0.71,
+   "share_offset_plus1": 0.25,
+   "share_offset_minus1": 0.04,
+   "LSE_C_minus_adv0": [
+    -0.328,
+    -0.455,
+    -0.193
+   ]
+  },
+  "sample_adv80": {
+   "LSE_C": 3.364,
+   "LSE_D": 9.968,
+   "offset_mean": -0.88,
+   "share_offset0": 0.17,
+   "share_offset_plus1": 0.0,
+   "share_offset_minus1": 0.79,
+   "LSE_C_minus_adv0": [
+    -0.525,
+    -0.767,
+    -0.273
+   ]
+  },
+  "mode_adv0": {
+   "LSE_C": 3.911,
+   "LSE_D": 9.528,
+   "offset_mean": 1.12,
+   "share_offset0": 0.0,
+   "share_offset_plus1": 0.88,
+   "share_offset_minus1": 0.0
+  },
+  "P15": {
+   "flicker_ratio_sample": 0.844,
+   "flicker_ratio_mode": 0.844,
+   "mode_minus_sample": [
+    -0.0,
+    -0.001,
+    0.001
+   ],
+   "LSE_C_mode_minus_sample": [
+    0.022,
+    -0.014,
+    0.058
+   ]
+  },
+  "P14_rule": {
+   "adv40_share_offset0_ge_0.6": true,
+   "adv40_LSEC_drop_le_0.2": false,
+   "adv80_share_offset0": 0.17
+  },
+  "P14_verdict": "FAIL",
+  "P15_verdict": "FAIL"
+ }
+}
