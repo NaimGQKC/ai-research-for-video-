@@ -179,6 +179,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: Blind eye test, first outside rater: warp v2 above mouth-only 5/5, above usual paste 3/5, never last; 3 of 8 clips unusable in every version (mouth not following, mouth over microphone). Pasted-area blending is the most common complaint.
 - 2026-12-22: P27, wider paste at the mouth corners (doc 35), 32 held-out clips: lip-sync unchanged (+0.02, -0.03..0.07); leftover-dot check (unvalidated) flags 17 % to 8 % of frames; corners get smoother. Eye test open, so no claim yet.
 
+- 2026-12-22: Speed re-measured with the processor no longer throttled, same code (doc 36): 3 s clip 5.0-5.2 s, 10 s clip 15.8-16.0 s (21.4 s in one run with a heat pause), model loading 30 s. One presenter, 3 runs each, person cached.
+- 2026-12-22: P28, decoding only the lower face (doc 36): decoder step 37 to 20 ms per frame, but the pre-set picture rule FAILED (one face of five, worst frame 29 dB against a limit of 35). Off by default. Sync scoring and full timing still open.
+- 2026-12-22: P29, lips are drawn too dark, partly by our own colour match on beards (doc 37). Fix on held-out clips: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met; no added flicker. Eye test open, so no quality claim.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

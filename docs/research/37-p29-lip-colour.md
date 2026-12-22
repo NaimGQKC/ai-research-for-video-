@@ -25,3 +25,5 @@ CPU-only change on saved outputs; no separate design audit was done.
 Flicker rule met: frame-to-frame lip lightness change sk5 / s7 = 1.01 (median), 1.17 at most.
 Lip lightness error against the person's own lips (s7, sk, sk5): en_omar -17.9, -13.7, -6.9; presenter -7.6, -6.5, -3.6; en_william -4.2, -3.8, -2.0;
 en_sudha -2.1, -2.0, -1.2; en_kendra 0.7, 0.1, 0.1. (Aimed at by design, so not proof of quality.)
+Sync: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met.
+Eye test: `ai-video-work/review/p29_lipcolour/p29_blind.mp4` (20 pairs, 60 s), open. No quality claim until it is answered.

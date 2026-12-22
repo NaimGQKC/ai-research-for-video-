@@ -1,0 +1,21 @@
+{
+ "new": "sk5",
+ "base": "s7",
+ "clips": 29,
+ "unscored": [],
+ "lse_c_new": 4.352,
+ "lse_c_base": 4.289,
+ "diff": 0.063,
+ "ci95": [
+  -0.017,
+  0.131
+ ],
+ "rule_lower_bound_above_-0.10": true,
+ "per_face": {
+  "en_kendra": -0.002,
+  "en_omar": 0.216,
+  "en_sudha": 0.042,
+  "en_william": -0.025,
+  "presenter": 0.079
+ }
+}

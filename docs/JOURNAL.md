@@ -306,3 +306,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Owner: this is a very lightweight setup; people usually have no microphone across the face. Such footage is NOT supported; accept that some things will not work. The automatic checker may see things that are not there; people's eyes decide.
 - Hole beside the mouth: the tight paste ends just past the real corner, and the tip of the old corner line stays behind (the model's mouth is often a bit narrower, clearly so on the presenter).
 - Fix K=10 (wider paste at the corners), 5 tuning clips: flagged frames 16.6 % to 3.0 % (K=6: 9.7 %, blur control: 13.4 %). By my eye the dot on the presenter goes or fades; one faint dot remains; no change for the bearded face. Held-out test running.
+
+### 2026-12-22 (evening): speed re-measured, faster drawing step fails its rule, dark lips
+- Much of this morning's slowness was the throttled processor: the same code now takes about 5 s for a 3 s clip and about 16 s for a 10 s clip.
+- P28, drawing only the lower face: nearly twice as fast for that step, but it broke the picture rule on the bearded face. Part of that is fine stripes on the shirt collar moving slightly. Rule stands as failed; switched off by default.
+- P29: the model draws lips too dark, and our colour match made it worse on beards. Fix: LSE-C 4.29 to 4.35, difference +0.06 (-0.02..0.13), 29 clips, sync rule met. Blind video waiting for the owner.
