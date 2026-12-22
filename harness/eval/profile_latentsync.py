@@ -81,7 +81,7 @@ def _aff_cached(self, video_frames):     # reuse idea: face detection/alignment 
 
 
 def _aff_keep(self, video_frames):
-    r = _aff_cached(self, video_frames); CUR["faces"], CUR["chunk"] = r[0], 0; return r
+    r = _aff_cached(self, video_frames); CUR["faces"], CUR["at"] = r[0], 0; return r
 
 
 LipsyncPipeline.affine_transform_video = _aff_keep
@@ -91,7 +91,8 @@ _ref_orig = LipsyncPipeline.prepare_image_latents
 def _ref_mapped(self, images, *a, **k):   # P31: the reference picture comes from another frame of the same clip (ref_map: frame -> frame), so the old mouth shape is not shown
     m = CUR.get("ref_map")
     if m:
-        n = len(images); at = CUR["chunk"] * n; CUR["chunk"] += 1; idx = [m[min(q, len(m) - 1)] for q in range(at, at + n)]
+        n = len(images); at = CUR["at"]; CUR["at"] += n; idx = [m[min(q, len(m) - 1)] for q in range(at, at + n)]
+        if os.environ.get("LS_SHOW_REF"): print("PROFILE ref chunk starts at", at, "frames", n, "refs", idx, flush=True)
         new = self.image_processor.prepare_masks_and_masked_images(CUR["faces"][idx], affine_transform=False)[0]; assert new.shape == images.shape; images = new.to(images)
     return _ref_orig(self, images, *a, **k)
 
@@ -199,6 +200,7 @@ print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({npara
 
 prof = W / "runs" / "profile_v2.csv"
 for c in cfgs:
+    if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
     CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map")
