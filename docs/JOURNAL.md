@@ -300,3 +300,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Faults named: hole or patch at the mouth sides (mouth-only mostly), shadow over lips, pasted area not blending with the face, blur and soft teeth in the usual paste, mouth over the microphone.
 - Limits: one outside rater, 5 ranked clips (5 of 5 has about 1 in 16 odds by chance, two-sided). A lead, not a proof.
 
+- Why the 3 faces failed (my reading of 5 frames per clip, not tested): es_gema's microphone arm crosses the mouth in the original footage (usual paste wipes the mic, tight paste leaves a grey smear); en_omar has a goatee (usual paste wipes it; tight versions keep it, the lips look painted and there is a dark blob under the lip in two of them); en_sudha is the only 720p source, soft and turned to the side (all three versions look alike, mouth is a blur). So footage quality and what covers the mouth may matter more than the paste method.
