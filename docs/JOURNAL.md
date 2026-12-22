@@ -319,3 +319,10 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - So the faster decoder (P28) is parked. Slower, better options are back on the table: LatentSync 1.6 (512 px, already installed), more passes, several tries and pick the best.
 - After quality: the other things a product needs.
 - Owner decision (2026-12-22 evening): NO training of our own model, not even the one-night trial. Reason: the goal is a very good, working tool on small hardware for this commercial use, not research prestige, and nothing that might be worse. Owner also saw "weird overlaps" on some P30 pictures; which ones is not yet known.
+
+### 2026-12-22 (evening): owner's first look at the P30 video (phone, a few clips, no pair-by-pair answers yet)
+- Old and new look "really, really similar". No flicker that gives it away. Some odd teeth, only when looking closely. Following the speech: "insane how good we've gotten".
+- Remaining faults: shadows / overlapping lips on the Black speakers, slight overlap on one white woman ("4th video", pair not confirmed); none seen on the other white faces.
+- Thin blurred band around the lips is noticeable, but far smaller than the full-face blur of the old paste.
+- Owner's target: a 45-second clip with some movement that can be posted on social media. Also asks how much footage of a person is needed, and for more faces and real viewers.
+- Reading: first impressions only, not blind answers. "Very similar" means the package has NOT been shown to be better. The rule in doc 38 stays open.
