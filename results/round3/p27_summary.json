@@ -1,0 +1,57 @@
+{
+ "clips": 32,
+ "LSE_C_s7": 4.297625,
+ "LSE_C_k10": 4.31525,
+ "diff": 0.017624999999999974,
+ "diff_95": [
+  -0.030547899159663886,
+  0.07457214285714271
+ ],
+ "sync_rule_met": true,
+ "per_face": {
+  "en_kendra": {
+   "n": 4,
+   "lse_diff": 0.06825000000000014,
+   "s7_flagged": 0.0,
+   "k10_flagged": 0.0,
+   "s7_corner_sharp": 0.39699999999999996,
+   "k10_corner_sharp": 0.3385
+  },
+  "en_omar": {
+   "n": 4,
+   "lse_diff": -0.022500000000000187,
+   "s7_flagged": 0.32410000000000005,
+   "k10_flagged": 0.1436,
+   "s7_corner_sharp": 0.50675,
+   "k10_corner_sharp": 0.26425
+  },
+  "en_sudha": {
+   "n": 4,
+   "lse_diff": 0.059499999999999886,
+   "s7_flagged": 0.16335,
+   "k10_flagged": 0.16335,
+   "s7_corner_sharp": 0.82725,
+   "k10_corner_sharp": 0.721
+  },
+  "en_william": {
+   "n": 5,
+   "lse_diff": 0.00259999999999998,
+   "s7_flagged": 0.021339999999999998,
+   "k10_flagged": 0.01868,
+   "s7_corner_sharp": 0.3074,
+   "k10_corner_sharp": 0.2832
+  },
+  "presenter": {
+   "n": 15,
+   "lse_diff": 0.00866666666666666,
+   "s7_flagged": 0.2275466666666667,
+   "k10_flagged": 0.08888,
+   "s7_corner_sharp": 0.2757333333333333,
+   "k10_corner_sharp": 0.18453333333333335
+  }
+ },
+ "flagged_mean": {
+  "s7": 0.17092812500000001,
+  "k10": 0.08295
+ }
+}

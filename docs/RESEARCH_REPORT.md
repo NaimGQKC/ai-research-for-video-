@@ -177,6 +177,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P26 mic protection: sync unchanged (-0.06), does not explain the weaker warp on mic speakers. Stage profile (doc 33): landmarks + warp dominate the run time, not the generator.
 - 2026-12-22: Fast pipeline with the jaw warp (`harness/product/dub_fast.py`, doc 34): same pixels as the reference steps (mouth/jaw 61-66 dB before encoding; one presenter, 3 s sentences). With the person cached and models loaded: 8-10 s for a 3 s clip (old steps about 56 s), 23-83 s for 10 s (median about 50 s). Cold start about 2 minutes, new person 2 minutes once. Not real time; laptop processor was throttled. No eye check or SyncNet on these outputs.
 - 2026-12-22: Blind eye test, first outside rater: warp v2 above mouth-only 5/5, above usual paste 3/5, never last; 3 of 8 clips unusable in every version (mouth not following, mouth over microphone). Pasted-area blending is the most common complaint.
+- 2026-12-22: P27, wider paste at the mouth corners (doc 35), 32 held-out clips: lip-sync unchanged (+0.02, -0.03..0.07); leftover-dot check (unvalidated) flags 17 % to 8 % of frames; corners get smoother. Eye test open, so no claim yet.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

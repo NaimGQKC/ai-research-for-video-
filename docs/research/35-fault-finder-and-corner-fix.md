@@ -87,3 +87,14 @@ Check 1 and corner sharpness are reported per face, as information only.
 
 **Rule breach to record:** the held-out mouth pictures were generated before the audit (generation only, no arm run). The 15
 presenter ones are being redone with the new windows. Headset-mic clips: 15, not 16.
+
+## P27 held-out numbers (2026-12-22; the decision, the blind eye test, is still open)
+32 clips, 5 faces, K=10 against s7. `results/round3/p27_summary.json`, `p27_sync_held.csv`.
+- LSE-C 4.30 (s7) against 4.32 (k10): difference +0.02 (-0.03..0.07), bootstrap over faces then clips. Sync rule met.
+- Check 1 (unvalidated, information only): flagged frames 17.1 % to 8.3 %. Per face: presenter 23 to 9 %, en_omar 32 to 14 %,
+  en_sudha 16 to 16 %, en_william 2 to 2 %, en_kendra 0 to 0 %.
+- Cost: the corners are smoother (sharpness against original: presenter 0.28 to 0.18, en_omar 0.51 to 0.26). Possible new fault.
+- Script mistakes made and fixed during the run: the tuning script ran on import (crash before any result), and the first
+  scoring pass had no ffmpeg on the path (all scores empty, rerun).
+- Blind video: `ai-video-work/review/p27_corner/p27_blind.mp4`, 30 pairs; key private.
+
