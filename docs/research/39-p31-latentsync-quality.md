@@ -15,3 +15,16 @@ Note: the first 10 runs failed at the paste step, because our mask-only paste wa
   Caution: LatentSync was trained with a SyncNet loss, so this score favours it. n = 5, tuning clips.
 - Guess for the ghosts: the model sees the original frame, old mouth included, as its reference. Test `ref`: the reference is the nearest frame with a nearly closed mouth
   (lowest 20 % of lip gap). Same seed, everything else equal. Keep it if ghosts go on en_omar and sync does not drop by more than 0.3 on average.
+
+## Closed-mouth reference, 2 clips
+Sync up on both: en_omar_3 4.30 to 4.80, en_sudha_2 4.91 to 5.64. In the stills, the standard run copies the old mouth in some frames (en_omar f50, f60; en_sudha f50) and the
+closed reference does not. But the ghost lips on en_omar (f24, faint at f40) are still there, so the guess about their cause was wrong and the "ghosts gone" rule is not met.
+Next: en_omar_3, first 48 frames, closed reference, one change at a time: guidance 1.5, guidance 1.0, another seed (2). Question: does the ghost at f24 go?
+
+## Ghost lips: cause found (en_omar_3, 48 frames, 8 stills per arm)
+Another seed at guidance 2.0: ghost still there (f22, f24). Guidance 1.5: nearly gone (faint light edge at f24). Guidance 1.0: gone, but the mouth shapes differ less between frames.
+So the ghost comes from the guidance strength, not from the seed or the reference. (One clip, by my eye.)
+
+## Next, rule written before the run
+`ref15` = closed-mouth reference + guidance 1.5, all 5 tuning clips. Candidate for the held-out test if mean LSE-C is at least 5.5 (ours 4.43, first LatentSync run 6.12)
+and I see no ghost lips in 8 stills per clip.

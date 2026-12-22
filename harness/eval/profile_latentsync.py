@@ -204,7 +204,7 @@ for c in cfgs:
     CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map")
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
-    T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
+    T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
     t = time.perf_counter()
     call_kw = dict(video_path=c.get("video") or str(W / "testset" / "face.mp4"), audio_path=c.get("audio") or str(W / "testset" / "audio" / (m.group(1) + ".wav")),
                    video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16),
