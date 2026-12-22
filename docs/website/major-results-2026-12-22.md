@@ -2,17 +2,17 @@
 
 *22 December 2026. Research in progress.*
 
-We take a real video of a person and redraw the mouth to match new speech, in English or Spanish. Everything runs on one gaming laptop from 2019-class hardware (RTX 2080 Super, 8 GB of graphics memory), with free, openly available models and no money spent.
+We take a real video of a person and redraw the mouth to match new speech, in English or Spanish. Everything runs on one gaming laptop with an older graphics card (RTX 2080 Super, 8 GB of graphics memory), with free, openly available models and no money spent.
 
 ## Ready-to-paste summary
 
-> On a single 8 GB laptop, with free models and no training, we cut the time to make a 10-second Full HD lip-dubbed clip from about 4 minutes to about 50 seconds for a face that has been prepared once. We also found why pasting only the mouth loses lip-sync when the words change (the jaw keeps moving to the old speech), and a cheap fix that wins back about half of that loss while keeping the person's real skin. It is not real time yet, and the results are early.
+> On a single 8 GB laptop, with free models and no training, a 10-second Full HD lip-dubbed clip now takes about 50 seconds to make, once the models are loaded and the face has been prepared (our first full version took about 4 minutes, preparation included). We also found why pasting only the mouth loses lip-sync when the words change (the jaw keeps moving to the old speech), and a cheap fix that wins back about half of that loss while keeping the person's real skin. It is not real time yet, and the results are early.
 
 ## Speed
 
 | Job | Earlier | Now | What to know |
 |---|---|---|---|
-| 10-second Full HD clip, face already prepared | 240 s (our first full version, 18 Dec) | about 50 s typical (23 to 83 s over 8 runs) | The 240 s included preparing the face (about 106 s), which is now done once and saved |
+| 10-second Full HD clip, face already prepared | 240 s (our first full version, 18 Dec) | about 50 s typical (23 to 83 s over 8 runs) | Not like for like: 240 s included preparing the face (106 s) and loading models (12 s). Without those, about 120 s then against about 50 s now |
 | 3-second sentence, jaw-fix pipeline | about 56 s (before saving the file) | 8 to 10 s (file saved) | Same laptop, same morning, both our own code |
 | Preparing a new face (once) | every clip | about 2 minutes, once | |
 
