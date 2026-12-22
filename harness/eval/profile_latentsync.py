@@ -110,7 +110,7 @@ config = OmegaConf.load(CFG_PATH)
 from latentsync.utils.affine_transform import AlignRestore
 from latentsync.utils.image_processor import load_fixed_mask
 REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates
-_orig_restore = AlignRestore.restore_img
+_orig_restore = AlignRestore.restore_img; RAW = []   # generated faces before pasting, saved per run
 
 
 def _restore_masked(self, input_img, face, affine_matrix):
@@ -118,12 +118,15 @@ def _restore_masked(self, input_img, face, affine_matrix):
     generated face crop back, which replaces eyes/forehead with a low-resolution copy. Here only the regenerated lower-face region is
     pasted, with a feathered edge; everything else stays the original full-resolution frame."""
     if not CUR["mask_paste"]: return _orig_restore(self, input_img, face, affine_matrix)
+    if torch.is_tensor(affine_matrix): affine_matrix = affine_matrix.detach().float().cpu().numpy().reshape(2, 3)   # 1.6 code passes tensors
+    if torch.is_tensor(face): face = ((face.detach().float() / 2 + 0.5).clamp(0, 1) * 255).permute(1, 2, 0).cpu().numpy()
+    RAW.append((face.round().astype(np.uint8), np.array(affine_matrix, np.float64)))
     h, w, _ = input_img.shape; h_up, w_up = int(h * self.upscale_factor), int(w * self.upscale_factor)
     up = cv2.resize(input_img, (w_up, h_up), interpolation=cv2.INTER_LANCZOS4)
     inv = cv2.invertAffineTransform(affine_matrix); inv *= self.upscale_factor
     if self.upscale_factor > 1: inv[:, 2] += 0.5 * self.upscale_factor
     inv_face = cv2.warpAffine(face, inv, (w_up, h_up), flags=cv2.INTER_LANCZOS4)
-    m = cv2.warpAffine(REGION, inv, (w_up, h_up))
+    m = cv2.warpAffine(cv2.resize(REGION, (face.shape[1], face.shape[0])), inv, (w_up, h_up))
     k = max(3, int((m.sum() ** 0.5) // 12) * 2 + 1)
     m = cv2.GaussianBlur(m, (k, k), 0)[:, :, None]
     return (m * inv_face + (1 - m) * up).clip(0, 255).astype(np.uint8)
@@ -185,9 +188,9 @@ for c in cfgs:
     CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode"))
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
-    T.clear(); PK.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
+    T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(1247); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
     t = time.perf_counter()
-    call_kw = dict(video_path=str(W / "testset" / "face.mp4"), audio_path=str(W / "testset" / "audio" / (m.group(1) + ".wav")),
+    call_kw = dict(video_path=c.get("video") or str(W / "testset" / "face.mp4"), audio_path=c.get("audio") or str(W / "testset" / "audio" / (m.group(1) + ".wav")),
                    video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16),
                    video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
                    weight_dtype=dtype, width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
@@ -195,6 +198,7 @@ for c in cfgs:
     try:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()
+        if RAW: np.savez_compressed(out_dir / "raw.npz", faces=np.stack([r[0] if r[0].shape[:2] == RAW[0][0].shape[:2] else cv2.resize(r[0], RAW[0][0].shape[1::-1]) for r in RAW]), mats=np.stack([r[1] for r in RAW]), sizes=np.array([r[0].shape[:2] for r in RAW]))
     except Exception as e:     # record the failure (and how far it got) instead of losing the queue
         pk = torch.cuda.max_memory_allocated() / 2 ** 20
         import traceback; traceback.print_exc()
