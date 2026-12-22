@@ -4,3 +4,6 @@ Idea (literature agent F4; no prior MuseTalk use found): MuseTalk calls its UNet
 Setup: presenter footage (first 3 s window as in P13), 24 dubbing sentences (`p14_items.tsv`, 12 EN + 12 ES), tight paste margin 7 (official arm also written but not analysed), w in {1.0, 1.5, 2.0}; outputs 640-px clips; SyncNet LSE-C/D/offset. ONE face (the presenter), 3-s clips.
 Pass rule (fixed now): w = 1.5 or w = 2.0 passes if mean LSE-C rises by >= 0.3 over w = 1.0 (95 % bootstrap interval over sentences above 0) AND the 90th percentile of mouth opening (inner-lip gap / mouth width, mediapipe) is >= 0.9 x that of w = 1.0 (no frozen mouth) AND my look at 12 random clips finds no ghost lips or tooth artefacts (a count, listed). If it passes, owner gets a blind pair (w = 1 vs best w).
 Limits: single face; SyncNet not the owner's eye; guidance-like extrapolation may help SyncNet while looking exaggerated (over-articulation is preferred by viewers up to a point, per E3).
+
+## Result (2026-12-22; 24 sentences, one presenter): FAILED
+w=1.5: LSE-C +0.18 (0.10..0.29), below the 0.3 bar; w=2.0: -0.80. Mouth opening rises (p90 0.136 -> 0.196 -> 0.275). By my look at 12 clips, w=1.5 already shows pale/grey lips and hard bright teeth in several, w=2.0 is badly broken. Do not use.

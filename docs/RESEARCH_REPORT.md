@@ -171,6 +171,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-22: P23, 8 new openly licensed faces (360 clips, SyncNet only): adding the generated jaw recovers 0.77 (0.70-0.84) of the tight-paste loss on all 8 (pre-set rule passed). Loss is 0.91 with mismatched words vs 0.15 with matching words, but only 5/8 faces (rule needed 6). The jaw warp recovers only 0.30 (0.07-0.47) (rule failed), worse for headset-mic speakers.
 - 2026-12-22: P24, two warp fixes (upper lip held; constant movement removed) keep sync (0.50 / 0.52 vs 0.51). MediaPipe landmark module (`harness/product/landmarks_mp.py`, licence-cleaner than DWPose): 3.3% of face width mean difference, 12 ms per frame CPU; not yet A/B tested in the pipeline.
 - 2026-12-22: P14 audio advance 40 ms fixes the +1 offset on 71% of clips but lowers LSE-C 0.33 (failed). P15 deterministic vs random latent sample: no difference (failed, negative).
+- 2026-12-22: P18 silence-referenced audio extrapolation: w=1.5 +0.18 sync only and visible lip/teeth artefacts, w=2.0 worse (failed).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

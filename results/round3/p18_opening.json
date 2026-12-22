@@ -1,0 +1,17 @@
+{
+ "w1.0": {
+  "frames": 1800,
+  "p90_opening": 0.136,
+  "closed_share_below_0.05": 0.229
+ },
+ "w1.5": {
+  "frames": 1800,
+  "p90_opening": 0.196,
+  "closed_share_below_0.05": 0.146
+ },
+ "w2.0": {
+  "frames": 1800,
+  "p90_opening": 0.275,
+  "closed_share_below_0.05": 0.027
+ }
+}
