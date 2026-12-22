@@ -291,3 +291,12 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - The warp is weak on new faces (0.30), worse for the headset-mic speakers. Rule failed.
 - P25: the warp fixes work on 8 new faces: recovery 0.50 (upper lip held + constant movement removed) vs 0.33 for the first version. Pre-set rule passed. Not yet judged by eye.
 - P26: protecting the headset mic keeps sync but does not explain the weaker Spanish results. Speed profile: face landmarks and the warp take most of the time, not the model (`research/33-stage-profile.md`).
+
+### 2026-12-22: first outside viewer judges the warp (blind morning video)
+- Rater: an external person, replaying clips several times (relayed by the owner). First pass: hard to tell the versions apart. Exact words in `results/round3/morning_ratings.csv`.
+- Three-way clips (usual paste / mouth only / warp v2): 5 of 8 could be ranked. Warp v2 came above mouth-only 5 of 5 and was never last (first 3 times, last 0). Against the usual paste it won 3 of 5. On clip 2 the owner's own order put warp v2 first (4 of 5).
+- 3 of 8 faces (en_omar, es_gema, en_sudha) were unusable in every version: mouth does not follow, or it covers the microphone.
+- Mic protection (p7) preferred over u7 on es_gema; no preference on es_marta.
+- Faults named: hole or patch at the mouth sides (mouth-only mostly), shadow over lips, pasted area not blending with the face, blur and soft teeth in the usual paste, mouth over the microphone.
+- Limits: one outside rater, 5 ranked clips (5 of 5 has about 1 in 16 odds by chance, two-sided). A lead, not a proof.
+

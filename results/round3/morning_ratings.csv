@@ -1,0 +1,11 @@
+clip,face,method_A,method_B,method_C,ranking_letters,ranking_methods,rater_comment
+1,es_marta,official,s7,m7,B>C>A,s7>m7>official,"a was unrealistic cause a side of the diffusion of the face overlapped poorly. the rest felt okay."
+2,presenter,official,m7,s7,A>C>B,official>s7>m7,"a was a bit diffused but b created a weird hole on the sides of the mouth and c had that hole on the left for a mini sec. Owner's own view: C>A>B (s7>official>m7)."
+3,presenter,m7,s7,official,C>B>A,official>s7>m7,"didn't follow very well what it said, especially A."
+4,en_omar,m7,official,s7,none,none,"horrible in terms of following the lips, b's diffusion is horrible. don't like any."
+5,en_kendra,s7,official,m7,A>B>C,s7>official>m7,"followed sound REALLY WELL, weird shadowing over the lips for a and c at one point. b was meh (diffused) but not bad."
+6,es_gema,m7,official,s7,none,none,"mouths overlap the microphones and don't integrate with the face. the diffused version goes over mic. not ranked."
+7,es_jordi,official,m7,s7,C>B>A,s7>m7>official,"a's diffusion too hardcore, teeth blurry. b and c had a weird mouth movement to talk but not horrible, followed the speech, didn't hide the mic, face quality stays strong."
+8,en_sudha,official,s7,m7,none,none,"really bad, not reviewed."
+9,es_marta,p7,u7,,none,none,"followed speech well, flickered a bit at the end. both overlapped in a weird way over the rest of the face."
+10,es_gema,p7,u7,,A>B,p7>u7,"following speech perfect. overlay over the face feels weird again. a doesn't overlap the mic like b does."
