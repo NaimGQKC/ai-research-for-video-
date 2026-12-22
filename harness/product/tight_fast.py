@@ -91,6 +91,6 @@ for i, res in enumerate(tqdm(res_list)):
     else: comb = tight(ori, res, [x1, y1, x2, y2], rcy[i % len(rcy)])
     enc.stdin.write(np.ascontiguousarray(comb).tobytes())
 enc.stdin.close(); enc.wait(); lap("paste_and_encode", t)
-t = time.time(); os.system(f"ffmpeg -y -v warning -i {a.audio} -i {tmp} {a.out}"); lap("mux", t)
+t = time.time(); os.system(f"ffmpeg -y -v warning -i {a.audio} -i {tmp} -map 1:v:0 -map 0:a:0 -c:v copy -c:a aac -b:a 192k -movflags +faststart {a.out}"); lap("mux", t)
 T["total"] = round(time.time() - t0, 2); T["frames"] = len(res_list); T["seconds_of_video"] = round(len(res_list) / fps, 2); T["peak_vram_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2)
 print("TIMING", T, flush=True)
