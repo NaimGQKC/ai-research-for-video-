@@ -167,6 +167,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-21: P17 done (20 windows, own speech, one presenter): tight paste costs only 0.11 SyncNet confidence (-0.03..0.24) versus 1.28 in dubbing, so the paste itself is not the cause. Not yet separated from voice type (real voice here, computer voice in dubbing): P20 queued. The +1 frame offset is mostly absent on own speech, so the earlier 'constant lag' claim is narrowed to the dubbing set-up.
 - 2026-12-21: P19 (24 dubbing sentences, one presenter): adding the generated jaw/chin to the tight paste recovers 83% of the SyncNet gap (0.78-0.87), cheeks 21%; pre-set rule met. Cost: chin skin detail drops back to the usual paste's level. P21 (warp real jaw to follow the generated one) queued.
 - 2026-12-21: P20 (own real voice on mismatched footage, 20 windows): tight paste loses 1.42 (1.18-1.66), so word mismatch, not the computer voice, causes the gap (own matching words: 0.11). The +1 frame offset appears mainly with the computer voice.
+- 2026-12-22: P22 (fixed jaw warp + controls, one presenter): warping the REAL jaw toward the generated one recovers 0.53 (0.43-0.62) of the tight-paste sync loss with real chin skin kept (1.03); the same movements at the wrong time give -0.24, loudness-only 0.25. The warp itself is old (Video Rewrite 1997). P21's warp number is invalid (landmark bug). P23 (8 new faces, approved open-licence videos) started.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

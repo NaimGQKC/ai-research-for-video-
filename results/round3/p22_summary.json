@@ -1,0 +1,117 @@
+{
+ "sentences": 24,
+ "dropped": [],
+ "official": {
+  "LSE_C": 5.09,
+  "LSE_D": 8.821,
+  "plateau": 13.91,
+  "offsets": {
+   "1": 24
+  },
+  "detail_mouth_chin_cheek": [
+   0.137,
+   0.249,
+   0.847
+  ],
+  "jitter_vs_source": 0.801
+ },
+ "m7": {
+  "LSE_C": 3.893,
+  "LSE_D": 9.531,
+  "plateau": 13.424,
+  "offsets": {
+   "1": 23,
+   "2": 1
+  },
+  "detail_mouth_chin_cheek": [
+   0.199,
+   0.988,
+   1.0
+  ],
+  "jitter_vs_source": 0.917
+ },
+ "w7": {
+  "LSE_C": 4.521,
+  "LSE_D": 9.129,
+  "plateau": 13.649,
+  "offsets": {
+   "1": 24
+  },
+  "jaw_disp_px_meanabs_mean_std": [
+   6.79,
+   3.28,
+   6.71
+  ],
+  "detail_mouth_chin_cheek": [
+   0.201,
+   1.028,
+   0.994
+  ],
+  "jitter_vs_source": 0.873
+ },
+ "x7": {
+  "LSE_C": 3.603,
+  "LSE_D": 9.749,
+  "plateau": 13.351,
+  "offsets": {
+   "1": 21,
+   "2": 3
+  },
+  "jaw_disp_px_meanabs_mean_std": [
+   6.79,
+   3.28,
+   6.71
+  ],
+  "detail_mouth_chin_cheek": [
+   0.2,
+   1.025,
+   0.995
+  ],
+  "jitter_vs_source": 0.961
+ },
+ "e7": {
+  "LSE_C": 4.196,
+  "LSE_D": 9.318,
+  "plateau": 13.514,
+  "offsets": {
+   "1": 22,
+   "0": 2
+  },
+  "jaw_disp_px_meanabs_mean_std": [
+   7.23,
+   3.28,
+   6.71
+  ],
+  "detail_mouth_chin_cheek": [
+   0.192,
+   1.032,
+   0.994
+  ],
+  "jitter_vs_source": 0.998
+ },
+ "recovery_w7": [
+  0.525,
+  0.431,
+  0.617
+ ],
+ "recovery_x7": [
+  -0.243,
+  -0.407,
+  -0.107
+ ],
+ "recovery_e7": [
+  0.253,
+  0.121,
+  0.379
+ ],
+ "recovery_w7_minus_x7": [
+  0.767,
+  0.588,
+  0.977
+ ],
+ "rule": {
+  "timing_matters_w_minus_x_ge_0.3": true,
+  "loudness_rule_as_good": false,
+  "any_jaw_motion_games_score": false
+ }
+}

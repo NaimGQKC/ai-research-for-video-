@@ -8,14 +8,16 @@ until grep -q "P22 ALL DONE" $W/p22_master.log; do sleep 30; done
 cd $W/MuseTalk
 for face in $FACES; do
   for cond in matched mismatch; do
+    if [ $cond = matched ]; then R="j w"; else R="j w x"; fi
     mkdir -p $W/p23/$cond/$face
     echo "P23 gen $face $cond $(date +%H:%M) clock $(nvidia-smi --query-gpu=clocks.sm,temperature.gpu --format=csv,noheader)"
-    $PYM C:/Users/anaim/ai-research-for-video-/harness/product/tight_batch.py C:/Users/anaim/ai-video-work/faces_proc/$face.mp4 C:/Users/anaim/ai-video-work/p23/items_${cond}_$face.tsv C:/Users/anaim/ai-video-work/p23/$cond/$face --margins 7 --regions j < /dev/null > $W/p23/gen_${cond}_$face.log 2>&1
+    $PYM C:/Users/anaim/ai-research-for-video-/harness/product/tight_batch.py C:/Users/anaim/ai-video-work/faces_proc/$face.mp4 C:/Users/anaim/ai-video-work/p23/items_${cond}_$face.tsv C:/Users/anaim/ai-video-work/p23/$cond/$face --margins 7 --regions $R < /dev/null > $W/p23/gen_${cond}_$face.log 2>&1
     echo "P23 gen $face $cond rc=$? $(date +%H:%M)"
   done
 done
 for cond in matched mismatch; do
-  for arm in official m7 j7; do
+  if [ $cond = matched ]; then ARMS="official m7 j7 w7"; else ARMS="official m7 j7 w7 x7"; fi
+  for arm in $ARMS; do
     files=$(ls $W/p23/$cond/*/${arm}_*.mp4 | sed 's#/c/#C:/#')
     $PYS C:/Users/anaim/ai-research-for-video-/harness/eval/score_sync.py C:/Users/anaim/ai-video-work/syncnet_python C:/Users/anaim/ai-research-for-video-/results/round3/p23_sync_${cond}_$arm.csv $files < /dev/null > $W/p23/sync_${cond}_$arm.log 2>&1
     echo "P23 sync $cond $arm rc=$? $(date +%H:%M)"

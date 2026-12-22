@@ -7,3 +7,6 @@ A (mismatch effect repeats): G_mismatched - G_matched >= 0.5 on at least 6 of 8 
 B (jaw effect repeats): pooled J >= 0.6 with the interval above 0.4, and J >= 0.5 on at least 6 of the faces that have G_mismatched > 0.3 (J is meaningless when there is no gap; those faces are listed).
 Report per face and per language; report failures and dropped clips.
 Limits: SyncNet only, 3 s windows, 5 windows per face, headset mics, lower resolution for two speakers, no human ratings.
+
+**Amendment (2026-12-22, after seeing P22, before any P23 result):** P22 (presenter, fixed warp) gave warp recovery 0.53 (0.43-0.62), chin detail 1.03, wrong-timing -0.24. So the warp is added here as arm w7 (both conditions) and its wrong-timing control x7 (mismatched only); 360 clips.
+C (warp repeats): pooled R(w7) = (LSE-C(w7)-LSE-C(m7))/G >= 0.4 with the 95 % interval above 0.2, AND R(w7) - R(x7) >= 0.3 with its interval above 0 (mismatched condition, face-cluster bootstrap); median chin detail of w7 >= 0.75.
