@@ -54,3 +54,36 @@ original frame, three strengths; clean = the real mouth crop pasted back through
 ## Steps
 1. Save generated mouths for the held-out clips (GPU). 2. Validate check 1 on planted faults. 3. Tune K on the morning clips.
 4. Run all arms on held-out clips, score check 1 and SyncNet. 5. Audit, blind video, eye test.
+
+## Amendment 1 (2026-12-22, after the design audit, before any fix arm was run)
+The audit (independent agent) found the first design unfit. These rules REPLACE the P27 rules above.
+
+**Corrections to the root cause.** With the same detector on the real crop, the model's mouth is 0.87-1.02 of the real width
+(not 0.78-0.96 on all 10 clips). The pull-in is clear on the presenter (0.92), mostly at the left corner, and absent on en_kendra
+(1.02) and en_sudha (0.99). Some of it may be the different words, not the model. "The warp does not change this" is withdrawn.
+
+**Check 1 is UNVALIDATED.** It misses many planted dots at threshold 10 (audit: 3 %, 35 %, 64 % caught at darkness 20, 35, 50),
+original footage often scores above 10, and blurring the picture lowers it. So it only screens; it cannot decide P27.
+Planted faults plus a clean paste-back cannot validate it either (circular). It needs people's labels on zoomed crops.
+
+**Arms:** `s7`, `k6`, `k10`, and `blur` (s7 with the corner area blurred: shows how much blur alone lowers check 1).
+The colour correction of the paste is computed without the corner area, so only the corners change.
+
+**Tuning:** only the 5 morning clips without a headset mic (enph05hb, esre03hb, en_omar_3, en_kendra_1, en_sudha_2).
+If neither K halves the flagged share there and looks right on zoomed frames, stop: no held-out run.
+
+**Held-out (32):** presenter clips now use footage windows the tuning clips never used (frames 75-375); the four English faces
+use unused sentences and their own windows. Only en_william is a wholly unseen face, and no Spanish face is in the set
+(Spanish is only dubbed onto the presenter). So the result can speak to these five faces, not to new people in general.
+
+**Decision (all needed for PASS):**
+1. Blind eye test, 30 pairs drawn at random from the held-out set (seed fixed), sides randomised, s7 against the chosen K,
+   zoomed on the face. Per pair: which has less of a hole or dot beside the mouth (left / right / same), and any new fault.
+   PASS needs at least 10 decided pairs, K winning them at p < 0.05 (two-sided sign test), and a new fault named for K in
+   at most 3 of 30.
+2. LSE-C(K) - LSE-C(s7): lower 95 % bound above -0.10, bootstrap over faces and then clips.
+**NO EFFECT:** fewer than 10 decided pairs. **WORSE:** s7 wins at p < 0.05, or new faults in more than 3 pairs.
+Check 1 and corner sharpness are reported per face, as information only.
+
+**Rule breach to record:** the held-out mouth pictures were generated before the audit (generation only, no arm run). The 15
+presenter ones are being redone with the new windows. Headset-mic clips: 15, not 16.

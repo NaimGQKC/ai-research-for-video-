@@ -301,3 +301,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Limits: one outside rater, 5 ranked clips (5 of 5 has about 1 in 16 odds by chance, two-sided). A lead, not a proof.
 
 - Why the 3 faces failed (my reading of 5 frames per clip, not tested): es_gema's microphone arm crosses the mouth in the original footage (usual paste wipes the mic, tight paste leaves a grey smear); en_omar has a goatee (usual paste wipes it; tight versions keep it, the lips look painted and there is a dark blob under the lip in two of them); en_sudha is the only 720p source, soft and turned to the side (all three versions look alike, mouth is a blur). So footage quality and what covers the mouth may matter more than the paste method.
+
+### 2026-12-22 (afternoon): owner's scope decision, hole cause, fix on tuning clips
+- Owner: this is a very lightweight setup; people usually have no microphone across the face. Such footage is NOT supported; accept that some things will not work. The automatic checker may see things that are not there; people's eyes decide.
+- Hole beside the mouth: the tight paste ends just past the real corner, and the tip of the old corner line stays behind (the model's mouth is often a bit narrower, clearly so on the presenter).
+- Fix K=10 (wider paste at the corners), 5 tuning clips: flagged frames 16.6 % to 3.0 % (K=6: 9.7 %, blur control: 13.4 %). By my eye the dot on the presenter goes or fades; one faint dot remains; no change for the bearded face. Held-out test running.

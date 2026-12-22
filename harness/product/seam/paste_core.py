@@ -35,7 +35,13 @@ def jaw_warp(ori, rlm, disp, s, pin=False, hold=None):   # P21: move the REAL ch
     w = w[..., None]
     xx, yy = np.meshgrid(np.arange(x1, x2, dtype=np.float32), np.arange(y1, y2, dtype=np.float32)); F = F * w
     out = ori.copy(); out[y1:y2, x1:x2] = cv2.remap(ori, xx + F[..., 0], yy + F[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT); return out
-def tight(ori, res, box, rlm, margin, region=None, g68=None, disp=None, occ=None, hold=None):
+def corner_polys(rlm, s, k):   # P27: small area reaching k px (256-px face scale) outward from each real mouth corner
+    m = rlm[48:68].astype(np.float64); c = m.mean(0); out = []
+    for side in (48, 54):
+        p = rlm[side].astype(np.float64); u = (p - c) / max(np.linalg.norm(p - c), 1e-6); v = np.array([-u[1], u[0]])
+        out.append(np.array([p - 4 * s * u + 5 * s * v, p + k * s * u + 3 * s * v, p + k * s * u - 3 * s * v, p - 4 * s * u - 5 * s * v]))
+    return out
+def tight(ori, res, box, rlm, margin, region=None, g68=None, disp=None, occ=None, hold=None, corner=0):
     src = ori
     x1, y1, x2, y2 = box; bw, bh = x2 - x1, y2 - y1; s = bw / 256.0
     g = cv2.resize(res.astype(np.uint8), (bw, bh)); out = ori.copy()
@@ -52,6 +58,8 @@ def tight(ori, res, box, rlm, margin, region=None, g68=None, disp=None, occ=None
     full = ori[RY1:RY2, RX1:RX2].astype(np.float32); gf = full.copy(); gf[Y1 - RY1:Y2 - RY1, X1 - RX1:X2 - RX1] = g[Y1 - y1:Y2 - y1, X1 - x1:X2 - x1]
     core = hm > .5; ring = (cv2.dilate(core.astype(np.uint8), np.ones((k, k), np.uint8)) - cv2.dilate(core.astype(np.uint8), np.ones((k2, k2), np.uint8))) > 0
     if ring.sum() > 50: gf = gf + np.clip(full[ring].mean(0) - gf[ring].mean(0), -25, 25)
+    if corner:   # after the colour match, so that the correction is computed as before and only the corners change
+        for e in corner_polys(rlm, s, corner): hm = np.maximum(hm, hull(e - sh, rshape, 1))
     m = cv2.GaussianBlur(hm, (0, 0), 2.5 * s)[..., None]
     out[RY1:RY2, RX1:RX2] = np.clip(m * gf + (1 - m) * full, 0, 255).astype(np.uint8)
     if region == "p" and occ is not None: out = put_back(src, out, occ)   # v3: restore the microphone pixels after the mouth paste
