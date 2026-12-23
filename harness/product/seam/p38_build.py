@@ -5,6 +5,8 @@ W = "C:/Users/anaim/ai-video-work/"; FF = "C:/Users/anaim/anaconda3/envs/musetal
 for f in sys.argv[1:]:
     J = json.loads(open(W + f"p38_{f}.txt").read().strip().splitlines()[-1]); src = W + ("testset/train_raw/steve.webm" if f == "presenter" else f"faces/{f}/{f}.webm")
     if f == "en_kendra": J["voices"][2] = 187.0   # was 5.0: opening seconds, may be music
+    if f == "en_omar": J["voices"][2] = 181.0      # was 93.5: heard in the 45 s rehearsal
+    if f == "en_william": J["voices"][1] = 132.0   # was 11.5: used in an older test
     parts = []
     for j, (w, t) in enumerate(zip(J["windows"], J["voices"])):
         q = O + f"in/part_{f}_{j}.mp4"; subprocess.run([FF, "-y", "-v", "error", "-ss", str(w[0]), "-i", src, "-an", "-vf", "fps=25", "-frames:v", "80", "-c:v", "libx264", "-crf", "6", "-pix_fmt", "yuv420p", "-threads", "3", q], check=True); assert int(cv2.VideoCapture(q).get(7)) == 80; parts.append(q)

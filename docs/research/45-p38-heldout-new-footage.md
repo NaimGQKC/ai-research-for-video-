@@ -11,3 +11,11 @@ These four people were used for tuning before; the windows and sounds were not. 
 4. Sync, supporting only: LSE-C difference, lower end above -0.30.
 5. Reported: copying, flicker, share of closed frames, every number per person. No pooling that hides a person who gets worse.
 Under 30 clips nothing is claimed beyond "on these clips". One rater, one seed.
+
+## Amendment 1, after the design audit and before generating
+- Gate (doc 44) made stricter: mean opening at least 0.01 above `ls` over ALL 5 practice clips, not only the 3 new ones (the first two were -0.004 and -0.014).
+- Two voice moments had been used before (en_omar_2, en_william_1) and were replaced (181.0 s and 132.0 s).
+- Rule 1, fault limit: faults named on the `new` side only must not be more than faults named on the `ls` side only. Added: no person may prefer `ls` in 4 or more of their 5 pairs.
+- Rules 2 and 3 are reported only, they decide nothing: with 4 people one person can sink rule 2, and rule 3 is nearly given because the two arms differ only inside the mouth area.
+- Power: with 17 decided pairs a true 70 % preference would win only about 39 % of the time. No significant winner therefore does not show that the two are equal.
+- Runs are interleaved (`new`, `ls` of the same clip), first pair checked before the rest. Picture and sound are cut to the frames MuseTalk made, from the window's own start, with a check that it is the right window (`p38_cfg.py`).
