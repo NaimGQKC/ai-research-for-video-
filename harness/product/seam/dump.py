@@ -13,6 +13,7 @@ from mmpose.structures import merge_data_samples
 import musetalk.utils.preprocessing as pre
 from paste_core import jaw_disp, smooth_seq
 
+SEC = float(os.environ.get("DUMP_SECONDS", "3.0"))   # longer clips: set DUMP_SECONDS
 jobs = list(csv.DictReader(open(sys.argv[1], encoding="utf-8"), delimiter="\t")); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 WORK = "C:/Users/anaim/ai-video-work/product_work/w_batch"; FF = os.path.join(os.path.dirname(sys.executable), "Library", "bin", "ffmpeg.exe")
 dev = torch.device("cuda:0"); ts = torch.tensor([0], device=dev)
@@ -43,10 +44,10 @@ for j in jobs:
     frames, coords, real_lm, lat, fps = loaded[video]; H = frames[0].shape[0]
     r = {x["id"]: x for x in csv.DictReader(open(j["items"], encoding="utf-8"), delimiter="\t")}[j["id"]]
     wav = os.path.join(out, f"{j['id']}.wav")
-    subprocess.run([FF, "-y", "-v", "error", "-i", r["wav"], "-t", "3.0", "-ar", "16000", "-ac", "1", wav], check=True)
+    subprocess.run([FF, "-y", "-v", "error", "-i", r["wav"], "-t", str(SEC), "-ar", "16000", "-ac", "1", wav], check=True)
     feat, ln = apr.get_audio_feature(wav)
     chunks = apr.get_whisper_chunk(feat, dev, wdt, whisper, ln, fps=fps, audio_padding_length_left=2, audio_padding_length_right=2)
-    S = int(r.get("start") or 0); n = min(len(chunks), len(frames) - S, int(3.0 * fps)); res = []
+    S = int(r.get("start") or 0); n = min(len(chunks), len(frames) - S, int(SEC * fps)); res = []
     with torch.no_grad():
         for wb, lb in datagen(whisper_chunks=chunks[:n], vae_encode_latents=lat[S:S + n], batch_size=8, delay_frame=0, device=dev):
             res += list(vae.decode_latents(unet.model(lb.to(dtype=wdt), ts, encoder_hidden_states=pe(wb)).sample))
