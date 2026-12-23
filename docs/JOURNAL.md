@@ -331,3 +331,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - LatentSync 1.6 drew pale "ghost lips" on one man. Cause: guidance 2.0 (how hard it is pushed to follow the sound). At 1.5 nearly gone. My first guess, that it came from seeing the old mouth, was wrong.
 - Showing it a closed-mouth frame as the example gave better sync on both clips tried. The design check found a bug in this (wrong example frames in the last half second); fixed before the big run, the earlier 5-clip numbers stand with that fault.
 - 31 new clips: follows the speech better by the score (6.77 against 4.98), copies the old mouth a bit more, opens the mouth less, lips flicker a bit more. Waiting for the owner's eye: 14 blind pairs.
+
+### 2026-12-23: owner's answers on the two models, and what matters most to a viewer
+- LatentSync picked in 10 of 12 decided pairs (doc 40). The second lip edge in ours came from our own paste, not the model (doc 41, fix under test).
+- Owner: the lip overlap "just kills it", you obsess over it and stop seeing anything else. LatentSync on the older man with thin lips: slower lip movement, slightly weird, "but definitely realistic".
+- Reading: one obvious fault costs more than slightly weak movement. Remove glaring faults first, then improve movement.
