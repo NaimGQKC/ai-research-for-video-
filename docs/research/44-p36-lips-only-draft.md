@@ -28,3 +28,16 @@ Variants running: draft enters earlier (0.55); only the drawn mouth OPENING from
 ## Material for the held-out test (P38)
 20 unused 3 s windows from the long originals (en_omar, en_william, en_kendra, presenter, 5 each), each with the person's own voice from another moment (`harness/product/seam/p38_windows.py`, seed 38). Checked by eye: no microphones, no cuts.
 Possible new people (Wikimedia Commons, CC BY 3.0, not downloaded, owner's OK needed): "WIKITONGUES- Raphael speaking Twi.webm" (48 MB), "WIKITONGUES- Valentine speaking Igbo.webm" (75 MB).
+
+## Variants on the two hard clips (en_william_3 / en_omar_2)
+| | `ls` | lips 0.35 | lips 0.55 | opening 0.35 | opening 0.55 |
+|---|---|---|---|---|---|
+| detail above the lips | 0.78 / 0.90 | 0.62 / 0.91 | 0.65 / 0.92 | 0.74 / 0.90 | 0.76 / 0.90 |
+| detail below | 0.68 / 0.75 | 0.69 / 0.71 | 0.68 / 0.68 | 0.68 / 0.74 | 0.68 / 0.74 |
+| LSE-C | 4.32 / 7.80 | 4.60 / 6.23 | 4.79 / 7.12 | 4.49 / 7.56 | 5.00 / 7.84 |
+| mouth opening (real 0.303 / 0.215) | 0.174 / 0.184 | 0.178 / 0.116 | 0.176 / 0.115 | 0.168 / 0.163 | 0.170 / 0.170 |
+| like the old mouth | 0.54 / 0.12 | 0.38 / 0.20 | 0.46 / 0.16 | 0.48 / 0.02 | 0.51 / 0.01 |
+
+"Opening" = only the hull of the drawn inner lips, grown by 10 px of 512, comes from the draft. Stills: no soft step above the upper lip, moustache and beard as in `ls`.
+Candidate: **opening 0.55** (`inner55`). It has no more opening than `ls` on these two clips, so its use depends on people where `ls` stays too closed.
+Check before the held-out test (en_kendra_1, enph05hb, en_william_1; aims written before the run): mean opening at least 0.01 above `ls`, and detail above the lips at least 90 % of `ls`. If it misses the first aim it is just a more complicated `ls` and is dropped.
