@@ -174,6 +174,8 @@ def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
         r = types.SimpleNamespace(sample=torch.cat(outs))
     else:
         r = _orig_fwd(self, sample, timestep, encoder_hidden_states=encoder_hidden_states, **k)
+    if CUR.get("g_early") and sample.shape[0] == 2 and int(timestep) > CUR["g_until"]:   # P39: follow the sound harder in the early passes only. The pipeline applies its fixed guidance g; scaling the difference by g_early / g gives g_early
+        u, v = r.sample.chunk(2); r = types.SimpleNamespace(sample=torch.cat([u, u + (CUR["g_early"] / CUR["g"]) * (v - u)]))
     torch.cuda.synchronize(); T["unet"] += time.perf_counter() - t; T["unet_calls"] += 1; _end("unet")
     return r
 
@@ -263,7 +265,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part")   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20

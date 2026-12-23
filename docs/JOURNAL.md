@@ -356,3 +356,9 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Lip sync "seemed good", overall good, but strong "diffusion" around the mouth, most when the head moved. "Not fantastic". It used the combination that smudges.
 - Checked: detail left around the lips is 64 % of real when the head is still and 59 % when it moves fast (rank correlation -0.2). So the smudging is always there and slightly worse with movement. No worsening over the 45 seconds. LSE-C 5.74, in the range of his short clips.
 - Owner's guess that the older man would look better is untested at this length.
+
+### 2026-12-24 (night): mixing the two models further did not pay off; now working on LatentSync itself
+- Draft only for the mouth opening: no smudging any more, but the mouth opens no wider either. Dropped by a rule written before the run, which saved about 4 hours of computing.
+- What we learned from P34 to P36: few repaint passes keep the movement and the smudge, many passes remove both.
+- Two new people (Twi and Igbo speakers, CC BY 3.0) added, to see whether trouble with fuller lips and dark skin is general.
+- Owner's bar: quality first, free, fast enough; not perfect, "even 80b ai video models struggle with certain things".

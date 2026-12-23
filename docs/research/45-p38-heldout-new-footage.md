@@ -19,3 +19,6 @@ Under 30 clips nothing is claimed beyond "on these clips". One rater, one seed.
 - Rules 2 and 3 are reported only, they decide nothing: with 4 people one person can sink rule 2, and rule 3 is nearly given because the two arms differ only inside the mouth area.
 - Power: with 17 decided pairs a true 70 % preference would win only about 39 % of the time. No significant winner therefore does not show that the two are equal.
 - Runs are interleaved (`new`, `ls` of the same clip), first pair checked before the rest. Picture and sound are cut to the frames MuseTalk made, from the window's own start, with a check that it is the right window (`p38_cfg.py`).
+
+## Status 2026-12-24: arm `new` cancelled before generating (gate in doc 44 not passed)
+The windows stay unused for judging. The `ls` arm is generated anyway, because every later candidate is compared with it. Owner allowed the two downloads: tw_raphael and ig_valentine, 6 windows each (32 clips, 6 people). A new candidate needs its own rules and check first.

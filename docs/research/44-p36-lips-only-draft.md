@@ -41,3 +41,7 @@ Possible new people (Wikimedia Commons, CC BY 3.0, not downloaded, owner's OK ne
 "Opening" = only the hull of the drawn inner lips, grown by 10 px of 512, comes from the draft. Stills: no soft step above the upper lip, moustache and beard as in `ls`.
 Candidate: **opening 0.55** (`inner55`). It has no more opening than `ls` on these two clips, so its use depends on people where `ls` stays too closed.
 Check before the held-out test (en_kendra_1, enph05hb, en_william_1; aims written before the run): mean opening at least 0.01 above `ls`, and detail above the lips at least 90 % of `ls`. If it misses the first aim it is just a more complicated `ls` and is dropped.
+
+## Gate result (2026-12-24): NOT passed, `inner55` is dropped
+Opening against `ls` on the 5 practice clips: +0.014, +0.009, -0.003, -0.004, -0.014, mean +0.0004 (needed +0.01). Detail above the lips 0.98 to 1.01 of `ls`. LSE-C is higher on 5 of 5 (mean +0.39), which was not the aim and favours this kind of model.
+Reading: with 11 passes left, LatentSync pulls the opening back to its own idea. With fewer passes left the opening stays, but so does the draft's smudge. Mixing the two pictures trades one fault for the other.
