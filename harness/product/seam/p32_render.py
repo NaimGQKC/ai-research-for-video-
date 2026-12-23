@@ -20,8 +20,8 @@ def pick():   # 14 pairs, no footage window twice, as even over the 5 faces as 1
     while len(out) < 14: [out.append(pool[f].pop()) for f in order if pool[f] and len(out) < 14]
     rng.shuffle(out); return [(n, i, *rng.sample(["pk", "ls"], 2)) for n, i in enumerate(out, 1)]
 
-def render_ls(D, i):
-    z = np.load(W + f"runs/p32_ls_{i}/raw.npz"); F, M, out = z["faces"], z["mats"], []; assert len(F) >= len(D["res"])
+def render_ls(D, i, run="p32_ls"):
+    z = np.load(W + f"runs/{run}_{i}/raw.npz"); F, M, out = z["faces"], z["mats"], []; assert len(F) >= len(D["res"])
     for ori, f, a in zip(D["frames"], F, M):   # same steps as _restore_masked; the 2 extra mirrored frames at the end fall away
         h, w = ori.shape[:2]; inv = cv2.invertAffineTransform(a); g = cv2.warpAffine(f.astype(np.float32), inv, (w, h), flags=cv2.INTER_LANCZOS4)[:, :, ::-1]
         m = cv2.warpAffine(cv2.resize(REGION, (f.shape[1], f.shape[0])), inv, (w, h)); k = max(3, int((m.sum() ** 0.5) // 12) * 2 + 1); m = cv2.GaussianBlur(m, (k, k), 0)[..., None]
