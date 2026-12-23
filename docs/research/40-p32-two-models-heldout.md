@@ -34,3 +34,10 @@ Failures (no face found, crash) are counted and reported, not dropped silently.
 - Mouth opening (90th percentile, share of mouth width): `ls` 0.16, ours 0.21, original footage 0.20 (different words). Lips closed: 24 %, 14 %, 19 % of frames.
 - Spanish: 4 clips only, 6.70 against 4.72; too few for a claim.
 Files: `results/round3/p32_sync.csv`, `p32_sync.json`, `p32_lips.csv`; scripts `harness/product/seam/p32_render.py`, `harness/eval/p32_lips.py`, `harness/overnight/run_p32_score.sh`.
+
+## Owner's answers (2026-12-23), key opened after they were saved (`results/round3/p32_eye_answers.csv`)
+- Rule 1 MET: LatentSync picked in 10 of 12 decided pairs (two-sided p = 0.039). Pairs 8 and 10 (en_sudha) called "horrible overall", both sides, blamed on the footage; not counted. No fault named that only `ls` had.
+- By face: en_william 3 of 3, en_kendra 3 of 3, en_omar 2 of 2, en_sudha 1 of 1, presenter 1 of 3. So on the presenter our package was preferred 2 of 3.
+- All four rules are met, so by the written rule LatentSync is the better base AS TESTED. The second question (fits the speech better?) was not answered.
+- Owner's remark on pairs 1-6: they saw "an overlap of the lips"; without it, at the same lip movement, that side would win (pair 1 named: it would flip to ours). This leads to doc 41.
+- One rater, one run per clip, tuning faces.
