@@ -110,9 +110,9 @@ def _lat_from_draft(self, num_frames, c, height, width, dtype, device, generator
         ok, f = cap.read()
         if not ok: break
         fr.append(f[:, :, ::-1])
-    order = list(range(len(fr))) + list(range(len(fr) - 1, -1, -1)); fr = [fr[order[k % len(order)]] for k in range(num_frames)]   # same mirrored tail as loop_video
+    order = list(range(len(fr))) + list(range(len(fr) - 1, -1, -1)); assert len(fr) == len(CUR['mats']), (len(fr), len(CUR['mats'])); idx = [order[k % len(order)] for k in range(num_frames)]   # same mirrored tail as loop_video
     size = self.image_processor.restorer.face_size; Z = []
-    for f, m in zip(fr, CUR["mats"]):   # same crop as the source frame of the same number
+    for f, m in ((fr[q], CUR["mats"][q]) for q in idx):   # same crop as the source frame of the same number
         m = m.detach().float().cpu().numpy().reshape(2, 3) if torch.is_tensor(m) else np.asarray(m, np.float64).reshape(2, 3)
         q = cv2.resize(cv2.warpAffine(np.ascontiguousarray(f), m, size, flags=cv2.INTER_LINEAR, borderValue=(127, 127, 127)), (width, height), interpolation=cv2.INTER_LANCZOS4)
         x = torch.from_numpy(q).permute(2, 0, 1)[None].to(device, dtype) / 127.5 - 1; Z.append((self.vae.encode(x).latent_dist.mode() - self.vae.config.shift_factor) * self.vae.config.scaling_factor)

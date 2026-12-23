@@ -18,3 +18,13 @@ Clips: the 31 of P32. Three of them (named above) were looked at to find the cau
 3. Flicker of lip lightness: median ratio to `pk` at most 1.10.
 4. Eye (decides): blind pairs `auto` against LatentSync, side shuffled, en_sudha left out (owner: footage too bad), no window twice, includes faces not used for tuning. `auto` replaces LatentSync as base if it wins
    the two-sided sign test at p < 0.05. If neither wins, `auto` is preferred for being about 60 times faster and copying the old mouth less. If LatentSync wins, it is the base.
+
+## Results, 31 held-out clips (eye test still open)
+1. Line strength MET: 2.61 -> 2.31, -0.30 (95 % -0.73..-0.08); without the 3 clips looked at -0.25 (-0.63..-0.07). en_william -0.84, en_kendra -0.71, en_sudha -0.53, en_omar -0.18, presenter -0.02 (thin lips, little overlap to begin with).
+2. Sync MET: LSE-C +0.02 (-0.12..+0.25).
+3. Flicker MET on the median (1.03), but en_omar_0 is at 1.54, four other clips at 1.20 to 1.25.
+Similarity to the old mouth 0.19 (package 0.23, LatentSync 0.39).
+Seen in stills of 6 clips: overlap gone or much weaker. NEW small faults at depth 11: a dark smeared groove under the nose on the presenter (enre02hb), stretched beard on the chin (en_omar_1). Depth 11 was chosen on 15 of 31 clips.
+Any change to the depth choice from here on needs new clips to be tested on.
+
+P34 note: the first 9 combined runs crashed (the 2 mirrored end frames had no crop position); fixed, rerun as `p34b`.
