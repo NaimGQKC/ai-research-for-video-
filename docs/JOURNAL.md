@@ -344,3 +344,10 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Lesson: 3 practice clips were too few to believe a gain of 0.5.
 - The design check caught two mistakes of mine before the run: "new" people who were not new, and a tie rule that favoured my own idea.
 - Waiting for the owner's eye: 16 blind pairs.
+
+### 2026-12-23 (night): owner's answers on the combination (P35), and why it smudges
+- 16 blind pairs: combination 6, LatentSync 7, no difference 3. Not better, so LatentSync alone stays the base. Most pairs were called very good on both sides.
+- Pattern: the combination loses all 4 clips of the bearded man (smudging, moustache partly erased). LatentSync is criticised for lips that do not open.
+- Measured: less fine detail above the lips than LatentSync on 16 of 16 clips. The repaint does not put back what our draft lost.
+- The owner sees fuller lips on dark skin as the weak spot of both versions. Only two such faces so far, so the cause is open; more faces needed.
+- 45-second rehearsal (P37): the chain runs to the end on the laptop, after fixing a one-frame mismatch. About 40 minutes for the slow step.

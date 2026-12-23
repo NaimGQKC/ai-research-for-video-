@@ -194,6 +194,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-23: P33 (doc 41): the second lip edge in our clips came from our own tight paste, not from the model. Fix (bend the real frame, paste only the drawn mouth) met its three measured rules on 31 held-out clips: edge strength 2.61 to 2.31 (-0.73..-0.08), sync +0.02 (-0.12..0.25), flicker ratio 1.03. New small faults on some clips (smear under the nose, stretched beard). No eye test of its own.
 - 2026-12-23: P34 (doc 42): our clip as a draft, LatentSync repaints only the last passes. 3 tuning clips: keeps our wider mouth movement with LatentSync's lip look; LSE-C 8.06 at the last 35 % against 7.55 alone. Tuning clips only, no claim.
 - 2026-12-23: P35 (doc 43), the P34 combination on 31 held-out clips, 5 faces: sync tie with LatentSync alone (+0.05, -0.77..0.48; rule failed), old-mouth copying halved (-0.19, -0.30..-0.11), mouth opening +0.027 (-0.013..0.066; rule failed). Worse on one bearded face. The gain seen on 3 practice clips did not hold. Eye test open.
+- 2026-12-23: P35 eye test: combination 6, LatentSync 7, no difference 3 of 16 blind pairs (one viewer, p = 1.0; rule failed). LatentSync alone stays the base. The combination keeps less fine detail above the lips (0.69 against 0.85 of real, lower on 16 of 16 clips).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

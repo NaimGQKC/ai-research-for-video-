@@ -37,3 +37,14 @@ If rule 1 is a tie but 2 to 4 hold, `mix` is still taken: it is about twice as f
 - One face goes the other way on everything: en_omar (4 clips, beard) has LSE-C -1.44, mouth opening -0.06, flicker +0.56. All 4 of his clips score lower. The other four faces: LSE-C -0.37 to +0.79. Cause not known.
 - Against our draft: LSE-C +1.81 (0.79..2.46) with the same mouth opening (-0.004), so the repaint raises the score without shrinking the movement. The score favours LatentSync-type pictures.
 - Rule 1 (eye) decides and is open: 16 pairs sent to the owner.
+
+## Owner's answers (16 blind pairs, saved before the key was opened: `results/round3/p35_eye_answers.csv`)
+- `mix` 6, `ls` 7, no difference 3; two-sided p = 1.0. **Rule 1 NOT met.** Tie rule: `mix` needed at least half of the decided pairs (6 of 13) and at most 2 faults of its own. It fails both (faults named on the `mix` side in pairs 1, 5, 7, 8, 9, 10, 12, 15; some of these also on the other side). **LatentSync alone stays the base.**
+- By face: en_omar 0 of 4 for `mix`; en_kendra 2 of 2 (2 ties); en_william 2 of 3 (1 tie); presenter 2 of 4. Pair 13 is ambiguous (better quality against fits the person better); counted by quality.
+- `mix` is faulted for smudging ("diffusion"), part of a moustache erased, the upper lip merging upwards. `ls` is faulted for lips that do not open. So each still has the weakness of its source.
+- The owner calls most pairs very good, and calls the two men with fuller lips the weak spot of both versions. Two faces are not enough to say whether lip size, skin tone, beard, lighting or video quality is the cause.
+
+## Why the smudging (measured after the answers, same 16 clips, `harness/eval/p35_texture.py`)
+Fine detail around the lips as a share of the real frame's: above the lips draft 0.78, `mix` 0.69, `ls` 0.85; below 0.96, 0.70, 0.78. `mix` is below `ls` on 16 of 16 clips above the lips and 13 of 16 below. Lowest above: en_william, 0.50 against 0.76.
+The overlap fix also chose its deepest upper-lip cut (11) on all 8 en_omar and en_william clips.
+Reading (not proven): the last 7 passes do not put back detail that the draft had already lost. Next test (P36): all 20 passes, draft only around the lips.

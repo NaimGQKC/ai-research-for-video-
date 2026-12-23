@@ -117,7 +117,33 @@ def _lat_from_draft(self, num_frames, c, height, width, dtype, device, generator
         q = cv2.resize(cv2.warpAffine(np.ascontiguousarray(f), m, size, flags=cv2.INTER_LINEAR, borderValue=(127, 127, 127)), (width, height), interpolation=cv2.INTER_LANCZOS4)
         x = torch.from_numpy(q).permute(2, 0, 1)[None].to(device, dtype) / 127.5 - 1; Z.append((self.vae.encode(x).latent_dist.mode() - self.vae.config.shift_factor) * self.vae.config.scaling_factor)
     z = torch.cat(Z).permute(1, 0, 2, 3)[None]; ts = self.scheduler.timesteps; print("PROFILE draft start: passes left", len(ts), "from t", int(ts[0]), flush=True)
+    if CUR.get("lips_npz"):   # P36: all passes run from noise; the draft enters late and only around the lips, so skin and beard are painted from scratch
+        cut = len(ts) - max(1, round(len(ts) * CUR["strength"])); M = _lip_masks(CUR["lips_npz"], idx, size, (height, width), CUR.get("lips_grow", 12)).to(device, dtype)
+        CUR["inj"] = dict(z=self.scheduler.add_noise(z, noise, ts[cut:cut + 1]).to(dtype), m=M, after=int(ts[cut - 1]), at=0); print("PROFILE lips-only draft enters at t", int(ts[cut]), "mask share", round(float(M.mean()), 3), flush=True); return noise
     return self.scheduler.add_noise(z, noise, ts[:1]).to(dtype)
+
+
+def _lip_masks(npz, idx, size, hw, grow):
+    """1 inside the hull of the drawn and the real lips (68-point landmarks of the MuseTalk dump, moved into the aligned face), grown by `grow` px of 512, soft edge; latent size."""
+    d = np.load(npz); out = []
+    for q in idx:
+        m = CUR["mats"][q]; m = m.detach().float().cpu().numpy().reshape(2, 3) if torch.is_tensor(m) else np.asarray(m, np.float64).reshape(2, 3); g = np.zeros((size[1], size[0]), np.uint8)
+        pts = np.concatenate([d["real_lm"][q][48:68], d["glm"][q][48:68]]).astype(np.float64); cv2.fillConvexPoly(g, cv2.convexHull((pts @ m[:, :2].T + m[:, 2]).astype(np.int32)), 255)
+        k = max(1, int(round(grow * size[0] / 512))); g = cv2.GaussianBlur(cv2.dilate(g, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1,) * 2)), (0, 0), k / 2); out.append(cv2.resize(g, (hw[1] // 8, hw[0] // 8), interpolation=cv2.INTER_AREA).astype(np.float32) / 255)
+    return torch.from_numpy(np.stack(out))[None, None]
+
+
+_step = DDIMScheduler.step
+
+
+def _step_inject(self, model_output, timestep, sample, *a, **k):
+    r = _step(self, model_output, timestep, sample, *a, **k); J = CUR.get("inj")
+    if J and int(timestep) == J["after"]:
+        n = sample.shape[2]; w = slice(J["at"], J["at"] + n); J["at"] += n; assert J["z"][:, :, w].shape == r.prev_sample.shape; r.prev_sample = (J["m"][:, :, w] * J["z"][:, :, w] + (1 - J["m"][:, :, w]) * r.prev_sample).to(sample.dtype)
+    return r
+
+
+DDIMScheduler.step = _step_inject
 
 
 _set_ts = DDIMScheduler.set_timesteps
@@ -125,7 +151,7 @@ _set_ts = DDIMScheduler.set_timesteps
 
 def _set_ts_short(self, n, *a, **k):   # the pipeline reads the list right after this call, so the skipped passes are cut here
     _set_ts(self, n, *a, **k)
-    if CUR.get("init"): self.timesteps = self.timesteps[n - max(1, round(n * CUR["strength"])):]
+    if CUR.get("init") and not CUR.get("lips_npz"): self.timesteps = self.timesteps[n - max(1, round(n * CUR["strength"])):]
 
 
 DDIMScheduler.set_timesteps = _set_ts_short
@@ -237,7 +263,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0)
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
