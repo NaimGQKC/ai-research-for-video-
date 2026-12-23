@@ -1,0 +1,95 @@
+{
+ "clips": 31,
+ "corr_source": {
+  "source": 1.0,
+  "auto": 0.194,
+  "ls": 0.39,
+  "mix": 0.203,
+  "mix-ls": [
+   -0.187,
+   -0.303,
+   -0.111
+  ],
+  "per_face": {
+   "en_kendra": -0.207,
+   "en_omar": -0.114,
+   "en_sudha": -0.341,
+   "en_william": -0.152,
+   "presenter": -0.17
+  },
+  "mix-auto": [
+   0.008,
+   -0.041,
+   0.074
+  ]
+ },
+ "open_p90": {
+  "source": 0.198,
+  "auto": 0.191,
+  "ls": 0.159,
+  "mix": 0.186,
+  "mix-ls": [
+   0.027,
+   -0.013,
+   0.066
+  ],
+  "per_face": {
+   "en_kendra": 0.062,
+   "en_omar": -0.061,
+   "en_sudha": 0.088,
+   "en_william": 0.02,
+   "presenter": 0.027
+  },
+  "mix-auto": [
+   -0.004,
+   -0.013,
+   0.011
+  ]
+ },
+ "closed": {
+  "source": 0.185,
+  "auto": 0.199,
+  "ls": 0.239,
+  "mix": 0.19,
+  "mix-ls": [
+   -0.049,
+   -0.149,
+   0.167
+  ],
+  "per_face": {
+   "en_kendra": -0.203,
+   "en_omar": 0.351,
+   "en_sudha": -0.047,
+   "en_william": -0.013,
+   "presenter": -0.125
+  },
+  "mix-auto": [
+   -0.009,
+   -0.076,
+   0.023
+  ]
+ },
+ "flicker": {
+  "source": 0.652,
+  "auto": 0.725,
+  "ls": 0.845,
+  "mix": 0.841,
+  "mix-ls": [
+   -0.004,
+   -0.132,
+   0.291
+  ],
+  "per_face": {
+   "en_kendra": -0.147,
+   "en_omar": 0.557,
+   "en_sudha": 0.006,
+   "en_william": -0.071,
+   "presenter": -0.1
+  },
+  "mix-auto": [
+   0.116,
+   -0.249,
+   0.281
+  ]
+ }
+}

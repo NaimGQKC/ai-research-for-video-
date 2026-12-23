@@ -21,3 +21,19 @@ If rule 1 is a tie but 2 to 4 hold, `mix` is still taken: it is about twice as f
 - `mix` wins at two-sided p < 0.05 with at least 10 decided pairs. "New glaring fault" = a fault the owner names on the `mix` side only; at most 2.
 - Tie rule changed: without a significant winner, `mix` is taken only if it won at least half of the decided pairs and keeps the fault limit, and it is reported as "no difference shown". Speed is not an argument.
 - Rules 3 and 4 are close to given, because `mix` starts from a draft that opens wider and copies less. They are checks, not evidence of quality.
+
+## Measured result (written before the owner's answers; 31 held-out clips, none of the 3 practice clips among them)
+| | real footage | draft (`auto`) | LatentSync (`ls`) | `mix` | `mix` minus `ls` (95 %) |
+|---|---|---|---|---|---|
+| LSE-C | - | 5.00 | 6.77 | 6.81 | +0.05 (-0.77..0.48) |
+| like the old mouth | 1.00 | 0.19 | 0.39 | 0.20 | -0.19 (-0.30..-0.11) |
+| mouth opening, 90th percentile | 0.198 | 0.191 | 0.159 | 0.186 | +0.027 (-0.013..0.066) |
+| share of frames closed | 0.19 | 0.20 | 0.24 | 0.19 | -0.05 (-0.15..0.17) |
+| lip flicker | 0.65 | 0.73 | 0.85 | 0.84 | -0.00 (-0.13..0.29) |
+
+- Rule 2 (sync, lower end above -0.30): **NOT met.** The gain on the practice clips (8.06 against 7.55) did not hold. `mix` is higher on 17 of 31 clips.
+- Rule 3 (copying not above `ls`): met, about half as much.
+- Rule 4 (wider opening, interval above 0): **NOT met.** Average is wider and close to real, but the interval includes 0.
+- One face goes the other way on everything: en_omar (4 clips, beard) has LSE-C -1.44, mouth opening -0.06, flicker +0.56. All 4 of his clips score lower. The other four faces: LSE-C -0.37 to +0.79. Cause not known.
+- Against our draft: LSE-C +1.81 (0.79..2.46) with the same mouth opening (-0.004), so the repaint raises the score without shrinking the movement. The score favours LatentSync-type pictures.
+- Rule 1 (eye) decides and is open: 16 pairs sent to the owner.

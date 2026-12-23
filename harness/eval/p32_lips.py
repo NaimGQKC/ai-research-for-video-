@@ -20,6 +20,6 @@ def corr(a, b):
     return best
 d, out = sys.argv[1:3]; rows = []
 for i in sys.argv[3:]:
-    M = {a: measure(f"{d}/{a}_{i}.mp4") for a in ("source", "pk", "ls")}; s = M["source"][0]
+    M = {a: measure(f"{d}/{a}_{i}.mp4") for a in os.environ.get("ARMS", "source,pk,ls").split(",")}; s = M["source"][0]
     for a, (g, L) in M.items(): n = min(len(g), len(s)); rows.append([i, a, len(g), int(np.isnan(g).sum()), round(float(corr(g[:n], s[:n])), 3), round(float(np.nanpercentile(g, 90)), 3), round(float(np.nanmean(g < .05)), 3), round(float(np.nanmean(np.abs(np.diff(L)))), 3)])
 with open(out, "w", newline="") as f: w = csv.writer(f); w.writerow("id arm frames no_face corr_source open_p90 closed flicker".split()); w.writerows(rows)

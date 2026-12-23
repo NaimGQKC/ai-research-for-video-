@@ -336,3 +336,11 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - LatentSync picked in 10 of 12 decided pairs (doc 40). The second lip edge in ours came from our own paste, not the model (doc 41, fix under test).
 - Owner: the lip overlap "just kills it", you obsess over it and stop seeing anything else. LatentSync on the older man with thin lips: slower lip movement, slightly weird, "but definitely realistic".
 - Reading: one obvious fault costs more than slightly weak movement. Remove glaring faults first, then improve movement.
+
+### 2026-12-23 (evening): the combination of the two models on 31 held-out clips (P35)
+- Idea: our model draws the movement, LatentSync repaints only the last third. On 3 practice clips it beat both. On 31 new clips the sync score is a tie with LatentSync (+0.05, -0.77..0.48), so two of the three measured rules failed.
+- What did hold: it copies the old mouth about half as much, and it takes under half the time (about 2.5 against 5 min per 3 s clip). Mouth opening is wider on average, not certain.
+- One bearded man gets worse on every number. Cause unknown.
+- Lesson: 3 practice clips were too few to believe a gain of 0.5.
+- The design check caught two mistakes of mine before the run: "new" people who were not new, and a tie rule that favoured my own idea.
+- Waiting for the owner's eye: 16 blind pairs.
