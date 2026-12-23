@@ -351,3 +351,8 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Measured: less fine detail above the lips than LatentSync on 16 of 16 clips. The repaint does not put back what our draft lost.
 - The owner sees fuller lips on dark skin as the weak spot of both versions. Only two such faces so far, so the cause is open; more faces needed.
 - 45-second rehearsal (P37): the chain runs to the end on the laptop, after fixing a one-frame mismatch. About 40 minutes for the slow step.
+
+### 2026-12-23 (night): owner on the 45-second rehearsal (P37)
+- Lip sync "seemed good", overall good, but strong "diffusion" around the mouth, most when the head moved. "Not fantastic". It used the combination that smudges.
+- Checked: detail left around the lips is 64 % of real when the head is still and 59 % when it moves fast (rank correlation -0.2). So the smudging is always there and slightly worse with movement. No worsening over the 45 seconds. LSE-C 5.74, in the range of his short clips.
+- Owner's guess that the older man would look better is untested at this length.
