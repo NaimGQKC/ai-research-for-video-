@@ -81,7 +81,7 @@ def _aff_cached(self, video_frames):     # reuse idea: face detection/alignment 
 
 
 def _aff_keep(self, video_frames):
-    r = _aff_cached(self, video_frames); CUR["faces"], CUR["at"] = r[0], 0; return r
+    r = _aff_cached(self, video_frames); CUR["faces"], CUR["at"], CUR["mats"] = r[0], 0, r[2]; return r
 
 
 LipsyncPipeline.affine_transform_video = _aff_keep
@@ -98,6 +98,40 @@ def _ref_mapped(self, images, *a, **k):   # P31: the reference picture comes fro
 
 
 LipsyncPipeline.prepare_image_latents = _ref_mapped
+_lat_orig = LipsyncPipeline.prepare_latents
+
+
+def _lat_from_draft(self, num_frames, c, height, width, dtype, device, generator):
+    """P34: start from a finished draft video (config "init", same frames as the input) instead of pure noise, and run only the last `strength` share of the passes (SDEdit idea)."""
+    noise = _lat_orig(self, num_frames, c, height, width, dtype, device, generator)
+    if not CUR.get("init"): return noise
+    cap = cv2.VideoCapture(CUR["init"]); fr = []
+    while True:
+        ok, f = cap.read()
+        if not ok: break
+        fr.append(f[:, :, ::-1])
+    order = list(range(len(fr))) + list(range(len(fr) - 1, -1, -1)); fr = [fr[order[k % len(order)]] for k in range(num_frames)]   # same mirrored tail as loop_video
+    size = self.image_processor.restorer.face_size; Z = []
+    for f, m in zip(fr, CUR["mats"]):   # same crop as the source frame of the same number
+        m = m.detach().float().cpu().numpy().reshape(2, 3) if torch.is_tensor(m) else np.asarray(m, np.float64).reshape(2, 3)
+        q = cv2.resize(cv2.warpAffine(np.ascontiguousarray(f), m, size, flags=cv2.INTER_LINEAR, borderValue=(127, 127, 127)), (width, height), interpolation=cv2.INTER_LANCZOS4)
+        x = torch.from_numpy(q).permute(2, 0, 1)[None].to(device, dtype) / 127.5 - 1; Z.append((self.vae.encode(x).latent_dist.mode() - self.vae.config.shift_factor) * self.vae.config.scaling_factor)
+    z = torch.cat(Z).permute(1, 0, 2, 3)[None]; ts = self.scheduler.timesteps; print("PROFILE draft start: passes left", len(ts), "from t", int(ts[0]), flush=True)
+    return self.scheduler.add_noise(z, noise, ts[:1]).to(dtype)
+
+
+_set_ts = DDIMScheduler.set_timesteps
+
+
+def _set_ts_short(self, n, *a, **k):   # the pipeline reads the list right after this call, so the skipped passes are cut here
+    _set_ts(self, n, *a, **k)
+    if CUR.get("init"): self.timesteps = self.timesteps[n - max(1, round(n * CUR["strength"])):]
+
+
+DDIMScheduler.set_timesteps = _set_ts_short
+
+
+LipsyncPipeline.prepare_latents = _lat_from_draft
 _orig_fwd = UNet3DConditionModel.forward
 
 
@@ -203,7 +237,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map")
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0)
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
