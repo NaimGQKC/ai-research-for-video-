@@ -128,7 +128,7 @@ def _lip_masks(npz, idx, size, hw, grow):
     d = np.load(npz); out = []
     for q in idx:
         m = CUR["mats"][q]; m = m.detach().float().cpu().numpy().reshape(2, 3) if torch.is_tensor(m) else np.asarray(m, np.float64).reshape(2, 3); g = np.zeros((size[1], size[0]), np.uint8)
-        pts = np.concatenate([d["real_lm"][q][48:68], d["glm"][q][48:68]]).astype(np.float64); cv2.fillConvexPoly(g, cv2.convexHull((pts @ m[:, :2].T + m[:, 2]).astype(np.int32)), 255)
+        pts = (d["glm"][q][60:68] if CUR.get("lips_part") == "inner" else np.concatenate([d["real_lm"][q][48:68], d["glm"][q][48:68]])).astype(np.float64); cv2.fillConvexPoly(g, cv2.convexHull((pts @ m[:, :2].T + m[:, 2]).astype(np.int32)), 255)
         k = max(1, int(round(grow * size[0] / 512))); g = cv2.GaussianBlur(cv2.dilate(g, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1,) * 2)), (0, 0), k / 2); out.append(cv2.resize(g, (hw[1] // 8, hw[0] // 8), interpolation=cv2.INTER_AREA).astype(np.float32) / 255)
     return torch.from_numpy(np.stack(out))[None, None]
 
@@ -263,7 +263,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part")   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
