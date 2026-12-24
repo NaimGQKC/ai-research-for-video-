@@ -366,3 +366,6 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 
 ## 2026-12-24, 09:20 - P40 overnight run finished, eye test open
 30 of 30 pairs made. By the scores the open-mouth example (at least 0.6 s away) opens the mouth more in 29 of 30 clips (0.206 against 0.152, real 0.236), the sync score rises, and copying does not rise. The scores decide nothing: the blind video went to the owner in three parts. Details: `docs/research/47-p40-open-reference-heldout.md`.
+
+## 2026-12-24, 11:45 - P40 part 1 answered; sudden flickers traced to block borders (P41 started)
+Owner's answers on 10 of 30 pairs: open-mouth example 5, old 3, two pairs thrown out (music without speech, my mistake in picking the audio). Not enough to decide. Main fault now: sudden flickers. LatentSync works in separate blocks of 16 frames; about a third of each clip's biggest jumps sit on a block border (chance 5 %). Practice run started with moving and with overlapping borders. Details: docs 47 and 48.

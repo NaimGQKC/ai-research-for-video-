@@ -50,3 +50,15 @@ All 30 pairs were made (03:19 to 08:50), no window skipped. Per clip: `results/r
 - The most similar `far` frame of each of the 12 highest clips, by eye: several (presenter_0, omar_3, kendra_4, omar_4) show nearly the example's teeth and lip shape. So `far` can borrow an example's mouth for a moment; it is rare by this measure, not absent.
 - The sync offset of four videos (two per arm) is far outside the usual 0 or +1, so SyncNet did not find a clear match there; those values are not usable as offsets.
 - The interval rests on six people and one seed. Contact sheets of all pairs were checked for broken output, not judged for quality.
+
+## Owner's answers, part 1 of 3 (pairs 1 to 10, 2026-12-24, about 11:40; seen on a phone, in the street)
+- **My mistake, pairs 1 and 2:** n38_en_kendra_0 and n38_en_kendra_3 have music and no speech. The window picker looked at loudness, not at speech. Checked afterwards with a speech recogniser (whisper-small) on all 30: only these two have no words. Both are left out of the eye test and of the scores, for both arms; 28 pairs remain. The odd sync offsets noted above came from these two clips.
+- Eight decided so far: `far` 5 (valentine_0, raphael_2, william_4, presenter_4, raphael_4), `ls` 3 (raphael_1, raphael_3, presenter_3). Too few for rule 1; no conclusion.
+- Faults named: `far` raphael_3 "small weird diffusion right at the beginning"; `ls` raphael_4 "weird diffusions at random times". In general: the reason to reject a clip was a sudden flicker or blur and a twitch of the mouth. Followed up in doc 48.
+
+Scores again without the two clips (28 clips; these replace the table above):
+- open_p90: `ls` 0.159, `far` 0.215, difference +0.056 [+0.038, +0.069], up in 27 of 28
+- closed: `ls` 0.181, `far` 0.090, difference -0.091 [-0.153, -0.038], up in 2 of 28
+- corr_source: `ls` 0.312, `far` 0.274, difference -0.038 [-0.116, +0.028], up in 12 of 28
+- flicker: `ls` 1.024, `far` 1.042, difference +0.018 [-0.111, +0.132], up in 17 of 28
+- lse_c: `ls` 5.711, `far` 6.249, difference +0.538 [+0.319, +0.828], up in 25 of 28
