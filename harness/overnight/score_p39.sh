@@ -5,7 +5,7 @@ A=source,ls,$(echo "$@" | tr ' ' ','); for i in $I; do ARMS=$A $PS $S/eval/p32_l
 F=""; for t in ls "$@"; do for i in $I; do F="$F $V/${t}_$i.mp4"; done; done; SYNC_WORKERS=4 $PS $S/eval/score_sync.py $W/syncnet_python $O/sync.csv $F < /dev/null > /dev/null 2>&1
 $P - "$@" <<'PY'
 import csv,glob,re,sys,numpy as np
-O="C:/Users/anaim/ai-video-work/p39/"; R={(r["arm"],r["id"]):r for f in glob.glob(O+"lips_*.csv") for r in csv.DictReader(open(f))}; export I="${IDS:-en_kendra_1 enph05hb en_william_1 en_william_3 en_omar_2}".split()
+O="C:/Users/anaim/ai-video-work/p39/"; R={(r["arm"],r["id"]):r for f in glob.glob(O+"lips_*.csv") for r in csv.DictReader(open(f))}; import os; I=os.environ["I"].split()
 S={r["file"]:float(r["lse_c"]) for r in csv.DictReader(open(O+"sync.csv"))}
 def row(a): return {k:np.array([float(R[(a,i)][k]) for i in I]) for k in("open_p90","corr_source","closed","flicker")}
 L=row("ls"); print("source open",row("source")["open_p90"].mean().round(3))
