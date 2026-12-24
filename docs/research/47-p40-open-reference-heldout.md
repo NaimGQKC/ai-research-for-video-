@@ -31,3 +31,4 @@ One rater, one seed. The opening aim was chosen because the owner named closed l
 
 ## Practice check (2026-12-24, 03:04): GO
 4 clips: opening 0.175 against 0.136 for `ls` (+0.039), detail 1.00, flicker 0.96, copying -0.005, LSE-C 7.56 against 7.23. Stills: the copied teeth of en_kendra_1 are gone; no new glaring fault. On enph05hb and en_omar_2 the gain is small (+0.008 and +0.013).
+Found when the job list was built (before generating): the smallest distance is also below 15 in n38_tw_raphael_2 (14) and n38_tw_raphael_4 (8), because their open frames sit close together. Kept, disclosed; results are also given without the three short-distance windows.
