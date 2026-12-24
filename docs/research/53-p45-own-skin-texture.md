@@ -19,3 +19,12 @@ Shading, colours, lip shape, teeth and all movement stay the model's. This is th
 3. `skin` becomes the base if chosen more often than `shift`; a claim needs a two-sided sign test p < 0.05 with at least 10 decided pairs. Weak evidence either way: 28 clips, 6 known people, one rater.
 4. Guards that may stop it: LSE-C at most 0.3 lower, opening at most 0.01 lower.
 5. Before the owner sees pairs I look at stills of all 28; clips with a glaring fault stay in the test and are reported.
+
+## Amendment 1 (2026-12-25, 00:30), before any of the 28 clips and before the owner saw anything
+On the owner's clip (hard sunlight) the first version drew thin bright outlines along the jaw, the nose shadow and the shadow under the lip. Added: texture only inside the face and away from strong edges in either picture (`E0` 0.03), and its strength is capped. A wider band of detail (blur 4 px) gave slightly more shine and stubble but odd marks under the presenter's lip. **Frozen: blur 2 px, amount 1, `E0` 0.03, `ST` 1.** With the edge rule the gain on the practice clips is smaller than before. A mole can show slightly doubled when it sits in both pictures at slightly different places.
+
+## Amendment 2 (2026-12-25, 00:35), after my look at the stills of all 28, before any blind answer
+On 18 of the 28 clips (kendra, william, valentine, raphael) the texture changes the picture by at most 3 to 4 grey levels of 255: their footage is soft itself, there is nothing to bring back. On the 10 clips of omar and the presenter it is 10 to 15, and pores, beard hairs and lip lines are back; no glaring fault seen in the worst frame of each clip. Blind pairs that look identical would only tire the rater. **The eye test therefore uses exactly those 10 clips** (chosen by the size of the change, not by which side looks better), plus the owner's own clip. 9 of 10 are needed for p < 0.05. Any result holds only for people filmed sharply: 2 people and the owner.
+
+## Amendment 3 (2026-12-25, 00:38), before any blind answer
+In the owner's pair, looked at by me before sending, a mole on the chin faded: its real copy landed a few pixels beside the made one. Added a fine alignment step after the mesh (small smooth optical flow, at most 7 px of 512, steadied over frames; `FINE` 1). The mole is one dot again, a little paler; beard texture sits on the beard edge. This version (`p45_fin_`) is the one shown. Setting frozen again; nothing had been shown to the owner. The 10 test clips and rules stay.

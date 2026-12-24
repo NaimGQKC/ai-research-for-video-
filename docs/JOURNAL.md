@@ -397,3 +397,9 @@ Jumps at block borders almost gone (0.96 to 0.13), the three biggest jumps of a 
 ## 2026-12-24, 22:55 - Is the twitching luck? No. But the twitch score itself was flawed
 A second random start gives the same fast movements at the same moments (0.99 on a scale from 0 = chance to 1 = identical; 12 clips, 6 people). Checking why: the real mouths move about 40 % more than the made ones (4.3 against 2.8), so the score cannot tell a fault from normal fast speech. The fix at block borders stands; "smaller twitches" as a claim is withdrawn. Details: doc 51.
 Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and the owner's): the picture compressor alone keeps 94 % of the finest detail in the lower face (92 to 96), the finished clips 64 % (owner 59 %). So the loss is in the repainting passes, not in the compressor. Next: P44.
+
+## 2026-12-25, 00:40 - Softness: two tricks tried, one dropped, one going to the owner's eye
+- P44, "tell the model there is less noise than there is" (known trick from image making): too weak at 5 and 10 %, glassy chips beside the mouth at 20 %, picture destroyed at 35 %. Dropped after 2 clips; no long run made. 40 passes give the same picture as 20, so softness is not a matter of too few passes. Details: doc 52.
+- P45, put the person's own pores, hairs and lip lines back: fine detail is taken from the real frame of the same moment, bent to fit the new mouth, and replaces the made fine detail. Needs only the processor. Visible on the 2 of 6 people whose footage is sharp, and on the owner's lips; no visible change on soft footage. Faults found and fixed on the way: old lip line, streaks, bright outlines in hard sunlight, a fading mole. Blind test open. Details: doc 53.
+- Practical lesson: the finished clip can only be as crisp as the footage. Film sharp, send the original file.
+- P46 running: do 10 or 14 passes give the same picture as 20 for half the time? Doc 54.

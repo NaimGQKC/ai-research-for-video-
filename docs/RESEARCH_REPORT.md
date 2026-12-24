@@ -207,6 +207,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-24: P43 (doc 51, 12 clips, 6 people, weak evidence): a new random start brings the same fast mouth movements back at the same moments (0.99 [0.93, 1.02], 0 = chance). NOT LUCK. The "three biggest jumps" score cannot separate faults from fast speech (real mouths move about 40 % more), so P41's fall from 1.39 to 1.15 is no longer read as fewer visible twitches; its border result stands.
 - 2026-12-24: diagnostic: LatentSync's picture compressor alone keeps 0.94 of the finest detail in the lower face, finished clips 0.64 (13 clips). The softness arises in the repainting passes.
+- 2026-12-25: P44 (doc 52, 2 clips, dose test): under-reporting the noise to the model does not bring skin texture back; it is too weak up to 10 % and leaves a fixed glassy pattern from 20 %. Dropped. 40 passes equal 20 in detail (0.63 against 0.62 of real).
+- 2026-12-25: P45 (doc 53): the person's own fine skin texture, bent to the made mouth, visibly returns pores, beard hairs and lip lines where the footage is sharp (2 of 6 people, and the owner). No claim until the blind test (10 pairs) is answered.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
