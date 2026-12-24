@@ -262,6 +262,7 @@ print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({npara
 
 prof = W / "runs" / "profile_v2.csv"
 for c in cfgs:
+    if os.environ.get("LS_STOP_AT") and cfgs.index(c) % 2 == 0 and time.strftime("%H:%M") >= os.environ["LS_STOP_AT"]: print("PROFILE stopped at the time limit before", c["name"], flush=True); break   # jobs come in pairs: never start half a pair
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)

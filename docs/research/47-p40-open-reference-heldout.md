@@ -20,3 +20,11 @@ Go/no-go before the run, on the practice clips ready by then (at least 3): `far`
 3. Copying check: similarity between made mouth and original mouth per frame, `far` against `ls`; and the frames with the highest similarity looked at by eye.
 4. If time runs out, only complete pairs count and the number of clips is stated.
 One rater, one seed. The opening aim was chosen because the owner named closed lips as the fault.
+
+## Amendment 1, after the design audit and before generating (2026-12-24, about 02:50)
+- Script: a bad window is skipped and logged instead of ending the night; no new pair starts after 09:20; only complete pairs are used; the blind video is made first, then the scores. A crash of the practice check is reported as such, not as a failed check.
+- 15 frames does not fully separate examples from their own moment: LatentSync works in 16-frame chunks with links between frames. On the 20 ready windows 0 to 4 % of frames have their own original somewhere in the chunk's examples, 5 to 26 % one within 3 frames. In n38_en_william_4 the distance falls to 13. Left as it is (a change would void the practice check); those frames are looked at.
+- `far` can also copy its EXAMPLE frame, which the similarity to the same moment cannot see. Added to rule 3: similarity of each made mouth to its own example, both arms.
+- `far` against `ls` changes two things: how open the example is, and how far away (`ls` often has itself as example). Any claim is about the recipe, not about openness alone.
+- Four of the six people were used for tuning. tw_raphael and ig_valentine are reported separately.
+- Rule 1, last part: a person with fewer than 5 pairs counts as against `far` when at least 80 % of their pairs (and at least 3) prefer `ls`.
