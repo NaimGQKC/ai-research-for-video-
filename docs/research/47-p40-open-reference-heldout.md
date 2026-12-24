@@ -28,3 +28,6 @@ One rater, one seed. The opening aim was chosen because the owner named closed l
 - `far` against `ls` changes two things: how open the example is, and how far away (`ls` often has itself as example). Any claim is about the recipe, not about openness alone.
 - Four of the six people were used for tuning. tw_raphael and ig_valentine are reported separately.
 - Rule 1, last part: a person with fewer than 5 pairs counts as against `far` when at least 80 % of their pairs (and at least 3) prefer `ls`.
+
+## Practice check (2026-12-24, 03:04): GO
+4 clips: opening 0.175 against 0.136 for `ls` (+0.039), detail 1.00, flicker 0.96, copying -0.005, LSE-C 7.56 against 7.23. Stills: the copied teeth of en_kendra_1 are gone; no new glaring fault. On enph05hb and en_omar_2 the gain is small (+0.008 and +0.013).
