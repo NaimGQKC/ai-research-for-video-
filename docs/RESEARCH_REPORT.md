@@ -196,6 +196,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-23: P35 (doc 43), the P34 combination on 31 held-out clips, 5 faces: sync tie with LatentSync alone (+0.05, -0.77..0.48; rule failed), old-mouth copying halved (-0.19, -0.30..-0.11), mouth opening +0.027 (-0.013..0.066; rule failed). Worse on one bearded face. The gain seen on 3 practice clips did not hold. Eye test open.
 - 2026-12-23: P35 eye test: combination 6, LatentSync 7, no difference 3 of 16 blind pairs (one viewer, p = 1.0; rule failed). LatentSync alone stays the base. The combination keeps less fine detail above the lips (0.69 against 0.85 of real, lower on 16 of 16 clips).
 - 2026-12-24: P36 (doc 44), draft only for the mouth opening, rest from LatentSync: smudging gone (detail 98 to 101 % of LatentSync's), but the mouth opens no wider (+0.0004 on 5 practice clips, needed +0.01). Dropped before the held-out test. P37: a 45 s clip runs end to end on the laptop in about 1 h; smudging slightly worse when the head moves (64 % to 59 % of real detail).
+- 2026-12-24: P39 (doc 46), showing LatentSync the person's own open mouth as the example: opening 0.185 against 0.134 (real 0.211) on 5 practice clips, no loss of detail or extra flicker. Owner, blind: new 3, old 1, same 1. Exploration only; held-out test P40 (doc 47) runs the same night.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

@@ -362,3 +362,4 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - What we learned from P34 to P36: few repaint passes keep the movement and the smudge, many passes remove both.
 - Two new people (Twi and Igbo speakers, CC BY 3.0) added, to see whether trouble with fuller lips and dark skin is general.
 - Owner's bar: quality first, free, fast enough; not perfect, "even 80b ai video models struggle with certain things".
+- P39: giving the model an open mouth of the same person as example makes it open the mouth more (64 % to 88 % of real). Owner, blind on 5 pairs: "top-notch", new one better on 3, old on 1, same on 1; "massive improvement" on the face that was hardest before. One odd half-closed mouth in a pause. Held-out test on up to 30 clips and 6 people started that night (P40).
