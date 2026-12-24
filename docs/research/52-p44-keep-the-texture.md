@@ -42,3 +42,18 @@ Audit: maths correct, FIX FIRST on the rules. Known at this point: `lie05` on en
 6. `st40` stays, last, on the same 2 clips.
 
 **Check of the tightened limits (23:05, before any dose clip was finished).** Mild frozen grain on enph05hb and en_omar_2: fine +0.07, medium 0.00, stuck +0.01, boil -0.07. So grain just strong enough to reach +0.08 would still pass the numbers. Crawling grain is caught (boil +0.42). Therefore the numbers can only rule a dose out; enlarged stills and the difference pictures (dose minus `shift`) must show that the new detail belongs to the skin and lips and is not one fixed pattern. A rise in fine detail with no rise in medium detail is a warning sign (sharpening raises both: +0.15 and +0.09).
+
+## Dose result (2026-12-25, 00:20): NO GO, the trick is dropped
+Two clips (enph05hb, en_omar_2), means:
+| | fine | medium | boil | stuck | stills |
+|---|---|---|---|---|---|
+| `shift` | 0.62 | 0.81 | 0.84 | +0.17 | smooth, airbrushed |
+| `lie10` | 0.66 | 0.84 | 0.81 | +0.18 | no visible gain; too weak (+0.04, needs +0.08) |
+| `lie20` | 0.89 | 1.06 | 0.67 | +0.22 | glassy chips beside the mouth and on the beard, at the same place in every frame; fails stuck, boil, medium and stills |
+| `lie35` | 8.5 | 6.0 | 0.17 | +0.28 | picture destroyed |
+| `st40` | 0.63 | 0.82 | 0.84 | +0.17 | same picture as 20 passes |
+| `sharp` | 0.77 | 0.89 | 0.88 | +0.13 | same picture, slightly crisper edges; no new skin texture |
+
+- No dose passes. The leftover noise turns into a fixed pattern, as the audit feared (all frames share one start noise). The 28-clip run is not made.
+- **Softness is not caused by too few passes:** 40 look like 20. It is what the model paints.
+- Follow-ups: P45 (doc 53), put the person's own fine skin texture back; P46 (doc 54), do 10 or 14 passes give the same picture for less time?
