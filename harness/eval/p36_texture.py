@@ -6,7 +6,7 @@ from lab import load
 tag = sys.argv[1]; has = lambda r, i: os.path.exists(p.W + f"runs/{r}_{i}/raw.npz")
 def hp(f, s): g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32); return np.abs(cv2.GaussianBlur(g, (0, 0), .8 * s) - cv2.GaussianBlur(g, (0, 0), 2.5 * s))
 for i in sys.argv[2:]:
-    D = load(p.DUMP, i); n = len(D["res"]); R = {}; I = list(range(2, n, 6)); runs = {"mix": "p35_mix" if has("p35_mix", i) else "p34_s35", "ls": "p32_ls" if has("p32_ls", i) else "p34_ls", tag: f"p36_{tag}"}
+    D = load(p.DUMP, i); n = len(D["res"]); R = {}; I = list(range(2, n, 6)); runs = {"mix": "p35_mix" if has("p35_mix", i) else "p34_s35", "ls": "p32_ls" if has("p32_ls", i) else "p34_ls", tag: os.environ.get("RUNPRE", "p36_") + tag}; runs = {a: ("p38_ls" if a == "ls" and has("p38_ls", i) else r) for a, r in runs.items()}; runs = {a: r for a, r in runs.items() if has(r, i)}
     E = dict(D, res=D["res"][I], frames=[D["frames"][k] for k in I]); V = {}
     for a, r in runs.items():   # paste only the measured frames
         z = np.load(p.W + f"runs/{r}_{i}/raw.npz"); F, M = z["faces"][I], z["mats"][I]; o = np.load; np.load = lambda *_: {"faces": F, "mats": M}; V[a] = p.render_ls(E, i, r); np.load = o
