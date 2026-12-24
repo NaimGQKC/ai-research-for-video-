@@ -49,3 +49,5 @@ Not fully held out: the border problem was found on these same `far` runs, so th
 4. `shift` becomes the base if 1 holds and the owner does not choose `far` more often than `shift`. If 1 holds and the eye says otherwise, the eye wins and `far` stays. A claim that viewers see the difference needs a two-sided sign test p < 0.05 with at least 10 decided pairs.
 5. Only clips with both arms count. One seed, one rater.
 P40 stops at the owner's 8 decided pairs (5 to 3 for `far` against `ls`): undecided, no claim. `far` is used from here on because of its larger mouth opening and the owner's P39 answers, not because of a proven win.
+
+Later the same day, `over` on all 4 clips: gap -0.13, three biggest jumps 1.09. The choice of `shift` stands. Real cost per 3 s clip with cooling pauses: fixed borders 281 s (one clip), `shift` 379 to 396 s, `over` 552 to 664 s. So `shift` costs about 35 to 40 % more, not the 10 to 20 % written above.
