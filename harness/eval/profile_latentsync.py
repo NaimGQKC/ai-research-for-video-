@@ -201,6 +201,43 @@ def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
 
 UNet3DConditionModel.forward = _fwd
 
+
+# P41, long clips: with the whole clip handled at once, pictures stay in normal memory (half precision) and visit the graphics card 16 at a time
+from latentsync.utils.image_processor import ImageProcessor
+_pm, _pil, _dec, _psp, _rst, _prep = LipsyncPipeline.prepare_mask_latents, LipsyncPipeline.prepare_image_latents, LipsyncPipeline.decode_latents, LipsyncPipeline.paste_surrounding_pixels_back, LipsyncPipeline.restore_video, ImageProcessor.prepare_masks_and_masked_images
+_cut = lambda x, n=16: [x[q:q + n] for q in range(0, len(x), n)]
+
+
+def _prep_half(self, images, *a, **k):
+    if not CUR.get("windows"): return _prep(self, images, *a, **k)
+    r = [[t.half().cpu() for t in _prep(self, c, *a, **k)] for c in _cut(images)]; return tuple(torch.cat(t) for t in zip(*r))
+
+
+def _pm_cut(self, mask, masked, *a, **k):
+    if not CUR.get("windows"): return _pm(self, mask, masked, *a, **k)
+    r = [_pm(self, m.cuda().float(), i, *a, **k) for m, i in zip(_cut(mask), _cut(masked))]; return tuple(torch.cat(t, dim=2) for t in zip(*r))
+
+
+def _pil_cut(self, images, *a, **k):   # _ref_mapped counts frames itself, so handing it 16 at a time is safe
+    return _pil(self, images, *a, **k) if not CUR.get("windows") else torch.cat([_pil(self, c, *a, **k) for c in _cut(images)], dim=2)
+
+
+def _dec_cut(self, latents): return _dec(self, latents) if not CUR.get("windows") else torch.cat([_dec(self, latents[:, :, q:q + 16]).half().cpu() for q in range(0, latents.shape[2], 16)])
+
+
+def _psp_cut(dec, pix, masks, device, dt): return _psp(dec, pix, masks, device, dt) if not CUR.get("windows") else torch.cat([_psp(d.to(device), v, m, device, dt).cpu() for d, v, m in zip(_cut(dec), _cut(pix), _cut(masks))])
+
+
+class _Faces:   # one face at a time goes back to the graphics card
+    def __init__(s, f): s.f = f
+    def __len__(s): return len(s.f)
+    def __iter__(s): return (q.cuda().float() for q in s.f)
+
+
+LipsyncPipeline.prepare_mask_latents, LipsyncPipeline.prepare_image_latents, LipsyncPipeline.decode_latents, LipsyncPipeline.paste_surrounding_pixels_back = _pm_cut, _pil_cut, _dec_cut, staticmethod(_psp_cut)
+LipsyncPipeline.restore_video = lambda self, faces, *a: _rst(self, _Faces(faces) if CUR.get("windows") else faces, *a); ImageProcessor.prepare_masks_and_masked_images = _prep_half
+
+
 cfgs = json.load(open(sys.argv[1]))
 import inspect, gc
 CFG_PATH = os.environ.get("LS_CONFIG", "configs/unet/stage2.yaml"); CKPT = os.environ.get("LS_CKPT", "checkpoints/latentsync_unet.pt")
