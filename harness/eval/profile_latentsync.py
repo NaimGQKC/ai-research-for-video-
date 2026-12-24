@@ -161,7 +161,7 @@ LipsyncPipeline.prepare_latents = _lat_from_draft
 _orig_fwd = UNet3DConditionModel.forward
 
 
-def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
+def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
     if not CUR.get("shape_printed"):
         CUR["shape_printed"] = True
         print("PROFILE unet input shapes:", tuple(sample.shape), sample.dtype, "timestep", getattr(timestep, "shape", timestep), "audio", None if encoder_hidden_states is None else tuple(encoder_hidden_states.shape), "kwargs", list(k), flush=True)
@@ -178,6 +178,25 @@ def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
         u, v = r.sample.chunk(2); r = types.SimpleNamespace(sample=torch.cat([u, u + (CUR["g_early"] / CUR["g"]) * (v - u)]))
     torch.cuda.synchronize(); T["unet"] += time.perf_counter() - t; T["unet_calls"] += 1; _end("unet")
     return r
+
+
+def windows(n, step, mode, size=16):
+    """P41: which 16-frame blocks to run in pass number `step`, as (start, first kept, end kept).  Every block is full size.
+    "fixed": borders never move (the stock layout).  "shift": borders move by 0, 8, 4, 12 frames from pass to pass (shifted windows), each frame is computed once per pass, or twice at the ends.
+    "over": blocks overlap by half and are averaged with a triangular weight."""
+    if n <= size: return [(0, 0, n)]
+    if mode == "over": s = list(range(0, n - size, size // 2)) + [n - size]; return [(a, a, a + size) for a in s]
+    off = (0, 8, 4, 12)[step % 4] if mode == "shift" else 0; e = sorted({0, n, *range(off, n, size)}); return [(min(max(b - size, 0) if a == 0 and b < size else a, n - size), a, b) for a, b in zip(e, e[1:])]
+
+
+def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
+    if not CUR.get("windows"): return _fwd_block(self, sample, timestep, encoder_hidden_states, **k)
+    n = sample.shape[2]; j = CUR["pass"]; CUR["pass"] += 1; out = torch.zeros_like(sample[:, :4], dtype=torch.float32); wsum = torch.zeros(n, device=sample.device); nh = sample.shape[0]; e = encoder_hidden_states; e = e.reshape(nh, n, *e.shape[1:]); L = windows(n, j, CUR["windows"])
+    for s, a, b in L:
+        m = min(16, n); r = _fwd_block(self, sample[:, :, s:s + m], timestep, e[:, s:s + m].reshape(nh * m, *e.shape[2:]), **k).sample.float(); w = torch.zeros(m, device=sample.device)
+        w[a - s:b - s] = 1 if CUR["windows"] != "over" else torch.minimum(torch.arange(1, m + 1), torch.arange(m, 0, -1)).to(w); out[:, :, s:s + m] += r * w[None, None, :, None, None]; wsum[s:s + m] += w
+    if j < 4: print("PROFILE pass", j, "blocks", L, flush=True)
+    assert (wsum > 0).all(); return types.SimpleNamespace(sample=(out / wsum[None, None, :, None, None]).to(sample.dtype))
 
 
 UNet3DConditionModel.forward = _fwd
@@ -266,13 +285,13 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
     t = time.perf_counter()
     call_kw = dict(video_path=c.get("video") or str(W / "testset" / "face.mp4"), audio_path=c.get("audio") or str(W / "testset" / "audio" / (m.group(1) + ".wav")),
-                   video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=c.get("frames", 16),
+                   video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=10 ** 6 if c.get("windows") else c.get("frames", 16),   # P41: whole clip at once, _fwd cuts the blocks
                    video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
                    weight_dtype=dtype, width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
     ok_args = inspect.signature(pipe.__call__).parameters
