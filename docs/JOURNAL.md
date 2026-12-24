@@ -369,3 +369,11 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 
 ## 2026-12-24, 11:45 - P40 part 1 answered; sudden flickers traced to block borders (P41 started)
 Owner's answers on 10 of 30 pairs: open-mouth example 5, old 3, two pairs thrown out (music without speech, my mistake in picking the audio). Not enough to decide. Main fault now: sudden flickers. LatentSync works in separate blocks of 16 frames; about a third of each clip's biggest jumps sit on a block border (chance 5 %). Practice run started with moving and with overlapping borders. Details: docs 47 and 48.
+
+## 2026-12-24, 14:00 - The owner's own face, first 14.5 seconds (open-mouth example + moving block borders)
+Phone video 720x1280 filmed outside, dubbed with a separate recording of the owner's voice. Not a blind test, one clip.
+- Owner: "absolutely insane", "it's something I would post", lip sync and pauses feel natural, face and surroundings "insanely well done". Faults named: "slight diffusion" around lips and teeth, "slightly weirdish things around the mouth", and a weaker jawline than the real one.
+- Measured: LSE-C 5.36 (the original video with the same sound: 0.80). Fine detail around the mouth 78 % of real. At 4.6 s the mouth goes from wide open to shut in one frame.
+- Found and fixed before sending: the generated picture replaced the buildings beside the jaw with skin colour. Pasting only inside the real face outline (`face_only` in `p32_render.py`) brings the background error beside the jaw from 11.2 to 3.0 and the shimmer there from 4.9 to 2.8 (grey levels of 255). Not used in the P40/P41 comparisons.
+- Time: 28 minutes for 14.5 s of video, plus 17 minutes of preparation once for the whole 45 s video. RTX 2080 Super.
+- To check: is the weaker jawline from the model or from the new paste?
