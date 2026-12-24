@@ -198,6 +198,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-24: P36 (doc 44), draft only for the mouth opening, rest from LatentSync: smudging gone (detail 98 to 101 % of LatentSync's), but the mouth opens no wider (+0.0004 on 5 practice clips, needed +0.01). Dropped before the held-out test. P37: a 45 s clip runs end to end on the laptop in about 1 h; smudging slightly worse when the head moves (64 % to 59 % of real detail).
 - 2026-12-24: P39 (doc 46), showing LatentSync the person's own open mouth as the example: opening 0.185 against 0.134 (real 0.211) on 5 practice clips, no loss of detail or extra flicker. Owner, blind: new 3, old 1, same 1. Exploration only; held-out test P40 (doc 47) runs the same night.
 
+- 2026-12-24: P40 (held-out, 30 pairs, 6 people, 2 of them new): example taken from the person's own open-mouth frames at least 0.6 s away. Opening 0.206 against 0.152 (real 0.236), LSE-C +0.49 [+0.26, +0.71], no rise in copying. Owner's blind test pending; no claim until then (doc 47).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

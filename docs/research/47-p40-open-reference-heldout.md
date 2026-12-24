@@ -32,3 +32,21 @@ One rater, one seed. The opening aim was chosen because the owner named closed l
 ## Practice check (2026-12-24, 03:04): GO
 4 clips: opening 0.175 against 0.136 for `ls` (+0.039), detail 1.00, flicker 0.96, copying -0.005, LSE-C 7.56 against 7.23. Stills: the copied teeth of en_kendra_1 are gone; no new glaring fault. On enph05hb and en_omar_2 the gain is small (+0.008 and +0.013).
 Found when the job list was built (before generating): the smallest distance is also below 15 in n38_tw_raphael_2 (14) and n38_tw_raphael_4 (8), because their open frames sit close together. Kept, disclosed; results are also given without the three short-distance windows.
+
+## Scores (2026-12-24, 09:20). They decide nothing; the owner's eye test is still open
+All 30 pairs were made (03:19 to 08:50), no window skipped. Per clip: `results/round3/p40_scores.csv`. Mean over 30 clips, `far` minus `ls` with a 95 % interval (people, then clips):
+| | real | `ls` | `far` | difference |
+|---|---|---|---|---|
+| opening (90th percentile) | 0.236 | 0.152 | 0.206 | +0.054 [+0.038, +0.069], up in 29 of 30 |
+| share of closed frames | 0.094 | 0.226 | 0.118 | -0.108 [-0.181, -0.042] |
+| lip movement equal to the original's | | 0.312 | 0.278 | -0.034 [-0.109, +0.029] |
+| flicker | 0.921 | 0.983 | 1.010 | +0.027 [-0.107, +0.140] |
+| LSE-C (sync score) | | 5.39 | 5.87 | +0.485 [+0.262, +0.713], up in 25 of 30 |
+| detail above the lips, `far` / `ls` | | | | 1.04 (lowest person: en_omar 0.95) |
+
+- Opening rises for all six people: kendra +0.029, valentine +0.036, presenter +0.052, raphael +0.065, omar +0.071, william +0.073. The two new people: +0.036 and +0.065. Without the three short-distance windows: +0.054, LSE-C +0.446.
+- Flicker rises for four people (raphael +0.17, william +0.12, kendra +0.10, valentine +0.09) and falls for the presenter (-0.24) and omar (-0.08).
+- Copying (rule 3, `harness/eval/p40_example_copy.py`): similarity to the same moment 0.663 (`ls` 0.684); to its own example 0.567 (`ls` 0.769); frames above 0.95 with their own example 2.5 % (`ls` 20 %). The `ls` figure is raised by closed lips looking alike and by frames that are their own example.
+- The most similar `far` frame of each of the 12 highest clips, by eye: several (presenter_0, omar_3, kendra_4, omar_4) show nearly the example's teeth and lip shape. So `far` can borrow an example's mouth for a moment; it is rare by this measure, not absent.
+- The sync offset of four videos (two per arm) is far outside the usual 0 or +1, so SyncNet did not find a clear match there; those values are not usable as offsets.
+- The interval rests on six people and one seed. Contact sheets of all pairs were checked for broken output, not judged for quality.

@@ -363,3 +363,6 @@ Reading: swapping in a fixed reference from another frame slightly hurts, probab
 - Two new people (Twi and Igbo speakers, CC BY 3.0) added, to see whether trouble with fuller lips and dark skin is general.
 - Owner's bar: quality first, free, fast enough; not perfect, "even 80b ai video models struggle with certain things".
 - P39: giving the model an open mouth of the same person as example makes it open the mouth more (64 % to 88 % of real). Owner, blind on 5 pairs: "top-notch", new one better on 3, old on 1, same on 1; "massive improvement" on the face that was hardest before. One odd half-closed mouth in a pause. Held-out test on up to 30 clips and 6 people started that night (P40).
+
+## 2026-12-24, 09:20 - P40 overnight run finished, eye test open
+30 of 30 pairs made. By the scores the open-mouth example (at least 0.6 s away) opens the mouth more in 29 of 30 clips (0.206 against 0.152, real 0.236), the sync score rises, and copying does not rise. The scores decide nothing: the blind video went to the owner in three parts. Details: `docs/research/47-p40-open-reference-heldout.md`.
