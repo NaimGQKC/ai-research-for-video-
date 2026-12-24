@@ -51,3 +51,13 @@ Not fully held out: the border problem was found on these same `far` runs, so th
 P40 stops at the owner's 8 decided pairs (5 to 3 for `far` against `ls`): undecided, no claim. `far` is used from here on because of its larger mouth opening and the owner's P39 answers, not because of a proven win.
 
 Later the same day, `over` on all 4 clips: gap -0.13, three biggest jumps 1.09. The choice of `shift` stands. Real cost per 3 s clip with cooling pauses: fixed borders 281 s (one clip), `shift` 379 to 396 s, `over` 552 to 664 s. So `shift` costs about 35 to 40 % more, not the 10 to 20 % written above.
+
+## Amendment 1, after the design audit and before generating the held-out clips (2026-12-24, about 13:10)
+An independent audit said FIX FIRST. Changes:
+- **Rule 1 could be passed without any benefit:** the gap looks only at frames 16, 32, 48, 64, so jumps that merely move would count as solved (moving the old jumps by 12 frames takes the gap from +0.96 to -0.03). Added to rule 1: the mean of the three biggest jumps of each clip must fall (`shift` minus `far` below 0, with its 95 % interval). The gap is reported at all 16 offsets, and without the border at frame 64, where the full last block is a second change.
+- **The practice evidence for sudden jumps is mostly one clip:** three biggest jumps, `far` to `shift`: en_william_3 2.05 to 1.27; the others 0.83 to 0.82, 1.20 to 1.16, 0.90 to 0.92.
+- The guards of rule 1 are against `far`, not `ls`.
+- **`far` itself has larger sudden jumps than `ls`** in P40 (1.39 against 1.14, interval of the difference 0.12 to 0.40). So part of what `shift` does may be undoing a side effect of the open-mouth example. `ls` is reported next to both.
+- Not every flicker is at a border: in n38_tw_raphael_3, named by the owner for blur at the start, the biggest jumps are at frames 13, 14 and 59.
+- Eye test: the owner has already judged 8 of these `far` clips. Only the 20 pairs not yet seen are used (pairs 11 to 30 of P40), all of them; raphael has only one.
+- The code that handles pictures 16 at a time was added after the practice runs. Before the held-out run, `shift` en_william_3 is made again with it; the mean difference to the first run must be below 0.05 of 255, else it is looked into first.
