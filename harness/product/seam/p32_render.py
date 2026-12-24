@@ -20,11 +20,16 @@ def pick():   # 14 pairs, no footage window twice, as even over the 5 faces as 1
     while len(out) < 14: [out.append(pool[f].pop()) for f in order if pool[f] and len(out) < 14]
     rng.shuffle(out); return [(n, i, *rng.sample(["pk", "ls"], 2)) for n, i in enumerate(out, 1)]
 
-def render_ls(D, i, run="p32_ls"):
+def face_only(lm, shape, chin=.06, soft=.012):
+    """1 inside the real face outline (68-point landmarks), so that background, neck and clothes beside the jaw keep their own pixels.  The chin side gets a little room (`chin` of the face width), the cheeks none."""
+    L = lm.astype(np.float64); w = np.ptp(L[:17, 0]) + 1e-6; J = L[:17].copy(); c = L[27:36].mean(0); d = J - c; d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-6; k = np.arange(17); room = np.clip(1 - np.abs(k - 8) / 5, 0, 1) * chin; J += d * (room * w)[:, None]
+    top = L[17:27][::-1] - [0, .25 * w]; m = np.zeros(shape[:2], np.float32); cv2.fillPoly(m, [np.vstack([J, top]).round().astype(np.int32)], 1.0); s = max(1.0, soft * w); return cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8), iterations=max(1, int(s))), (0, 0), s)
+
+def render_ls(D, i, run="p32_ls", face=False):
     z = np.load(W + f"runs/{run}_{i}/raw.npz"); F, M, out = z["faces"], z["mats"], []; assert len(F) >= len(D["res"])
-    for ori, f, a in zip(D["frames"], F, M):   # same steps as _restore_masked; the 2 extra mirrored frames at the end fall away
+    for k_, (ori, f, a) in enumerate(zip(D["frames"], F, M)):   # same steps as _restore_masked; the 2 extra mirrored frames at the end fall away
         h, w = ori.shape[:2]; inv = cv2.invertAffineTransform(a); g = cv2.warpAffine(f.astype(np.float32), inv, (w, h), flags=cv2.INTER_LANCZOS4)[:, :, ::-1]
-        m = cv2.warpAffine(cv2.resize(REGION, (f.shape[1], f.shape[0])), inv, (w, h)); k = max(3, int((m.sum() ** 0.5) // 12) * 2 + 1); m = cv2.GaussianBlur(m, (k, k), 0)[..., None]
+        m = cv2.warpAffine(cv2.resize(REGION, (f.shape[1], f.shape[0])), inv, (w, h)); k = max(3, int((m.sum() ** 0.5) // 12) * 2 + 1); m = cv2.GaussianBlur(m, (k, k), 0); m = (m * face_only(D['real_lm'][k_], m.shape) if face else m)[..., None]
         out.append((m * g + (1 - m) * ori).clip(0, 255).astype(np.uint8))
     return out
 
