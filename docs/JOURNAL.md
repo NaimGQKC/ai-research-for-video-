@@ -382,3 +382,8 @@ Phone video 720x1280 filmed outside, dubbed with a separate recording of the own
 - 45.2 s made in three parts (28, 32 and about 26 minutes), joined at speech pauses at 14.5 s and 31.5 s. A small mouth jump is visible at both joins in the stills. Sent to the owner.
 - The piecewise memory code gives the same picture as before (mean difference 0.013 of 255, limit 0.05), so the P41 held-out run may start.
 - The graphics driver reset at 14:53 (event 153) and stopped that run during its first clip. The same event is logged four times earlier since 17 December. Cause unknown. The run now starts again by itself, at most 4 times, and keeps finished clips.
+
+## 2026-12-24, 20:15 - Friends saw the owner's clip; two paste fixes
+- Lip sync "excellent". One friend noticed nothing; another recognised AI by shadows on the cheeks that go soft or jump. The owner finds their own clip softer than the presenter's.
+- Measured: the owner's clip does not lose more detail than the presenter's, but has the most shading movement added by the model of all 7 people. Details and the two fixes (real skin with calm shading on the cheeks; mouth sharpened to the level of the person's own footage): `docs/research/50-p42-calm-cheeks-crisp-mouth.md`. Blind three-way video sent.
+- The laptop went into standby at 15:35 (screen off) and slowed the flicker test by more than half until 20:03. Timings from that window are not valid.
