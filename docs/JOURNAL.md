@@ -377,3 +377,8 @@ Phone video 720x1280 filmed outside, dubbed with a separate recording of the own
 - Found and fixed before sending: the generated picture replaced the buildings beside the jaw with skin colour. Pasting only inside the real face outline (`face_only` in `p32_render.py`) brings the background error beside the jaw from 11.2 to 3.0 and the shimmer there from 4.9 to 2.8 (grey levels of 255). Not used in the P40/P41 comparisons.
 - Time: 28 minutes for 14.5 s of video, plus 17 minutes of preparation once for the whole 45 s video. RTX 2080 Super.
 - To check: is the weaker jawline from the model or from the new paste?
+
+## 2026-12-24, 15:00 - The owner's full 45 seconds; flicker test restarted
+- 45.2 s made in three parts (28, 32 and about 26 minutes), joined at speech pauses at 14.5 s and 31.5 s. A small mouth jump is visible at both joins in the stills. Sent to the owner.
+- The piecewise memory code gives the same picture as before (mean difference 0.013 of 255, limit 0.05), so the P41 held-out run may start.
+- The graphics driver reset at 14:53 (event 153) and stopped that run during its first clip. The same event is logged four times earlier since 17 December. Cause unknown. The run now starts again by itself, at most 4 times, and keeps finished clips.
