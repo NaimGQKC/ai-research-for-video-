@@ -81,3 +81,6 @@ An independent audit said FIX FIRST. Changes:
 - Clips made between 15:35 and 20:03 were made while the laptop was in standby. That changes the time, not the picture (same seed and code); their timings are not used.
 - Open: the owner's eye (20 unseen pairs, sent 2026-12-24, about 21:40) only. Until then no claim that people see the difference.
 - Result audit (independent, 2026-12-24): SOUND WITH CHANGES; the changes are in the text above. Not checked by it: lip, detail and sync scores from the videos, and that standby left the pictures unchanged. Three of the six people were also in the practice clips.
+
+## Note after P43 (2026-12-24, 23:10)
+RULE 1 PASS stays as computed, but one of its parts, the fall of the three biggest jumps, is no longer read as "fewer visible twitches": P43 (doc 51) showed that this score cannot separate faults from fast speech. What stands from the numbers is the border result. Whether viewers see a difference is up to the 20 blind pairs, still open.

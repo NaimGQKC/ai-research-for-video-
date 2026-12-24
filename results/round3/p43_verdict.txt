@@ -1,0 +1,13 @@
+n38_en_kendra_1        size 1.00 (chance 0.44) return 1.00 (0.26) corr made +1.00 | jumps [17, 43, 71] / [17, 43, 71] size 0.93 / 0.89 same alignment True
+n38_en_omar_1          size 1.00 (chance 0.59) return 1.00 (0.31) corr made +0.99 | jumps [13, 32, 70] / [13, 32, 70] size 1.04 / 1.17 same alignment True
+n38_en_william_2       size 0.88 (chance 0.55) return 0.67 (0.44) corr made +0.96 | jumps [42, 48, 64] / [3, 42, 48] size 0.94 / 0.78 same alignment True
+n38_ig_valentine_3     size 1.00 (chance 0.17) return 1.00 (0.21) corr made +1.00 | jumps [22, 26, 74] / [22, 26, 74] size 1.24 / 1.35 same alignment True
+n38_presenter_4        size 1.00 (chance 0.37) return 1.00 (0.22) corr made +1.00 | jumps [14, 18, 52] / [14, 18, 52] size 0.90 / 0.86 same alignment True
+n38_tw_raphael_4       size 1.03 (chance 0.32) return 0.67 (0.24) corr made +0.97 | jumps [21, 26, 34] / [21, 26, 68] size 1.60 / 2.39 same alignment True
+n38_en_kendra_2        size 1.00 (chance 0.18) return 1.00 (0.16) corr made +1.00 | jumps [41, 60, 67] / [41, 60, 67] size 0.98 / 0.87 same alignment True
+n38_en_omar_3          size 1.00 (chance 0.65) return 1.00 (0.44) corr made +0.99 | jumps [6, 32, 67] / [6, 32, 67] size 1.03 / 1.16 same alignment True
+n38_en_william_0       size 1.00 (chance 0.41) return 1.00 (0.23) corr made +0.99 | jumps [17, 30, 46] / [17, 30, 46] size 1.22 / 1.29 same alignment True
+n38_ig_valentine_4     size 1.00 (chance 0.39) return 1.00 (0.17) corr made +0.99 | jumps [6, 10, 20] / [6, 10, 20] size 1.66 / 1.71 same alignment True
+n38_presenter_0        size 1.00 (chance 0.43) return 1.00 (0.21) corr made +1.00 | jumps [28, 48, 51] / [28, 48, 51] size 0.91 / 0.83 same alignment True
+n38_tw_raphael_3       size 1.01 (chance 0.50) return 1.00 (0.26) corr made +0.99 | jumps [4, 14, 59] / [4, 14, 59] size 1.70 / 2.06 same alignment True
+12 clips 6 people | LEFT 0.99 [0.93, 1.02] (size 0.99, chance 0.42) | return 0.94 chance 0.26 | corr made +0.99 | 3 biggest: mean of two 1.23, better of two 1.15 | NOT LUCK

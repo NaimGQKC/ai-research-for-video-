@@ -48,3 +48,10 @@ The new start did change the picture: mean difference in the mouth area 3 to 9 g
 - Withdrawn: "the twitches that are left" as a reading of the three biggest jumps.
 - P41 keeps its border result (the extra movement at every 16th frame is not explained by speech). Its second number (three biggest jumps 1.39 to 1.15) must not be read as fewer visible twitches; `far` may score higher than `ls` partly because it opens the mouth more.
 - What viewers named was a sudden change of SHARPNESS and of shadows. That needs its own measure, checked against their answers.
+
+### Corrections after the result audit (2026-12-24, 23:10): SOUND WITH CHANGES
+The verdict was recomputed independently and stands. My explanation was worded too strongly:
+- Real mouths move about 40 % MORE overall, their fastest frames included. Measured against each curve's own median they are hardly more sudden (3.02 against 2.80, higher in 8 of 12 clips). "Move more suddenly" is corrected.
+- The slid-footage comparison (1.64 against 1.27) says nothing about the lips: the difference comes only from cheeks and chin; on the lips there is none (2.41 against 2.42). Dropped as evidence.
+- Better evidence, from the audit: the jumps sit where the lip area changes most (95th percentile), not where the head moves (42nd), and not at switches of the example frame (0.33, base rate 0.34). Four times stronger blur keeps the real movement higher (4.19 against 2.95), so camera noise and softness do not explain it.
+- "Mostly ordinary lip movement" is an inference: a fault caused by the sound would also return with a new seed. What is shown: **the score cannot separate faults from fast speech.**

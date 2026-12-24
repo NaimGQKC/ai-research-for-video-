@@ -1,6 +1,6 @@
 # P44. Keep the skin and lip texture: tell the model there is a little less noise
 
-Written 2026-12-24, about 23:20, before any result (one smoke clip was running).
+Written 2026-12-24, about 22:53, before any result (one smoke clip was running).
 
 **Why.** The owner and a friend find the mouth "diffused". Diagnostic (`harness/eval/p44_compressor.py`, 12 clips of 6 people and the owner's): the picture compressor alone keeps 0.94 of the finest detail in the lower face, the finished clips 0.64 (owner 0.59). The loss arises in the 20 repainting passes.
 
@@ -31,3 +31,12 @@ Clips: the 28 P41 windows (6 people), winner against the existing `shift` runs, 
 - The winner becomes the base if it is chosen more often than the other in both sets; a claim needs a two-sided sign test p < 0.05 with at least 10 decided pairs per set. If it beats `shift` but not `sharp`, sharpening is used, because it is free.
 
 **Limits.** One seed, one rater, 3-second clips. All frames share one start noise, so leftover noise could look like dirt on the glass; that is what "stuck" is for.
+
+## Amendment 1, after the design audit and one trial clip (2026-12-24, 23:10). It replaces the rules above where they differ
+Audit: maths correct, FIX FIRST on the rules. Known at this point: `lie05` on en_kendra_1 raises fine detail only from 0.79 to 0.81.
+1. **Dose first.** `lie05` is dropped as too weak. `lie10`, `lie20`, `lie35` on 2 practice clips whose footage really holds fine detail (enph05hb, en_omar_2). The smallest dose that passes rule 3 there goes on to the other 2 practice clips.
+2. **Ruler.** Where the footage is coarser than the model's picture, the detail bands are widened to whole footage pixels, so detail that can never reach the finished clip does not count. Lip gloss is dropped (the lip outline of the made mouth comes from another model).
+3. **Go rule against `shift`:** fine at least +0.08, fine and medium at most 1.05; **stuck at most +0.03; boil within 0.10 either way** (mild frozen grain passed the old limits: fine 0.72 to 0.99, stuck +0.05, boil -0.21); opening at most 0.01 lower; LSE-C at most 0.3 lower; no new fault in the stills.
+4. **Rival at equal detail:** `sharp` is set to the same fine detail as the winner. If the winner's stills show nothing that `sharp` lacks, the 3-hour run is not started and `sharp` goes to the owner's eye alone.
+5. **The 28 clips are not fresh** (used in P40, P41, P43, same 6 people as the diagnostic) and fewer than 30: any result is called a confirmation on known people, weak evidence. The eye test uses 20 pairs per set (sign test: 15 of 20 needed).
+6. `st40` stays, last, on the same 2 clips.
