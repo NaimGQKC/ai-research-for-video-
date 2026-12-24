@@ -29,3 +29,22 @@ An independent audit said FIX FIRST (analysis only, the run list is right). Chan
 
 ## Amendment 2 (2026-12-24, about 21:00; the run has started, no new clip exists yet)
 On practice clips the chance level of the size measure is 0.54, so LUCK "at most 0.35" could never happen. The size is therefore put on a scale from chance to identical: **left = (size - chance) / (1 - chance)**, from the means over clips. Same bars on that scale: LUCK at most 0.35, NOT LUCK at least 0.65, interval must exclude the opposite bar. Known answers: the same clip twice gives 1.00; same seed with fixed against moving borders gives 0.83 (4 clips).
+
+## Result (2026-12-24, 22:50)
+12 clips, 6 people, 72 jumps (two directions, not independent). Face alignment identical in both seeds.
+
+| | value |
+|---|---|
+| LEFT (0 = chance, 1 = identical) | **0.99 [0.93, 1.02]** |
+| jumps that return within 2 frames | 94 % (chance 26 %) |
+| correlation of the two made movement curves | 0.99 |
+| three biggest jumps, mean of the two takes / better take | 1.23 / 1.15 |
+
+**Verdict by the rule: NOT LUCK** (weak evidence: 12 clips, two seeds). A new random start puts the same movements at the same moments. Best-of-N does not fix WHEN the mouth moves suddenly.
+
+The new start did change the picture: mean difference in the mouth area 3 to 9 grey levels of 255, more than the change from one frame to the next (2 to 5). So the result is not "the seed did nothing" (`harness/eval/p43_check.py`).
+
+**The larger finding is a flaw in the measure.** Real mouths move MORE suddenly than the made ones: mean of the three fastest frames 4.3 for the real footage against 2.8 for the made clips (same unit; 12 of 12 clips). And subtracting the real footage slid to a wrong moment gives a "jump score" as high as or higher than the right moment (1.64 against 1.27). So the biggest jumps are mostly ordinary fast lip movement for the new words, which of course returns with another seed. The score does not single out the faults people see.
+- Withdrawn: "the twitches that are left" as a reading of the three biggest jumps.
+- P41 keeps its border result (the extra movement at every 16th frame is not explained by speech). Its second number (three biggest jumps 1.39 to 1.15) must not be read as fewer visible twitches; `far` may score higher than `ls` partly because it opens the mouth more.
+- What viewers named was a sudden change of SHARPNESS and of shadows. That needs its own measure, checked against their answers.

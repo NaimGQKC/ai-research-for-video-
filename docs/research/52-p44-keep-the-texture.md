@@ -1,0 +1,33 @@
+# P44. Keep the skin and lip texture: tell the model there is a little less noise
+
+Written 2026-12-24, about 23:20, before any result (one smoke clip was running).
+
+**Why.** The owner and a friend find the mouth "diffused". Diagnostic (`harness/eval/p44_compressor.py`, 12 clips of 6 people and the owner's): the picture compressor alone keeps 0.94 of the finest detail in the lower face, the finished clips 0.64 (owner 0.59). The loss arises in the 20 repainting passes.
+
+**The trick (known: "lying sigma", "detail daemon" in the image-making community; whether anyone used it for lip sync is unknown to us, no search done yet).** In the 16 middle passes (noise level 100 to 900 of 1000) the model is told the noise is a little lower than it is. It removes a little less each time, and more texture survives. No training, same number of passes, same cost.
+
+## Practice (4 practice clips, 4 people: en_kendra_1, en_william_3, enph05hb, en_omar_2)
+| arm | change against `shift` (P41, exists) |
+|---|---|
+| `lie05` | told 5 % less noise |
+| `lie10` | told 10 % less noise |
+| `st40` | 40 passes instead of 20 (twice the cost; asks if softness is only too few passes) |
+| `sharp` | no graphics card: plain sharpening of the `shift` pictures (radius 0.7 against 1.8 px, amount 0.8) |
+
+**Ruler** (`harness/eval/p44_detail.py`, share of the person's own real footage): fine and medium detail, skin only, "boil" (detail that changes from frame to frame after following the movement), "stuck" (detail that stays on the glass while the skin moves), lip gloss. Known answers, 2 clips: added crawling noise takes boil from 0.68 to 1.40; added fixed noise takes stuck from 0.02 to 0.32; plain sharpening takes fine from 0.72 to 0.93 and leaves both alone.
+**So the detail number alone proves nothing: simple sharpening raises it for free.** The trick must add something sharpening cannot.
+
+**Go rule for `lie05` / `lie10` / `st40`,** means over the 4 clips against `shift`:
+1. fine detail at least +0.08, and fine and medium not above 1.05;
+2. boil at most +0.15, stuck at most +0.08;
+3. opening at most 0.01 lower, LSE-C at most 0.3 lower;
+4. stills of all 4 clips: no new glaring fault (grain, painted lips, changed teeth or colour).
+If more than one passes: the cheapest; between the two lies the one with fine detail nearer to 1. If none passes, nothing is made on the held-out clips and only `sharp` goes to the owner's eye.
+
+## Held-out (only after a go)
+Clips: the 28 P41 windows (6 people), winner against the existing `shift` runs, same seed, same example frames. About 3 hours.
+- Numbers may only stop it (rule 2 and 3 above, on the means, with 95 % intervals, people then clips), not pass it.
+- Eye: blind pairs, sides shuffled, 2 per person drawn with seed 4400. **Set 1: winner against `shift`. Set 2: winner against `sharp`,** the free rival. Owner says which looks more real and names faults.
+- The winner becomes the base if it is chosen more often than the other in both sets; a claim needs a two-sided sign test p < 0.05 with at least 10 decided pairs per set. If it beats `shift` but not `sharp`, sharpening is used, because it is free.
+
+**Limits.** One seed, one rater, 3-second clips. All frames share one start noise, so leftover noise could look like dirt on the glass; that is what "stuck" is for.

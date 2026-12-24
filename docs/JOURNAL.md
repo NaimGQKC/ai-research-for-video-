@@ -393,3 +393,7 @@ Owner picked B, the OLD version, because it has fewer odd shadow changes ("quite
 
 ## 2026-12-24, 21:35 - Flicker test: moving block borders pass on 28 new clips
 Jumps at block borders almost gone (0.96 to 0.13), the three biggest jumps of a clip 17 % smaller, lip opening and detail the same, sync score a little higher. The biggest jumps are now back at the level of the plain model, not below it. The owner's blind answers on 20 pairs are open. Also started: P43 (doc 51), do the remaining jumps come back with another random start?
+
+## 2026-12-24, 22:55 - Is the twitching luck? No. But the twitch score itself was flawed
+A second random start gives the same fast movements at the same moments (0.99 on a scale from 0 = chance to 1 = identical; 12 clips, 6 people). Checking why: the real mouths move more suddenly than the made ones (4.3 against 2.8), so the score mostly counted normal fast lip movement. The fix at block borders stands; "smaller twitches" as a claim is withdrawn. Details: doc 51.
+Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and the owner's): the picture compressor alone keeps 94 % of the finest detail in the lower face (92 to 96), the finished clips 64 % (owner 59 %). So the loss is in the repainting passes, not in the compressor. Next: P44.

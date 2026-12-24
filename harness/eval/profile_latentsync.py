@@ -199,7 +199,18 @@ def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
     assert (wsum > 0).all(); return types.SimpleNamespace(sample=(out / wsum[None, None, :, None, None]).to(sample.dtype))
 
 
-UNet3DConditionModel.forward = _fwd
+def _fwd_lie(self, sample, timestep, encoder_hidden_states=None, **k):
+    """P44 ("lying sigma" / "detail daemon", known trick from image making): in the middle passes (100 <= t <= 900) the model is told the noise is (1 + lie) times what it is,
+    with lie < 0, so each pass removes a little less and more texture survives.  Same number of passes, same cost."""
+    d = CUR.get("lie"); t = float(timestep)
+    if not d or not 100 <= t <= 900: return _fwd(self, sample, timestep, encoder_hidden_states, **k)
+    ab = scheduler.alphas_cumprod.double().cpu(); sig = ((1 - ab) / ab).sqrt(); s0 = float(sig[int(t)]); s1 = s0 * (1 + d); t1 = float(np.interp(np.log(s1), np.log(sig.numpy()), np.arange(len(sig))))
+    x = sample.clone(); x[:, :4] = (sample[:, :4].float() * ((1 + s0 ** 2) / (1 + s1 ** 2)) ** .5).to(sample.dtype); CUR["lied"] = CUR.get("lied", 0) + 1
+    if CUR["lied"] in (1, 16): print("PROFILE lie", d, "t", int(t), "told", round(t1, 1), flush=True)
+    r = _fwd(self, x, torch.tensor(t1, device=sample.device, dtype=torch.float32), encoder_hidden_states, **k); return types.SimpleNamespace(sample=(r.sample.float() * (1 + d)).to(sample.dtype))
+
+
+UNet3DConditionModel.forward = _fwd_lie
 
 
 # P41, long clips: with the whole clip handled at once, pictures stay in normal memory (half precision) and visit the graphics card 16 at a time
@@ -322,7 +333,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20

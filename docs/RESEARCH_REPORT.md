@@ -204,6 +204,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-24: P41 held-out (doc 48, 28 clips, 6 people): moving the 16-frame block borders from pass to pass takes the extra jump at borders from 0.96 to 0.13 (-0.83 [-1.11, -0.57]) and the three biggest jumps from 1.39 to 1.15 (-0.24 [-0.41, -0.07]), the level of the plain model (1.14). Opening, detail, sync hold. The biggest jumps fall in 18 of 28 clips only. Audited: sound with changes (made). Blind answers open.
 
+- 2026-12-24: P43 (doc 51, 12 clips, 6 people, weak evidence): a new random start brings the same fast mouth movements back at the same moments (0.99 [0.93, 1.02], 0 = chance). NOT LUCK. The "three biggest jumps" score is mostly ordinary fast lip movement (real mouths score higher, 4.3 against 2.8), so P41's fall from 1.39 to 1.15 is no longer read as fewer visible twitches; its border result stands.
+- 2026-12-24: diagnostic: LatentSync's picture compressor alone keeps 0.94 of the finest detail in the lower face, finished clips 0.64 (13 clips). The softness arises in the repainting passes.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
