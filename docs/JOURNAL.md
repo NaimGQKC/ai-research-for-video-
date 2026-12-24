@@ -390,3 +390,6 @@ Phone video 720x1280 filmed outside, dubbed with a separate recording of the own
 
 ## 2026-12-24, 20:40 - The cheek fix failed the owner's blind test
 Owner picked B, the OLD version, because it has fewer odd shadow changes ("quite similar" otherwise). The cheek fix is dropped. Its score had improved by construction; the total shading movement on the cheeks actually rose from 2.25 to 2.49. Likely reason (untested): the real cheeks still move to the old words. The lip sharpening was only shown together with the cheek fix, so it is still untested. Details: doc 50.
+
+## 2026-12-24, 21:35 - Flicker test: moving block borders pass on 28 new clips
+Jumps at block borders almost gone (0.96 to 0.13), the three biggest jumps of a clip 17 % smaller, lip opening and detail the same, sync score a little higher. The biggest jumps are now back at the level of the plain model, not below it. The owner's blind answers on 20 pairs are open. Also started: P43 (doc 51), do the remaining jumps come back with another random start?

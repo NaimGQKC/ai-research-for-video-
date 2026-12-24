@@ -61,3 +61,21 @@ An independent audit said FIX FIRST. Changes:
 - Not every flicker is at a border: in n38_tw_raphael_3, named by the owner for blur at the start, the biggest jumps are at frames 13, 14 and 59.
 - Eye test: the owner has already judged 8 of these `far` clips. Only the 20 pairs not yet seen are used (pairs 11 to 30 of P40), all of them; raphael has only one.
 - The code that handles pictures 16 at a time was added after the practice runs. Before the held-out run, `shift` en_william_3 is made again with it; the mean difference to the first run must be below 0.05 of 255, else it is looked into first.
+
+## Held-out result by numbers (2026-12-24, 21:30): RULE 1 PASS
+28 clips, 6 people. Intervals: people first, then clips. Scores: `results/round3/p41_scores.csv`.
+
+| | `ls` | `far` | `shift` | `shift` minus `far` |
+|---|---|---|---|---|
+| border gap | 0.84 | 0.96 | **0.13** | -0.83 [-1.11, -0.57] |
+| three biggest jumps | 1.14 | 1.39 | **1.15** | -0.24 [-0.41, -0.07] |
+| flicker (ratio to `far`) | | 1 | 0.94 | |
+| lip opening | 0.159 | 0.215 | 0.211 | -0.004 [-0.008, +0.001] |
+| detail | 0.843 | 0.869 | 0.859 | -0.010 [-0.023, +0.003] |
+| LSE-C | 5.71 | 6.25 | 6.50 | +0.25 [+0.11, +0.38] |
+
+- Every condition of rule 1 holds, and both the border gap and the biggest jumps fall for all 6 people.
+- The jumps did not just move to another place: at the other 15 positions `shift` shows no new peak (all between -0.23 and +0.11).
+- **Honest size:** the biggest jumps fall by about 17 %, back to the level of the plain model (`shift` minus `ls` +0.02 [-0.12, +0.15]). So `shift` removes the extra jumps that the open-mouth example brought, and keeps its bigger mouth opening (+0.05 over `ls`). It does not make jumps rarer than in the plain model.
+- Clips made between 15:35 and 20:03 were made while the laptop was in standby. That changes the time, not the picture (same seed and code); their timings are not used.
+- Open: the owner's eye (20 unseen pairs, sent 2026-12-24, about 21:40) and the audit of this result. Until then no claim that people see the difference.

@@ -202,6 +202,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-24: P42 started (doc 50). A viewer spotted AI by moving cheek shadows. The owner's clip has the most model-added cheek shading movement of 7 people (2.6 against 1.1-2.0 per frame) but not more loss of detail. Two CPU paste fixes made. The owner's blind pick on their own clip was the OLD paste (fewer odd shadow changes): real-skin cheeks dropped, although "movement added by the model" had fallen from 0.97 to 0.39; total cheek movement rose from 2.25 to 2.49. Lip sharpening alone is untested.
 
+- 2026-12-24: P41 held-out (doc 48, 28 clips, 6 people): moving the 16-frame block borders from pass to pass takes the extra jump at borders from 0.96 to 0.13 (-0.83 [-1.11, -0.57]) and the three biggest jumps from 1.39 to 1.15 (-0.24 [-0.41, -0.07]), the level of the plain model (1.14). Opening, detail, sync hold. Numbers only; blind answers and result audit open.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
