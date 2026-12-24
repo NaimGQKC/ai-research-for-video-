@@ -28,3 +28,13 @@ On 18 of the 28 clips (kendra, william, valentine, raphael) the texture changes 
 
 ## Amendment 3 (2026-12-25, 00:38), before any blind answer
 In the owner's pair, looked at by me before sending, a mole on the chin faded: its real copy landed a few pixels beside the made one. Added a fine alignment step after the mesh (small smooth optical flow, at most 7 px of 512, steadied over frames; `FINE` 1). The mole is one dot again, a little paler; beard texture sits on the beard edge. This version (`p45_fin_`) is the one shown. Setting frozen again; nothing had been shown to the owner. The 10 test clips and rules stay.
+
+## Numbers on the 10 test clips (2026-12-25, 00:55), before any blind answer
+| | shift | skin | real |
+|---|---|---|---|
+| finest detail | 0.59 | 0.66 | 1 |
+| finest detail, skin only | 0.58 | 0.67 | 1 |
+| change of detail from frame to frame, per amount of detail | 1.20 | 1.52 | 1 |
+| lip opening / LSE-C | 0.196 / 7.19 | 0.195 / 7.25 | |
+
+Guards of rule 4 passed. **Warning: the texture is less steady than real skin.** Per amount of detail it changes about 1.5 times as much from frame to frame as in the footage (`shift` 1.2 times); multiplied by the amount (0.67 and 0.58) that is 1.02 and 0.70 of real. It could show as shimmer in motion. The average gain in detail is small (0.59 to 0.66); two thirds of the gap to real footage stays or more. Stills looked better than these numbers suggest; the owner's eye decides. Sent to the owner at about 00:58: own clip and the 10 pairs.
