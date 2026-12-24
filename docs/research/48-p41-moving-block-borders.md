@@ -74,8 +74,10 @@ An independent audit said FIX FIRST. Changes:
 | detail | 0.843 | 0.869 | 0.859 | -0.010 [-0.023, +0.003] |
 | LSE-C | 5.71 | 6.25 | 6.50 | +0.25 [+0.11, +0.38] |
 
-- Every condition of rule 1 holds, and both the border gap and the biggest jumps fall for all 6 people.
-- The jumps did not just move to another place: at the other 15 positions `shift` shows no new peak (all between -0.23 and +0.11).
-- **Honest size:** the biggest jumps fall by about 17 %, back to the level of the plain model (`shift` minus `ls` +0.02 [-0.12, +0.15]). So `shift` removes the extra jumps that the open-mouth example brought, and keeps its bigger mouth opening (+0.05 over `ls`). It does not make jumps rarer than in the plain model.
+- Every condition of rule 1 holds. Without frame 64 the border gap goes from 0.91 to 0.12 (-0.79 [-1.00, -0.58]).
+- **The border gap falls in 28 of 28 clips. The biggest jumps fall on average for all 6 people, but in only 18 of 28 clips** (median -0.10); kendra (-0.03) and omar (-0.08) barely change, and three clips (ig_valentine_2, ig_valentine_3, en_william_2) give half the fall. tw_raphael_3, whose blur the owner named, does not improve (+0.04).
+- Mostly removed, not moved: no other position has a large peak, but position 4, also a border in `shift`, rises for all 6 people (-0.08 to +0.09).
+- **Honest size:** the biggest jumps fall by about 17 % on average and end near the plain model `ls` (+0.02 [-0.12, +0.15]; four people above, two below). `shift` removes border jumps that both `ls` and `far` have. Whether it also helps `ls` was not tested. We found no sign that it makes big jumps rarer than in `ls`.
 - Clips made between 15:35 and 20:03 were made while the laptop was in standby. That changes the time, not the picture (same seed and code); their timings are not used.
-- Open: the owner's eye (20 unseen pairs, sent 2026-12-24, about 21:40) and the audit of this result. Until then no claim that people see the difference.
+- Open: the owner's eye (20 unseen pairs, sent 2026-12-24, about 21:40) only. Until then no claim that people see the difference.
+- Result audit (independent, 2026-12-24): SOUND WITH CHANGES; the changes are in the text above. Not checked by it: lip, detail and sync scores from the videos, and that standby left the pictures unchanged. Three of the six people were also in the practice clips.
