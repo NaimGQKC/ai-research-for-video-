@@ -387,3 +387,6 @@ Phone video 720x1280 filmed outside, dubbed with a separate recording of the own
 - Lip sync "excellent". One friend noticed nothing; another recognised AI by shadows on the cheeks that go soft or jump. The owner finds their own clip softer than the presenter's.
 - Measured: the owner's clip does not lose more detail than the presenter's, but has the most shading movement added by the model of all 7 people. Details and the two fixes (real skin with calm shading on the cheeks; mouth sharpened to the level of the person's own footage): `docs/research/50-p42-calm-cheeks-crisp-mouth.md`. Blind three-way video sent.
 - The laptop went into standby at 15:35 (screen off) and slowed the flicker test by more than half until 20:03. Timings from that window are not valid.
+
+## 2026-12-24, 20:40 - The cheek fix failed the owner's blind test
+Owner picked B, the OLD version, because it has fewer odd shadow changes ("quite similar" otherwise). The cheek fix is dropped. Its score had improved by construction; the total shading movement on the cheeks actually rose from 2.25 to 2.49. Likely reason (untested): the real cheeks still move to the old words. The lip sharpening was only shown together with the cheek fix, so it is still untested. Details: doc 50.

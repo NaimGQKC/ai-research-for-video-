@@ -200,7 +200,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-24: P40 (held-out, 30 pairs, 6 people, 2 of them new): example taken from the person's own open-mouth frames at least 0.6 s away. Opening 0.206 against 0.152 (real 0.236), LSE-C +0.49 [+0.26, +0.71], no rise in copying. Owner's blind test pending; no claim until then (doc 47).
 
-- 2026-12-24: P42 started (doc 50). A viewer spotted AI by moving cheek shadows. The owner's clip has the most model-added cheek shading movement of 7 people (2.6 against 1.1-2.0 per frame) but not more loss of detail. Two CPU paste fixes made; blind answer pending, no claim.
+- 2026-12-24: P42 started (doc 50). A viewer spotted AI by moving cheek shadows. The owner's clip has the most model-added cheek shading movement of 7 people (2.6 against 1.1-2.0 per frame) but not more loss of detail. Two CPU paste fixes made. The owner's blind pick on their own clip was the OLD paste (fewer odd shadow changes): real-skin cheeks dropped, although "movement added by the model" had fallen from 0.97 to 0.39; total cheek movement rose from 2.25 to 2.49. Lip sharpening alone is untested.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

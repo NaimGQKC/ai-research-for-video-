@@ -35,3 +35,11 @@ First 14.5 s of the owner's clip: added shading movement on the cheeks 0.97 to 0
 Between 15:35 and 20:03 the laptop was in standby (Windows events 506 and 507). The run went on, but the processor ran at about 10 % speed and each clip took about 17 minutes instead of 6.5. **Timings of P41 clips made in that window must not be used.**
 
 Looked at 12 stills of 4 other people (presenter, omar, raphael, valentine; beards and deep cheek folds): no ghosts or halos seen, skin detail back on the cheeks. When the head moves fast (presenter_1) the made mouth stays smeared; sharpening does not repair that.
+
+## Answer on the owner's clip (2026-12-24, about 20:35)
+Owner: "B, but they look quite similar, it's just B has less of those weird shadow changes". Key: A = `calm` + `crisp`, **B = old paste**, C = `calm`. One rater, one clip, small difference, given late on a night out: weak evidence, but it points AGAINST `calm`, on the very fault it was made for.
+
+- **By rule 2 `calm` does not go on to the held-out clips. Dropped as it is.**
+- `crisp` was only shown together with `calm`, so it was not tested on its own. That was a design mistake. Open.
+- **The measure was wrong for the job.** "Movement added by the model" (made minus real) fell from 0.97 to 0.39, but the total shading movement a viewer sees on the cheeks ROSE from 2.25 to 2.49 per frame (real footage 2.54). The other zones did not change (seam ring 3.32 to 3.41, beside the mouth 3.33 to 3.34).
+- Reading, not tested: the real cheeks still move to the OLD words, so putting them back adds shadow changes that do not belong to the new sentence. A next try should aim at total movement that fits the new mouth, not at likeness to the original footage.
