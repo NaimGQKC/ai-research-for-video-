@@ -128,5 +128,5 @@ Prediction: below 0.60 = "not me". The guess holds if at most one of the takes b
 Against the part of the recording that is in no sample the picture is the same. Cooler sampling (qc) makes the words perfect but the voice less like the owner, against my expectation.
 **qv's lost words:** 4 of its 6 misses are at the very first word of the "worry" hook ("If please", "But please", or the first sentence gone), while the q takes underneath were read correctly. So the converter seems to spoil the start. Some misses are the reader's, not the voice's ("prize" for "price"); the count is kept as it is.
 
-## Trial 7c: silence in front of the conversion (written 21:40, before its takes)
+## Trial 7c: silence in front of the conversion (written 21:36, before its takes)
 Arm `qwL`: as `qvL`, but 0.5 s of silence is put before the q take and cut off after conversion. Judged on the qL takes, which are new, not on the takes that gave the idea. Goes on by the same rule: words 27 of 30, both judges above `q`, melody at least 0.7 (against `qL`). If `qvL` passes too, the one with more right words is taken.
