@@ -51,7 +51,7 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 | seconds per call, range | 3.17 to 3.43 | 3.05 to 3.45 |
 | memory held | 4.33 GB | 4.33 GB |
 
-**45 % less time** (44 to 46 % on each of the four clips). This replaces the 39 % of the practice runs, which were made hours apart. The card sat at about 86 C and paused often, so a cooler machine will be faster in seconds.
+**45 % less time** (44 to 46 % on each of the four clips). This replaces the 39 % of the practice runs, which were made hours apart. The card sat at about 86 C and paused often, so the 45 % is for this heat-limited card.
 
 **Quality, 28 clips of 6 people, 10 minus 20** (numbers and every person: `results/p46/verdict.txt`)
 | | 20 | 10 | difference | 95 % interval, people | t-interval | limit | |
@@ -64,7 +64,13 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 | stuck (24 clips) | 0.036 | 0.038 | +0.002 | -0.005 to +0.011 | -0.006 to +0.010 | +0.03 | inside |
 | border jump | 0.050 | 0.057 | +0.008 | -0.003 to +0.019 | -0.000 to +0.016 | +0.10 | inside |
 
-All seven inside their limits, so the rule reads "no loss found". **But the loss is not zero:** the lips open about 3 % less, and finest detail is about 1 % lower. Lip opening is smaller in all six people. Both are small, and steady.
+**Reading (corrected after the audit below; the first version said "no loss found"):** small, consistent loss in lip opening (about 3 %, lower in 22 of 28 clips and in all 6 people) and finest detail (about 1.4 %, 25 of 28 clips, 5 of 6 people), slightly more boil (21 of 28). All inside the limits set beforehand. Weak evidence: one seed, 6 known people, 3 s clips, and the limits themselves were never checked against the eye.
+
+**Border by offset:** the average hides a move. At offset 0, the measure used before Amendment 1, 10 passes are **0.147 worse** (t-interval 0.086 to 0.207), outside the old limit of 0.10; at offset 4 they are 0.114 better. The worst offset is unchanged (+0.003) and the three biggest jumps are a little smaller (-0.078). So the border moved; it did not grow. The measure was changed before these clips were made.
+**Also scored, no limit set:** gloss -0.016 and skin detail -0.006, both slightly lower with 10 passes.
+
 **Changed after seeing the data (one thing):** "stuck" only looks at frames in which the skin moves. 4 clips (3 of en_kendra, 1 of en_william) have none, in both arms, and the script stopped there. They are now left out of that one measure; en_kendra has no value for it.
 **Stills** of 4 clips looked at by me: no difference I can name.
 **Eye:** 12 blind pairs sent 05:18, answers open. Until then no claim.
+
+**Result audit** (independent, 2026-12-25): holds with changes. Only `steps` and the name differ in all 28 pairs; means, intervals and the 45 % were recomputed and agree; leaving out the "stuck" clips touches nothing else. Its wording changes and the border and gloss numbers are included above. Not checked by it: the eye test, and the lip and sync scores from the videos themselves.

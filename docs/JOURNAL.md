@@ -419,7 +419,7 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Voice trial 1 (doc 58): in English both cloned voices sound proper to the owner, intonation a little flat. Spanish came out with a Mexican or an English person's accent. Going on with Qwen3-TTS, about 4 times faster. Trial 2 (calm against lively voice sample) is with the owner.
 
 ## 2026-12-25, 05:25 - Half the passes holds on 28 clips; the model at a quarter of its file size passes practice
-- P46: 10 passes against 20 on 28 clips of 6 people: all seven measures inside limits fixed beforehand. The loss is small but steady: lips open about 3 % less, in all six people. 45 % less time, measured back to back. 12 blind pairs are with the owner.
+- P46: 10 passes against 20 on 28 clips of 6 people: all seven measures inside limits fixed beforehand. The loss is small but steady: lips open about 3 % less, in all six people, and finest detail is about 1.4 % lower. The block border shows at another frame than before, not more strongly. An independent check agrees with the numbers and made us drop the words "no loss found". 45 % less time, measured back to back. 12 blind pairs are with the owner.
 - The file of the main network halves without any change (5.07 to 2.54 GB): it was stored in 32-bit and always ran in 16-bit.
 - P53 practice: with 8-bit weights the file is 1.27 GB and the graphics memory held falls from 4.3 to 3.0 GB; scores and stills are the same on 4 clips.
 

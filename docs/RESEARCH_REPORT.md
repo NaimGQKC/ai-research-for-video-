@@ -212,7 +212,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: P46 practice (doc 54, 4 clips): 10 passes against 20: LSE-C 7.67 / 7.71, opening 0.164 / 0.169, finest detail 0.767 / 0.778, 39 % less time. No claim until the 28-clip stage.
 - 2026-12-25: P45 blind result (doc 53): skin texture 6, old 2, same 2 of 10 pairs, p = 0.29; owner's own clip: old, difference hardly seen. No claim.
 - 2026-12-25: P47 diagnostic (doc 55, 28 clips): made mouth keeps 0.68 of real detail in slow and 0.67 in fast frames, so softness is there all the time, not mainly from head movement. The clip the owner criticised is the softest of all (about 0.5).
-- 2026-12-25: P46 stage 2 (doc 54, 28 clips, 6 known people): 10 passes against 20, all seven measures inside pre-set limits; lip opening 0.205 / 0.211 (small, in all 6 people), LSE-C 6.45 / 6.50; 45 % less time on 4 clips run back to back. Blind pairs open, so no claim yet.
+- 2026-12-25: P46 stage 2 (doc 54, 28 clips, 6 known people): 10 passes against 20, all seven measures inside pre-set limits; lip opening 0.205 / 0.211 (-3 %, in all 6 people), finest detail -1.4 %, border moved from offset 4 to 0 (+0.147 there, average unchanged), LSE-C 6.45 / 6.50; 45 % less time on 4 clips run back to back. Blind pairs open, so no claim yet.
 - 2026-12-25: P53 practice (doc 57, 4 clips): 8-bit weights, file 1.27 GB instead of 5.07, graphics memory held 3.0 GB instead of 4.3, scores equal. No claim until held-out clips.
 
 ## 10. Gaps before a paper
