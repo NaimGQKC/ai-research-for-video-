@@ -1,6 +1,6 @@
 # Voice trial (J1): voice_try.sh MODEL(q|c) LANG(en|es|fr) SEED BACKEND(cpu|cuda) BIN     -> $W/voice/out/MODEL_LANG_SEED.wav ; the owner's own voice, stays on this laptop
 . C:/Users/anaim/ai-video-work/env.sh; D=$W/voice; m=$1; l=$2; s=$3; b=$4; X=$5; o=$D/out/${m}_${l}_$s.wav; [ -s $o ] && exit 0
-R="$(cat $D/ref/calm.txt)"   # words of the sample, kept outside the repository
+R="$(cat $D/ref/calm.txt)"   # the words of the private sample stay outside the repository
 case $l in
 en) T="Buying a home doesn't have to be complicated. First, look at the neighborhood. Then, look at the price. And before you sign anything, ask how much the fees are.";;
 es) T="Comprar una casa no tiene por qué ser complicado. Primero, mira el barrio. Después, mira el precio. Y antes de firmar nada, pregunta cuánto cuestan los gastos.";;

@@ -19,3 +19,7 @@ Owner's blind A/B: sent 02:21, one video per language. **English is not fully bl
 ## Owner's answer (02:36) and key
 English: A = Qwen, B = CosyVoice. Both "kind of proper"; the owner's own intonation is a bit weak in both. Spanish: A = CosyVoice, voice is there but Mexican accent; B = Qwen, "horrible", an English person speaking Spanish. French: A = Qwen, B = CosyVoice, both sound proper, the owner does not hear themself in either.
 Reading: with an English sample, copying into Spanish fails on accent in both models. A Spanish sample would be needed; not tested. **Decision by the owner: English only for now.** For English, Qwen goes on: no clear preference by ear, 4 times faster here (85 against 332 s, one take).
+
+## Trial 2: does a livelier sample give a livelier copy? (rules, 02:45, before listening)
+The owner finds their own intonation weak in the copy. Measured pitch movement (10 to 90 % range, in semitones; one take each): real, calm sample 4.4; real, lively part of the same recording 6.0; Qwen copy 3.2; CosyVoice copy 4.7. So for Qwen the ear and the number agree.
+Test: Qwen only, English, one hook of about 8 s, seeds 11 and 12, `harness/overnight/voice_ref.sh`. Only the sample changes: the calm 12 s used so far, or 17 s of the lively part. (Length differs too, so a win cannot be put down to liveliness alone.) The lively sample goes on if the owner prefers it blind in both pairs, and the words are right. Pitch movement is reported, not decisive.
