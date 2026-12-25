@@ -114,3 +114,19 @@ Prediction: below 0.60 = "not me". The guess holds if at most one of the takes b
 **Bias to keep in mind:** both judges compare with the mean of the whole 45 s recording, and the lively part is 17 s of it, the calm part 12 s. So the score is made again against the parts of the recording outside both samples if enough is left (about 15 s).
 
 **Looked at early (21:22):** q and qv were finished first and their second-judge means were read before the other arms were made: 0.721 and 0.829. Nothing in the plan was changed because of it.
+
+## Trial 7, first five arms (2026-12-25, 21:36; `results/voice_trial7.txt`)
+30 takes each, calm sample. Second judge: owner against owner 0.87 to 0.94, strangers 0.09 to 0.50. Differences against q with 95 % interval.
+| arm | second judge | minus q | under 0.60 | first judge minus q | words right | melody kept | goes on? |
+|---|---|---|---|---|---|---|---|
+| q | 0.721 | | 4 | | 27 | | base |
+| qv | 0.829 | +0.109 (+0.064 to +0.157) | 0 | +0.030 (+0.022 to +0.037) | **24** | 0.90 | no, words |
+| qc | 0.665 | -0.056 (-0.116 to +0.005) | 11 | -0.008 | 30 | | no |
+| c | 0.840 | +0.119 (+0.075 to +0.170) | 0 | +0.036 | **25** | | no, words |
+| ci | 0.792 | +0.071 (+0.024 to +0.122) | 0 | +0.012 (+0.003 to +0.021) | 27 | | **yes** |
+
+Against the part of the recording that is in no sample the picture is the same. Cooler sampling (qc) makes the words perfect but the voice less like the owner, against my expectation.
+**qv's lost words:** 4 of its 6 misses are at the very first word of the "worry" hook ("If please", "But please", or the first sentence gone), while the q takes underneath were read correctly. So the converter seems to spoil the start. Some misses are the reader's, not the voice's ("prize" for "price"); the count is kept as it is.
+
+## Trial 7c: silence in front of the conversion (written 21:40, before its takes)
+Arm `qwL`: as `qvL`, but 0.5 s of silence is put before the q take and cut off after conversion. Judged on the qL takes, which are new, not on the takes that gave the idea. Goes on by the same rule: words 27 of 30, both judges above `q`, melody at least 0.7 (against `qL`). If `qvL` passes too, the one with more right words is taken.

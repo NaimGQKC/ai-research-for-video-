@@ -1,0 +1,38 @@
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+q   30 takes | like 0.941 (lowest 0.906) minus q +0.000 [+0.000,+0.000] | words right 27 | pitch 108 (95-155) Hz, movement 7.6 st | 6.8 s, quiet 0.12 | melody like q 1.00
+  second judge 0.721 (lowest 0.414, under 0.60: 4) minus q +0.000 [+0.000,+0.000] | surprise 0.727 worry 0.770 excited 0.665
+  second, outside part 0.690 (lowest 0.390, under 0.60: 6) minus q +0.000 [+0.000,+0.000] | surprise 0.696 worry 0.730 excited 0.644
+  first, outside part 0.941 (lowest 0.906, under 0.60: 0) minus q +0.000 [+0.000,+0.000] | surprise 0.942 worry 0.943 excited 0.938
+qv  30 takes | like 0.970 (lowest 0.959) minus q +0.030 [+0.022,+0.037] | words right 24 | pitch 107 (102-123) Hz, movement 6.6 st | 6.8 s, quiet 0.11 | melody like q 0.90
+  second judge 0.829 (lowest 0.752, under 0.60: 0) minus q +0.109 [+0.064,+0.157] | surprise 0.825 worry 0.817 excited 0.846
+  second, outside part 0.803 (lowest 0.723, under 0.60: 0) minus q +0.113 [+0.070,+0.161] | surprise 0.793 worry 0.788 excited 0.826
+  first, outside part 0.971 (lowest 0.961, under 0.60: 0) minus q +0.030 [+0.022,+0.037] | surprise 0.971 worry 0.971 excited 0.970
+qc  30 takes | like 0.933 (lowest 0.884) minus q -0.008 [-0.015,-0.000] | words right 30 | pitch 107 (91-236) Hz, movement 8.5 st | 7.2 s, quiet 0.16 | melody like q 0.48
+  second judge 0.665 (lowest 0.332, under 0.60: 11) minus q -0.056 [-0.116,+0.005] | surprise 0.574 worry 0.760 excited 0.662
+  second, outside part 0.640 (lowest 0.346, under 0.60: 11) minus q -0.050 [-0.108,+0.008] | surprise 0.546 worry 0.731 excited 0.643
+  first, outside part 0.933 (lowest 0.886, under 0.60: 0) minus q -0.008 [-0.014,-0.001] | surprise 0.932 worry 0.938 excited 0.930
+c   30 takes | like 0.977 (lowest 0.964) minus q +0.036 [+0.029,+0.044] | words right 25 | pitch 106 (95-119) Hz, movement 9.2 st | 10.6 s, quiet 0.29 | melody like q 0.05
+  second judge 0.840 (lowest 0.731, under 0.60: 0) minus q +0.119 [+0.075,+0.170] | surprise 0.824 worry 0.836 excited 0.859
+  second, outside part 0.814 (lowest 0.706, under 0.60: 0) minus q +0.124 [+0.079,+0.173] | surprise 0.791 worry 0.807 excited 0.845
+  first, outside part 0.977 (lowest 0.966, under 0.60: 0) minus q +0.036 [+0.028,+0.043] | surprise 0.978 worry 0.979 excited 0.975
+ci  30 takes | like 0.953 (lowest 0.930) minus q +0.012 [+0.003,+0.021] | words right 27 | pitch 137 (104-214) Hz, movement 11.3 st | 9.0 s, quiet 0.23 | melody like q 0.21
+  second judge 0.792 (lowest 0.655, under 0.60: 0) minus q +0.071 [+0.024,+0.122] | surprise 0.771 worry 0.816 excited 0.789
+  second, outside part 0.773 (lowest 0.626, under 0.60: 0) minus q +0.083 [+0.036,+0.135] | surprise 0.741 worry 0.801 excited 0.775
+  first, outside part 0.954 (lowest 0.932, under 0.60: 0) minus q +0.013 [+0.004,+0.022] | surprise 0.954 worry 0.961 excited 0.948
+words? q_surprise_45.wav 7 Wait, wait, wait, wait, wait, wait, wait, wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? q_surprise_48.wav 1 Wait, what? I just saw a flat go for half the asking prize and nobody was talking about it. Here's how that happened.
+words? q_surprise_49.wav 1 Wait, what? I just saw a flat go for half the asking prize and nobody was talking about it. Here's how that happened.
+words? qv_surprise_45.wav 7 Wait, wait, wait, wait, wait, wait, wait, wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? qv_surprise_48.wav 1 Wait, what? I just saw a flat go for half the asking prize and nobody was talking about it. Here's how that happened.
+words? qv_worry_41.wav 2 If these don't make the mistake I made, I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? qv_worry_42.wav 1 If please don't make the mistake I made, I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? qv_worry_43.wav 7 I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? qv_worry_47.wav 1 But please don't make the mistake I made. I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? c_surprise_41.wav 2 Wait, what? I just saw a flag go for a half the asking price. And nobody was talking about it. Here is how that happened.
+words? c_surprise_44.wav 1 Wait, what? I just saw a flat goal for half the asking price. And nobody was talking about it. Here is how that happened.
+words? c_surprise_47.wav 4 Wee, what? I just saw a flag over half the asking price and nobody was talking about it. Here is how that happened.
+words? c_surprise_50.wav 1 Wait what? I just saw a flat go full half the asking price and nobody was talking about it. Here is how that happened.
+words? c_worry_45.wav 2 Please don't make the mistake I made that sign too fast and it cost me thousands. Here is what I wish someone had told me.
+words? ci_surprise_48.wav 2 Wait, what? I just saw a flat gopher half the asking price and nobody was talking about it. Here is how that happened.
+words? ci_surprise_50.wav 1 Rate what? I just saw a flat go for half the asking price and nobody was talking about it. Here is how that happened.
+words? ci_worry_47.wav 16 I signed too fast and it cost me thousands.
