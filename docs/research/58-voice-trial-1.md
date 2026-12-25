@@ -23,3 +23,11 @@ Reading: with an English sample, copying into Spanish fails on accent in both mo
 ## Trial 2: does a livelier sample give a livelier copy? (rules, 02:45, before listening)
 The owner finds their own intonation weak in the copy. Measured pitch movement (10 to 90 % range, in semitones; one take each): real, calm sample 4.4; real, lively part of the same recording 6.0; Qwen copy 3.2; CosyVoice copy 4.7. So for Qwen the ear and the number agree.
 Test: Qwen only, English, one hook of about 8 s, seeds 11 and 12, `harness/overnight/voice_ref.sh`. Only the sample changes: the calm 12 s used so far, or 17 s of the lively part. (Length differs too, so a win cannot be put down to liveliness alone.) The lively sample goes on if the owner prefers it blind in both pairs, and the words are right. Pitch movement is reported, not decisive.
+
+**Made 02:46, sent blind** (two pairs, keys outside the repository). Words right in all four (Whisper small). 56 to 69 s on the processor per 8 s hook.
+
+| | calm, seed 11 | lively, 11 | calm, 12 | lively, 12 |
+|---|---|---|---|---|
+| pitch movement, semitones | 5.9 | 6.1 | 5.3 | 6.8 |
+
+The calm sample gave 3.2 with the first script and 5.3 to 5.9 with this one. So **the script seems to matter at least as much as the sample**: a hook with a surprise and a question moves more than a flat list. One script each, so only a hint.
