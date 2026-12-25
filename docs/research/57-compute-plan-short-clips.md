@@ -27,3 +27,20 @@ Memory does not make a laptop hot; the length of full load does. Here the card s
 Expected on this laptop from the 14.5 s run (4.4 s per frame) and 39 % less for 10 passes: 5 s clip about 9 min, then 5.6; 8 s clip about 15 min, then 9. To be measured.
 
 **iPhone, worked out, not tested.** Apple's own table (github.com/apple/ml-stable-diffusion, iOS 17, 2023): iPhone 14 Pro Max 7.9 s for one 512x512 picture with 20 steps, 2.69 steps per second. One video frame costs about one such picture, without the motion layers. So at best: 5 s clip 16 min with 20 passes, 9 with 10; 8 s clip 26 and 14 min. Heat, motion layers and picture coding make it longer. It would also need converting the model for Apple's chip and less memory than today. This replaces the 12 to 15 s per picture for phones in doc 49 as far as iPhones are concerned.
+
+# After the two research reports (02:30): new order and rules
+
+Reports: `lit/K1_less_work_per_clip_2026-12.md`, `lit/K2_run_it_faster_2026-12.md`. All their savings are arithmetic, not measurements.
+
+**Correction:** 236 s for 10 passes was the mean of 4 practice clips. The first 18 held-out runs average 263 s (204 to 323). Heat pauses make single timings unreliable: count network runs, and time in A-B-B-A order.
+
+**Own guard was wasteful:** it looked at the temperature every 10 s, so each pause lasted about 10 s even when the card had cooled in 5. Now every 2 s, same limits (pause at 87, go on at 78 C). It changes from the P46 timing list on, for both arms alike; older wall times are not comparable with new ones.
+
+New numbering: P50 pass plans, P51 crop, DeepCache moves to P52.
+All three use the four P46 practice clips, same seed, base = today's 10 passes, and **the limits written for P49 above**. One change per test. Practice only: no claim, then a design audit and a held-out test of the combination.
+
+- **P49** gets a third arm, `mid`: guidance in steps 301 to 701 only (5 of 10 passes). Reason: the guidance-interval paper found guidance harmful at high noise and useful in the middle, and `early` keeps exactly the noisy passes. If `g1` passes it is taken; otherwise the arm of `early` and `mid` that passes, and if both do, the one with the larger opening.
+- **P50 pass plans** (`harness/eval/pass_plan.py`, equal to the diffusers library within 0.000001 on a test function). Today's plan runs at 901, 801 ... 101, 1: the last pass changes about 1 % and the first is told 901 while it gets pure noise. Arms: `drop` = today without the last pass (9); `tr8` = 8 passes from 999, same solver; `dpm8` = same with DPM-Solver++ (2M); `ays7` = 7 passes on NVIDIA's list with DPM-Solver++. The cheapest arm that passes is taken.
+- **P51 crop:** only latent rows 16 to 63 of 64 are computed; the repainted area is rows 24 to 60. Arms: `all` = in every pass, `from3` = from the third pass on. Expected 73 % of the work per cropped pass. Extra limit: mean skin colour inside the repainted area within 1.0 of 255 of the base per clip and channel, and no seam at the nose in the stills. `all` is taken if it passes, otherwise `from3`.
+- **Later:** decode, paste and write side by side with the network (no picture risk).
+- **Needs the owner's yes:** lowering the graphics clock (administrator window, undone with one command); Triton, 32 MB, for torch.compile, in a copy of the environment.

@@ -51,7 +51,7 @@ def watch():
                 print(f"[guard] GPU {t}C: resumed", flush=True)
         except psutil.NoSuchProcess:
             return
-        done.wait(10)
+        done.wait(2)   # was 10 s until 2026-12-25: pauses lasted longer than needed and heat overshot; the limits are unchanged
 
 
 threading.Thread(target=watch, daemon=True).start()

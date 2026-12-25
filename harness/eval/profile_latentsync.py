@@ -15,6 +15,7 @@ from latentsync.pipelines.lipsync_pipeline import LipsyncPipeline
 from latentsync.whisper.audio2feature import Audio2Feature
 
 W = pathlib.Path(os.environ["USERPROFILE"]) / "ai-video-work"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pass_plan import Plan
 T = collections.defaultdict(float)
 PK = collections.defaultdict(float)     # peak allocated MiB inside each stage
 RUN = {"peak": 0.0}
@@ -137,6 +138,7 @@ _step = DDIMScheduler.step
 
 
 def _step_inject(self, model_output, timestep, sample, *a, **k):
+    if CUR.get("plan"): return types.SimpleNamespace(prev_sample=CUR["plan"].step(model_output, timestep, sample))   # P50: own pass plan
     r = _step(self, model_output, timestep, sample, *a, **k); J = CUR.get("inj")
     if J and int(timestep) == J["after"]:
         n = sample.shape[2]; w = slice(J["at"], J["at"] + n); J["at"] += n; assert J["z"][:, :, w].shape == r.prev_sample.shape; r.prev_sample = (J["m"][:, :, w] * J["z"][:, :, w] + (1 - J["m"][:, :, w]) * r.prev_sample).to(sample.dtype)
@@ -151,6 +153,7 @@ _set_ts = DDIMScheduler.set_timesteps
 
 def _set_ts_short(self, n, *a, **k):   # the pipeline reads the list right after this call, so the skipped passes are cut here
     _set_ts(self, n, *a, **k)
+    if CUR.get("plan"): self.timesteps = torch.tensor(CUR["plan"].ts, device=self.timesteps.device, dtype=self.timesteps.dtype); print("PROFILE pass plan", CUR["plan"].solver, CUR["plan"].ts, flush=True)
     if CUR.get("init") and not CUR.get("lips_npz"): self.timesteps = self.timesteps[n - max(1, round(n * CUR["strength"])):]
 
 
@@ -181,6 +184,18 @@ def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
         u, v = r.sample.chunk(2); r = types.SimpleNamespace(sample=torch.cat([u, u + (CUR["g_early"] / CUR["g"]) * (v - u)]))
     torch.cuda.synchronize(); T["unet"] += time.perf_counter() - t; T["unet_calls"] += 1; _end("unet")
     return r
+
+
+_fwd_whole = _fwd_block
+
+
+def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
+    """P51: the repainted area is latent rows 24 to 60 of 64 and everything else is replaced by the real picture at the end.  So after the first `crop_after` passes only rows 16 to 63 are computed.
+    For the rows left out, the answer is the noise that leads exactly to the real picture (input channels 5 to 8 hold it), so the picture coder still sees a proper forehead."""
+    c = CUR.get("crop_after")
+    if c is None or CUR["pass"] <= c: return _fwd_whole(self, sample, timestep, encoder_hidden_states, **k)
+    r = _fwd_whole(self, sample[:, :, :, 16:], timestep, encoder_hidden_states, **k).sample; a = float(scheduler.alphas_cumprod[int(timestep)]); top = (sample[:, :4, :, :16].float() - a ** .5 * sample[:, 5:9, :, :16].float()) / (1 - a) ** .5; T["cropped"] += 1
+    return types.SimpleNamespace(sample=torch.cat([top.to(r.dtype), r], dim=3))
 
 
 def windows(n, step, mode, size=16):
@@ -337,7 +352,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
