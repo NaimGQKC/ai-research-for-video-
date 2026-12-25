@@ -471,3 +471,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - On four scripts not used before, the combined sample again sounds more like the owner, but it got a small word wrong in 4 of 32 takes, one more than the rule allowed. So every take needs an automatic word check.
 - A 6-bit voice file (2.31 GB) passes just inside the limits; being repeated on the new scripts. Two other files were made that the program could not open: 60 takes queued without trying one first.
 - The 6-bit voice file passed again on the new scripts and is now the standard: 2.31 instead of 2.70 GB.
+
+## 2026-12-26, night - The voice step was the memory peak
+- Measured for the first time: the voice step took more graphics memory (4.8 GB) than the lips (3.7 GB). It only needs 2 GB while speaking; the jump comes when the whole sound is unpacked at once.
+- Unpacking in pieces of 4 seconds saved the most but clicked at a join. One piece of 10 seconds has no join for a hook and needs 3.3 GB. Same voice, same words.
+- All models together went from 4.4 to 3.8 GB on disk. The programs that run them are now the bigger part.
