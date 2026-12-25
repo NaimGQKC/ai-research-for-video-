@@ -14,3 +14,19 @@ Written 2026-12-25, 02:15, before any clip.
 
 **Go on** if presenter_1's finest detail (`p44_detail.py`) rises by at least 0.05, no clip loses more than 0.03, mean opening falls by at most 0.01, mean LSE-C by at most 0.3, stuck rises by at most 0.03, and stills show no new fault. If presenter_1 does not rise, the idea is dropped: blurry examples are then not the cause.
 **Then** a design audit and held-out clips with blind pairs. These 4 clips showed the problem or were picked by me, so they can support no claim.
+
+## Practice result (2026-12-25, 10:45): the scores pass, the picture does not
+| clip | finest detail old -> new | medium detail |
+|---|---|---|
+| presenter_1 (expected: clearly sharper) | 0.423 -> **0.489** | 0.581 -> 0.656 |
+| en_omar_2 (a little) | 0.609 -> 0.620 | 0.831 -> 0.843 |
+| presenter_3 (a little) | 0.580 -> 0.601 | 0.770 -> 0.788 |
+| en_william_3 (control) | 0.894 -> 0.889 | 0.930 -> 0.927 |
+
+Order and size as predicted. Lip opening 0.203 -> 0.206, LSE-C 6.38 -> 6.38, stuck 0.041 -> 0.007. No extra compute. By eye presenter_1 is a little crisper and still soft.
+
+**New fault: in en_omar_2 a part of the shirt collar turns into skin**, in all three finished frames looked at (6, 10, 14). The model copies what stands next to the jaw in the example frame, and the new example has another head position. So P48 **fails its own rule** ("stills show no new fault") as it is. No score saw it: they all look at the mouth and lower face, not at what surrounds it.
+
+**Lessons**
+1. Stills of the mouth are not enough: from now on whole finished frames are looked at as well.
+2. The old version also softens the collar edge. The paste that stops at the face outline (`face_only`, used on the owner's clip) should remove both; it needs no graphics card. To be tried as P48b, with the rules above plus "nothing outside the face changes".

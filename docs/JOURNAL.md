@@ -423,3 +423,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - The file of the main network halves without any change (5.07 to 2.54 GB): it was stored in 32-bit and always ran in 16-bit.
 - P53 practice: with 8-bit weights the file is 1.27 GB and the graphics memory held falls from 4.3 to 3.0 GB; scores and stills are the same on 4 clips.
 
+## 2026-12-25, 10:45 - A night of shortcuts: two survive, five fall
+- Survive practice: the 8-bit file (1.27 GB) and 7 passes instead of 10. Now being tested together against the original 20 passes (doc 59).
+- Fall: leaving out the "run without sound" (it is what keeps the lips on the sound: sync drops in every clip), computing only the lower part of the picture (darker chin), 4-bit weights (skin tint).
+- Sharper example frames make the owner's most criticised clip a little crisper for free, but turned part of a shirt collar into skin in another clip. All our scores looked fine. Only the whole picture showed it, so whole frames are now part of every check.
+- The laptop fell into standby at 06:38 and everything ran three times slower until 10:34. Pictures are fine, times are not used. Keep-awake does not wake a laptop that is already in standby; a touch on the mouse does.

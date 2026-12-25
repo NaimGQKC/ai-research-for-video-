@@ -1,0 +1,10 @@
+4 clips, 4 people: tr8 minus st10
+opening  base 0.164 new 0.169 diff +0.0053 A[+0.0030,+0.0075] B[+0.0007,+0.0098] limit -0.01 None -> inside | en_kendra +0.009 en_omar +0.003 en_william +0.006 enph05hb +0.003
+lse_c    base 7.665 new 7.676 diff +0.0103 A[-0.2987,+0.2170] B[-0.5045,+0.5250] limit -0.3 None -> undecided | en_kendra +0.240 en_omar +0.070 en_william +0.194 enph05hb -0.463
+fine     base 0.767 new 0.760 diff -0.0070 A[-0.0121,-0.0014] B[-0.0170,+0.0030] limit -0.03 None -> inside | en_kendra -0.009 en_omar -0.014 en_william -0.006 enph05hb +0.001
+medium   base 0.885 new 0.885 diff +0.0005 A[-0.0070,+0.0081] B[-0.0135,+0.0145] limit -0.03 None -> inside | en_kendra -0.006 en_omar -0.008 en_william +0.009 enph05hb +0.007
+boil     base 0.686 new 0.724 diff +0.0384 A[+0.0141,+0.0530] B[-0.0014,+0.0782] limit -0.1 0.1 -> inside | en_kendra +0.046 en_omar +0.001 en_william +0.053 enph05hb +0.053
+stuck    base 0.030 new 0.013 diff -0.0169 A[-0.0557,+0.0184] B[-0.0824,+0.0485] limit None 0.03 -> undecided | en_kendra -0.070 en_omar -0.016 en_william -0.011 enph05hb +0.030
+border   base -0.024 new -0.034 diff -0.0101 A[-0.0231,+0.0058] B[-0.0365,+0.0163] limit None 0.1 -> inside | en_kendra -0.015 en_omar +0.013 en_william -0.011 enph05hb -0.027
+border by offset 0-15: [-0.1  -0.01 -0.01 -0.01  0.01  0.    0.02 -0.   -0.02  0.02  0.06  0.05
+  0.07 -0.05  0.   -0.03]

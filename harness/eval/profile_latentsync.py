@@ -305,7 +305,8 @@ audio_encoder = Audio2Feature(model_path=whisper_path, device="cuda", num_frames
                               audio_feat_length=config.data.audio_feat_length)
 vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse", torch_dtype=dtype)
 vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
-unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), CKPT, device="cpu")
+SMALL = os.environ.get("LS_SMALL", "")   # the 8-bit file written by harness/product/shrink_unet.py; then the 5 GB checkpoint is not read at all
+unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "" if SMALL else CKPT, device="cpu")
 unet = unet.to(dtype=dtype)
 
 
@@ -337,8 +338,23 @@ def quantize_unet(net, bits, group):
     return n
 
 
+def load_small(net, path):
+    """Fill the network from the 8-bit file: same buffers and hooks as quantize_unet(net, 8, 0), so the pictures must be identical."""
+    d = torch.load(path, map_location="cpu", weights_only=True); mods = dict(net.named_modules()); own = net.state_dict(); n = 0; used = set()
+    for k, v in d.items():
+        if k not in own: continue            # the official loader skips these as well (strict=False)
+        used.add(k)
+        if not isinstance(v, dict): own[k].copy_(v); continue
+        m = mods[k[:-len(".weight")]]; assert isinstance(m, (torch.nn.Linear, torch.nn.Conv2d, torch.nn.Conv3d)) and v["q"].shape == m.weight.shape, k
+        o = v["q"].shape[0]; m.register_buffer("_q", v["q"].reshape(o, 1, -1)); m.register_buffer("_s", v["s"].reshape(o, 1, 1)); m._wshape, m._pad = v["q"].shape, 0
+        m.weight.data = torch.empty(0, dtype=torch.float16); m.register_forward_pre_hook(_deq_pre); m.register_forward_hook(_deq_post); n += 1
+    print(f"PROFILE small file: {n} layers in 8-bit, {len(used)} of {len(own)} tensors filled, missing {sorted(set(own) - used)[:5]}", flush=True)
+
+
 QB, QG = int(os.environ.get("LS_QUANT", "0")), int(os.environ.get("LS_QGROUP", "0"))
 nparams = sum(p.numel() for p in unet.parameters())
+assert not (QB and SMALL)
+if SMALL: load_small(unet, SMALL)
 if QB: print(f"PROFILE quantized {quantize_unet(unet, QB, QG)} layers to {QB}-bit (group {QG or 'per-channel'})", flush=True)
 _unet_kw = "unet" if "unet" in inspect.signature(LipsyncPipeline.__init__).parameters else "denoising_unet"   # 1.5 code vs 1.6 code
 pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, scheduler=scheduler, **{_unet_kw: unet}).to("cuda")

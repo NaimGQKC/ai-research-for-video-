@@ -82,3 +82,26 @@ Same 4 clips and seed, 10 passes, only the weights rounded to 8 bits. Scores: `r
 Stills: no difference I can see. Speed: 3.8 to 3.9 s per network call against 3.1 to 3.4 before, but the processor was busy with scoring at that time, so whether 8-bit is slower is open.
 Practice only: 4 clips picked earlier, no claim yet. 4-bit is running.
 
+## Results of the night, practice only (2026-12-25, 10:30)
+4 clips each, same seed, against 10 passes. Verdict files: `results/p49/`, `results/p50/`, `results/p51/`, `results/p53/`.
+
+| arm | lip opening (0.164) | LSE-C (7.67) | finest detail (0.767) | stuck (0.030) | network runs | verdict |
+|---|---|---|---|---|---|---|
+| P53 `q8`, 8-bit | 0.165 | 7.73 | 0.764 | 0.033 | same | **passes** |
+| P53 `q4`, 4-bit | 0.170 | 7.77 | 0.818 | **0.105** | same | fails: stuck, skin 1 to 3.6 of 255 lighter and yellower |
+| P51 `all`, crop always | 0.173 | 7.61 | 0.767 | **0.079** | 73 % work | fails: stuck, chin up to 13 of 255 darker, edge visible under the chin |
+| P51 `from3`, crop later | 0.177 | 7.65 | 0.790 | **0.071** | about 78 % | fails: stuck, chin up to 6 of 255 darker |
+| P49 `g1`, no guidance | **0.153** | **6.33** | 0.765 | 0.023 | 50 % | fails: lip sync |
+| P49 `early` | **0.153** | **6.81** | 0.769 | 0.036 | 75 % | fails: lip sync |
+| P49 `mid` | 0.156 | **6.93** | 0.765 | 0.039 | 75 % | fails: lip sync |
+| P50 `drop`, 9 passes | 0.165 | 7.68 | 0.753 | 0.027 | 90 % | passes |
+| P50 `tr8`, 8 passes | 0.169 | 7.68 | 0.760 | 0.013 | 80 % | passes |
+| P50 `dpm8`, 8 passes | 0.169 | 7.66 | 0.754 | 0.008 | 80 % | passes |
+| P50 `ays7`, 7 passes | 0.180 | 7.74 | 0.779 | 0.028 | 70 % | **passes, cheapest, taken** |
+
+- **Guidance is what keeps the lips on the sound.** Every version that skipped the run without sound lost sync, in all 4 clips. Stopped.
+- **The crop** changes the skin colour of the whole repainted area, most on the fair-skinned person. Probably because the network evens out its numbers over the whole picture and now sees another picture; not tested. Stopped.
+- **7 passes start from pure noise (999), as they should; the 10-pass plan starts at 901.** `tr8`, `dpm8` and `ays7` share this and all open the lips more than 10 passes. On enph05hb their skin is 2 to 3 of 255 lighter than with 10 passes, which is **towards** the real footage (chin: 10 passes 9 to 13 too dark, 7 passes 4 to 8). No colour limit had been set for P50.
+- 4 clips that I know well: no claim. Next: doc 59.
+
+**Times of this night that must not be used:** the laptop went into standby at 06:38 (keep-awake had run out) and Windows let programs run only in short bursts: 9 s per network run instead of 3. Affected: P50 from its second clip on, all of P48. The pictures do not depend on speed. Usable: P49 `early`/`mid` about 195 s, `g1` 145 s, P51 `all` 193 s per clip, but P53 and P51 ran while the processor was scoring.

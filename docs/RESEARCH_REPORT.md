@@ -214,6 +214,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: P47 diagnostic (doc 55, 28 clips): made mouth keeps 0.68 of real detail in slow and 0.67 in fast frames, so softness is there all the time, not mainly from head movement. The clip the owner criticised is the softest of all (about 0.5).
 - 2026-12-25: P46 stage 2 (doc 54, 28 clips, 6 known people): 10 passes against 20, all seven measures inside pre-set limits; lip opening 0.205 / 0.211 (-3 %, in all 6 people), finest detail -1.4 %, border moved from offset 4 to 0 (+0.147 there, average unchanged), LSE-C 6.45 / 6.50; 45 % less time on 4 clips run back to back. Blind pairs open, so no claim yet.
 - 2026-12-25: P53 practice (doc 57, 4 clips): 8-bit weights, file 1.27 GB instead of 5.07, graphics memory held 3.0 GB instead of 4.3, scores equal. No claim until held-out clips.
+- 2026-12-25: practice night (4 known clips each, against 10 passes, no claims; doc 57). Leaving out the guidance run, wholly or in half of the passes: LSE-C falls 0.7 to 1.3 in all 4 clips, dropped. Computing only the lower three quarters of the picture: skin up to 13 of 255 darker, dropped. 4-bit weights: skin tint and more "stuck" texture, dropped. 7 passes on a published list (AYS, DPM-Solver++) instead of 10: opening 0.180 / 0.164, LSE-C 7.74 / 7.67, detail 0.779 / 0.767, goes on together with the 8-bit file (P54, doc 59).
+- 2026-12-25: P48 practice (doc 56, 4 clips): sharper example frames raise finest detail on the softest clip from 0.42 to 0.49 at no cost, but in one clip a shirt collar turned into skin. Fails its rule; no score saw the fault, only the whole frame did.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

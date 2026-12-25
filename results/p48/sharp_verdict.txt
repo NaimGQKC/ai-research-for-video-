@@ -1,0 +1,10 @@
+4 clips, 3 people: sharp minus shift
+opening  base 0.203 new 0.206 diff +0.0030 A[+0.0000,+0.0080] B[-0.0078,+0.0138] limit -0.01 None -> inside | en_omar +0.008 en_william +0.000 presenter +0.001
+lse_c    base 6.378 new 6.379 diff -0.0048 A[-0.0870,+0.0660] B[-0.1890,+0.1793] limit -0.3 None -> inside | en_omar +0.057 en_william -0.087 presenter +0.015
+fine     base 0.627 new 0.650 diff +0.0164 A[-0.0052,+0.0438] B[-0.0457,+0.0785] limit -0.03 None -> undecided | en_omar +0.011 en_william -0.005 presenter +0.044
+medium   base 0.778 new 0.804 diff +0.0186 A[-0.0031,+0.0490] B[-0.0447,+0.0818] limit -0.03 None -> undecided | en_omar +0.012 en_william -0.003 presenter +0.047
+boil     base 0.949 new 0.921 diff -0.0324 A[-0.0871,+0.0112] B[-0.1524,+0.0876] limit -0.1 0.1 -> undecided | en_omar -0.087 en_william +0.004 presenter -0.015
+stuck    base 0.041 new 0.007 diff -0.0500 A[-0.1380,+0.0120] B[-0.2473,+0.1473] limit None 0.03 -> undecided | en_omar -0.028 en_william -0.138 presenter +0.016
+border   base 0.073 new 0.058 diff -0.0144 A[-0.0195,-0.0067] B[-0.0311,+0.0024] limit None 0.1 -> inside | en_omar -0.020 en_william -0.007 presenter -0.017
+border by offset 0-15: [-0.06 -0.01 -0.01  0.05 -0.02  0.04 -0.02  0.02 -0.01  0.01  0.01 -0.01
+  0.03  0.   -0.02 -0.01]

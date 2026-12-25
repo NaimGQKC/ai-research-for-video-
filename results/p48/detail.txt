@@ -1,0 +1,10 @@
+n38_presenter_1      shift    fine 0.4234 medium 0.5810 skin 0.4238 boil 1.0743 stuck +0.0691 gloss 0.7593
+n38_presenter_1      sharp    fine 0.4894 medium 0.6560 skin 0.5044 boil 1.0204 stuck +0.0985 gloss 0.7963
+n38_en_omar_2        shift    fine 0.6091 medium 0.8312 skin 0.6323 boil 1.5115 stuck +0.1173 gloss 0.9539
+n38_en_omar_2        sharp    fine 0.6197 medium 0.8434 skin 0.6293 boil 1.4244 stuck +0.0889 gloss 1.0000
+n38_presenter_3      shift    fine 0.5797 medium 0.7702 skin 0.6038 boil 0.7624 stuck +0.0521 gloss 0.9796
+n38_presenter_3      sharp    fine 0.6013 medium 0.7884 skin 0.6223 boil 0.7873 stuck +0.0554 gloss 0.9592
+n38_en_william_3     shift    fine 0.8944 medium 0.9296 skin 0.8577 boil 0.4462 stuck -0.0765 gloss 0.8982
+n38_en_william_3     sharp    fine 0.8892 medium 0.9265 skin 0.8512 boil 0.4506 stuck -0.2145 gloss 0.8862
+MEAN of 4 shift    fine +0.627 medium +0.778 skin +0.629 boil +0.949 stuck +0.041 gloss +0.898
+MEAN of 4 sharp    fine +0.650 medium +0.804 skin +0.652 boil +0.921 stuck +0.007 gloss +0.910
