@@ -1,0 +1,13 @@
+qB  30 takes | like 0.983 (lowest 0.973) minus qB +0.000 [+0.000,+0.000] | words right 30 | pitch 107 (92-118) Hz, movement 7.2 st | 6.3 s, quiet 0.05 | melody like qB 1.00
+  second judge 0.868 (lowest 0.804, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.844 worry 0.867 excited 0.893
+  second, outside part 0.821 (lowest 0.734, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.791 worry 0.814 excited 0.857
+  first, outside part 0.979 (lowest 0.969, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.977 worry 0.980 excited 0.980
+q4B 30 takes | like 0.976 (lowest 0.875) minus qB -0.008 [-0.016,-0.003] | words right 25 | pitch 102 (92-111) Hz, movement 6.5 st | 6.3 s, quiet 0.04 | melody like qB 0.39
+  second judge 0.794 (lowest 0.116, under 0.60: 2) minus qB -0.074 [-0.139,-0.029] | surprise 0.766 worry 0.837 excited 0.780
+  second, outside part 0.752 (lowest 0.076, under 0.60: 2) minus qB -0.069 [-0.133,-0.023] | surprise 0.722 worry 0.788 excited 0.745
+  first, outside part 0.971 (lowest 0.877, under 0.60: 0) minus qB -0.008 [-0.016,-0.003] | surprise 0.965 worry 0.976 excited 0.973
+words? q4B_surprise_48.wav 1 Wait, I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? q4B_surprise_49.wav 1 Wait, wait, I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? q4B_surprise_50.wav 1 Wait, what? I just saw a flat gove for half the asking price and nobody was talking about it. Here's how that happened.
+words? q4B_worry_47.wav 1 Please don't make a mistake I made. I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? q4B_worry_48.wav 1 Please don't make the mistake I made. I signed too fast and it caused me thousands. Here's what I wish someone had told me.

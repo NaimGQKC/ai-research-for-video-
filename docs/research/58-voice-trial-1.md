@@ -164,3 +164,9 @@ Three hooks (surprise, worry, excited), voice `qB` seed 41, no picking, on three
 - The face was filmed while saying something else, so the eyes and brows do not follow the new feeling: a frown under the "excited" line. No score sees this.
 Sent to the owner, not blind. The videos stay on the laptop.
 - Lip sync of the three hooks (SyncNet; file, offset, LSE-D, LSE-C): long,hook_surprise.mp4,1,6.676,10.026 long,hook_worry.mp4,1,7.343,8.451 long,hook_excited.mp4,1,6.799,9.114 . Three clips, no claim.
+
+## Trial 9 result (2026-12-25, 22:42): 4 bits fail (`results/voice_trial9.txt`)
+1.89 instead of 2.70 GB. Words right 25 of 30 (needed 28), second judge -0.074 (-0.139 to -0.029; limit -0.03), first judge -0.008 (-0.016 to -0.003; limit -0.01), two takes under 0.60, one at 0.12, a stranger. **Not taken.** The file was rounded twice (from 8 bits), so this says nothing about a 4-bit file made from the original.
+
+## Trial 10: 6 bits, and the word table at 8 (written 22:43, before any take)
+What is left big: the talker's layers (1.50 GB at 8 bits) and its word table (0.62 GB, still at 16 bits). Arm `q6B`: layers at 6 bits, word table at 8 bits. If it fails, `q8B`: layers untouched at 8 bits, only the word table at 8. Same hooks, sample, seeds, and the same limits as trial 9. The seeds are the same as in trial 9, so this is a choice among files, not a claim.
