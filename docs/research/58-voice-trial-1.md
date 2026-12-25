@@ -168,5 +168,8 @@ Sent to the owner, not blind. The videos stay on the laptop.
 ## Trial 9 result (2026-12-25, 22:42): 4 bits fail (`results/voice_trial9.txt`)
 1.89 instead of 2.70 GB. Words right 25 of 30 (needed 28), second judge -0.074 (-0.139 to -0.029; limit -0.03), first judge -0.008 (-0.016 to -0.003; limit -0.01), two takes under 0.60, one at 0.12, a stranger. **Not taken.** The file was rounded twice (from 8 bits), so this says nothing about a 4-bit file made from the original.
 
-## Trial 10: 6 bits, and the word table at 8 (written 22:43, before any take)
+## Trial 10: 6 bits, and the word table at 8 (written 22:42, before any take)
 What is left big: the talker's layers (1.50 GB at 8 bits) and its word table (0.62 GB, still at 16 bits). Arm `q6B`: layers at 6 bits, word table at 8 bits. If it fails, `q8B`: layers untouched at 8 bits, only the word table at 8. Same hooks, sample, seeds, and the same limits as trial 9. The seeds are the same as in trial 9, so this is a choice among files, not a claim.
+
+## Trial 11: does the better sample hold on new scripts? (written 22:42, before any take)
+All sample tests so far used the same three hooks. Four new ones: the calm fees script of trials 2 and 3, a calm tip, a question, and an angry line. Seeds 61 to 68, so 32 takes per arm: `q` (calm sample) against `qB` (calm + lively), 8-bit file. **Holds if** the second judge is higher for qB with the whole 95 % interval above 0 (drawn over scripts first, then takes), words right in at least 29 of 32, no script on which qB is lower by more than 0.03. If it only wins on lines with feeling, the calm sample stays for calm lines.
