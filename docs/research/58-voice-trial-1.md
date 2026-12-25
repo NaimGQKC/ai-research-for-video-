@@ -74,3 +74,5 @@ Weak point: the voice model was built around this same fingerprint, so all takes
 
 ## Trial 6: a lively sample for lively lines (rules written 2026-12-25, before the takes)
 Trial 2 tested the lively sample with a flat script only. Now the two hooks that failed (surprise, excited), two samples (calm, lively), new seeds 31 and 32: 8 takes, **all of them** go to the owner in shuffled order, no picking. Question per take: does this sound like you, yes or no. The lively sample becomes the one for lines with feeling if it gets at least 2 more yes than the calm one (of 4 each); otherwise nothing changes. Next step if both do badly: ask the owner for three short lines spoken with real feeling. The lively sample is also longer (17 against 12 s), so a win does not prove that liveliness is the cause.
+
+**Trial 6 made and sent (2026-12-25, 20:42), answers open.** 8 takes, 63 to 108 s each on the processor (busy with scoring, no time claim). Words right in all eight (Whisper small; "Here is" is written as "Here's" in all four surprise takes, not checked by ear). Order shuffled, key closed, all takes shown.
