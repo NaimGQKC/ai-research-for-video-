@@ -6,7 +6,7 @@ import cv2, numpy as np
 import p32_render as p
 from lab import load
 def one(a):
-    r, i = a; cv2.setNumThreads(1); D = load(p.DUMP, i); z = np.load(p.W + f"runs/{r}{i}/raw.npz"); F, M = z["faces"], z["mats"]; n = len(D["res"]); h, w = F.shape[1:3]; m = cv2.resize(p.REGION, (w, h)); m[:int(h * .53)] = 0; m = m > .5; u = w / 512
+    r, i = a; cv2.setNumThreads(1); D = load(p.DUMP, i); z = np.load(p.W + f"runs/{r}{i}/raw.npz"); F, M = z["faces"], z["mats"]; n = min(len(D["res"]), len(F)); M = M[:n]; h, w = F.shape[1:3]; m = cv2.resize(p.REGION, (w, h)); m[:int(h * .53)] = 0; m = m > .5; u = w / 512
     hp = lambda g: np.abs(cv2.GaussianBlur(g, (0, 0), .8 * u) - cv2.GaussianBlur(g, (0, 0), 3 * u))[m].mean(); C = np.array([cv2.invertAffineTransform(x) @ [w / 2, h * .7, 1] for x in M]); s = np.array([np.linalg.norm(x[0, :2]) for x in M]) * 512 / w; v = np.r_[0, np.linalg.norm(np.diff(C, axis=0), axis=1)] * s; v = np.maximum(v, np.r_[v[1:], 0])
     A = np.array([hp(cv2.cvtColor(F[k], cv2.COLOR_RGB2GRAY).astype(np.float32)) for k in range(n)]); B = np.array([hp(cv2.cvtColor(cv2.warpAffine(D["frames"][k], M[k], (w, h)), cv2.COLOR_BGR2GRAY).astype(np.float32)) for k in range(n)])
     rk = lambda x: np.argsort(np.argsort(x)); c = lambda x, y: np.corrcoef(rk(x), rk(y))[0, 1]; lo, hi = v <= np.percentile(v, 33), v >= np.percentile(v, 67)

@@ -211,6 +211,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: P45 (doc 53): the person's own fine skin texture, bent to the made mouth, visibly returns pores, beard hairs and lip lines where the footage is sharp (2 of 6 people, and the owner). No claim until the blind test (10 pairs) is answered.
 - 2026-12-25: P46 practice (doc 54, 4 clips): 10 passes against 20: LSE-C 7.67 / 7.71, opening 0.164 / 0.169, finest detail 0.767 / 0.778, 39 % less time. No claim until the 28-clip stage.
 - 2026-12-25: P45 blind result (doc 53): skin texture 6, old 2, same 2 of 10 pairs, p = 0.29; owner's own clip: old, difference hardly seen. No claim.
+- 2026-12-25: P47 diagnostic (doc 55, 28 clips): made mouth keeps 0.68 of real detail in slow and 0.67 in fast frames, so softness is there all the time, not mainly from head movement. The clip the owner criticised is the softest of all (about 0.5).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
