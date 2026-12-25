@@ -1,0 +1,12 @@
+closed share   footage 0.176 st20 0.167 c7q8 0.160 diff -0.007 limit -0.03 -> inside | en_kendra +0.000 en_omar +0.000 en_william -0.013 enph05hb -0.013
+opening off by st20 0.057 c7q8 0.051 (footage 0.208) diff -0.006 limit +0.01 -> inside | en_kendra -0.003 en_omar +0.000 en_william -0.011 enph05hb -0.010
+worst border   st20 +0.025 c7q8 +0.082 diff +0.056 limit +0.10 -> inside
+  all 16 st20: [-0.1  -0.07 -0.04 -0.05  0.01  0.14  0.16  0.18  0.03 -0.1  -0.04 -0.11
+  0.02  0.12 -0.12 -0.06]
+  all 16 c7q8: [-0.07 -0.08 -0.03 -0.05 -0.    0.14  0.15  0.2   0.08 -0.13 -0.07 -0.12
+ -0.    0.1  -0.12 -0.05]
+skin en_kendra   shift RGB [-0.08 -0.47 -0.37] | off the footage by 1.57 -> 1.71
+skin en_omar     shift RGB [-0.41 -0.54 -0.48] | off the footage by 1.77 -> 2.09
+skin en_william  shift RGB [-0.04 -0.53 -0.53] | off the footage by 1.51 -> 1.61
+skin enph05hb    shift RGB [0.93 0.63 0.75] | off the footage by 3.26 -> 2.72
+skin colour -> inside []

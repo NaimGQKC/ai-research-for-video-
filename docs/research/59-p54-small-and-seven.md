@@ -34,3 +34,19 @@ The first practice clips were made at 12 % processor speed (standby, see doc 57)
 8. **Eye:** clips not used in the 12 pairs of P46, except one of en_kendra, who has only one left. Both sides pasted with the face-outline paste (doc 56, P48b), because that will be the standard.
 9. **Record keeping:** the loader stops if any part of the network is missing; every run folder gets a `run.json` with all settings.
 10. **Limits of the claim, added:** fewer than 30 clips; this set is used for the third time; 13 of the 28 clips show people who are also in the practice clips; one rater. With 12 decided pairs, two equal versions would be dropped by chance 19 % of the time, and a true 70 % preference for 20 passes is caught 72 % of the time (worked out by the auditor).
+
+## Practice result (2026-12-25, 10:51): goes on
+4 clips, package against 20 passes with 16-bit weights (`results/p54/practice_*.txt`):
+| | 20 passes, 16-bit | 7 passes, 8-bit | limit |
+|---|---|---|---|
+| lip opening (footage 0.208) | 0.169 | 0.174 | 0.159 |
+| opening, distance to footage | 0.057 | 0.051 | 0.067 |
+| closed share (footage 0.176) | 0.167 | 0.160 | 0.137 |
+| LSE-C | 7.71 | 7.73 | 7.41 |
+| finest / medium detail | 0.778 / 0.896 | 0.775 / 0.901 | -0.03 |
+| boil / stuck | 0.683 / 0.025 | 0.700 / 0.038 | within 0.10 / +0.03 |
+| border, average / worst position | -0.013 / 0.025 | 0.003 / 0.082 | +0.10 each |
+| largest skin shift of a person | | 0.93 of 255, towards the footage | 1.5 |
+
+Small-file check: bit for bit the same pictures as the live 8-bit version. Two whole frames per clip looked at: no difference, no fault around the face. Memory 2.65 GB used, 3.10 held. 172 to 186 s per 3 s clip, but my checks used the processor meanwhile, so this is not the time claim.
+The 28 clips started at 10:52.
