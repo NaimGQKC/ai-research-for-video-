@@ -433,3 +433,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - P54: 7 passes and the 1.27 GB file against the original 20 passes and 5 GB file, 28 clips of 6 people. No average got worse by more than the limits set beforehand; the sync score is level and the lips open slightly more (+0.008), on average nearer to the footage. One measure ("stuck" skin texture) is undecided, mostly because of a single clip.
 - Not yet done: time and memory test (running), looking at whole frames, blind pairs for the owner.
 - Independent check: sound, with corrections. Two things I had not said: in one person (ig_valentine) the lips never fully close with the small version, and the jump between blocks grows at one position (by 0.11).
+
+## 2026-12-25, 15:30 - Softness is not the price of the small version
+- First 8-second clip with the small version, one run: no drift, no clear jump in the numbers, 6.7 minutes, 3.5 GB is enough and 2.8 GB is not. The mouth and beard are softer than the footage. The original 20 passes are just as soft on the same clip.
+- Guess: the model goes soft when the head in its example frame stands differently. Checked on 28 finished clips without making new ones: wrong. Dropped.
+- Whole frames of one clip per person: clean. 12 blind pairs and the 8-second clip are with the owner. A friend of the owner found the video of the owner "really good".

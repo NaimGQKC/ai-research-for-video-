@@ -95,3 +95,6 @@ Same 4 clips of 3 s, whole run per clip, cooling pauses included, warm-up clip t
 ## Whole frames and blind pairs (2026-12-25, 14:50)
 Whole finished frames of one clip per person, three frames each, 20 passes next to the package, both with the face-outline paste: no fault seen around the face in any of the 18 frames, and the picture outside the face outline is the same in both (difference at most 0.001 of 255). Stills only.
 12 blind pairs sent (seed 5400: en_kendra 1, 4; en_omar 0, 2; en_william 3, 1; ig_valentine 4, 3; presenter 0, 3; tw_raphael 3, 0). Keys closed until the owner has answered. In the presenter pairs the bottom edge of the crop runs past the video and shows stripes, the same on both sides.
+
+## The 8 s clip with 20 passes (2026-12-25, 15:10)
+Same clip, same examples, 20 passes with 16-bit weights: 984 s (processor partly busy, not a time claim). Sharpness of the mouth area against the footage: 0.839 with 20 passes, 0.837 with the package, and the same in each of the four 2 s parts within 0.003. The worst frames are the same ones and look alike. **So the softness comes from the method, not from the saving.** One clip.
