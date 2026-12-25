@@ -163,3 +163,4 @@ Three hooks (surprise, worry, excited), voice `qB` seed 41, no picking, on three
 - Fifteen stills next to the footage: no fault seen. Lips a little smoother than in the footage. Not judged in motion by anyone yet.
 - The face was filmed while saying something else, so the eyes and brows do not follow the new feeling: a frown under the "excited" line. No score sees this.
 Sent to the owner, not blind. The videos stay on the laptop.
+- Lip sync of the three hooks (SyncNet; file, offset, LSE-D, LSE-C): long,hook_surprise.mp4,1,6.676,10.026 long,hook_worry.mp4,1,7.343,8.451 long,hook_excited.mp4,1,6.799,9.114 . Three clips, no claim.
