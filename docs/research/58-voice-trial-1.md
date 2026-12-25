@@ -38,3 +38,11 @@ Pair 11: the calm sample won ("really good", closer to the real voice; the livel
 
 ## Trial 3: how much do takes differ? (written before making them, 2026-12-25)
 Calm sample, same script, model and settings as trial 2; seeds 13 to 18, six new takes, plus the two known ones (11 "really good", 12 "really bad"). The owner listens to a few and names the best and any bad one. Then check whether pitch movement, speed or closeness to the real voice agrees with the ear. Two known answers are too few to choose a measure now. One script, one listener, no claim.
+
+**Made and sent (2026-12-25), answers open.** Six takes, 56 to 67 s each on the processor (with a video job on the graphics card). All words right in all six (Whisper small).
+| seed | 11 (good) | 12 (bad) | 13 | 14 | 15 | 16 | 17 | 18 | real voice |
+|---|---|---|---|---|---|---|---|---|---|
+| length, s | 7.8 | 8.8 | 8.0 | 7.8 | 10.2 | 9.6 | 8.6 | 9.4 | |
+| middle pitch, Hz | 104 | **121** | 109 | 107 | 109 | **147** | 111 | 104 | 106 |
+
+**Guess written before the owner listens:** a take is bad when its middle pitch lies more than 10 % from the real voice (only seed 16 here). If the owner calls exactly that one bad, pitch is worth testing as an automatic filter on new takes. If they call others bad, or not this one, the guess is dropped. (Pitch movement measured again here with another tool gives other values than in trial 2; not used.)
