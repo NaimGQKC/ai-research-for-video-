@@ -348,6 +348,7 @@ def load_small(net, path):
         m = mods[k[:-len(".weight")]]; assert isinstance(m, (torch.nn.Linear, torch.nn.Conv2d, torch.nn.Conv3d)) and v["q"].shape == m.weight.shape, k
         o = v["q"].shape[0]; m.register_buffer("_q", v["q"].reshape(o, 1, -1)); m.register_buffer("_s", v["s"].reshape(o, 1, 1)); m._wshape, m._pad = v["q"].shape, 0
         m.weight.data = torch.empty(0, dtype=torch.float16); m.register_forward_pre_hook(_deq_pre); m.register_forward_hook(_deq_post); n += 1
+    assert set(own) == used and n == 522, ("small file does not fill the network", sorted(set(own) - used)[:5], n)
     print(f"PROFILE small file: {n} layers in 8-bit, {len(used)} of {len(own)} tensors filled, missing {sorted(set(own) - used)[:5]}", flush=True)
 
 
@@ -368,6 +369,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
+    json.dump({**c, "env": {k: v for k, v in os.environ.items() if k.startswith("LS_")}}, open(out_dir / "run.json", "w"))   # every setting of this run
     CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
