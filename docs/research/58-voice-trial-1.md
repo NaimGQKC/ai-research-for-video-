@@ -197,3 +197,9 @@ Whole card, one take, 6-bit file, `harness/overnight/voice_mem.sh`: 4.42 GB high
 ## Trial 13: does piecewise decoding cost likeness? (written before the takes)
 Arm `q6BS` = `q6B` + pieces of 50 frames, same seeds, so take by take the same codes. Three hooks (30 takes) and four new scripts (32). **Taken if** in both sets the bad end of the 95 % interval (over takes) is not beyond -0.01 on the second judge and -0.005 on the first, words right not more than one fewer than `q6B` (30 and 27), none under 0.60, and no click at the seams (jump between neighbouring samples at a seam not larger than the largest jump elsewhere in the same take).
 **Image coder of the lips:** stored at 16 bits, as it was always run: 167 instead of 335 MB, output identical bit for bit (`harness/product/shrink_vae.py`).
+
+## Trial 13 result (2026-12-26, 00:11): pieces of 50 frames fail on clicks (`results/voice_trial13.txt`)
+Likeness and words hold: second judge -0.000 (-0.004 to +0.002) on the new scripts and -0.001 (-0.004 to +0.001) on the hooks, first judge -0.002 and -0.003 (bad end -0.003), words 28 and 30. **But one seam of 68 (excited, seed 44) jumps more than anything else in its take, so the rule is not met.** Looked at closely: a real click (jump of 4537 where the one-go take has 2090). The join is larger than the 20 ms around it at 15 of 68 seams, at 0 of 68 same places in the one-go takes. Not taken.
+
+## Trial 14: one piece for the whole hook (written 00:13, before the takes)
+Pieces of 125 frames = 10 s, so a hook of 5 to 8 s has no seam: 3.25 GB on the whole card (200 frames 3.84, 400 frames 5.39, one-go 4.42). Arm `q6BL`, everything else and all limits as trial 13. Extra: no take may start or end with a jump (first and last sample not above 300 of 32768).
