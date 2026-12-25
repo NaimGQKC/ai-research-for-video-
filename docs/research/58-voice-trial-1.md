@@ -149,10 +149,10 @@ Arm `qwL`: as `qvL`, but 0.5 s of silence is put before the q take and cut off a
 **Known idea:** that the sample's expression matters for likeness and feeling in voice copying is known (for example "Expressive Prompting", arXiv 2409.18512, found by search, only its title and summary seen). No claim of newness.
 **Weak points:** 3 scripts, 1 voice, judges that never passed as rankers of single takes, seeds shared between arms but arms not independent of the 14 takes that showed me the judge. The lively passage is an annoyed one, so happy lines could sound angry; no number here sees that.
 
-## Trial 8: to the owner's ear (written before sending, 22:10)
+## Trial 8: to the owner's ear (written before sending, 22:07)
 By the rule: q, and the best passing arm of each way: qB, cL, ci. Two hooks that failed before (surprise, excited), first seed (41), 8 takes, order shuffled, key closed. Question: does this sound like you, yes or no; and which is best. **qB becomes the standard voice if it gets a yes on both hooks and q does not get more yes than qB.** This set replaces trial 6 for the owner; if trial 6 is answered too, its prediction is scored.
 Second-judge scores of these eight, noted beforehand: cL_excited_41 0.8755;cL_surprise_41 0.8177;ci_excited_41 0.8146;ci_surprise_41 0.8035;qB_excited_41 0.9143;qB_surprise_41 0.8496;q_excited_41 0.4139;q_surprise_41 0.8605;.
 
-# Trial 9: a smaller voice file (written 2026-12-25, about 22:20, before any take)
+# Trial 9: a smaller voice file (written 2026-12-25, 22:11, before any take)
 The voice file (2.70 GB, 8-bit) is now the largest single file, twice the lip model. The converter that came with the program can store it at 4 bits, from the 8-bit file (so rounded twice). Known technique.
 **Test:** sample B (calm + lively), same hooks, seeds 41 to 50, only the file changes: `q4B` against `qB`. **Taken if** words right in at least 28 of 30 (qB: 30), and the bad end of the 95 % interval of the likeness loss is not beyond -0.03 on the second judge and -0.01 on the first, no take under 0.60, and the owner does not reject it afterwards. Size, seconds per take and memory reported.
