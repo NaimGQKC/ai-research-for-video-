@@ -101,3 +101,5 @@ Same clip, same examples, 20 passes with 16-bit weights: 984 s (processor partly
 
 ## The owner's own clip with the small version (2026-12-25, 15:55)
 First 14.5 s (363 frames, 720x1280), same example frames and sound as the 20-pass clip of 2026-12-24: 702 s instead of 1593 s (two single runs on different days), 3.3 GB of graphics memory held instead of 4.6. Seven stills next to each other: no difference I would name. Sent to the owner as one blind pair, key closed; it is outside the 12 pairs and does not count for their rule. The clip stays on the laptop.
+
+**Owner's answer on their own clip:** first said B, then settled on A, the 20-pass version: "B has a little bit too much diffusion, while A I still see clear." So on this pair the original wins and the small version is named as softer. Measured afterwards, the detail in the mouth area does not show it: finest 0.591 (20 passes) and 0.598 (package) of the footage, medium 0.768 and 0.784. Either the ruler misses what the owner sees, or the choice was close to chance. One pair, outside the 12, so the drop rule does not move; the 12 pairs decide.

@@ -442,3 +442,6 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 ## 2026-12-25, 15:45 - Sharper examples: free, small, rarely useful
 - Only 6 of 28 clips have clearly sharper example frames to offer, so only those were made. Two of them gain detail, four hardly change; lips and surroundings stay fine. Kept because it costs nothing.
 - The slow speed block was repeated: 176 s for 3 s of video, against about 420 s with the original.
+
+## 2026-12-25, evening - The owner picks the original on their own clip
+- Blind pair of the owner's first 14.5 seconds: they chose the original 20 passes after first saying the small version, which shows "a little bit too much diffusion". Our detail score sees no difference. One pair; the 12 pairs decide whether the small version stays.
