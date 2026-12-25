@@ -1,0 +1,16 @@
+q   32 takes | like 0.946 (lowest 0.907) minus q +0.000 [+0.000,+0.000] | words right 29 | pitch 108 (93-135) Hz, movement 6.5 st | 7.3 s, quiet 0.09 | melody like q 1.00
+  second judge 0.755 (lowest 0.428, under 0.60: 4) minus q +0.000 [+0.000,+0.000] | fees 0.809 tip 0.800 question 0.571 angry 0.839
+  second, outside part 0.723 (lowest 0.437, under 0.60: 5) minus q +0.000 [+0.000,+0.000] | fees 0.761 tip 0.766 question 0.555 angry 0.807
+  first, outside part 0.947 (lowest 0.909, under 0.60: 0) minus q +0.000 [+0.000,+0.000] | fees 0.962 tip 0.940 question 0.922 angry 0.962
+qB  32 takes | like 0.983 (lowest 0.973) minus q +0.037 [+0.029,+0.045] | words right 28 | pitch 106 (93-124) Hz, movement 6.9 st | 7.1 s, quiet 0.07 | melody like q 0.53
+  second judge 0.863 (lowest 0.817, under 0.60: 0) minus q +0.108 [+0.065,+0.154] | fees 0.855 tip 0.851 question 0.880 angry 0.866
+  second, outside part 0.816 (lowest 0.747, under 0.60: 0) minus q +0.094 [+0.050,+0.141] | fees 0.792 tip 0.798 question 0.848 angry 0.826
+  first, outside part 0.978 (lowest 0.970, under 0.60: 0) minus q +0.032 [+0.025,+0.039] | fees 0.978 tip 0.980 question 0.979 angry 0.977
+over scripts: qB minus q +0.108 [+0.028,+0.245] | fees +0.047 tip +0.051 question +0.309 angry +0.027
+words? q_angry_63.wav 2 I'm so tired of this. They charge you for a service you never asked for and then they may get impossible to cancel. That is not okay.
+words? q_angry_66.wav 1 I'm so tired of this. They charge you for a service you're never asked for and then they make it impossible to cancel. That is not okay.
+words? q_fees_64.wav 1 Nobody tells you this about buying home. The price you see is not the price you pay. So before you sign anything ask one question. How much are the fees?
+words? qB_fees_64.wav 1 Nobody tells you this about buying your home. The price you see is not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? qB_fees_66.wav 1 Nobody tells you this about buying at home. The price you see is not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? qB_question_62.wav 1 Have you ever wondered why some videos get a million views and others get then? It is not luck. It is the first three seconds.
+words? qB_tip_68.wav 1 Here's the simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest one first.

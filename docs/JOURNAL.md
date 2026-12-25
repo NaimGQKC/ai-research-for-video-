@@ -468,3 +468,5 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Shrinking the voice file to 4 bits breaks it. Gentler versions are being tested.
 - First complete hook, from typed text to finished video in the owner's face and voice: about 8 minutes on the laptop. The eyebrows keep the mood of the original video.
 - Before pushing everything to GitHub, a private sentence was removed from the history that had not been online yet.
+- On four scripts not used before, the combined sample again sounds more like the owner, but it got a small word wrong in 4 of 32 takes, one more than the rule allowed. So every take needs an automatic word check.
+- A 6-bit voice file (2.31 GB) passes just inside the limits; being repeated on the new scripts. Two other files were made that the program could not open: 60 takes queued without trying one first.

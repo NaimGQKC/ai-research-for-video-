@@ -1,0 +1,9 @@
+qB  30 takes | like 0.983 (lowest 0.973) minus qB +0.000 [+0.000,+0.000] | words right 30 | pitch 107 (92-118) Hz, movement 7.2 st | 6.3 s, quiet 0.05 | melody like qB 1.00
+  second judge 0.868 (lowest 0.804, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.844 worry 0.867 excited 0.893
+  second, outside part 0.821 (lowest 0.734, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.791 worry 0.814 excited 0.857
+  first, outside part 0.979 (lowest 0.969, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | surprise 0.977 worry 0.980 excited 0.980
+q6B 30 takes | like 0.984 (lowest 0.974) minus qB +0.000 [-0.001,+0.002] | words right 30 | pitch 107 (89-135) Hz, movement 8.2 st | 6.5 s, quiet 0.07 | melody like qB 0.42
+  second judge 0.851 (lowest 0.766, under 0.60: 0) minus qB -0.017 [-0.029,-0.005] | surprise 0.827 worry 0.858 excited 0.867
+  second, outside part 0.800 (lowest 0.706, under 0.60: 0) minus qB -0.020 [-0.036,-0.005] | surprise 0.775 worry 0.800 excited 0.826
+  first, outside part 0.979 (lowest 0.970, under 0.60: 0) minus qB -0.000 [-0.002,+0.001] | surprise 0.978 worry 0.979 excited 0.979
+over scripts: q6B minus qB -0.017 [-0.032,-0.004] | surprise -0.016 worry -0.009 excited -0.026

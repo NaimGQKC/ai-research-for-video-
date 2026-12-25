@@ -177,3 +177,13 @@ All sample tests so far used the same three hooks. Four new ones: the calm fees 
 ## Trial 10, first try: nothing tested (2026-12-25, 22:55)
 Both files were made (2.01 and 2.40 GB) but the program refuses them: "talker embedding table must be f32, f16, or bf16". All 60 takes failed to start, so there is no result on quality. My mistake: no single take was tried first. `q8B` is impossible with this program and dropped.
 **Changed plan (written 22:56, before any take):** `q6B` = layers at 6 bits, word table left at 16 bits. Same hooks, sample, seeds 41 to 50 and limits as trial 9. One take must work before the rest start.
+
+## Trial 11 result (2026-12-25, scored 23:31): likeness holds, the rule as a whole does not (`results/voice_trial11.txt`)
+Four new scripts, 32 takes per arm. Second judge: qB 0.863 against q 0.755, +0.108 (over scripts first, then takes: +0.028 to +0.245); better on each script (fees +0.05, tip +0.05, question +0.31, angry +0.03). Under 0.60: 0 against 4. **Words right: qB 28 of 32, needed 29, so the rule is not met** (q: 29). The four misses are one small word each ("buying your home" for "buying a home"); some may be the listener program's error. Not better or worse than q on words as far as 32 takes can show. Meaning: use the combined sample, also for calm lines, but check the words of every take and make another when they are wrong.
+The scoring hung once for 20 minutes on one file read (ffmpeg); restarted with a time limit, all 64 takes scored in one go afterwards.
+
+## Trial 10 result (2026-12-25, 23:39): 6 bits pass, narrowly (`results/voice_trial10.txt`)
+2.31 instead of 2.70 GB (-0.39). Words right 30 of 30, none under 0.60 (lowest 0.77). Second judge -0.017 (-0.029 to -0.005; limit -0.03), first judge 0.000 (-0.001 to +0.002). Drawn over scripts first, the bad end is -0.032, just past the limit; that is not the method this rule was written for, but it shows how thin the pass is. A small loss is real on the second judge.
+
+## Trial 12: 6 bits on the four new scripts (written 23:40, before any take)
+Arm `q6B` against `qB` of trial 11, seeds 61 to 68, 32 takes. **The 6-bit file is taken (until the owner's ear says no) if** words right in at least 26 of 32 (qB: 28), none under 0.60, and the bad end of the 95 % interval (over takes) is not beyond -0.03 on the second judge and -0.01 on the first. Otherwise the 8-bit file stays.
