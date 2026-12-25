@@ -216,6 +216,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: P53 practice (doc 57, 4 clips): 8-bit weights, file 1.27 GB instead of 5.07, graphics memory held 3.0 GB instead of 4.3, scores equal. No claim until held-out clips.
 - 2026-12-25: practice night (4 known clips each, against 10 passes, no claims; doc 57). Leaving out the guidance run, wholly or in half of the passes: LSE-C falls 0.7 to 1.3 in all 4 clips, dropped. Computing only the lower three quarters of the picture: skin up to 13 of 255 darker, dropped. 4-bit weights: skin tint and more "stuck" texture, dropped. 7 passes on a published list (AYS, DPM-Solver++) instead of 10: opening 0.180 / 0.164, LSE-C 7.74 / 7.67, detail 0.779 / 0.767, goes on together with the 8-bit file (P54, doc 59).
 - 2026-12-25: P48 practice (doc 56, 4 clips): sharper example frames raise finest detail on the softest clip from 0.42 to 0.49 at no cost, but in one clip a shirt collar turned into skin. Fails its rule; no score saw the fault, only the whole frame did.
+- 2026-12-25: P46 looked at again with the stricter P54 measures (28 clips): with 10 passes the jump at block-border offset 0 grows from 0.13 to 0.28 and one of six people gets skin 1.7 of 255 lighter. "The border moved, it did not grow" is corrected: at offset 0 it grew. 10 passes would fail the P54 rules.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

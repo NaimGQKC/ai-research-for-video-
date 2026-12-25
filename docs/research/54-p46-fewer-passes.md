@@ -74,3 +74,10 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 **Eye:** 12 blind pairs sent 05:18, answers open. Until then no claim.
 
 **Result audit** (independent, 2026-12-25): holds with changes. Only `steps` and the name differ in all 28 pairs; means, intervals and the 45 % were recomputed and agree; leaving out the "stuck" clips touches nothing else. Its wording changes and the border and gloss numbers are included above. Not checked by it: the eye test, and the lip and sync scores from the videos themselves.
+
+## Added later (2026-12-25, 10:45): the stricter P54 measures on the same 28 clips
+Run as a reference before any P54 package score was seen (`results/p46/extra_measures.txt`). Not part of P46's own rules.
+- Closed share 0.088 / 0.090 and distance of the opening to the footage 0.042 / 0.046: fine.
+- **Worst border position:** averaged over clips and people first, it rises from 0.133 (offset 0) to **0.280** (offset 0), +0.147, over the P54 limit of 0.10. The sentence above, "the worst offset is unchanged (+0.003)", took the worst position of each clip separately. Both are true; the first is what a viewer meets if the jump keeps coming at the same moment in every clip. "The border moved; it did not grow" is therefore too kind: at offset 0 it did grow.
+- **Skin:** tw_raphael's lower face is 1.7 / 1.3 / 1.1 of 255 lighter and a little further from the footage (2.37 to 2.80), over the P54 limit of 1.5. The other five are below 1.1.
+- So 10 passes would fail the P54 rules in two places. The P54 limits stay as they are.
