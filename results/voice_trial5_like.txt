@@ -1,0 +1,17 @@
+real, each 8 s against the other parts: 0.994 0.995 0.994 0.995 0.990
+0.978 good ref_calm_11
+0.977 good take_calm_18
+0.963 NOT  hook_surprise_21
+0.957 NOT  take_calm_15
+0.955 good hook_worry_24
+0.955 NOT  ref_calm_12
+0.954 good take_calm_17
+0.953 good take_calm_13
+0.931 good take_calm_14
+0.929 NOT  hook_excited_24
+0.928 NOT  hook_worry_22
+0.918 NOT  hook_surprise_24
+0.899 NOT  take_calm_16
+0.889 NOT  hook_excited_22
+right order, all: (37.0, 48) calm script only: (9.0, 15)
+other voices, cosyvoice en/es/fr: 0.985 0.940 0.931

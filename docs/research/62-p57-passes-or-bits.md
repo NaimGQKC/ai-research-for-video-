@@ -46,3 +46,6 @@ Two earlier repairs did not convince on the owner's own clip: `calm` (doc 50, ke
 | shading movement on the cheeks | 2.674 | 2.674 | 2.675 | 2.834 |
 
 Both conditions met. Stills: pores and lip lines partly back, blush closer to the footage, no fault seen. About a fifth of the finest cheek detail is still missing. Sent blind, order shuffled, key closed.
+
+## P59 result (2026-12-25, 20:20): no visible difference, not taken
+Order shown: 1 = now, 2 = steady, 3 = steady + skin. Owner: "1 and 2 and 3 felt similar." So the correction halves the measured redness error and brings back 7 to 8 points of fine cheek detail, and one viewer does not see it. **Both steps are left out of the default:** they cost time and code for nothing visible. This is the third cheek repair the owner does not prefer or notice (`calm`, `skin`, `steady`). Cheek work stops here until a viewer points at a cheek fault in a clip made with the default. One clip, one viewer, full size: this does not show that nobody can see it.

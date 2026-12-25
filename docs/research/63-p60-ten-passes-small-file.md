@@ -11,3 +11,6 @@ Written 2026-12-25, 17:45, before any of its clips.
 ## State (2026-12-25, 19:40): clips made, NOT yet looked at or scored
 All 28 run folders exist (`runs/p60_c10q8_n38_*`). Run time per clip from the log (28 entries, cooling pauses included, my other work on the processor not excluded, so no time claim): 202.9 to 293.7 s, middle 237.2 s.
 Next, in this order: (1) whole frames of one clip per person against the 20-pass version; (2) scores with `p46_held.py` and `p54_extra.py` and the P54 limits, base `p41_shift`; (3) the same against `p46_st10` and the 7-pass package, without limits; (4) result audit; (5) report, journal, ledger (P57 to P60 are missing there).
+
+## Whole frames (2026-12-25, 20:35), before the scores were read
+One clip per person (en_kendra 1, en_omar 0, en_william 1, ig_valentine 3, presenter 0, tw_raphael 0), three frames each, footage / 20 passes 16-bit / 10 passes 8-bit, face-outline paste. No fault seen in the 18 frames that is not in the 20-pass version too; outside the outline the pictures are the same (difference 0.000). In a few frames the mouth is open slightly differently. Shown at 620 pixels wide, so fine softness cannot be judged from these sheets. Stills only.
