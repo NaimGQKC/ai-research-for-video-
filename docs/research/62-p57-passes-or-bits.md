@@ -31,3 +31,18 @@ By the rule set beforehand (7 passes put last) **the cheapest version not critic
 
 **Cheeks.** The owner: "my cheeks are getting slightly diffused". Checked on the same section (`p59_cheeks.py`, `p59_colour.py`, `results/p57/cheeks_me45b.txt`): the finest detail on the cheeks is 0.74 to 0.79 of the footage in all three versions (untouched forehead 1.00), medium detail 0.86 to 1.02, and the cheeks are 1 to 2 Lab units redder and 1 to 2 darker. In stills the cheeks are smoother and the blush blotchier than in the footage. **So the owner is right, and it comes from the method, not from fewer passes.** Chin numbers are not used: the chin moves with the new words.
 Two earlier repairs did not convince on the owner's own clip: `calm` (doc 50, keeps the real cheeks, lost) and `skin` (doc 53, own fine texture, "don't see the difference"). A next try must differ from both; colour (redness) has not been repaired yet on this clip.
+
+# P59. Cheeks: one steady colour correction, and own skin on top (written 2026-12-25, 17:50, before any picture)
+**Idea.** `calm` put the real cheeks back frame by frame and brought the shadow movement of the old words with them. New: take the slow colour difference made minus footage on the cheeks, **average it over the whole clip into one fixed map**, and subtract that map from every frame. A fixed map cannot add any movement. It only repairs what is always wrong (too red, too dark), not the lost pores. For the pores: the own-texture step of doc 53, unchanged.
+**Clip:** the owner's me45b with 10 passes, same 200 frames as P58. Versions: `now`, `steady`, `steady + skin`.
+**Goes to the owner only if** the redness error on both cheeks at least halves and total shading movement on the cheeks does not rise by more than 2 %. (Redness falls partly by construction, so this only checks that it works.) Then blind, full size, one after the other. The owner's eye decides; one clip, no claim. Stills are looked at first.
+
+**P59 checks (2026-12-25, 17:47), before the owner saw it** (`results/p57/p59_steady_skin.txt`, frames 192 to 392):
+| | now | steady | steady + skin | footage |
+|---|---|---|---|---|
+| redness error, left / right cheek (Lab) | 1.74 / 1.01 | 0.53 / 0.41 | 0.55 / 0.43 | 0 |
+| darkness error, left / right cheek | -1.00 / -2.34 | -0.12 / -0.46 | -0.30 / -0.64 | 0 |
+| finest detail, left / right cheek | 0.74 / 0.75 | 0.75 / 0.78 | 0.82 / 0.82 | 1 |
+| shading movement on the cheeks | 2.674 | 2.674 | 2.675 | 2.834 |
+
+Both conditions met. Stills: pores and lip lines partly back, blush closer to the footage, no fault seen. About a fifth of the finest cheek detail is still missing. Sent blind, order shuffled, key closed.

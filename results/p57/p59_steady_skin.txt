@@ -1,0 +1,16 @@
+footage 2.834
+me_me45b10 2.674
+me_me45b10_st 2.674
+me_skin_me45b10_st 2.675
+me_me45b10   {'left_cheek': [0.7400000095367432, 0.949999988079071], 'right_cheek': [0.75, 0.8799999952316284], 'chin': [0.8299999833106995, 1.0499999523162842], 'forehead': [1.0, 1.0]} fine, medium against footage
+me_me45b10_st {'left_cheek': [0.75, 0.9399999976158142], 'right_cheek': [0.7799999713897705, 0.9300000071525574], 'chin': [0.8299999833106995, 1.0499999523162842], 'forehead': [1.0, 1.0]} fine, medium against footage
+me_skin_me45b10_st {'left_cheek': [0.8199999928474426, 0.9300000071525574], 'right_cheek': [0.8199999928474426, 0.9100000262260437], 'chin': [0.8700000047683716, 1.0399999618530273], 'forehead': [1.0, 1.0]} fine, medium against footage
+me_me45b10  left_cheek  minus footage L -1.00 red +1.74 yellow +1.38   frame-to-frame wobble, std of L 1.75 red 0.56
+me_me45b10  right_cheek minus footage L -2.34 red +1.01 yellow +0.35   frame-to-frame wobble, std of L 1.99 red 0.50
+me_me45b10  chin        minus footage L -7.44 red +0.10 yellow +0.17   frame-to-frame wobble, std of L 7.18 red 1.90
+me_me45b10_st left_cheek  minus footage L -0.12 red +0.53 yellow +0.41   frame-to-frame wobble, std of L 1.70 red 0.60
+me_me45b10_st right_cheek minus footage L -0.46 red +0.41 yellow +0.24   frame-to-frame wobble, std of L 2.02 red 0.54
+me_me45b10_st chin        minus footage L -7.44 red +0.10 yellow +0.17   frame-to-frame wobble, std of L 7.18 red 1.90
+me_skin_me45b10_st left_cheek  minus footage L -0.30 red +0.55 yellow +0.43   frame-to-frame wobble, std of L 1.70 red 0.60
+me_skin_me45b10_st right_cheek minus footage L -0.64 red +0.43 yellow +0.26   frame-to-frame wobble, std of L 2.02 red 0.54
+me_skin_me45b10_st chin        minus footage L -7.64 red +0.12 yellow +0.19   frame-to-frame wobble, std of L 7.18 red 1.90
