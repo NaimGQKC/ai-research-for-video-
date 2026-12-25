@@ -408,3 +408,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - P46 practice (4 clips): 10 passes against 20 cost almost nothing in lip opening, sync score or detail; whole run 39 % shorter (236 s against 387 s), not half as first guessed.
 - An independent check of the design found that our border score looked at the wrong frames for 10 passes: the border had moved, not grown. Measure changed before any of the 28 clips was made; the change is written down in doc 54.
 - P45 (own skin texture): sent for a blind test. Numbers show a small gain in detail and more frame-to-frame change than real skin. It takes about 2 minutes for 14.5 s, not seconds.
+
+## 2026-12-25, 01:55 - Own skin texture: a mild preference, not proven
+- Owner's blind answers on 10 pairs: 6 for the skin version, 2 for the old, 2 same (p = 0.29). On their own clip they picked the old one but "don't really see the difference". No claim; kept as an optional step for sharp footage.
+- The owner still sees mouths going soft when the face moves (presenter_1, both versions). That is the next fault to chase.
+- The owner approved the download of two voice models (Qwen3-TTS, CosyVoice3) and copying their own voice on this laptop.

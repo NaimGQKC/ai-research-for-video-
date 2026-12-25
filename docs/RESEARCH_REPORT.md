@@ -210,6 +210,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: P44 (doc 52, 2 clips, dose test): under-reporting the noise to the model does not bring skin texture back; it is too weak up to 10 % and leaves a fixed glassy pattern from 20 %. Dropped. 40 passes equal 20 in detail (0.63 against 0.62 of real).
 - 2026-12-25: P45 (doc 53): the person's own fine skin texture, bent to the made mouth, visibly returns pores, beard hairs and lip lines where the footage is sharp (2 of 6 people, and the owner). No claim until the blind test (10 pairs) is answered.
 - 2026-12-25: P46 practice (doc 54, 4 clips): 10 passes against 20: LSE-C 7.67 / 7.71, opening 0.164 / 0.169, finest detail 0.767 / 0.778, 39 % less time. No claim until the 28-clip stage.
+- 2026-12-25: P45 blind result (doc 53): skin texture 6, old 2, same 2 of 10 pairs, p = 0.29; owner's own clip: old, difference hardly seen. No claim.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

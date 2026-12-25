@@ -40,3 +40,10 @@ In the owner's pair, looked at by me before sending, a mole on the chin faded: i
 Guards of rule 4 passed. **Warning: the texture is less steady than real skin.** Per amount of detail it changes about 1.5 times as much from frame to frame as in the footage (`shift` 1.2 times); multiplied by the amount (0.67 and 0.58) that is 1.02 and 0.70 of real. It could show as shimmer in motion. The average gain in detail is small (0.59 to 0.66); about five sixths of the gap to real footage stays (0.41 to 0.34). Stills looked better than these numbers suggest; the owner's eye decides. Sent to the owner at about 00:58: own clip and the 10 pairs.
 
 **Time, measured** (owner's clip, 14.5 s, 363 frames, processor, another scoring job running beside it): face mesh 16 s, texture 109 s, together about 2 minutes. The "seconds per clip" above was a guess and is wrong for clips of this length; making the mouth itself takes about 28 minutes.
+
+## Result (2026-12-25, about 01:55). Answers saved in `results/round3/p45_answers.txt` before the keys were opened
+- **10 pairs: skin 6, old 2, same 2.** Two-sided sign test on the 8 decided pairs p = 0.29; fewer than 10 decided. **No claim.** Presenter 3 of 3 decided, omar 3 of 5.
+- **Owner's own clip: old, "i dont really see the difference ngl".** So on the owner's footage the step is not worth much.
+- By rule 3 (chosen more often) `skin` becomes the base for sharply filmed people, as a mild preference and not a proven gain. For the owner's clip it is optional.
+- One rater, 2 people, two answers unsure (2 was "maybe"). The owner did not know the language in several clips.
+- **More important remark:** pair 6 (presenter_1, both versions): diffusion when the face moves, weak lip sync. That fault is in the made mouth itself; texture does not touch it. Next target.
