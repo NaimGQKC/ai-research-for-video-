@@ -105,3 +105,10 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 - 0.827 feel_surprise_lively_31.wav
 - 0.850 feel_surprise_lively_32.wav
 Prediction: below 0.60 = "not me". The guess holds if at most one of the takes below 0.60 gets a yes, and the share of yes above 0.60 is higher than below.
+
+## Trial 7b: the sample again, now with a judge that can see it (written 2026-12-25, about 21:35, before these takes)
+**Seen just now, on 4 against 4 takes of trial 6:** with the second judge the lively sample gives 0.82 to 0.86, the calm one 0.48 to 0.79. That is the finding to be tested, so those eight takes do not count as proof.
+**New takes,** same hooks and seeds 41 to 50 (30 each), only the sample changes: `qL` lively 17 s, `qS` the lively sample cut to 11 s (shorter than the calm one, 12 s), `qB` calm + lively, 30 s. Also `qvL`, `cL`, `ciL`: the other three ways with the lively sample. (`q`, `c`, `qv`, `ci` are the calm ones of trial 7.)
+**Question 1, is it the liveliness or the length?** If `qS` beats `q` on both judges (95 % interval above 0), length is not the reason. If only `qL` and `qB` do, length may be.
+**Question 2, which goes to the ear?** The rule of trial 7, on both judges: words right in 27 of 30, above `q`. At most three arms next to `q`, the best on the second judge, no more than one per way of making it. First seed of each, no picking.
+**Bias to keep in mind:** both judges compare with the mean of the whole 45 s recording, and the lively part is 17 s of it, the calm part 12 s. So the score is made again against the parts of the recording outside both samples if enough is left (about 15 s).
