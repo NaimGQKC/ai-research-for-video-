@@ -85,7 +85,7 @@ Same 4 clips of 3 s, whole run per clip, cooling pauses included, warm-up clip t
 
 **Block 2 is disturbed and is not thrown away.** From about 13:33 the graphics card worked only about 40 % of the time instead of about 60 %, at the same clock speed and temperature: longer cooling pauses. Cause not known (another program warming the laptop, or less air, would do this).
 - All 8 package clips: 243 s against 420 s, **42 % less time**. Block 1 alone against block 0: 55 % less. The 28 clips of stage 2 took 153 to 189 s each, which agrees with block 1.
-- Said outside: "about 3 minutes for 3 seconds when the laptop stays cool, up to 6 minutes when it does not; before, about 7". A repeat of the package block is to be run.
+- Said outside: "about 3 minutes for 3 seconds when the laptop stays cool, up to 6 minutes when it does not; before, about 7". **Repeat of the package block (15:00 to 15:15, added afterwards because block 2 was disturbed): 174, 171, 182, 175 s, mean 176 s,** so 57 % less time than the two 20-pass blocks when nothing disturbs. All 12 package clips together: 221 s, 47 % less.
 - Network runs per clip 40 instead of 115. Loading the program 11 s.
 
 **Memory, 8 s clip, 200 frames:** with the program limited to 3.5 GB it finishes in 402 s (cooling pauses included), 3.08 GB held, whole card at most 3.58 GB (the 3 s clips: at most 3.67 GB, against 4.89 GB for the 20-pass version). Limited to 2.8 GB it **fails** (out of memory). Length does not change the memory needed. Allowed sentence: "fits in 3.5 GB of PyTorch memory, whole card at most 3.7 GB".
@@ -96,5 +96,5 @@ Same 4 clips of 3 s, whole run per clip, cooling pauses included, warm-up clip t
 Whole finished frames of one clip per person, three frames each, 20 passes next to the package, both with the face-outline paste: no fault seen around the face in any of the 18 frames, and the picture outside the face outline is the same in both (difference at most 0.001 of 255). Stills only.
 12 blind pairs sent (seed 5400: en_kendra 1, 4; en_omar 0, 2; en_william 3, 1; ig_valentine 4, 3; presenter 0, 3; tw_raphael 3, 0). Keys closed until the owner has answered. In the presenter pairs the bottom edge of the crop runs past the video and shows stripes, the same on both sides.
 
-## The 8 s clip with 20 passes (2026-12-25, 15:10)
+## The 8 s clip with 20 passes (2026-12-25, about 14:55)
 Same clip, same examples, 20 passes with 16-bit weights: 984 s (processor partly busy, not a time claim). Sharpness of the mouth area against the footage: 0.839 with 20 passes, 0.837 with the package, and the same in each of the four 2 s parts within 0.003. The worst frames are the same ones and look alike. **So the softness comes from the method, not from the saving.** One clip.
