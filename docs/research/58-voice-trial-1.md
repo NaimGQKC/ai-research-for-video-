@@ -46,3 +46,13 @@ Calm sample, same script, model and settings as trial 2; seeds 13 to 18, six new
 | middle pitch, Hz | 104 | **121** | 109 | 107 | 109 | **147** | 111 | 104 | 106 |
 
 **Guess written before the owner listens:** a take is bad when its middle pitch lies more than 10 % from the real voice (only seed 16 here). If the owner calls exactly that one bad, pitch is worth testing as an automatic filter on new takes. If they call others bad, or not this one, the guess is dropped. (Pitch movement measured again here with another tool gives other values than in trial 2; not used.)
+
+**Owner's answers (2026-12-25, evening).** Good: takes 1, 2, 5, 6 (seeds 14, 18, 17, 13); best 2 (18, "the way I like to pause"), 5 (17) has the best intonation; "I'm sure that those were my voices" about 1 and 2. Terrible: 3 and 4 (seeds 15, 16). "Now it's about what happens when you add emotion."
+- **The pitch guess fails its rule:** it caught seed 16 but missed 15. Not to be used alone.
+- With trial 2, the calm sample gave 5 good and 3 bad takes out of 8 (same script). If takes are independent, three tries all bad would happen about 1 time in 20.
+- Seen afterwards, so only a new guess: the missed one, seed 15, is the slowest take (10.2 s against 7.8 to 9.6) with the most silence (0.19 against 0.05 to 0.14).
+
+## Trial 4: feeling, and a filter with two checks (written before making the takes)
+Calm sample, same model. Three new hooks that carry a feeling (surprise, worry, excitement), seeds 21 to 25 each: 15 takes.
+**Filter, fixed now:** a take is thrown out if its middle pitch is more than 10 % away from the real voice (103 Hz), or if it is the slowest of its five and more than 10 % slower than the middle one, or if a word is wrong. Closest to 103 Hz among the rest = the pick.
+**Test:** the owner hears, per hook, the pick and one thrown-out take if there is one, in shuffled order, and says good or bad for each. The filter is worth keeping if all picks are good and at least 2 of the thrown-out ones are bad. Small test, one listener, no claim.
