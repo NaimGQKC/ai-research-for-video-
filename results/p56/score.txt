@@ -1,0 +1,5 @@
+MEAN of 6 c7q8     fine +0.606 medium +0.792 skin +0.605 boil +1.021 stuck +0.093 gloss +0.873
+MEAN of 6 sharp    fine +0.636 medium +0.824 skin +0.634 boil +0.998 stuck +0.081 gloss +0.915
+c7q8     clips 6 open_p90 0.211 closed 0.142 corr_source 0.401 flicker 0.818 lse_c 6.92
+sharp    clips 6 open_p90 0.206 closed 0.130 corr_source 0.394 flicker 0.784 lse_c 6.90
+SCORED 15:38

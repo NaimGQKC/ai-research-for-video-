@@ -1,0 +1,16 @@
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+n38_presenter_1      c7q8     fine 0.4508 medium 0.6255 skin 0.4521 boil 1.1038 stuck +0.0747 gloss 0.7593
+n38_presenter_1      sharp    fine 0.5223 medium 0.7209 skin 0.5313 boil 1.0307 stuck +0.0657 gloss 0.8148
+n38_presenter_3      c7q8     fine 0.5952 medium 0.7842 skin 0.6019 boil 0.7530 stuck +0.0403 gloss 0.9796
+n38_presenter_3      sharp    fine 0.6069 medium 0.8052 skin 0.6259 boil 0.7484 stuck +0.0472 gloss 1.0000
+n38_en_omar_2        c7q8     fine 0.5958 medium 0.8247 skin 0.6067 boil 1.4768 stuck +0.1231 gloss 0.9276
+n38_en_omar_2        sharp    fine 0.6012 medium 0.8379 skin 0.6166 boil 1.4028 stuck +0.0581 gloss 0.9986
+n38_en_omar_3        c7q8     fine 0.5942 medium 0.8496 skin 0.5655 boil 1.4548 stuck +0.1893 gloss 0.8366
+n38_en_omar_3        sharp    fine 0.6045 medium 0.8598 skin 0.5649 boil 1.4749 stuck +0.2007 gloss 0.8795
+n38_presenter_2      c7q8     fine 0.6014 medium 0.8143 skin 0.5940 boil 0.7993 stuck +0.0367 gloss 0.8824
+n38_presenter_2      sharp    fine 0.6026 medium 0.7976 skin 0.6040 boil 0.8059 stuck +0.0354 gloss 0.8824
+n38_en_william_2     c7q8     fine 0.7958 medium 0.8523 skin 0.8074 boil 0.5402 stuck +nan gloss 0.8515
+n38_en_william_2     sharp    fine 0.8810 medium 0.9203 skin 0.8607 boil 0.5241 stuck +nan gloss 0.9141
+MEAN of 6 c7q8     fine +0.606 medium +0.792 skin +0.605 boil +1.021 stuck +0.093 gloss +0.873
+MEAN of 6 sharp    fine +0.636 medium +0.824 skin +0.634 boil +0.998 stuck +0.081 gloss +0.915

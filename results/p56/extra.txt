@@ -1,0 +1,11 @@
+closed share   footage 0.146 c7q8 0.142 sharp 0.130 diff -0.006 limit -0.03 -> inside | en_omar +0.013 en_william +0.000 presenter -0.032
+opening off by c7q8 0.028 sharp 0.030 (footage 0.232) diff +0.005 limit +0.01 -> inside | en_omar -0.008 en_william +0.022 presenter +0.002
+worst border   c7q8 +0.650 sharp +0.594 diff -0.055 limit +0.10 -> inside
+  all 16 c7q8: [ 0.65  0.05  0.21 -0.24 -0.13 -0.13  0.15 -0.06  0.02 -0.29 -0.01  0.07
+  0.12 -0.09 -0.23  0.01]
+  all 16 sharp: [ 0.59  0.05  0.22 -0.2  -0.13 -0.11  0.13 -0.03 -0.01 -0.28  0.01  0.06
+  0.14 -0.09 -0.26  0.01]
+skin en_omar     shift RGB [-0.73 -0.81 -0.82] | off the footage by 3.28 -> 4.23
+skin en_william  shift RGB [0.85 0.67 0.46] | off the footage by 1.96 -> 1.91
+skin presenter   shift RGB [-0.12  0.12  0.26] | off the footage by 3.70 -> 3.56
+skin colour -> inside []

@@ -438,3 +438,7 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - First 8-second clip with the small version, one run: no drift, no clear jump in the numbers, 6.7 minutes, 3.5 GB is enough and 2.8 GB is not. The mouth and beard are softer than the footage. The original 20 passes are just as soft on the same clip.
 - Guess: the model goes soft when the head in its example frame stands differently. Checked on 28 finished clips without making new ones: wrong. Dropped.
 - Whole frames of one clip per person: clean. 12 blind pairs and the 8-second clip are with the owner. A friend of the owner found the video of the owner "really good".
+
+## 2026-12-25, 15:45 - Sharper examples: free, small, rarely useful
+- Only 6 of 28 clips have clearly sharper example frames to offer, so only those were made. Two of them gain detail, four hardly change; lips and surroundings stay fine. Kept because it costs nothing.
+- The slow speed block was repeated: 176 s for 3 s of video, against about 420 s with the original.

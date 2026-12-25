@@ -1,0 +1,10 @@
+6 clips, 3 people: sharp minus c7q8
+opening  base 0.211 new 0.206 diff -0.0088 A[-0.0220,+0.0030] B[-0.0372,+0.0197] limit -0.01 None -> undecided | en_omar -0.002 en_william -0.022 presenter -0.002
+lse_c    base 6.920 new 6.903 diff -0.0511 A[-0.2050,+0.1029] B[-0.3893,+0.2872] limit -0.3 None -> undecided | en_omar +0.053 en_william -0.205 presenter -0.002
+fine     base 0.606 new 0.636 diff +0.0404 A[+0.0070,+0.0852] B[-0.0592,+0.1400] limit -0.03 None -> undecided | en_omar +0.008 en_william +0.085 presenter +0.028
+medium   base 0.792 new 0.824 diff +0.0376 A[+0.0069,+0.0680] B[-0.0329,+0.1082] limit -0.03 None -> undecided | en_omar +0.012 en_william +0.068 presenter +0.033
+boil     base 1.021 new 0.998 diff -0.0222 A[-0.0504,+0.0023] B[-0.0361,-0.0084] limit -0.1 0.1 -> inside | en_omar -0.027 en_william -0.016 presenter -0.024
+(1 clips without moving frames left out) stuck    base 0.093 new 0.081 diff -0.0140 A[-0.0459,+0.0078] B[-0.1771,+0.1491] limit None 0.03 -> undecided | en_omar -0.027 presenter -0.001
+border   base 0.148 new 0.137 diff -0.0174 A[-0.0455,+0.0071] B[-0.0794,+0.0446] limit None 0.1 -> inside | en_omar +0.002 en_william -0.046 presenter -0.009
+border by offset 0-15: [-0.04  0.01  0.    0.02 -0.01  0.01 -0.02  0.02 -0.02  0.01  0.02 -0.01
+  0.02 -0.01 -0.02  0.  ]
