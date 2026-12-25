@@ -29,6 +29,6 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(5) as ex: R = {(a, i): v for a, i, v in ex.map(one, [(a, r, i) for a, r in A for i in I]) if v is not None}
     for i in I:
         for a, _ in A:
-            if (a, i) in R: print(f"{i:20s} {a:8s}", " ".join(f"{k} {v:+.2f}" if k == "stuck" else f"{k} {v:.2f}" for k, v in zip(K, R[a, i])))
+            if (a, i) in R: print(f"{i:20s} {a:8s}", " ".join(f"{k} {v:+.4f}" if k == "stuck" else f"{k} {v:.4f}" for k, v in zip(K, R[a, i])))
     J = [i for i in I if all((a, i) in R for a, _ in A)]
     for a, _ in A: print(f"MEAN of {len(J)} {a:8s}", " ".join(f"{k} {v:+.3f}" for k, v in zip(K, np.nanmean([R[a, i] for i in J], 0)))) if J else None

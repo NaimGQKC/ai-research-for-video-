@@ -403,3 +403,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - P45, put the person's own pores, hairs and lip lines back: fine detail is taken from the real frame of the same moment, bent to fit the new mouth, and replaces the made fine detail. Needs only the processor. Visible on the 2 of 6 people whose footage is sharp, and on the owner's lips; no visible change on soft footage. Faults found and fixed on the way: old lip line, streaks, bright outlines in hard sunlight, a fading mole. Blind test open. Details: doc 53.
 - Practical lesson: the finished clip can only be as crisp as the footage. Film sharp, send the original file.
 - P46 running: do 10 or 14 passes give the same picture as 20 for half the time? Doc 54.
+
+## 2026-12-25, 01:25 - Half the passes: practice fine, bigger test running
+- P46 practice (4 clips): 10 passes against 20 cost almost nothing in lip opening, sync score or detail; whole run 39 % shorter (236 s against 387 s), not half as first guessed.
+- An independent check of the design found that our border score looked at the wrong frames for 10 passes: the border had moved, not grown. Measure changed before any of the 28 clips was made; the change is written down in doc 54.
+- P45 (own skin texture): sent for a blind test. Numbers show a small gain in detail and more frame-to-frame change than real skin. It takes about 2 minutes for 14.5 s, not seconds.

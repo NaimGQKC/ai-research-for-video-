@@ -28,3 +28,14 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 - **Eye:** 12 blind pairs, 2 per person, seed 4600, question "which looks more real, A, B or same". This cannot prove sameness: with 12 pairs it can only catch a clear loss. If 20 passes are chosen in 9 or more of 12, 10 is dropped whatever the numbers say.
 - **Time:** 4 clips run again back to back, 20 / 10 / 10 / 20, clock and temperature logged; only this gives the speed claim.
 - Known people and fewer than 30 clips: weak evidence. No claim for new faces, long clips or fast head movement.
+
+## Amendment 1 (2026-12-25, 01:20), after an independent design audit (GO WITH CHANGES), before any of the 28 clips
+1. **Border measure changed after the practice run, because it looked at the wrong frames.** The second-to-last pass seems to decide where a border shows: offset 4 with 20 passes, offset 0 with 10. The score only looked at offset 0. Recomputed on the practice clips, 10 minus 20: +0.09 at offset 0, -0.11 at 4, 0.00 at 8, -0.01 at 12: a border that moved, not more jumping. New measure: mean gap over offsets 0, 4, 8, 12, limit +0.10; all 16 offsets are reported, deciding nothing.
+2. **Eye rule:** 10 is dropped if 20 leads by 4 or more pairs, or if the owner names a glaring fault only in 10 in 2 or more pairs. The best this test can say is "no clear loss seen".
+3. Boil within 0.10 either way; stuck at most +0.03.
+4. Also a t-interval on the 6 person means and every person's value; if the two intervals disagree about a limit: "undecided". Clips weigh the same way in mean and interval (mean of person means).
+5. Scoring script written and tested with 20 against 20 (must give 0) before the new clips are scored; both arms scored fresh.
+6. Eye pairs made new from `raw.npz` with the same settings on both sides.
+7. Time: 4 clips, each 20 / 10 / 10 / 20 under new names, one warm-up run thrown away; seconds per run and per model call.
+8. Reproducibility: one P41 clip is made again with 20 passes; mean difference must be below 0.05 of 255.
+9. Limits of the claim: one run, one seed, 6 known people, 3 s clips. With 10 passes the first pass also starts at a slightly lower noise level (t 901 instead of 951), and the border positions are used 3, 3, 2, 2 times.
