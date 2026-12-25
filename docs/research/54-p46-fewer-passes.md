@@ -39,3 +39,16 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 7. Time: 4 clips, each 20 / 10 / 10 / 20 under new names, one warm-up run thrown away; seconds per run and per model call.
 8. Reproducibility: one P41 clip is made again with 20 passes; mean difference must be below 0.05 of 255.
 9. Limits of the claim: one run, one seed, 6 known people, 3 s clips. With 10 passes the first pass also starts at a slightly lower noise level (t 901 instead of 951), and the border positions are used 3, 3, 2, 2 times.
+
+## Stage 2 results
+**Repeat run:** the clip made again with 20 passes is the same file bit for bit, so differences between arms come from the arm, not from chance.
+
+**Time** (4 clips, 20 / 10 / 10 / 20 back to back, 3 s clips, person prepared, new 2-second guard, RTX 2080 Super):
+| | 20 passes | 10 passes |
+|---|---|---|
+| whole run, mean | 422 s | 231 s |
+| network calls | 115 | 57 |
+| seconds per call, range | 3.17 to 3.43 | 3.05 to 3.45 |
+| memory held | 4.33 GB | 4.33 GB |
+
+**45 % less time** (44 to 46 % on each of the four clips). This replaces the 39 % of the practice runs, which were made hours apart. The card sat at about 86 C and paused often, so a cooler machine will be faster in seconds.

@@ -64,3 +64,6 @@ Graphics memory: 2.7 GB is weights, 1.1 GB is work space; peak 3.9 used, 4.3 hel
 **P53 smaller weights**, first in the queue. Four P46 practice clips, 10 passes, same seed. Arms: `q8` = 8-bit, one scale per output channel; `q4` = 4-bit, one scale per 32 weights (simulated: quality is real, the memory it would save has to be worked out). The first overnight tests found no loss with 8 bits on the older 256 px model; the 512 px model is untested.
 
 **Limits changed before any P49 to P53 clip was made:** lips stay strict (opening at most 0.01 lower, LSE-C at most 0.3 lower, stuck at most 0.03 higher, no new fault in the stills). Fine and medium detail may now be 0.05 lower instead of 0.03, if the arm saves at least 15 % of the time or 0.5 GB of memory. The total against 20 passes may not exceed the same limits.
+
+## Size log
+- 2026-12-25, 04:52: `harness/product/shrink_unet.py` wrote the main network as 16-bit (**5.07 -> 2.54 GB**) and as 8-bit (**1.27 GB**). The 16-bit file holds exactly the numbers the program already runs with (every tensor compared), so the picture cannot change. The program does not load either file yet; the 8-bit form is being judged in P53.
