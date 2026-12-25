@@ -445,3 +445,9 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 
 ## 2026-12-25, evening - The owner picks the original on their own clip
 - Blind pair of the owner's first 14.5 seconds: they chose the original 20 passes after first saying the small version, which shows "a little bit too much diffusion". Our detail score sees no difference. One pair; the 12 pairs decide whether the small version stays.
+
+## 2026-12-25, 16:20 - The small version stays; the voice depends on luck
+- 12 blind pairs: original 3, small version 1, same 8. The owner was "fully lost" and could not say what had changed. The small version stays by the rule, but the few choices lean to the original, and so did the owner's own clip.
+- My mistake: the pairs were shown small and compressed twice, so the owner could not tell diffusion from poor video. Next test: full size, sharp footage, fewer pairs.
+- Voice: calm and lively sample won once each. One take was "really bad", another "really good", with only the random seed changed. Next: several takes, keep the best.
+- Running: the owner's clip with the small file but all 20 passes, to see whether the passes or the smaller file cause the softness they saw.

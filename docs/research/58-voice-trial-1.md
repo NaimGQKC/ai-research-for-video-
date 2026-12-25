@@ -31,3 +31,7 @@ Test: Qwen only, English, one hook of about 8 s, seeds 11 and 12, `harness/overn
 | pitch movement, semitones | 5.9 | 6.1 | 5.3 | 6.8 |
 
 The calm sample gave 3.2 with the first script and 5.3 to 5.9 with this one. So **the script seems to matter at least as much as the sample**: a hook with a surprise and a question moves more than a flat list. One script each, so only a hint.
+
+## Trial 2, answers (2026-12-25, evening): one each, the lively sample is not taken
+Pair 11: the calm sample won ("really good", closer to the real voice; the lively one "more aggressive" and without the owner's slightly thin way of speaking). Pair 12: the lively sample won ("quite on point"), the calm one was "really bad". The rule asked for both pairs, so the calm sample stays.
+**What it does show:** the same sample, script and model gave one "really good" and one "really bad" take, only the seed differs. Take-to-take luck looks larger than the choice of sample. So the next step is to make several takes and pick the best, first by the owner's ear, then by a measure that agrees with it. Two pairs, one listener, no claim.
