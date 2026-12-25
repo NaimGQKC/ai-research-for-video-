@@ -98,3 +98,6 @@ Whole finished frames of one clip per person, three frames each, 20 passes next 
 
 ## The 8 s clip with 20 passes (2026-12-25, about 14:55)
 Same clip, same examples, 20 passes with 16-bit weights: 984 s (processor partly busy, not a time claim). Sharpness of the mouth area against the footage: 0.839 with 20 passes, 0.837 with the package, and the same in each of the four 2 s parts within 0.003. The worst frames are the same ones and look alike. **So the softness comes from the method, not from the saving.** One clip.
+
+## The owner's own clip with the small version (2026-12-25, 15:55)
+First 14.5 s (363 frames, 720x1280), same example frames and sound as the 20-pass clip of 2026-12-24: 702 s instead of 1593 s (two single runs on different days), 3.3 GB of graphics memory held instead of 4.6. Seven stills next to each other: no difference I would name. Sent to the owner as one blind pair, key closed; it is outside the 12 pairs and does not count for their rule. The clip stays on the laptop.
