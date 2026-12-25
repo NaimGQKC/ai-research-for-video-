@@ -10,7 +10,11 @@ def fbank(y):   # Kaldi filter bank, no dither
     k = 1 + (len(y) - 400) // 160; x = y[np.arange(400)[None] + 160 * np.arange(k)[:, None]].astype(np.float64); x -= x.mean(1, keepdims=True); x = np.concatenate([x[:, :1] * .03, x[:, 1:] - .97 * x[:, :-1]], 1) * PW
     return np.log(np.maximum((np.abs(np.fft.rfft(x, 512)) ** 2) @ B.T, np.finfo(np.float32).eps)).astype(np.float32)
 def embed(y): f = fbank(y); e = N.run(None, {N.get_inputs()[0].name: (f - f.mean(0))[None]})[0].ravel(); return e / np.linalg.norm(e)
-def wav(p): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, check=True).stdout, np.int16).astype(np.float32) / 32768
+def wav(p):   # time limit and retry: on 2026-12-25 one ffmpeg hung for 20 minutes on a file that is fine
+    for k in range(3):
+        try: return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], stdout=subprocess.PIPE, stdin=subprocess.DEVNULL, check=True, timeout=30).stdout, np.int16).astype(np.float32) / 32768
+        except subprocess.TimeoutExpired: print("ffmpeg hung, again:", p, flush=True)
+    raise RuntimeError("ffmpeg hung three times on " + p)
 def parts(y, n=8 * 16000): return [embed(y[i:i + n]) for i in range(0, len(y) - n + 1, n)]
 def mean(P): m = np.mean(P, 0); return m / np.linalg.norm(m)
 if __name__ == "__main__":
