@@ -461,3 +461,10 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - The ten-pass version was run on 28 clips of six other people. Two values broke limits written down beforehand (a jump gathered at one place in time, and the skin colour of one person by a hair). So ten passes are out and the seven-pass version, which passed every average on the same clips, is the default again. The small file is not to blame. The owner had liked ten slightly better on their own clip, but called the difference nothing major.
 - Cheeks: the repair that looked good in numbers is invisible to the owner. Left out, cheek work stops.
 - Voice: of six takes with feeling only one sounded like the owner. Two automatic judges (pitch and speed; a voice fingerprint) failed their rules. Out for listening: eight takes, calm against lively sample, nothing filtered.
+
+## 2026-12-25, late night - The voice problem was the sample, not the model
+- The owner's voice was copied from a calm recording, and lines with feeling came out like someone else. A speaker recogniser found inside a file we already had made this measurable: it clearly tells the owner from other people.
+- Five ways of making the voice and four samples of the owner were compared, 30 takes each. Simply giving the model the lively part of the same recording (best: calm and lively together) removes the takes that sound like a stranger. Clever detours, such as converting the finished take into the owner's voice, are not needed.
+- Shrinking the voice file to 4 bits breaks it. Gentler versions are being tested.
+- First complete hook, from typed text to finished video in the owner's face and voice: about 8 minutes on the laptop. The eyebrows keep the mood of the original video.
+- Before pushing everything to GitHub, a private sentence was removed from the history that had not been online yet.
