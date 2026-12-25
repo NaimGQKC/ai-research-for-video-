@@ -331,6 +331,7 @@ load_s = time.perf_counter() - t0
 print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({nparams*2/2**30:.2f} GiB fp16), after load allocated {torch.cuda.memory_allocated()/2**20:.0f} MiB", flush=True)
 
 prof = W / "runs" / "profile_v2.csv"
+if os.environ.get("LS_CAP_GB"): torch.cuda.set_per_process_memory_fraction(min(1.0, float(os.environ["LS_CAP_GB"]) * 2 ** 30 / torch.cuda.get_device_properties(0).total_memory)); print("PROFILE memory cap", os.environ["LS_CAP_GB"], "GB", flush=True)   # pretend to be a smaller card: asking for more fails
 for c in cfgs:
     if os.environ.get("LS_STOP_AT") and cfgs.index(c) % 2 == 0 and time.strftime("%H:%M") >= os.environ["LS_STOP_AT"]: print("PROFILE stopped at the time limit before", c["name"], flush=True); break   # jobs come in pairs: never start half a pair
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
