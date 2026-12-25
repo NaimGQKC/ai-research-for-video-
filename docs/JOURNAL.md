@@ -413,3 +413,13 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Owner's blind answers on 10 pairs: 6 for the skin version, 2 for the old, 2 same (p = 0.29). On their own clip they picked the old one but "don't really see the difference". No claim; kept as an optional step for sharp footage.
 - The owner still sees mouths going soft when the face moves (presenter_1, both versions). That is the next fault to chase.
 - The owner approved the download of two voice models (Qwen3-TTS, CosyVoice3) and copying their own voice on this laptop.
+
+## 2026-12-25, 03:00 - New direction from the owner: small first, then fast
+- Target is one clip of 5 to 8 s for social media hooks. What counts most is how many gigabytes it takes, so that a phone or a weak laptop can run it. Time comes second. A slight loss is fine away from the lips; lip sync may not suffer. English only for now.
+- Voice trial 1 (doc 58): in English both cloned voices sound proper to the owner, intonation a little flat. Spanish came out with a Mexican or an English person's accent. Going on with Qwen3-TTS, about 4 times faster. Trial 2 (calm against lively voice sample) is with the owner.
+
+## 2026-12-25, 05:25 - Half the passes holds on 28 clips; the model at a quarter of its file size passes practice
+- P46: 10 passes against 20 on 28 clips of 6 people: all seven measures inside limits fixed beforehand. The loss is small but steady: lips open about 3 % less, in all six people. 45 % less time, measured back to back. 12 blind pairs are with the owner.
+- The file of the main network halves without any change (5.07 to 2.54 GB): it was stored in 32-bit and always ran in 16-bit.
+- P53 practice: with 8-bit weights the file is 1.27 GB and the graphics memory held falls from 4.3 to 3.0 GB; scores and stills are the same on 4 clips.
+

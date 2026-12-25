@@ -67,3 +67,18 @@ Graphics memory: 2.7 GB is weights, 1.1 GB is work space; peak 3.9 used, 4.3 hel
 
 ## Size log
 - 2026-12-25, 04:52: `harness/product/shrink_unet.py` wrote the main network as 16-bit (**5.07 -> 2.54 GB**) and as 8-bit (**1.27 GB**). The 16-bit file holds exactly the numbers the program already runs with (every tensor compared), so the picture cannot change. The program does not load either file yet; the 8-bit form is being judged in P53.
+
+## P53 result, 8-bit (2026-12-25, 05:21): passes the practice test
+Same 4 clips and seed, 10 passes, only the weights rounded to 8 bits. Scores: `results/p53/q8_verdict.txt`.
+| | 16-bit | 8-bit | limit |
+|---|---|---|---|
+| lip opening | 0.164 | 0.165 | 0.154 |
+| LSE-C | 7.67 | 7.73 | 7.37 |
+| finest / medium detail | 0.767 / 0.885 | 0.764 / 0.883 | 0.717 / 0.835 |
+| boil, stuck, border jump | 0.686, 0.030, -0.024 | 0.685, 0.033, -0.025 | inside |
+| graphics memory used at peak / held | 3.9 / 4.3 GB | **2.6 / 3.0 GB** (MiB: 2640 / 3072) | |
+| file | 2.54 GB | **1.27 GB** | |
+
+Stills: no difference I can see. Speed: 3.8 to 3.9 s per network call against 3.1 to 3.4 before, but the processor was busy with scoring at that time, so whether 8-bit is slower is open.
+Practice only: 4 clips picked earlier, no claim yet. 4-bit is running.
+
