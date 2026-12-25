@@ -10,7 +10,7 @@ if __name__ == "__main__":
     q = sys.argv.index("--"); O = W + sys.argv[1]; A = [x.split("=") for x in sys.argv[2:q]]; I = sys.argv[q + 1:]; V = {}
     for l in open(O + "/detail.txt", encoding="utf-8"):
         m = re.match(r"(\S+)\s+(\S+)\s+fine", l)
-        if m and not l.startswith("MEAN"): V.setdefault(tuple(x for x in m.groups()), {}).update({k: float(v) for k, v in re.findall(r"(\w+) ([+-]?[\d.]+|nan)", l)})
+        if m and not l.startswith("MEAN"): V.setdefault(tuple(x for x in m.groups()), {}).update({k: float(v) for k, v in re.findall(r"(\w+) ([+-]?(?:[\d.]+|nan))", l)})
     V = {(a, i) if a in dict(A) else (i, a): v for (a, i), v in V.items()}
     for f in glob.glob(O + "/lips_*.csv"):
         for r in csv.DictReader(open(f)):
@@ -23,8 +23,8 @@ if __name__ == "__main__":
         e = (g - s) / np.median(R[A[0][0], i][0]); k = np.arange(1, len(g) + 1) % 16; ALL[a, i] = np.array([e[k == o].mean() - e[k != o].mean() for o in range(16)]); V[a, i]["border"] = ALL[a, i][[0, 4, 8, 12]].mean()
     b, n = A[0][0], A[1][0]; who = [re.sub(r"_\d+$", "", i.replace("n38_", "")) for i in I]; P = sorted(set(who)); rng = np.random.default_rng(4600); print(f"{len(I)} clips, {len(P)} people: {n} minus {b}")
     for m, (lo, hi) in RULE.items():
-        d = np.array([V[n, i][m] - V[b, i][m] for i in I]); assert not np.isnan(d).any(), (m, d); G = [d[[w == p for w in who]] for p in P]; pm = np.array([g.mean() for g in G]); mean = pm.mean()
-        B = [np.mean([rng.choice(G[j], len(G[j])).mean() for j in rng.integers(0, len(P), len(P))]) for _ in range(4000)]; a1, a2 = np.percentile(B, [2.5, 97.5]); t = T5.get(len(P) - 1, 0) * pm.std(ddof=1) / len(P) ** .5 if len(P) > 1 else np.nan
+        d = np.array([V[n, i][m] - V[b, i][m] for i in I]); bad = np.isnan(d); assert m == "stuck" or not bad.any(), (m, d); print(end=f"({bad.sum()} clips without moving frames left out) " if bad.any() else ""); G = [g for g in (d[[w == p and not x for w, x in zip(who, bad)]] for p in P) if len(g)]; pm = np.array([g.mean() for g in G]); mean = pm.mean()
+        B = [np.mean([rng.choice(G[j], len(G[j])).mean() for j in rng.integers(0, len(G), len(G))]) for _ in range(4000)]; a1, a2 = np.percentile(B, [2.5, 97.5]); t = T5.get(len(G) - 1, 0) * pm.std(ddof=1) / len(G) ** .5 if len(G) > 1 else np.nan
         ok = lambda x, y: (lo is None or x >= lo) and (hi is None or y <= hi); v = "OUTSIDE" if not ok(mean, mean) else "inside" if ok(a1, a2) and ok(mean - t, mean + t) else "undecided"
-        print(f"{m:8} base {np.mean([V[b, i][m] for i in I]):.3f} new {np.mean([V[n, i][m] for i in I]):.3f} diff {mean:+.4f} A[{a1:+.4f},{a2:+.4f}] B[{mean - t:+.4f},{mean + t:+.4f}] limit {lo} {hi} -> {v} | " + " ".join(f"{p} {x:+.3f}" for p, x in zip(P, pm)))
+        print(f"{m:8} base {np.nanmean([V[b, i][m] for i in I]):.3f} new {np.nanmean([V[n, i][m] for i in I]):.3f} diff {mean:+.4f} A[{a1:+.4f},{a2:+.4f}] B[{mean - t:+.4f},{mean + t:+.4f}] limit {lo} {hi} -> {v} | " + " ".join(f"{p} {x:+.3f}" for p, x in zip([p for p in P if not all(x for w, x in zip(who, bad) if w == p)], pm)))
     print("border by offset 0-15:", np.round(np.mean([ALL[n, i] - ALL[b, i] for i in I], 0), 2))

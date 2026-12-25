@@ -52,3 +52,19 @@ The border number of 10 passes is 0.09 worse, just inside the limit of 0.10. Sti
 | memory held | 4.33 GB | 4.33 GB |
 
 **45 % less time** (44 to 46 % on each of the four clips). This replaces the 39 % of the practice runs, which were made hours apart. The card sat at about 86 C and paused often, so a cooler machine will be faster in seconds.
+
+**Quality, 28 clips of 6 people, 10 minus 20** (numbers and every person: `results/p46/verdict.txt`)
+| | 20 | 10 | difference | 95 % interval, people | t-interval | limit | |
+|---|---|---|---|---|---|---|---|
+| lip opening | 0.211 | 0.205 | -0.006 | -0.009 to -0.003 | -0.008 to -0.004 | -0.01 | inside |
+| LSE-C | 6.50 | 6.45 | -0.04 | -0.15 to +0.06 | -0.15 to +0.06 | -0.3 | inside |
+| finest detail | 0.703 | 0.694 | -0.010 | -0.014 to -0.004 | -0.016 to -0.003 | -0.03 | inside |
+| medium detail | 0.859 | 0.851 | -0.008 | -0.014 to -0.001 | -0.017 to +0.002 | -0.03 | inside |
+| boil | 0.750 | 0.758 | +0.008 | +0.004 to +0.012 | +0.005 to +0.011 | 0.10 | inside |
+| stuck (24 clips) | 0.036 | 0.038 | +0.002 | -0.005 to +0.011 | -0.006 to +0.010 | +0.03 | inside |
+| border jump | 0.050 | 0.057 | +0.008 | -0.003 to +0.019 | -0.000 to +0.016 | +0.10 | inside |
+
+All seven inside their limits, so the rule reads "no loss found". **But the loss is not zero:** the lips open about 3 % less, and finest detail is about 1 % lower. Lip opening is smaller in all six people. Both are small, and steady.
+**Changed after seeing the data (one thing):** "stuck" only looks at frames in which the skin moves. 4 clips (3 of en_kendra, 1 of en_william) have none, in both arms, and the script stopped there. They are now left out of that one measure; en_kendra has no value for it.
+**Stills** of 4 clips looked at by me: no difference I can name.
+**Eye:** 12 blind pairs sent 05:18, answers open. Until then no claim.

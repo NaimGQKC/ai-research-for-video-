@@ -1,0 +1,10 @@
+28 clips, 6 people: st10 minus st20
+opening  base 0.211 new 0.205 diff -0.0059 A[-0.0086,-0.0034] B[-0.0082,-0.0035] limit -0.01 None -> inside | en_kendra -0.009 en_omar -0.005 en_william -0.005 ig_valentine -0.006 presenter -0.007 tw_raphael -0.003
+lse_c    base 6.500 new 6.453 diff -0.0434 A[-0.1476,+0.0582] B[-0.1514,+0.0646] limit -0.3 None -> inside | en_kendra +0.001 en_omar -0.084 en_william -0.198 ig_valentine -0.037 presenter +0.115 tw_raphael -0.057
+fine     base 0.703 new 0.694 diff -0.0095 A[-0.0142,-0.0035] B[-0.0161,-0.0030] limit -0.03 None -> inside | en_kendra -0.012 en_omar -0.008 en_william -0.008 ig_valentine -0.017 presenter -0.013 tw_raphael +0.001
+medium   base 0.859 new 0.851 diff -0.0075 A[-0.0138,-0.0005] B[-0.0166,+0.0016] limit -0.03 None -> inside | en_kendra -0.006 en_omar -0.009 en_william -0.004 ig_valentine -0.017 presenter -0.016 tw_raphael +0.006
+boil     base 0.750 new 0.758 diff +0.0080 A[+0.0036,+0.0124] B[+0.0050,+0.0110] limit -0.1 0.1 -> inside | en_kendra +0.013 en_omar +0.004 en_william +0.008 ig_valentine +0.009 presenter +0.008 tw_raphael +0.007
+(4 clips without moving frames left out) stuck    base 0.036 new 0.038 diff +0.0020 A[-0.0048,+0.0107] B[-0.0063,+0.0103] limit None 0.03 -> inside | en_omar +0.001 en_william +0.012 ig_valentine -0.006 presenter +0.003 tw_raphael -0.000
+border   base 0.050 new 0.057 diff +0.0080 A[-0.0032,+0.0187] B[-0.0002,+0.0162] limit None 0.1 -> inside | en_kendra +0.018 en_omar +0.006 en_william +0.016 ig_valentine +0.006 presenter -0.004 tw_raphael +0.006
+border by offset 0-15: [ 0.15 -0.04 -0.03 -0.01 -0.12  0.01 -0.01  0.   -0.    0.02  0.01 -0.01
+  0.    0.03  0.03  0.  ]
