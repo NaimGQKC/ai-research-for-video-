@@ -166,7 +166,10 @@ def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
         CUR["shape_printed"] = True
         print("PROFILE unet input shapes:", tuple(sample.shape), sample.dtype, "timestep", getattr(timestep, "shape", timestep), "audio", None if encoder_hidden_states is None else tuple(encoder_hidden_states.shape), "kwargs", list(k), flush=True)
     torch.cuda.synchronize(); _begin(); t = time.perf_counter()
-    if CUR["seq_cfg"] and sample.shape[0] == 2:      # run the two guidance branches one after the other: half the activation memory
+    cw = CUR.get("cfg_win")
+    if cw and sample.shape[0] == 2 and not cw[0] <= int(timestep) <= cw[1]:   # P49: outside this noise range only the branch that hears the sound is run and its answer is used for both, so guidance has no effect there and the pass costs half
+        nh = encoder_hidden_states.shape[0] // 2; v = _orig_fwd(self, sample[1:], timestep, encoder_hidden_states=encoder_hidden_states[nh:], **k).sample; r = types.SimpleNamespace(sample=torch.cat([v, v])); T["cfg_skipped"] += 1
+    elif CUR["seq_cfg"] and sample.shape[0] == 2:      # run the two guidance branches one after the other: half the activation memory
         nh = None if encoder_hidden_states is None else encoder_hidden_states.shape[0] // 2   # audio embeds are stacked as [2*frames, ...]
         outs = [_orig_fwd(self, sample[i:i + 1], timestep,
                           encoder_hidden_states=None if nh is None else encoder_hidden_states[i * nh:(i + 1) * nh], **k).sample
@@ -333,7 +336,7 @@ for c in cfgs:
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
