@@ -1,0 +1,18 @@
+surprise 21 pitch 102 Hz, 6.8 s, movement 5.8 st ok
+surprise 22 pitch 111 Hz, 6.5 s, movement 9.6 st ok
+surprise 23 pitch 89 Hz, 7.2 s, movement 9.1 st OUT pitch
+surprise 24 pitch 127 Hz, 6.7 s, movement 4.6 st OUT pitch
+surprise 25 pitch 94 Hz, 7.1 s, movement 5.9 st ok
+  pick 21
+worry 21 pitch 111 Hz, 5.9 s, movement 11.1 st ok
+worry 22 pitch 138 Hz, 7.5 s, movement 11.3 st OUT pitch+slow
+worry 23 pitch 97 Hz, 7.1 s, movement 7.9 st ok
+worry 24 pitch 104 Hz, 6.3 s, movement 6.8 st ok
+worry 25 pitch 97 Hz, 6.3 s, movement 6.8 st ok
+  pick 24
+excited 21 pitch 101 Hz, 8.8 s, movement 8.6 st OUT slow
+excited 22 pitch 202 Hz, 6.6 s, movement 8.6 st OUT pitch
+excited 23 pitch 106 Hz, 7.2 s, movement 10.0 st ok
+excited 24 pitch 103 Hz, 6.6 s, movement 3.6 st ok
+excited 25 pitch 113 Hz, 7.8 s, movement 14.7 st ok
+  pick 24

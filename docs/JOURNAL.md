@@ -451,3 +451,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - My mistake: the pairs were shown small and compressed twice, so the owner could not tell diffusion from poor video. Next test: full size, sharp footage, fewer pairs.
 - Voice: calm and lively sample won once each. One take was "really bad", another "really good", with only the random seed changed. Next: several takes, keep the best.
 - Running: the owner's clip with the small file but all 20 passes, to see whether the passes or the smaller file cause the softness they saw.
+
+## 2026-12-25, evening - Ten passes, and the cheeks really are smoother
+- The small file is not what changes the picture; the fewer passes are (P57). Shown 7, 10 and 20 passes on their own face, the owner found them nearly the same but put 7 last (an odd lip moment). By the rule 10 passes with the small file are now the default.
+- The owner felt their cheeks look diffused. True: a quarter of the finest skin detail is lost there and the cheeks are a little redder, in every version. Two earlier repairs did not convince them.
+- Voice: 4 of 6 new calm takes good, 2 terrible. The pitch-only filter failed its rule. Three hooks with feeling are out for listening.
