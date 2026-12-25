@@ -1,0 +1,17 @@
+real, each 8 s against the other parts: 0.905 0.906 0.931 0.938 0.869
+other people: en_kendra_0 0.088 en_omar_0 0.319 en_william_0 0.340 ig_valentine_0 0.425 presenter_0 0.324 tw_raphael_0 0.504
+0.842 NOT  hook_surprise_21
+0.842 good ref_calm_11
+0.835 good take_calm_18
+0.800 good take_calm_17
+0.764 good hook_worry_24
+0.758 NOT  take_calm_15
+0.755 good take_calm_13
+0.683 NOT  ref_calm_12
+0.647 good take_calm_14
+0.587 NOT  hook_excited_24
+0.577 NOT  take_calm_16
+0.448 NOT  hook_surprise_24
+0.414 NOT  hook_worry_22
+0.370 NOT  hook_excited_22
+right order, all: (39, 48) calm script only: (12, 15)

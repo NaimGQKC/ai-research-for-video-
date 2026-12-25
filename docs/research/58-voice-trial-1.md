@@ -77,7 +77,7 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 
 **Trial 6 made and sent (2026-12-25, 20:42), answers open.** 8 takes, 63 to 108 s each on the processor (busy with scoring, no time claim). Words right in all eight (Whisper small; "Here is" is written as "Here's" in all four surprise takes, not checked by ear). Order shuffled, key closed, all takes shown.
 
-# Trial 7: five ways to say a line with feeling in the owner's voice (written 2026-12-25, 21:25, after a practice of three takes, before the 150)
+# Trial 7: five ways to say a line with feeling in the owner's voice (written 2026-12-25, about 21:15, after a practice of three takes, before the 150)
 **Found in the files already on the laptop:** CosyVoice3 can also convert a finished recording into another voice, and take an instruction ("speak very excited"). Both known techniques. Practice: the take the fingerprint put last (excited 22, 0.889) scores 0.961 after conversion, words right. On the graphics card a take costs 5 to 10 s instead of 60 to 100 s on the processor (single runs).
 **Arms,** three hooks (surprise, worry, excited) and seeds 41 to 50, so 30 takes each, calm sample everywhere:
 | arm | what |
@@ -90,3 +90,18 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 **Numbers** (`harness/eval/voice_score.py`): share of takes with all words right (Whisper small, spelling evened out), fingerprint against the real recording, middle pitch, pitch movement, and for qv how well the melody is kept (correlation of the pitch curve with its q take).
 **An arm goes to the owner's ear if** at least 27 of 30 takes have the words right and its mean fingerprint is above q with the whole 95 % interval (bootstrap over takes, paired where paired). qv also needs a mean melody correlation of at least 0.7, otherwise the feeling is lost. At most three arms next to q.
 **Known weakness:** the fingerprint failed as a judge of single takes (37 of 48) and comes from the Qwen model; it earlier rated a CosyVoice take above all Qwen takes although the owner heard no advantage. So it only screens averages. **The owner's ear decides**, blind, first seed of each arm, no picking. One voice, three scripts: practice, no claim.
+
+**Second judge, written before its first number (about 21:25):** CosyVoice's file holds a standard speaker recogniser (CAM++, `campplus.onnx`, unpacked). It is tested on the same 14 known takes with the same rule as in trial 5 (41 of 48 pairs, 12 of 15 inside the calm script), and both judges are checked for something simpler: do they tell the owner from other men? CAM++ belongs to CosyVoice as the other belongs to Qwen, so for trial 7 an arm must be above q on **both** to go to the ear by the likeness rule.
+
+**Second judge, result (2026-12-25, about 21:30):** 39 of 48 pairs (needed 41), 12 of 15 inside the calm script (needed 12). **Fails the rule by two pairs, so it may not rank single takes.** But it separates people clearly: the owner against the owner 0.87 to 0.94, six other people 0.09 to 0.50 (`results/voice_cam_known.txt`). The Qwen fingerprint is much weaker at that: owner 0.990 to 0.995, other people 0.909 to 0.944, so four rejected takes (0.889 to 0.929) lie among strangers there too.
+**New guess, seen in these data and therefore unproven:** every known take below 0.60 was rejected by the owner (5 of 5); above it 6 of 9 were good. So use it only to throw takes away, not to choose the best.
+**Test on answers not yet given:** trial 6 was sent before this judge existed. Its eight scores (`results/voice_trial6_predict.txt`), written before the owner's answers:
+- 0.792 feel_excited_calm_31.wav
+- 0.504 feel_excited_calm_32.wav
+- 0.823 feel_excited_lively_31.wav
+- 0.861 feel_excited_lively_32.wav
+- 0.480 feel_surprise_calm_31.wav
+- 0.587 feel_surprise_calm_32.wav
+- 0.827 feel_surprise_lively_31.wav
+- 0.850 feel_surprise_lively_32.wav
+Prediction: below 0.60 = "not me". The guess holds if at most one of the takes below 0.60 gets a yes, and the share of yes above 0.60 is higher than below.

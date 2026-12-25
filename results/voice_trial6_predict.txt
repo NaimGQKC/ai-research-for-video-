@@ -1,0 +1,10 @@
+0.792 feel_excited_calm_31.wav
+0.504 feel_excited_calm_32.wav
+0.823 feel_excited_lively_31.wav
+0.861 feel_excited_lively_32.wav
+0.480 feel_surprise_calm_31.wav
+0.587 feel_surprise_calm_32.wav
+0.827 feel_surprise_lively_31.wav
+0.850 feel_surprise_lively_32.wav
+0.867 ref_lively_11.wav
+0.838 ref_lively_12.wav
