@@ -156,3 +156,10 @@ Second-judge scores of these eight, noted beforehand: cL_excited_41 0.8755;cL_su
 # Trial 9: a smaller voice file (written 2026-12-25, 22:11, before any take)
 The voice file (2.70 GB, 8-bit) is now the largest single file, twice the lip model. The converter that came with the program can store it at 4 bits, from the 8-bit file (so rounded twice). Known technique.
 **Test:** sample B (calm + lively), same hooks, seeds 41 to 50, only the file changes: `q4B` against `qB`. **Taken if** words right in at least 28 of 30 (qB: 30), and the bad end of the 95 % interval of the likeness loss is not beyond -0.03 on the second judge and -0.01 on the first, no take under 0.60, and the owner does not reject it afterwards. Size, seconds per take and memory reported.
+
+# First whole chain: new words, copied voice, own video (2026-12-25, 22:37)
+Three hooks (surprise, worry, excited), voice `qB` seed 41, no picking, on three parts of the owner's own video (frames from 20, 330 and 640 of me45), 7 passes with the small file, face-outline paste. `harness/product/seam/hook_clip.py`.
+- Making time per hook of 7.2 to 7.8 s: voice about 15 s, lips 416, 422 and 456 s (cooling pauses included; the 4-bit converter ran on the processor meanwhile, so not a clean timing), paste under 2 min for all three at once. So **about 8 minutes from text to finished hook**, all on the laptop. Graphics memory held 3.1 GB for the lips.
+- Fifteen stills next to the footage: no fault seen. Lips a little smoother than in the footage. Not judged in motion by anyone yet.
+- The face was filmed while saying something else, so the eyes and brows do not follow the new feeling: a frown under the "excited" line. No score sees this.
+Sent to the owner, not blind. The videos stay on the laptop.

@@ -1,6 +1,6 @@
-# Voice trial 7b (doc 58): as voice_arms.sh, with another sample of the owner.   voice_arms_ref.sh SUFFIX SAMPLE "ARM ..." SEED...      out: $W/voice/t7/ARM_HOOK_SEED.wav  (qv needs q first)
+# Voice trial 7b (doc 58): as voice_arms.sh, with another sample of the owner.   voice_arms_ref.sh SUFFIX SAMPLE "ARM ..." SEED...      out: $W/voice/t7/ARM_HOOK_SEED.wav  (qv needs q first)   QM=other voice file
 . C:/Users/anaim/ai-video-work/env.sh; D=$W/voice; X=$D/bin/cuda/audiocpp_cli.exe; O=$D/t7; mkdir -p $O; Z=$1; N=$2; A=$3; shift 3
-Q="--family qwen3_tts --model $D/models/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf"; C="--family cosyvoice3 --model $D/models/cosyvoice3-q8_0.gguf"; V="--voice-ref $D/ref/$N.wav"; TX="$(cat $D/ref/$N.txt)"
+Q="--family qwen3_tts --model $D/models/${QM:-qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf}"; C="--family cosyvoice3 --model $D/models/cosyvoice3-q8_0.gguf"; V="--voice-ref $D/ref/$N.wav"; TX="$(cat $D/ref/$N.txt)"
 declare -A T I; T[surprise]="Wait, what? I just saw a flat go for half the asking price! And nobody was talking about it. Here is how that happened."
 T[worry]="Please don't make the mistake I made. I signed too fast, and it cost me thousands. Here is what I wish someone had told me."
 T[excited]="Oh my god, this is my favourite trick ever! It takes two minutes, it costs nothing, and it works every single time. Let me show you!"
