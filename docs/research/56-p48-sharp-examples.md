@@ -33,3 +33,6 @@ Order and size as predicted. Lip opening 0.203 -> 0.206, LSE-C 6.38 -> 6.38, stu
 
 ## P48b, first look (2026-12-25, 10:40): the face-outline paste removes the collar fault
 Same made pictures, pasted with `render_ls(..., face=True)` (only inside the face outline). Frames 6, 30 and 60 of en_omar_2: the collar is the real one again, in the new and in the old version. Processor only. One clip, looked at by me; the other three and the scores are still to be done. If it holds, this paste becomes the standard for every version, because the old one also softened the collar.
+
+**Other three clips (10:55):** two whole frames each looked at by me. With the face-outline paste nothing outside the face changes that I can see. In presenter_1 the usual paste smears the shirt collar and the wall beside the jaw in the *old* version too; the face-outline paste keeps both real. No edge seen along the jaw in these frames; stills only, not yet judged in motion.
+**Plan, after P54 is decided:** the 28 clips with sharper examples on top of whatever P54 leaves standing, all versions pasted this way, own rules and design check first.
