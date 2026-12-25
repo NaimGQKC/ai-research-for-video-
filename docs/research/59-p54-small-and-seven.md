@@ -73,3 +73,21 @@ Allowed wording: "On 28 three-second clips of 6 known people, one seed, no avera
 Still to come: whole frames of one clip per person, time and memory, change outside the face outline, 12 blind pairs.
 
 **Independent result audit (2026-12-25): SOUND WITH CORRECTIONS.** All 28 pairs match, settings as declared, means and intervals recomputed and equal (border and skin values only read, not recomputed). Its corrections are worked into the table and wording above: the rise at position 8, the lips of ig_valentine that never close, the true reason for "undecided", skin moving away from the footage in 4 of 6. Not followed: rule order, the clips were scored before whole frames were looked at. Other weak points: this set is used for the third time, 13 of 28 clips show practice people, no credit to either part of the package alone.
+
+## Time and memory (2026-12-25, 12:36 to 14:39)
+Same 4 clips of 3 s, whole run per clip, cooling pauses included, warm-up clip thrown away:
+| block | version | seconds per clip | mean |
+|---|---|---|---|
+| 0 | 20 passes, 16-bit | 405, 400, 424, 424 | 413 |
+| 1 | package | 183, 171, 190, 193 | 184 |
+| 2 | package | 209, **279, 374, 345** | **302** |
+| 3 | 20 passes, 16-bit | 438, 417, 425, 429 | 427 |
+
+**Block 2 is disturbed and is not thrown away.** From about 13:33 the graphics card worked only about 40 % of the time instead of about 60 %, at the same clock speed and temperature: longer cooling pauses. Cause not known (another program warming the laptop, or less air, would do this).
+- All 8 package clips: 243 s against 420 s, **42 % less time**. Block 1 alone against block 0: 55 % less. The 28 clips of stage 2 took 153 to 189 s each, which agrees with block 1.
+- Said outside: "about 3 minutes for 3 seconds when the laptop stays cool, up to 6 minutes when it does not; before, about 7". A repeat of the package block is to be run.
+- Network runs per clip 40 instead of 115. Loading the program 11 s.
+
+**Memory, 8 s clip, 200 frames:** with the program limited to 3.5 GB it finishes in 402 s (cooling pauses included), 3.08 GB held, whole card at most 3.58 GB (the 3 s clips: at most 3.67 GB, against 4.89 GB for the 20-pass version). Limited to 2.8 GB it **fails** (out of memory). Length does not change the memory needed. Allowed sentence: "fits in 3.5 GB of PyTorch memory, whole card at most 3.7 GB".
+
+**The 8 s clip looked at (package, face-outline paste, one clip, known person, speech from the P37 rehearsal, not what the footage says):** nothing outside the face outline changes. No drift: colour distance to the footage stays level over the four 2 s parts. No clear jump at the block borders (the pattern over the 16 positions follows the footage's). But the mouth area is softer than the footage, more so after the first 2 s (sharpness 0.93, then 0.84, 0.82 and 0.83 of the footage), and a few frames with fast head movement have a clearly blurred beard. Whether the 20-pass version does the same is being checked.

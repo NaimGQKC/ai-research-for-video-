@@ -1,6 +1,6 @@
 # P54 eye material (doc 59).  Waits until the time and memory test is over ($1 = its output file), then whole frames of one clip per person and the 12 blind pairs, both arms with the face-outline paste.
 . C:/Users/anaim/ai-video-work/env.sh; cd $R/harness/product/seam; export PYTHONUTF8=1 FACE=1
-until grep -q "CAP 2.8" "$1" && tail -1 "$1" | grep -q " 2026$"; do sleep 30; done
+until grep -q "CAP 2.8" "$1" && tail -3 "$1" | grep -q " 2026\r\?$"; do sleep 30; done
 I=$($P -c "
 import random
 r=random.Random(5400); left=dict(en_omar=[0,2,3],en_william=[1,2,3],ig_valentine=[2,3,4],presenter=[0,3,4],tw_raphael=[0,1,3])
