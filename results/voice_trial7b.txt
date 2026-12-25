@@ -1,0 +1,57 @@
+q   30 takes | like 0.941 (lowest 0.906) minus q +0.000 [+0.000,+0.000] | words right 27 | pitch 108 (95-155) Hz, movement 7.6 st | 6.8 s, quiet 0.12 | melody like q 1.00
+  second judge 0.721 (lowest 0.414, under 0.60: 4) minus q +0.000 [+0.000,+0.000] | surprise 0.727 worry 0.770 excited 0.665
+  second, outside part 0.690 (lowest 0.390, under 0.60: 6) minus q +0.000 [+0.000,+0.000] | surprise 0.696 worry 0.730 excited 0.644
+  first, outside part 0.941 (lowest 0.906, under 0.60: 0) minus q +0.000 [+0.000,+0.000] | surprise 0.942 worry 0.943 excited 0.938
+qS  30 takes | like 0.981 (lowest 0.968) minus q +0.040 [+0.032,+0.047] | words right 29 | pitch 113 (97-132) Hz, movement 9.6 st | 6.9 s, quiet 0.10 | melody like q 0.37
+  second judge 0.825 (lowest 0.750, under 0.60: 0) minus q +0.104 [+0.061,+0.152] | surprise 0.799 worry 0.840 excited 0.836
+  second, outside part 0.771 (lowest 0.675, under 0.60: 0) minus q +0.081 [+0.038,+0.127] | surprise 0.729 worry 0.782 excited 0.802
+  first, outside part 0.976 (lowest 0.964, under 0.60: 0) minus q +0.035 [+0.028,+0.043] | surprise 0.973 worry 0.979 excited 0.977
+qL  30 takes | like 0.983 (lowest 0.974) minus q +0.042 [+0.035,+0.050] | words right 27 | pitch 107 (85-117) Hz, movement 8.8 st | 6.7 s, quiet 0.07 | melody like q 0.35
+  second judge 0.863 (lowest 0.817, under 0.60: 0) minus q +0.143 [+0.096,+0.191] | surprise 0.850 worry 0.864 excited 0.876
+  second, outside part 0.826 (lowest 0.761, under 0.60: 0) minus q +0.136 [+0.091,+0.184] | surprise 0.808 worry 0.819 excited 0.852
+  first, outside part 0.979 (lowest 0.972, under 0.60: 0) minus q +0.038 [+0.030,+0.045] | surprise 0.978 worry 0.980 excited 0.979
+qB  30 takes | like 0.983 (lowest 0.973) minus q +0.043 [+0.035,+0.050] | words right 30 | pitch 107 (92-118) Hz, movement 7.2 st | 6.3 s, quiet 0.05 | melody like q 0.34
+  second judge 0.868 (lowest 0.804, under 0.60: 0) minus q +0.147 [+0.102,+0.199] | surprise 0.844 worry 0.867 excited 0.893
+  second, outside part 0.821 (lowest 0.734, under 0.60: 0) minus q +0.131 [+0.083,+0.183] | surprise 0.791 worry 0.814 excited 0.857
+  first, outside part 0.979 (lowest 0.969, under 0.60: 0) minus q +0.038 [+0.030,+0.045] | surprise 0.977 worry 0.980 excited 0.980
+qvL 30 takes | like 0.974 (lowest 0.960) minus q +0.034 [+0.026,+0.041] | words right 23 | pitch 109 (100-116) Hz, movement 9.2 st | 6.7 s, quiet 0.13 | melody like q 0.28
+  second judge 0.838 (lowest 0.793, under 0.60: 0) minus q +0.117 [+0.074,+0.164] | surprise 0.822 worry 0.842 excited 0.849
+  second, outside part 0.814 (lowest 0.760, under 0.60: 0) minus q +0.124 [+0.081,+0.172] | surprise 0.792 worry 0.819 excited 0.832
+  first, outside part 0.972 (lowest 0.958, under 0.60: 0) minus q +0.031 [+0.023,+0.038] | surprise 0.971 worry 0.972 excited 0.973
+qwL 30 takes | like 0.970 (lowest 0.944) minus q +0.029 [+0.021,+0.036] | words right 24 | pitch 109 (96-121) Hz, movement 10.1 st | 7.1 s, quiet 0.19 | melody like q 0.30
+  second judge 0.822 (lowest 0.767, under 0.60: 0) minus q +0.101 [+0.060,+0.147] | surprise 0.806 worry 0.833 excited 0.828
+  second, outside part 0.803 (lowest 0.739, under 0.60: 0) minus q +0.112 [+0.072,+0.157] | surprise 0.777 worry 0.814 excited 0.817
+  first, outside part 0.968 (lowest 0.943, under 0.60: 0) minus q +0.027 [+0.019,+0.034] | surprise 0.967 worry 0.969 excited 0.967
+cL  30 takes | like 0.976 (lowest 0.966) minus q +0.036 [+0.028,+0.043] | words right 28 | pitch 121 (101-149) Hz, movement 11.3 st | 9.0 s, quiet 0.19 | melody like q 0.21
+  second judge 0.832 (lowest 0.751, under 0.60: 0) minus q +0.111 [+0.065,+0.161] | surprise 0.801 worry 0.850 excited 0.845
+  second, outside part 0.807 (lowest 0.716, under 0.60: 0) minus q +0.117 [+0.072,+0.168] | surprise 0.768 worry 0.825 excited 0.829
+  first, outside part 0.974 (lowest 0.963, under 0.60: 0) minus q +0.033 [+0.025,+0.041] | surprise 0.972 worry 0.978 excited 0.971
+ciL 30 takes | like 0.949 (lowest 0.936) minus q +0.008 [-0.001,+0.017] | words right 27 | pitch 143 (103-222) Hz, movement 13.6 st | 9.0 s, quiet 0.25 | melody like q 0.10
+  second judge 0.759 (lowest 0.651, under 0.60: 0) minus q +0.038 [-0.009,+0.087] | surprise 0.738 worry 0.780 excited 0.759
+  second, outside part 0.736 (lowest 0.612, under 0.60: 0) minus q +0.046 [-0.001,+0.093] | surprise 0.706 worry 0.762 excited 0.739
+  first, outside part 0.947 (lowest 0.935, under 0.60: 0) minus q +0.006 [-0.003,+0.015] | surprise 0.946 worry 0.952 excited 0.943
+words? q_surprise_45.wav 7 Wait, wait, wait, wait, wait, wait, wait, wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? q_surprise_48.wav 1 Wait, what? I just saw a flat go for half the asking prize and nobody was talking about it. Here's how that happened.
+words? q_surprise_49.wav 1 Wait, what? I just saw a flat go for half the asking prize and nobody was talking about it. Here's how that happened.
+words? qS_worry_48.wav 1 If please don't make the mistake I made, I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+words? qL_excited_47.wav 2 Oh my god, this is my favorite trick ever. It takes two minutes to cost nothing and it works every single time. Let me show you.
+words? qL_surprise_42.wav 1 Wait, what? I just saw flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? qL_surprise_47.wav 1 Wait, what? I just saw a flat dough for half the asking price and nobody was talking about it. Here's how that happened.
+words? qvL_excited_47.wav 2 Oh my god, this is my favorite trick ever. It takes two minutes to cause nothing and it works every single time. Let me show you.
+words? qvL_excited_49.wav 1 Oh my god, this is my favorite trick ever. It takes two minutes and costs nothing and it works every single time. Let me show you.
+words? qvL_surprise_42.wav 3 Wait, what? I just saw flag go for half the asking price and nobody was talking about it. Here's how that happens.
+words? qvL_surprise_43.wav 1 Like what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? qvL_surprise_45.wav 1 Wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happens.
+words? qvL_surprise_47.wav 1 Wait, what? I just saw a flat dough for half the asking price and nobody was talking about it. Here's how that happened.
+words? qvL_worry_50.wav 1 Please don't make the mistake I made. I signed too fast and it would cost me thousands. Here's what I wish someone had told me.
+words? qwL_excited_42.wav 1 Oh my god, this is my favorite trick ever. It takes two minutes, it costs nothing and it worked every single time. Let me show you.
+words? qwL_excited_47.wav 2 Oh my god, this is my favorite trick ever. It takes two minutes to cost nothing and it works every single time. Let me show you.
+words? qwL_surprise_42.wav 1 Wait, what? I just saw flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? qwL_surprise_43.wav 2 I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+words? qwL_surprise_47.wav 1 Wait, what? I just saw a flat dough for half the asking price and nobody was talking about it. Here's how that happened.
+words? qwL_worry_47.wav 1 Please don't make the mistake I made. I sank too fast and it cost me thousands. Here's what I wish someone had told me.
+words? cL_surprise_44.wav 3 Wait, what? I just I just saw flat go for half the asking price and Nobody was talking about it. Here's how that happened
+words? cL_surprise_47.wav 1 Wait, what? I just saw a flat go for a half the asking price and nobody was talking about it. Here's how that happened.
+words? ciL_surprise_47.wav 1 Wait, what? I just saw a flag go for half the asking price and nobody was talking about it. Here is how that happened.
+words? ciL_surprise_48.wav 2 Wait, what? I just saw a flat gopher half the asking price and nobody was talking about it. Here is how that happened.
+words? ciL_surprise_50.wav 1 Rate what? I just saw a flat go for half the asking price and nobody was talking about it. Here is how that happened.

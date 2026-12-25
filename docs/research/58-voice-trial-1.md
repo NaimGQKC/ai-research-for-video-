@@ -130,3 +130,25 @@ Against the part of the recording that is in no sample the picture is the same. 
 
 ## Trial 7c: silence in front of the conversion (written 21:36, before its takes)
 Arm `qwL`: as `qvL`, but 0.5 s of silence is put before the q take and cut off after conversion. Judged on the qL takes, which are new, not on the takes that gave the idea. Goes on by the same rule: words 27 of 30, both judges above `q`, melody at least 0.7 (against `qL`). If `qvL` passes too, the one with more right words is taken.
+
+## Trials 7b and 7c, result (2026-12-25, 22:07; `results/voice_trial7b.txt`)
+30 takes each, same hooks and seeds. Differences against q (calm sample, Qwen), 95 % interval.
+| arm | second judge | minus q | under 0.60 | first judge minus q | words right | goes on? |
+|---|---|---|---|---|---|---|
+| q calm 12 s | 0.721 | | 4 | | 27 | base |
+| qS lively 11 s | 0.825 | +0.104 (+0.061 to +0.152) | 0 | +0.040 | 29 | yes |
+| qL lively 17 s | 0.863 | +0.143 (+0.096 to +0.191) | 0 | +0.042 | 27 | yes |
+| **qB calm + lively 30 s** | **0.868** | +0.147 (+0.102 to +0.199) | 0 | +0.043 | **30** | **yes, best** |
+| qvL converted | 0.838 | +0.117 | 0 | +0.034 | 23 | no, words |
+| qwL converted, silence in front | 0.822 | +0.101 | 0 | +0.029 | 24 | no, words |
+| cL CosyVoice, lively | 0.832 | +0.111 (+0.065 to +0.161) | 0 | +0.036 | 28 | yes |
+| ciL with instruction, lively | 0.759 | +0.038 (-0.009 to +0.087) | 0 | +0.008 | 27 | no |
+
+**Question 1:** the short lively sample beats the calm one although it is shorter, on both judges and also against the part of the recording outside every sample (+0.081, +0.038 to +0.127). So length is not the reason. It is one lively passage of one person, so "lively" could also mean "this particular passage". More sound helps a little on top.
+**Conversion** is only worth it for bad takes: with a good sample it lowers the likeness (0.863 to 0.838) and costs words. The silence in front did not repair the words (24 against 23). Dropped.
+**Known idea:** that the sample's expression matters for likeness and feeling in voice copying is known (for example "Expressive Prompting", arXiv 2409.18512, found by search, only its title and summary seen). No claim of newness.
+**Weak points:** 3 scripts, 1 voice, judges that never passed as rankers of single takes, seeds shared between arms but arms not independent of the 14 takes that showed me the judge. The lively passage is an annoyed one, so happy lines could sound angry; no number here sees that.
+
+## Trial 8: to the owner's ear (written before sending, 22:10)
+By the rule: q, and the best passing arm of each way: qB, cL, ci. Two hooks that failed before (surprise, excited), first seed (41), 8 takes, order shuffled, key closed. Question: does this sound like you, yes or no; and which is best. **qB becomes the standard voice if it gets a yes on both hooks and q does not get more yes than qB.** This set replaces trial 6 for the owner; if trial 6 is answered too, its prediction is scored.
+Second-judge scores of these eight, noted beforehand: cL_excited_41 0.8755;cL_surprise_41 0.8177;ci_excited_41 0.8146;ci_surprise_41 0.8035;qB_excited_41 0.9143;qB_surprise_41 0.8496;q_excited_41 0.4139;q_surprise_41 0.8605;.
