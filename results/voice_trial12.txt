@@ -1,0 +1,18 @@
+qB  32 takes | like 0.983 (lowest 0.973) minus qB +0.000 [+0.000,+0.000] | words right 28 | pitch 106 (93-124) Hz, movement 6.9 st | 7.1 s, quiet 0.07 | melody like qB 1.00
+  second judge 0.863 (lowest 0.817, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | fees 0.855 tip 0.851 question 0.880 angry 0.866
+  second, outside part 0.816 (lowest 0.747, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | fees 0.792 tip 0.798 question 0.848 angry 0.826
+  first, outside part 0.978 (lowest 0.970, under 0.60: 0) minus qB +0.000 [+0.000,+0.000] | fees 0.978 tip 0.980 question 0.979 angry 0.977
+q6B 32 takes | like 0.985 (lowest 0.979) minus qB +0.002 [+0.001,+0.004] | words right 27 | pitch 109 (101-128) Hz, movement 8.4 st | 7.1 s, quiet 0.07 | melody like qB 0.56
+  second judge 0.855 (lowest 0.781, under 0.60: 0) minus qB -0.008 [-0.021,+0.004] | fees 0.853 tip 0.854 question 0.854 angry 0.857
+  second, outside part 0.809 (lowest 0.724, under 0.60: 0) minus qB -0.007 [-0.023,+0.009] | fees 0.793 tip 0.808 question 0.818 angry 0.818
+  first, outside part 0.980 (lowest 0.972, under 0.60: 0) minus qB +0.002 [+0.001,+0.003] | fees 0.980 tip 0.982 question 0.978 angry 0.981
+over scripts: q6B minus qB -0.008 [-0.024,+0.007] | fees -0.002 tip +0.004 question -0.025 angry -0.009
+words? qB_fees_64.wav 1 Nobody tells you this about buying your home. The price you see is not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? qB_fees_66.wav 1 Nobody tells you this about buying at home. The price you see is not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? qB_question_62.wav 1 Have you ever wondered why some videos get a million views and others get then? It is not luck. It is the first three seconds.
+words? qB_tip_68.wav 1 Here's the simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest one first.
+words? q6B_angry_61.wav 2 I'm so tired of this. They charge you for a service you never asked for and then they may get impossible to cancel. That is not okay.
+words? q6B_fees_66.wav 3 Nobody tells you this about buying a home. The price is she's not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? q6B_question_67.wav 1 Have you ever wondered why some videos get a million views and others get 10? It is not luck. It is the first three seconds of
+words? q6B_tip_66.wav 1 There's a simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest one first.
+words? q6B_tip_67.wav 1 Here's a simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest form first.

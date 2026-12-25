@@ -232,6 +232,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-25: First whole chain on the laptop: text, copied voice, owner's own video, lips; about 8 minutes per 7 to 8 s hook (three hooks, processor shared with other work). LSE-C 10.0, 8.5, 9.1. Sent to the owner.
 - 2026-12-25: Voice trial 11, four new scripts, 32 takes per arm: the calm + lively sample beats the calm one on likeness on every script (0.863 against 0.755, +0.108, 95 % +0.028 to +0.245; stranger-like takes 0 against 4), but misses the pre-written word rule by one take (28 of 32 right, needed 29; calm sample 29). One voice, scores only, not audited.
 - 2026-12-25: Voice trial 10: a 6-bit voice file (2.31 instead of 2.70 GB) passes narrowly: 30 of 30 with the right words, likeness -0.017 (-0.029 to -0.005, limit -0.03). A first try with a smaller word table could not be loaded and tested nothing. Repeat on new scripts running.
+- 2026-12-25: Voice trial 12, 6-bit voice file repeated on four new scripts: 27 of 32 with the right words (8-bit 28), likeness -0.008 (-0.021 to +0.004), none like a stranger. Taken as standard (2.31 GB), owner's ear open. One voice, not audited.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

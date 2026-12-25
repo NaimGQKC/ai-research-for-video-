@@ -187,3 +187,6 @@ The scoring hung once for 20 minutes on one file read (ffmpeg); restarted with a
 
 ## Trial 12: 6 bits on the four new scripts (written 23:40, before any take)
 Arm `q6B` against `qB` of trial 11, seeds 61 to 68, 32 takes. **The 6-bit file is taken (until the owner's ear says no) if** words right in at least 26 of 32 (qB: 28), none under 0.60, and the bad end of the 95 % interval (over takes) is not beyond -0.03 on the second judge and -0.01 on the first. Otherwise the 8-bit file stays.
+
+## Trial 12 result (2026-12-25, 23:48): the 6-bit file is taken (`results/voice_trial12.txt`)
+Four new scripts, 32 takes. Words right 27 of 32 (needed 26; 8-bit file 28), none under 0.60 (lowest 0.78), second judge -0.008 (-0.021 to +0.004; limit -0.03), first judge +0.002 (+0.001 to +0.004). All limits met. **`qwen3-tts-q6k.gguf` (2.31 GB) is the standard voice file until the owner's ear says no.** The 8-bit file stays on the laptop as the comparison. About one take in six has a wrong word with this file on these scripts, so the word check with a new take is part of the recipe.
