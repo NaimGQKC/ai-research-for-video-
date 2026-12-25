@@ -56,16 +56,20 @@ The 28 clips started at 10:52.
 | | 20 passes | package | difference | widest interval | limit | outcome |
 |---|---|---|---|---|---|---|
 | lip opening (footage 0.244) | 0.211 | 0.219 | +0.008 | +0.000 to +0.015 | -0.01 | inside |
-| opening, distance to footage | 0.042 | 0.036 | -0.005 | no interval made | +0.01 | inside |
-| closed share (footage 0.081) | 0.088 | 0.079 | -0.010 | no interval made | -0.03 | inside; one person (ig_valentine) is at -0.032 |
+| opening, distance to footage | 0.042 | 0.036 | -0.005 | -0.014 to +0.004 | +0.01 | inside |
+| closed share (footage 0.081) | 0.088 | 0.079 | -0.010 | -0.023 to +0.003 | -0.03 | inside on the mean, but **ig_valentine's lips never close with the package** (0 in all 5 clips; 20 passes 0.032, footage 0.013) |
 | LSE-C | 6.50 | 6.56 | +0.06 | +0.01 to +0.14 | -0.3 | inside |
 | finest detail | 0.703 | 0.704 | 0.000 | -0.016 to +0.016 | -0.03 | inside |
 | medium detail | 0.859 | 0.865 | +0.007 | -0.005 to +0.018 | -0.03 | inside |
 | boil | 0.750 | 0.755 | +0.005 | -0.004 to +0.014 | 0.10 | inside |
-| stuck (24 clips) | 0.036 | 0.022 | -0.018 | -0.076 to **+0.041** | +0.03 | **undecided** |
+| stuck (24 clips) | 0.036 | 0.022 | -0.018 | -0.076 to **+0.041** | +0.03 | **undecided**: covers only 5 people (all of en_kendra and en_william_2 have no moving frames); the width comes mostly from one clip, en_william_3 |
 | border, average | 0.050 | 0.069 | +0.019 | +0.012 to +0.028 | +0.10 | inside, but a steady small rise in all 6 people |
-| border, worst of 0/4/8/12 | 0.133 | 0.150 | +0.017 | no interval made | +0.10 | inside |
-| skin, largest person mean | | -1.06 of 255 | | | 1.5 | inside (tw_raphael; slightly nearer to the footage) |
+| border, worst of 0/4/8/12 | 0.133 | 0.150 | +0.017 | no interval made | +0.10 | inside; **but position 8 alone rises by 0.11** (-0.02 to 0.08) |
+| skin, largest person mean | | -1.06 of 255 | | | 1.5 | inside; 4 of 6 people move further from the footage (en_omar most, 3.04 to 3.39), 2 nearer |
 
-Allowed wording: "on 28 clips no average got worse by more than our limits; one measure is undecided". Not allowed: "better than 20 passes" (the test was built to look for a loss), "no visible loss" (nobody has judged it blind yet).
-Still to come: whole frames of one clip per person, time and memory, independent check of this result, 12 blind pairs.
+Averages per version are over clips, differences over people, so they do not always subtract exactly. Measured without a limit: skin detail -0.007 (lower in 21 of 28 clips), gloss +0.017, boil higher in 20 of 28.
+
+Allowed wording: "On 28 three-second clips of 6 known people, one seed, no average got worse by more than limits we set ourselves and never checked against the eye. Skin sticking is undecided, block-border jumps rise slightly, and nobody has judged it blind." Not allowed: "better than 20 passes" (the test was built to look for a loss), "no visible loss" (nobody has judged it blind yet).
+Still to come: whole frames of one clip per person, time and memory, change outside the face outline, 12 blind pairs.
+
+**Independent result audit (2026-12-25): SOUND WITH CORRECTIONS.** All 28 pairs match, settings as declared, means and intervals recomputed and equal (border and skin values only read, not recomputed). Its corrections are worked into the table and wording above: the rise at position 8, the lips of ig_valentine that never close, the true reason for "undecided", skin moving away from the footage in 4 of 6. Not followed: rule order, the clips were scored before whole frames were looked at. Other weak points: this set is used for the third time, 13 of 28 clips show practice people, no credit to either part of the package alone.

@@ -430,5 +430,6 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - The laptop fell into standby at 06:38 and everything ran three times slower until 10:34. Pictures are fine, times are not used. Keep-awake does not wake a laptop that is already in standby; a touch on the mouse does.
 
 ## 2026-12-25, 12:35 - The small version holds on 28 clips
-- P54: 7 passes and the 1.27 GB file against the original 20 passes and 5 GB file, 28 clips of 6 people. No average got worse by more than the limits set beforehand; lip sync and lip opening are level. One measure ("stuck" skin texture) is undecided: too few clips to rule out a loss.
-- Not yet done: time and memory test (running), looking at whole frames, independent check, blind pairs for the owner.
+- P54: 7 passes and the 1.27 GB file against the original 20 passes and 5 GB file, 28 clips of 6 people. No average got worse by more than the limits set beforehand; the sync score is level and the lips open slightly more (+0.008), on average nearer to the footage. One measure ("stuck" skin texture) is undecided, mostly because of a single clip.
+- Not yet done: time and memory test (running), looking at whole frames, blind pairs for the owner.
+- Independent check: sound, with corrections. Two things I had not said: in one person (ig_valentine) the lips never fully close with the small version, and the jump between blocks grows at one position (by 0.11).
