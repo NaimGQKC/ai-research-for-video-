@@ -15,3 +15,7 @@ The owner approved the downloads and copying their own voice, on this laptop onl
 Times were taken while the graphics test and other checks ran, so they are upper values. Qwen was 2 to 4 times faster.
 Words, by Whisper small: all as written, except CosyVoice3 Spanish "mira al barrio / al precio" for "el", and the last French word unclear in both. Whisper small makes mistakes itself; a listener decides.
 Owner's blind A/B: sent 02:21, one video per language. **English is not fully blind:** the owner had been told that CosyVoice's English is slower. One script and one take: a first impression, no claim.
+
+## Owner's answer (02:36) and key
+English: A = Qwen, B = CosyVoice. Both "kind of proper"; the owner's own intonation is a bit weak in both. Spanish: A = CosyVoice, voice is there but Mexican accent; B = Qwen, "horrible", an English person speaking Spanish. French: A = Qwen, B = CosyVoice, both sound proper, the owner does not hear themself in either.
+Reading: with an English sample, copying into Spanish fails on accent in both models. A Spanish sample would be needed; not tested. **Decision by the owner: English only for now.** For English, Qwen goes on: no clear preference by ear, 4 times faster here (85 against 332 s, one take).

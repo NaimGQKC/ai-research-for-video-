@@ -44,3 +44,23 @@ All three use the four P46 practice clips, same seed, base = today's 10 passes, 
 - **P51 crop:** only latent rows 16 to 63 of 64 are computed; the repainted area is rows 24 to 60. Arms: `all` = in every pass, `from3` = from the third pass on. Expected 73 % of the work per cropped pass. Extra limit: mean skin colour inside the repainted area within 1.0 of 255 of the base per clip and channel, and no seam at the nose in the stills. `all` is taken if it passes, otherwise `from3`.
 - **Later:** decode, paste and write side by side with the network (no picture risk).
 - **Needs the owner's yes:** lowering the graphics clock (administrator window, undone with one command); Triton, 32 MB, for torch.compile, in a copy of the environment.
+
+# Priority changed by the owner (02:36): size first, time second
+
+"I mainly care about reducing the gigabytes ... so that a phone or a weak laptop can run it." Time may be long (up to 30 minutes for the video on a phone), 15 minutes for everything is the dream. A slight loss of quality is fine **outside the parts that matter, above all the lip sync**, if the gain is significant. English only for now; French is dropped.
+
+**Size today**
+
+| Part | On disk now | Needed |
+|---|---|---|
+| main network | 5.07 GB (32-bit) | 2.5 GB in 16-bit, which is what we already run; about 1.3 GB in 8-bit; about 0.7 GB in 4-bit |
+| picture coder | 0.32 GB | 0.16 GB in 16-bit |
+| sound reader (Whisper tiny) | 0.08 GB | same |
+| face finder (InsightFace) | 0.60 GB, half of it a leftover zip | to be replaced anyway, licence is non-commercial |
+| voice (Qwen3-TTS, already 8-bit) | 2.7 GB | runs before the video, so its memory does not add to it |
+
+Graphics memory: 2.7 GB is weights, 1.1 GB is work space; peak 3.9 used, 4.3 held. The needed sizes are worked out from the weights, not tested.
+
+**P53 smaller weights**, first in the queue. Four P46 practice clips, 10 passes, same seed. Arms: `q8` = 8-bit, one scale per output channel; `q4` = 4-bit, one scale per 32 weights (simulated: quality is real, the memory it would save has to be worked out). The first overnight tests found no loss with 8 bits on the older 256 px model; the 512 px model is untested.
+
+**Limits changed before any P49 to P53 clip was made:** lips stay strict (opening at most 0.01 lower, LSE-C at most 0.3 lower, stuck at most 0.03 higher, no new fault in the stills). Fine and medium detail may now be 0.05 lower instead of 0.03, if the arm saves at least 15 % of the time or 0.5 GB of memory. The total against 20 passes may not exceed the same limits.
