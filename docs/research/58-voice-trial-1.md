@@ -35,3 +35,6 @@ The calm sample gave 3.2 with the first script and 5.3 to 5.9 with this one. So 
 ## Trial 2, answers (2026-12-25, evening): one each, the lively sample is not taken
 Pair 11: the calm sample won ("really good", closer to the real voice; the lively one "more aggressive" and without the owner's slightly thin way of speaking). Pair 12: the lively sample won ("quite on point"), the calm one was "really bad". The rule asked for both pairs, so the calm sample stays.
 **What it does show:** the same sample, script and model gave one "really good" and one "really bad" take, only the seed differs. Take-to-take luck looks larger than the choice of sample. So the next step is to make several takes and pick the best, first by the owner's ear, then by a measure that agrees with it. Two pairs, one listener, no claim.
+
+## Trial 3: how much do takes differ? (written before making them, 2026-12-25)
+Calm sample, same script, model and settings as trial 2; seeds 13 to 18, six new takes, plus the two known ones (11 "really good", 12 "really bad"). The owner listens to a few and names the best and any bad one. Then check whether pitch movement, speed or closeness to the real voice agrees with the ear. Two known answers are too few to choose a measure now. One script, one listener, no claim.
