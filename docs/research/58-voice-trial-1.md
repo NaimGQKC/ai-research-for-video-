@@ -203,3 +203,7 @@ Likeness and words hold: second judge -0.000 (-0.004 to +0.002) on the new scrip
 
 ## Trial 14: one piece for the whole hook (written 00:13, before the takes)
 Pieces of 125 frames = 10 s, so a hook of 5 to 8 s has no seam: 3.25 GB on the whole card (200 frames 3.84, 400 frames 5.39, one-go 4.42). Arm `q6BL`, everything else and all limits as trial 13. Extra: no take may start or end with a jump (first and last sample not above 300 of 32768).
+
+## Trial 14 result (2026-12-26, 00:31): one piece of 10 s taken, with a fade (`results/voice_trial14.txt`)
+Second judge +0.001 (-0.001 to +0.002) on the new scripts, -0.001 (-0.003 to 0.000) on the hooks; first judge -0.001 and -0.002 (bad end -0.002); words 27 and 30, exactly as the one-go takes; none under 0.60; no seams (longest take 9.3 s). **The extra rule on edges is missed by two takes** (last sample 363 and 314, limit 300). The one-go takes of the same seeds end the same way (372 and 318), so the setting is not the cause; my rule should have compared the two. Decision, made after seeing this: the setting is taken, and every take gets a 10 ms fade at both ends.
+**Standard voice step now:** 6-bit file, sample `me_both`, `--mode streaming`, fixed pieces of 125 frames, 10 ms fades, word check. 3.25 GB on the whole card instead of 4.79 at the start of the night. Texts over 10 s would get a seam and need another way.
