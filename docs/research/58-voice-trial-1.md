@@ -173,3 +173,7 @@ What is left big: the talker's layers (1.50 GB at 8 bits) and its word table (0.
 
 ## Trial 11: does the better sample hold on new scripts? (written 22:42, before any take)
 All sample tests so far used the same three hooks. Four new ones: the calm fees script of trials 2 and 3, a calm tip, a question, and an angry line. Seeds 61 to 68, so 32 takes per arm: `q` (calm sample) against `qB` (calm + lively), 8-bit file. **Holds if** the second judge is higher for qB with the whole 95 % interval above 0 (drawn over scripts first, then takes), words right in at least 29 of 32, no script on which qB is lower by more than 0.03. If it only wins on lines with feeling, the calm sample stays for calm lines.
+
+## Trial 10, first try: nothing tested (2026-12-25, 22:55)
+Both files were made (2.01 and 2.40 GB) but the program refuses them: "talker embedding table must be f32, f16, or bf16". All 60 takes failed to start, so there is no result on quality. My mistake: no single take was tried first. `q8B` is impossible with this program and dropped.
+**Changed plan (written 22:56, before any take):** `q6B` = layers at 6 bits, word table left at 16 bits. Same hooks, sample, seeds 41 to 50 and limits as trial 9. One take must work before the rest start.
