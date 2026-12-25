@@ -1,0 +1,17 @@
+# Voice trial 1: Qwen3-TTS 1.7B against CosyVoice3 (2026-12-25, 02:20)
+
+The owner approved the downloads and copying their own voice, on this laptop only. Recordings, copies and answer keys stay outside the repository.
+
+- Program: audio.cpp v0.9.8 (CUDA 12.4 build, run on the processor); all files matched their published checksums. The separate "cpu" build crashes on this processor (illegal instruction); the CUDA build picks the right processor code by itself.
+- Models: Qwen3-TTS 1.7B Base Q8 (2.70 GB), CosyVoice3 Q8 (2.26 GB). One seed (11).
+- Sample of the owner: 12 s of **English** speech with its transcript. So Spanish and French are cross-language copies. CosyVoice3 was used in its cross-language mode there, without transcript.
+- One script of four sentences per language (`harness/overnight/voice_try.sh`).
+
+| | Qwen EN | Cosy EN | Qwen ES | Cosy ES | Qwen FR | Cosy FR |
+|---|---|---|---|---|---|---|
+| sound length, s | 7.4 | 13.4 | 11.0 | 10.6 | 10.0 | 10.8 |
+| time to make on the processor, s | 85 | 332 | 82 | 225 | 111 | 231 |
+
+Times were taken while the graphics test and other checks ran, so they are upper values. Qwen was 2 to 4 times faster.
+Words, by Whisper small: all as written, except CosyVoice3 Spanish "mira al barrio / al precio" for "el", and the last French word unclear in both. Whisper small makes mistakes itself; a listener decides.
+Owner's blind A/B: sent 02:21, one video per language. **English is not fully blind:** the owner had been told that CosyVoice's English is slower. One script and one take: a first impression, no claim.
