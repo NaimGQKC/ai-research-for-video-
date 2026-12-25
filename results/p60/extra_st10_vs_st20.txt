@@ -1,0 +1,14 @@
+closed share   footage 0.081 st20 0.088 st10 0.090 diff +0.001 limit -0.03 -> inside | en_kendra -0.000 en_omar +0.003 en_william +0.003 ig_valentine +0.016 presenter -0.008 tw_raphael -0.005
+opening off by st20 0.042 st10 0.046 (footage 0.244) diff +0.003 limit +0.01 -> inside | en_kendra +0.003 en_omar +0.003 en_william +0.005 ig_valentine +0.006 presenter -0.001 tw_raphael +0.003
+worst border   st20 +0.133 st10 +0.280 diff +0.147 limit +0.10 -> OUTSIDE
+  all 16 st20: [ 0.13  0.05  0.08 -0.01  0.09 -0.01 -0.06 -0.03 -0.02 -0.07  0.1   0.08
+ -0.   -0.22 -0.07 -0.06]
+  all 16 st10: [ 0.28  0.01  0.05 -0.02 -0.02 -0.01 -0.07 -0.02 -0.02 -0.05  0.11  0.08
+ -0.   -0.19 -0.04 -0.06]
+skin en_kendra   shift RGB [0.59 0.36 0.19] | off the footage by 1.58 -> 1.62
+skin en_omar     shift RGB [0.7  0.43 0.26] | off the footage by 3.04 -> 2.78
+skin en_william  shift RGB [0.81 0.54 0.37] | off the footage by 1.48 -> 1.42
+skin ig_valentine shift RGB [ 0.31  0.28 -0.  ] | off the footage by 3.29 -> 3.23
+skin presenter   shift RGB [-0.9  -0.86 -1.03] | off the footage by 3.74 -> 4.09
+skin tw_raphael  shift RGB [1.68 1.27 1.1 ] | off the footage by 2.37 -> 2.80
+skin colour -> OUTSIDE ['tw_raphael']

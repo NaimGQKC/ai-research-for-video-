@@ -456,3 +456,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - The small file is not what changes the picture; the fewer passes are (P57). Shown 7, 10 and 20 passes on their own face, the owner found them nearly the same but put 7 last (an odd lip moment). By the rule 10 passes with the small file are now the default.
 - The owner felt their cheeks look diffused. True: a quarter of the finest skin detail is lost there and the cheeks are a little redder, in every version. Two earlier repairs did not convince them.
 - Voice: 4 of 6 new calm takes good, 2 terrible. The pitch-only filter failed its rule. Three hooks with feeling are out for listening.
+
+## 2026-12-25, night - Back to seven passes; feeling costs the voice its likeness
+- The ten-pass version was run on 28 clips of six other people. Two values broke limits written down beforehand (a jump gathered at one place in time, and the skin colour of one person by a hair). So ten passes are out and the seven-pass version, which passed every average on the same clips, is the default again. The small file is not to blame. The owner had liked ten slightly better on their own clip, but called the difference nothing major.
+- Cheeks: the repair that looked good in numbers is invisible to the owner. Left out, cheek work stops.
+- Voice: of six takes with feeling only one sounded like the owner. Two automatic judges (pitch and speed; a voice fingerprint) failed their rules. Out for listening: eight takes, calm against lively sample, nothing filtered.
