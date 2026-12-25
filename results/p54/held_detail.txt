@@ -1,0 +1,68 @@
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+C:\Users\anaim\anaconda3\envs\musetalk\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  r, k = function_base._ureduce(a, func=_nanmedian, axis=axis, out=out,
+n38_tw_raphael_0     st20     fine 0.6727 medium 0.9101 skin 0.6435 boil 0.4577 stuck +0.0726 gloss 0.8690
+n38_tw_raphael_0     c7q8     fine 0.6561 medium 0.8990 skin 0.6172 boil 0.4733 stuck +0.0509 gloss 0.8810
+n38_en_omar_0        st20     fine 0.5325 medium 0.8346 skin 0.4886 boil 1.1002 stuck +0.2426 gloss 0.9177
+n38_en_omar_0        c7q8     fine 0.5137 medium 0.8263 skin 0.4743 boil 1.0918 stuck +0.1963 gloss 0.9208
+n38_ig_valentine_0   st20     fine 0.7625 medium 0.8497 skin 0.7135 boil 0.5595 stuck -0.0084 gloss 0.6582
+n38_ig_valentine_0   c7q8     fine 0.7714 medium 0.8622 skin 0.7238 boil 0.5636 stuck -0.0092 gloss 0.7296
+n38_en_william_0     st20     fine 0.8956 medium 0.9396 skin 0.8554 boil 0.5567 stuck -0.3147 gloss 0.9329
+n38_en_william_0     c7q8     fine 0.8815 medium 0.9408 skin 0.8492 boil 0.5619 stuck -0.4022 gloss 0.9451
+n38_presenter_0      st20     fine 0.6199 medium 0.8337 skin 0.6309 boil 0.8463 stuck +0.0095 gloss 0.7914
+n38_presenter_0      c7q8     fine 0.6058 medium 0.8280 skin 0.6016 boil 0.8319 stuck +0.0031 gloss 0.7770
+n38_tw_raphael_1     st20     fine 0.6155 medium 0.8629 skin 0.6971 boil 0.4421 stuck -0.1044 gloss 0.8172
+n38_tw_raphael_1     c7q8     fine 0.5923 medium 0.8526 skin 0.6861 boil 0.4519 stuck -0.0175 gloss 0.8280
+n38_en_omar_1        st20     fine 0.5727 medium 0.8406 skin 0.5343 boil 1.7418 stuck +0.2438 gloss 0.8953
+n38_en_omar_1        c7q8     fine 0.5632 medium 0.8405 skin 0.5299 boil 1.7700 stuck +0.2416 gloss 0.9070
+n38_en_kendra_1      st20     fine 0.9171 medium 0.9876 skin 0.8740 boil 0.5540 stuck +nan gloss 0.7568
+n38_en_kendra_1      c7q8     fine 0.9156 medium 0.9866 skin 0.8675 boil 0.5479 stuck +nan gloss 0.7838
+n38_ig_valentine_1   st20     fine 0.7210 medium 0.7971 skin 0.7153 boil 0.5195 stuck -0.0909 gloss 0.5553
+n38_ig_valentine_1   c7q8     fine 0.7478 medium 0.8164 skin 0.7150 boil 0.5458 stuck -0.1042 gloss 0.5736
+n38_en_william_1     st20     fine 0.8986 medium 0.9784 skin 0.8973 boil 0.5116 stuck +0.1323 gloss 0.9333
+n38_en_william_1     c7q8     fine 0.8931 medium 0.9797 skin 0.9013 boil 0.5121 stuck +0.1173 gloss 0.9600
+n38_presenter_1      st20     fine 0.4234 medium 0.5810 skin 0.4238 boil 1.0743 stuck +0.0691 gloss 0.7593
+n38_presenter_1      c7q8     fine 0.4508 medium 0.6255 skin 0.4521 boil 1.1038 stuck +0.0747 gloss 0.7593
+n38_tw_raphael_2     st20     fine 0.5479 medium 0.7472 skin 0.6925 boil 0.4023 stuck +0.4381 gloss 0.8073
+n38_tw_raphael_2     c7q8     fine 0.5326 medium 0.7493 skin 0.6654 boil 0.4139 stuck +0.4317 gloss 0.8281
+n38_en_omar_2        st20     fine 0.6091 medium 0.8312 skin 0.6323 boil 1.5115 stuck +0.1173 gloss 0.9539
+n38_en_omar_2        c7q8     fine 0.5958 medium 0.8247 skin 0.6067 boil 1.4768 stuck +0.1231 gloss 0.9276
+n38_en_kendra_2      st20     fine 0.8096 medium 0.9222 skin 0.8478 boil 0.4994 stuck +nan gloss 0.5800
+n38_en_kendra_2      c7q8     fine 0.7978 medium 0.9307 skin 0.8383 boil 0.5004 stuck +nan gloss 0.6008
+n38_ig_valentine_2   st20     fine 0.7682 medium 0.8165 skin 0.7248 boil 0.4197 stuck -0.1185 gloss 0.6581
+n38_ig_valentine_2   c7q8     fine 0.8051 medium 0.8513 skin 0.7253 boil 0.4407 stuck -0.1486 gloss 0.7226
+n38_en_william_2     st20     fine 0.7889 medium 0.8397 skin 0.7993 boil 0.5267 stuck +nan gloss 0.8640
+n38_en_william_2     c7q8     fine 0.7958 medium 0.8523 skin 0.8074 boil 0.5402 stuck +nan gloss 0.8515
+n38_presenter_2      st20     fine 0.6096 medium 0.8061 skin 0.6033 boil 0.8097 stuck +0.0216 gloss 0.8824
+n38_presenter_2      c7q8     fine 0.6014 medium 0.8143 skin 0.5940 boil 0.7993 stuck +0.0367 gloss 0.8824
+n38_tw_raphael_3     st20     fine 0.6262 medium 0.8684 skin 0.6969 boil 0.4592 stuck +0.0938 gloss 0.7500
+n38_tw_raphael_3     c7q8     fine 0.6074 medium 0.8608 skin 0.6637 boil 0.4850 stuck +0.0807 gloss 0.7708
+n38_en_omar_3        st20     fine 0.6139 medium 0.8594 skin 0.5779 boil 1.4623 stuck +0.1733 gloss 0.8675
+n38_en_omar_3        c7q8     fine 0.5942 medium 0.8496 skin 0.5655 boil 1.4548 stuck +0.1893 gloss 0.8366
+n38_ig_valentine_3   st20     fine 0.7151 medium 0.7962 skin 0.6980 boil 0.4792 stuck -0.1529 gloss 0.5690
+n38_ig_valentine_3   c7q8     fine 0.7524 medium 0.8238 skin 0.6961 boil 0.4852 stuck -0.1520 gloss 0.6663
+n38_en_william_3     st20     fine 0.8944 medium 0.9296 skin 0.8577 boil 0.4462 stuck -0.0765 gloss 0.8982
+n38_en_william_3     c7q8     fine 0.9124 medium 0.9373 skin 0.8550 boil 0.4483 stuck -0.3733 gloss 0.9102
+n38_presenter_3      st20     fine 0.5797 medium 0.7702 skin 0.6038 boil 0.7624 stuck +0.0521 gloss 0.9796
+n38_presenter_3      c7q8     fine 0.5952 medium 0.7842 skin 0.6019 boil 0.7530 stuck +0.0403 gloss 0.9796
+n38_tw_raphael_4     st20     fine 0.6201 medium 0.8420 skin 0.6548 boil 0.5242 stuck +0.1836 gloss 0.8213
+n38_tw_raphael_4     c7q8     fine 0.6244 medium 0.8511 skin 0.6439 boil 0.5333 stuck +0.1967 gloss 0.8322
+n38_en_omar_4        st20     fine 0.6718 medium 0.9264 skin 0.6721 boil 1.8766 stuck +0.1324 gloss 1.0128
+n38_en_omar_4        c7q8     fine 0.6627 medium 0.9214 skin 0.6656 boil 1.8569 stuck +0.1054 gloss 1.0064
+n38_en_kendra_4      st20     fine 0.8167 medium 0.9513 skin 0.8835 boil 0.4407 stuck +nan gloss 0.6667
+n38_en_kendra_4      c7q8     fine 0.8129 medium 0.9593 skin 0.8731 boil 0.4513 stuck +nan gloss 0.7024
+n38_ig_valentine_4   st20     fine 0.8560 medium 0.9118 skin 0.7260 boil 0.5646 stuck -0.2471 gloss 0.7698
+n38_ig_valentine_4   c7q8     fine 0.8789 medium 0.9388 skin 0.7276 boil 0.5740 stuck -0.1446 gloss 0.8201
+n38_en_william_4     st20     fine 0.8818 medium 0.9632 skin 0.7733 boil 0.6217 stuck -0.0961 gloss 0.9870
+n38_en_william_4     c7q8     fine 0.8968 medium 0.9751 skin 0.7861 boil 0.6350 stuck -0.0963 gloss 1.0130
+n38_presenter_4      st20     fine 0.6557 medium 0.8449 skin 0.6570 boil 0.8398 stuck +0.0981 gloss 0.9707
+n38_presenter_4      c7q8     fine 0.6499 medium 0.8452 skin 0.6451 boil 0.8454 stuck +0.0917 gloss 0.9814
+MEAN of 28 st20     fine +0.703 medium +0.859 skin +0.699 boil +0.750 stuck +0.036 gloss +0.819
+MEAN of 28 c7q8     fine +0.704 medium +0.865 skin +0.692 boil +0.755 stuck +0.022 gloss +0.836

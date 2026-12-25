@@ -428,3 +428,7 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Fall: leaving out the "run without sound" (it is what keeps the lips on the sound: sync drops in every clip), computing only the lower part of the picture (darker chin), 4-bit weights (skin tint).
 - Sharper example frames make the owner's most criticised clip a little crisper for free, but turned part of a shirt collar into skin in another clip. All our scores looked fine. Only the whole picture showed it, so whole frames are now part of every check.
 - The laptop fell into standby at 06:38 and everything ran three times slower until 10:34. Pictures are fine, times are not used. Keep-awake does not wake a laptop that is already in standby; a touch on the mouse does.
+
+## 2026-12-25, 12:35 - The small version holds on 28 clips
+- P54: 7 passes and the 1.27 GB file against the original 20 passes and 5 GB file, 28 clips of 6 people. No average got worse by more than the limits set beforehand; lip sync and lip opening are level. One measure ("stuck" skin texture) is undecided: too few clips to rule out a loss.
+- Not yet done: time and memory test (running), looking at whole frames, independent check, blind pairs for the owner.

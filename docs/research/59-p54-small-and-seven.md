@@ -50,3 +50,22 @@ The first practice clips were made at 12 % processor speed (standby, see doc 57)
 
 Small-file check: bit for bit the same pictures as the live 8-bit version. Two whole frames per clip looked at: no difference, no fault around the face. Memory 2.65 GB used, 3.10 held. 172 to 186 s per 3 s clip, but my checks used the processor meanwhile, so this is not the time claim.
 The 28 clips started at 10:52.
+
+# Stage 2 result (2026-12-25, 12:35): all means inside, one measure undecided
+28 clips, 6 known people, 7 passes and 8-bit file minus 20 passes and 16-bit (`results/p54/held_*.txt`). A = clips drawn at random, B = people drawn at random.
+| | 20 passes | package | difference | widest interval | limit | outcome |
+|---|---|---|---|---|---|---|
+| lip opening (footage 0.244) | 0.211 | 0.219 | +0.008 | +0.000 to +0.015 | -0.01 | inside |
+| opening, distance to footage | 0.042 | 0.036 | -0.005 | no interval made | +0.01 | inside |
+| closed share (footage 0.081) | 0.088 | 0.079 | -0.010 | no interval made | -0.03 | inside; one person (ig_valentine) is at -0.032 |
+| LSE-C | 6.50 | 6.56 | +0.06 | +0.01 to +0.14 | -0.3 | inside |
+| finest detail | 0.703 | 0.704 | 0.000 | -0.016 to +0.016 | -0.03 | inside |
+| medium detail | 0.859 | 0.865 | +0.007 | -0.005 to +0.018 | -0.03 | inside |
+| boil | 0.750 | 0.755 | +0.005 | -0.004 to +0.014 | 0.10 | inside |
+| stuck (24 clips) | 0.036 | 0.022 | -0.018 | -0.076 to **+0.041** | +0.03 | **undecided** |
+| border, average | 0.050 | 0.069 | +0.019 | +0.012 to +0.028 | +0.10 | inside, but a steady small rise in all 6 people |
+| border, worst of 0/4/8/12 | 0.133 | 0.150 | +0.017 | no interval made | +0.10 | inside |
+| skin, largest person mean | | -1.06 of 255 | | | 1.5 | inside (tw_raphael; slightly nearer to the footage) |
+
+Allowed wording: "on 28 clips no average got worse by more than our limits; one measure is undecided". Not allowed: "better than 20 passes" (the test was built to look for a loss), "no visible loss" (nobody has judged it blind yet).
+Still to come: whole frames of one clip per person, time and memory, independent check of this result, 12 blind pairs.

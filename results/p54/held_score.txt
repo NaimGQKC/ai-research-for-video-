@@ -1,0 +1,5 @@
+MEAN of 28 st20     fine +0.703 medium +0.859 skin +0.699 boil +0.750 stuck +0.036 gloss +0.819
+MEAN of 28 c7q8     fine +0.704 medium +0.865 skin +0.692 boil +0.755 stuck +0.022 gloss +0.836
+st20     clips 28 open_p90 0.211 closed 0.088 corr_source 0.272 flicker 0.977 lse_c 6.50
+c7q8     clips 28 open_p90 0.219 closed 0.079 corr_source 0.278 flicker 0.990 lse_c 6.56
+SCORED 12:33
