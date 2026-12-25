@@ -77,7 +77,7 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 
 **Trial 6 made and sent (2026-12-25, 20:42), answers open.** 8 takes, 63 to 108 s each on the processor (busy with scoring, no time claim). Words right in all eight (Whisper small; "Here is" is written as "Here's" in all four surprise takes, not checked by ear). Order shuffled, key closed, all takes shown.
 
-# Trial 7: five ways to say a line with feeling in the owner's voice (written 2026-12-25, about 21:15, after a practice of three takes, before the 150)
+# Trial 7: five ways to say a line with feeling in the owner's voice (written 2026-12-25, about 21:15, after a practice of three takes, before the 150; two rounds of q and qv ran as a check right after)
 **Found in the files already on the laptop:** CosyVoice3 can also convert a finished recording into another voice, and take an instruction ("speak very excited"). Both known techniques. Practice: the take the fingerprint put last (excited 22, 0.889) scores 0.961 after conversion, words right. On the graphics card a take costs 5 to 10 s instead of 60 to 100 s on the processor (single runs).
 **Arms,** three hooks (surprise, worry, excited) and seeds 41 to 50, so 30 takes each, calm sample everywhere:
 | arm | what |
@@ -91,9 +91,9 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 **An arm goes to the owner's ear if** at least 27 of 30 takes have the words right and its mean fingerprint is above q with the whole 95 % interval (bootstrap over takes, paired where paired). qv also needs a mean melody correlation of at least 0.7, otherwise the feeling is lost. At most three arms next to q.
 **Known weakness:** the fingerprint failed as a judge of single takes (37 of 48) and comes from the Qwen model; it earlier rated a CosyVoice take above all Qwen takes although the owner heard no advantage. So it only screens averages. **The owner's ear decides**, blind, first seed of each arm, no picking. One voice, three scripts: practice, no claim.
 
-**Second judge, written before its first number (about 21:25):** CosyVoice's file holds a standard speaker recogniser (CAM++, `campplus.onnx`, unpacked). It is tested on the same 14 known takes with the same rule as in trial 5 (41 of 48 pairs, 12 of 15 inside the calm script), and both judges are checked for something simpler: do they tell the owner from other men? CAM++ belongs to CosyVoice as the other belongs to Qwen, so for trial 7 an arm must be above q on **both** to go to the ear by the likeness rule.
+**Second judge, written before its first number (about 21:17):** CosyVoice's file holds a standard speaker recogniser (CAM++, `campplus.onnx`, unpacked). It is tested on the same 14 known takes with the same rule as in trial 5 (41 of 48 pairs, 12 of 15 inside the calm script), and both judges are checked for something simpler: do they tell the owner from other men? CAM++ belongs to CosyVoice as the other belongs to Qwen, so for trial 7 an arm must be above q on **both** to go to the ear by the likeness rule.
 
-**Second judge, result (2026-12-25, about 21:30):** 39 of 48 pairs (needed 41), 12 of 15 inside the calm script (needed 12). **Fails the rule by two pairs, so it may not rank single takes.** But it separates people clearly: the owner against the owner 0.87 to 0.94, six other people 0.09 to 0.50 (`results/voice_cam_known.txt`). The Qwen fingerprint is much weaker at that: owner 0.990 to 0.995, other people 0.909 to 0.944, so four rejected takes (0.889 to 0.929) lie among strangers there too.
+**Second judge, result (2026-12-25, about 21:18):** 39 of 48 pairs (needed 41), 12 of 15 inside the calm script (needed 12). **Fails the rule by two pairs, so it may not rank single takes.** But it separates people clearly: the owner against the owner 0.87 to 0.94, six other people 0.09 to 0.50 (`results/voice_cam_known.txt`). The Qwen fingerprint is much weaker at that: owner 0.990 to 0.995, other people 0.909 to 0.944, so four rejected takes (0.889 to 0.929) lie among strangers there too.
 **New guess, seen in these data and therefore unproven:** every known take below 0.60 was rejected by the owner (5 of 5); above it 6 of 9 were good. So use it only to throw takes away, not to choose the best.
 **Test on answers not yet given:** trial 6 was sent before this judge existed. Its eight scores (`results/voice_trial6_predict.txt`), written before the owner's answers:
 - 0.792 feel_excited_calm_31.wav
@@ -106,9 +106,11 @@ Trial 2 tested the lively sample with a flat script only. Now the two hooks that
 - 0.850 feel_surprise_lively_32.wav
 Prediction: below 0.60 = "not me". The guess holds if at most one of the takes below 0.60 gets a yes, and the share of yes above 0.60 is higher than below.
 
-## Trial 7b: the sample again, now with a judge that can see it (written 2026-12-25, about 21:35, before these takes)
+## Trial 7b: the sample again, now with a judge that can see it (written 2026-12-25, about 21:20, before these takes)
 **Seen just now, on 4 against 4 takes of trial 6:** with the second judge the lively sample gives 0.82 to 0.86, the calm one 0.48 to 0.79. That is the finding to be tested, so those eight takes do not count as proof.
 **New takes,** same hooks and seeds 41 to 50 (30 each), only the sample changes: `qL` lively 17 s, `qS` the lively sample cut to 11 s (shorter than the calm one, 12 s), `qB` calm + lively, 30 s. Also `qvL`, `cL`, `ciL`: the other three ways with the lively sample. (`q`, `c`, `qv`, `ci` are the calm ones of trial 7.)
 **Question 1, is it the liveliness or the length?** If `qS` beats `q` on both judges (95 % interval above 0), length is not the reason. If only `qL` and `qB` do, length may be.
 **Question 2, which goes to the ear?** The rule of trial 7, on both judges: words right in 27 of 30, above `q`. At most three arms next to `q`, the best on the second judge, no more than one per way of making it. First seed of each, no picking.
 **Bias to keep in mind:** both judges compare with the mean of the whole 45 s recording, and the lively part is 17 s of it, the calm part 12 s. So the score is made again against the parts of the recording outside both samples if enough is left (about 15 s).
+
+**Looked at early (21:22):** q and qv were finished first and their second-judge means were read before the other arms were made: 0.721 and 0.829. Nothing in the plan was changed because of it.

@@ -15,6 +15,11 @@ def parts(y, n=8 * 16000): return [embed(y[i:i + n]) for i in range(0, len(y) - 
 def mean(P): m = np.mean(P, 0); return m / np.linalg.norm(m)
 if __name__ == "__main__":
     P = parts(wav(V + "ref/full24.wav")); m = mean(P)
+    if sys.argv[1:2] == ["--dir"]:   # all takes of a trial -> cam.csv, against the whole recording and against the part no sample was cut from
+        from concurrent.futures import ThreadPoolExecutor
+        o = embed(wav(V + "ref/outside.wav")); F = sorted(glob.glob(f"{V}{sys.argv[2]}/*_[0-9]*.wav"))
+        with ThreadPoolExecutor(2) as ex: E = list(ex.map(lambda f: embed(wav(f)), F))
+        open(f"{V}{sys.argv[2]}/cam.csv", "w").write("file,cam,cam_out\n" + "".join(f"{os.path.basename(f)},{float(e @ m):.4f},{float(e @ o):.4f}\n" for f, e in zip(F, E))); print("outside part against the whole", round(float(o @ m), 3), len(F), "takes"); sys.exit()
     if sys.argv[1:]: [print(f"{float(embed(wav(p)) @ m):.3f} {p}") for p in sys.argv[1:]]; sys.exit()
     print("real, each 8 s against the other parts:", " ".join(f"{float(e @ mean(P[:i] + P[i + 1:])):.3f}" for i, e in enumerate(P)))
     print("other people:", " ".join(f"{os.path.basename(f)[4:-4]} {float(embed(wav(f)) @ m):.3f}" for f in sorted(glob.glob("C:/Users/anaim/ai-video-work/p32/in/n38_*_0.wav"))))
