@@ -76,3 +76,17 @@ Weak point: the voice model was built around this same fingerprint, so all takes
 Trial 2 tested the lively sample with a flat script only. Now the two hooks that failed (surprise, excited), two samples (calm, lively), new seeds 31 and 32: 8 takes, **all of them** go to the owner in shuffled order, no picking. Question per take: does this sound like you, yes or no. The lively sample becomes the one for lines with feeling if it gets at least 2 more yes than the calm one (of 4 each); otherwise nothing changes. Next step if both do badly: ask the owner for three short lines spoken with real feeling. The lively sample is also longer (17 against 12 s), so a win does not prove that liveliness is the cause.
 
 **Trial 6 made and sent (2026-12-25, 20:42), answers open.** 8 takes, 63 to 108 s each on the processor (busy with scoring, no time claim). Words right in all eight (Whisper small; "Here is" is written as "Here's" in all four surprise takes, not checked by ear). Order shuffled, key closed, all takes shown.
+
+# Trial 7: five ways to say a line with feeling in the owner's voice (written 2026-12-25, 21:25, after a practice of three takes, before the 150)
+**Found in the files already on the laptop:** CosyVoice3 can also convert a finished recording into another voice, and take an instruction ("speak very excited"). Both known techniques. Practice: the take the fingerprint put last (excited 22, 0.889) scores 0.961 after conversion, words right. On the graphics card a take costs 5 to 10 s instead of 60 to 100 s on the processor (single runs).
+**Arms,** three hooks (surprise, worry, excited) and seeds 41 to 50, so 30 takes each, calm sample everywhere:
+| arm | what |
+|---|---|
+| q | Qwen as now |
+| qv | the same q takes, converted by CosyVoice3 to the owner's voice |
+| qc | Qwen, both sampling temperatures 0.6 instead of 0.9 |
+| c | CosyVoice3, plain copy |
+| ci | CosyVoice3 with a one-sentence instruction for the feeling |
+**Numbers** (`harness/eval/voice_score.py`): share of takes with all words right (Whisper small, spelling evened out), fingerprint against the real recording, middle pitch, pitch movement, and for qv how well the melody is kept (correlation of the pitch curve with its q take).
+**An arm goes to the owner's ear if** at least 27 of 30 takes have the words right and its mean fingerprint is above q with the whole 95 % interval (bootstrap over takes, paired where paired). qv also needs a mean melody correlation of at least 0.7, otherwise the feeling is lost. At most three arms next to q.
+**Known weakness:** the fingerprint failed as a judge of single takes (37 of 48) and comes from the Qwen model; it earlier rated a CosyVoice take above all Qwen takes although the owner heard no advantage. So it only screens averages. **The owner's ear decides**, blind, first seed of each arm, no picking. One voice, three scripts: practice, no claim.
