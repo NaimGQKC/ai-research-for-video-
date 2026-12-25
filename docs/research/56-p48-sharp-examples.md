@@ -30,3 +30,6 @@ Order and size as predicted. Lip opening 0.203 -> 0.206, LSE-C 6.38 -> 6.38, stu
 **Lessons**
 1. Stills of the mouth are not enough: from now on whole finished frames are looked at as well.
 2. The old version also softens the collar edge. The paste that stops at the face outline (`face_only`, used on the owner's clip) should remove both; it needs no graphics card. To be tried as P48b, with the rules above plus "nothing outside the face changes".
+
+## P48b, first look (2026-12-25, 10:40): the face-outline paste removes the collar fault
+Same made pictures, pasted with `render_ls(..., face=True)` (only inside the face outline). Frames 6, 30 and 60 of en_omar_2: the collar is the real one again, in the new and in the old version. Processor only. One clip, looked at by me; the other three and the scores are still to be done. If it holds, this paste becomes the standard for every version, because the old one also softened the collar.
