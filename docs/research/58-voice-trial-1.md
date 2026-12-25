@@ -190,3 +190,10 @@ Arm `q6B` against `qB` of trial 11, seeds 61 to 68, 32 takes. **The 6-bit file i
 
 ## Trial 12 result (2026-12-25, 23:48): the 6-bit file is taken (`results/voice_trial12.txt`)
 Four new scripts, 32 takes. Words right 27 of 32 (needed 26; 8-bit file 28), none under 0.60 (lowest 0.78), second judge -0.008 (-0.021 to +0.004; limit -0.03), first judge +0.002 (+0.001 to +0.004). All limits met. **`qwen3-tts-q6k.gguf` (2.31 GB) is the standard voice file until the owner's ear says no.** The 8-bit file stays on the laptop as the comparison. About one take in six has a wrong word with this file on these scripts, so the word check with a new take is part of the recipe.
+
+# Memory of the voice step (2026-12-25, written 23:54)
+Whole card, one take, 6-bit file, `harness/overnight/voice_mem.sh`: 4.42 GB highest (8-bit file 4.79), more than the lips (3.7). It needs about 2 GB while speaking; the rest is one jump at the end, when the finished codes are turned into sound in one go. Releasing memory (`mem_saver`) and 16-bit convolutions change nothing, neither memory nor sound. **Piecewise decoding (`--mode streaming`, fixed pieces): 2.48 GB with pieces of 25 frames, 2.67 GB with 50, same time (15 s).** Same words and length, but not the same wave: difference -11 dB at 50 frames, largest at the start. Guess: the one-go decoder has the owner's sample before it, the piecewise one does not. One script, one seed.
+
+## Trial 13: does piecewise decoding cost likeness? (written before the takes)
+Arm `q6BS` = `q6B` + pieces of 50 frames, same seeds, so take by take the same codes. Three hooks (30 takes) and four new scripts (32). **Taken if** in both sets the bad end of the 95 % interval (over takes) is not beyond -0.01 on the second judge and -0.005 on the first, words right not more than one fewer than `q6B` (30 and 27), none under 0.60, and no click at the seams (jump between neighbouring samples at a seam not larger than the largest jump elsewhere in the same take).
+**Image coder of the lips:** stored at 16 bits, as it was always run: 167 instead of 335 MB, output identical bit for bit (`harness/product/shrink_vae.py`).

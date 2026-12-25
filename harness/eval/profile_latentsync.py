@@ -303,7 +303,7 @@ scheduler = DDIMScheduler.from_pretrained("configs")
 whisper_path = "checkpoints/whisper/small.pt" if config.model.cross_attention_dim == 768 else "checkpoints/whisper/tiny.pt"
 audio_encoder = Audio2Feature(model_path=whisper_path, device="cuda", num_frames=config.data.num_frames,
                               audio_feat_length=config.data.audio_feat_length)
-vae = AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse", torch_dtype=dtype)
+vae = AutoencoderKL.from_pretrained(os.environ.get("LS_VAE", "stabilityai/sd-vae-ft-mse"), torch_dtype=dtype)   # LS_VAE: 16-bit copy from harness/product/shrink_vae.py, bit-identical
 vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
 SMALL = os.environ.get("LS_SMALL", "")   # the 8-bit file written by harness/product/shrink_unet.py; then the 5 GB checkpoint is not read at all
 unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "" if SMALL else CKPT, device="cpu")
