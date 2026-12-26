@@ -32,3 +32,9 @@ The owner is not satisfied with the voice and asked for deep research, assessmen
 1. More sound of the owner: 15 s, 45 s, 90 s and, with a new recording, several minutes.
 2. Feeling: the owner reads three real hooks (happy, surprised, worried); the same words copied, compared as in trial 20.
 3. Speed: only if the copy is still too fast with the winner.
+
+## Trial 20, first two systems made (2026-12-26, 04:09), not yet heard
+Six lines (two from the video with the 30 s sample, four from the memo with a 16 s memo sample), first take with all words right. `harness/eval/voice_same.py`, numbers in `results/voice_trial20_numbers.txt`. **Qwen is faster than the owner on all six lines, 21 % on average** (5 to 47 %). CosyVoice is right on average (0.99) but swings from 0.71 to 1.56. **Pitch and melody are not usable:** the tracker finds almost no movement in two real memo lines (0.2 and 2.1 semitones), which cannot be right. The ear test waits for the owner's answer about the two downloads, so that they listen once, not twice.
+
+## Trial 21: does a longer sample bring the owner's own speed? (written 04:09, before the takes)
+Same six lines, Qwen, seeds 1 to 3, all takes counted. `short` = the samples of trial 20 (30 or 16 s), `long` = both together (46 s; no test line is in it). One number: how many times faster than the real recording. **Works if** the mean over lines is at least 0.07 closer to 1 and at least 5 of 6 lines are closer to 1. Weak point: two rooms in one sample.

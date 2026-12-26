@@ -253,3 +253,12 @@ Numbers, intervals and counts recompute from the raw files. Rules were committed
 5. Seven scripts, the same seeds again and again, one voice; the hooks served for choosing and testing. Intervals over takes are too narrow.
 6. The word judge disagrees with itself on 4 of 578 takes between runs, so misses by one take (trials 11 and 16) are within its noise. It is also the filter of the recipe.
 7. No design audit was made, and the voice trials had no rows in the ledger (rows added now).
+
+## Trial 19 result (2026-12-26, 04:05): see `results/voice_trial19.txt`
+- t11 x1: words right 27 of 32, like 0.855 (lowest 0.78), against unslowed +0.000 (+0.000 to +0.000)
+- t11 x1.1: words right 29 of 32, like 0.860 (lowest 0.80), against unslowed +0.004 (+0.000 to +0.009)
+- t11 x1.2: words right 26 of 32, like 0.860 (lowest 0.80), against unslowed +0.005 (-0.001 to +0.010)
+- t7 x1: words right 30 of 30, like 0.850 (lowest 0.76), against unslowed +0.000 (+0.000 to +0.000)
+- t7 x1.1: words right 28 of 30, like 0.856 (lowest 0.77), against unslowed +0.006 (+0.001 to +0.010)
+- t7 x1.2: words right 30 of 30, like 0.853 (lowest 0.76), against unslowed +0.003 (-0.001 to +0.009)
+**Reading:** 20 % longer meets the rule (26 and 30 right, needed 26 and 29; likeness unchanged). 10 % longer misses it by one take (28 of 30, needed 29), which is within the checker's own noise. So slowing down costs nothing that these scores can see. It is kept as a tool for later, if the copy is still too fast after the model choice of doc 64; not used now.
