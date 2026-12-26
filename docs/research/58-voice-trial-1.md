@@ -229,3 +229,8 @@ On the four new scripts (128 takes, 13 rejected by small): A catches 11 of 13 (n
 
 ## Trial 18: Whisper small at 8 bits (written 01:49, before running)
 Weights of the large tables stored at 8 bits with one scale per row, expanded to 16 bits when loaded, as for the lip model. **Taken if**, over the same 578 takes, its verdict (words right or not) is the same as at 16 bits in at least 98 %, and it misses at most 2 of the 59 rejects.
+
+## Trial 18 result (2026-12-26): taken (`results/voice_trial18.txt`)
+Whisper small in 246 MB instead of the 927 MB folder: same verdict on 573 of 578 takes (99.1 %), 2 of 59 rejects missed (limit 2), 3 extra.
+## The recipe in one command, and a dry run (written 01:52, before the run)
+`harness/product/voice_take.py`: makes a take with the standard settings, fades the ends, checks words and voice on the processor, makes another when needed (at most 6). Dry run on ten new hooks, starting seed 1. No rule, counted: tries per hook, hooks without a good take. Expected from the trials: about one try in seven rejected, no hook without a take.

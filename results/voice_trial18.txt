@@ -1,0 +1,8 @@
+Special tokens have been added in the vocabulary, make sure the associated word embeddings are fine-tuned or trained.
+246 MB
+578 takes: same verdict 573 (99.1 %), rejects missed 2 of 59, extra rejects 3, same text 533
+c_surprise_45.wav | 16 bits: Wait, what? I just saw a flat go for half the asking price. And nobody was talking about it. Here is how that happened. | 8 bits: Wait, what? I just saw a flat gopher half the asking price. And nobody was talking about it. Here is how that happened.
+ciL_surprise_44.wav | 16 bits: Wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here is how that happened. | 8 bits: Wait, what? I just saw a flat gopher half the asking price and nobody was talking about it. Here is how that happened.
+q6BC_surprise_48.wav | 16 bits: Wait, what? I just saw a flat go for half the Aspen price and nobody was talking about it. Here's how that happened. | 8 bits: Wait, what? I just saw a flat go for half the asking price and nobody was talking about it. Here's how that happened.
+qS_worry_48.wav | 16 bits: Please don't make the mistake I made. I signed too fast and it cost me thousands. Here's what I wish someone had told me. | 8 bits: If please don't make the mistake I made, I signed too fast and it cost me thousands. Here's what I wish someone had told me.
+q6B_tip_62.wav | 16 bits: Hey, here's a simple habit that saves me an hour every day. I write down three things in the morning, and I do the hardest one first. | 8 bits: Here's a simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest one first.
