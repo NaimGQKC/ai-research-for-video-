@@ -1,11 +1,13 @@
 """Text to finished social video, one command.  musetalk python.   make.py DIR       (DIR/story.json: the lines and the shots; see example_story.json)
 Graphics card: voice, then lips.  Processor at the same time: word times, pasting each face clip as soon as its lips are drawn, then cut, sound, captions, export.  Prints what each step took.  A step whose files exist is skipped."""
-import json, os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, threading, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"); NULL = subprocess.DEVNULL
-def start(name, cmd, log, **k): return dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
+def start(name, cmd, log, **k):
+    j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
+    j["w"] = threading.Thread(target=lambda: (j["p"].wait(), j.update(e=time.time())), daemon=True); j["w"].start(); return j   # notes the real end, also when nobody is waiting for it yet
 def end(j):
-    rc = j["p"].wait(); LOG.append((j["name"], j["t"] - T0, time.time() - T0)); print(f"{j['name']:28} {time.time() - j['t']:6.0f} s", flush=True)
+    j["w"].join(); rc = j["p"].returncode; LOG.append((j["name"], j["t"] - T0, j["e"] - T0)); print(f"{j['name']:28} {j['e'] - j['t']:6.0f} s", flush=True)
     if rc: sys.exit(f"{j['name']} failed, see {j['log']}:\n" + "\n".join(open(j["log"], encoding="utf-8", errors="replace").read().splitlines()[-12:]))
 S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))

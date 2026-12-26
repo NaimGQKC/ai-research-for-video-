@@ -1,0 +1,122 @@
+{
+ "scenes": [
+  {
+   "id": "a",
+   "say": "I cloned my own voice with four different AIs. One of them turned me into a woman."
+  },
+  {
+   "id": "b",
+   "say": "The first one was fine, but forgettable. The second one switched to a woman's voice, all of a sudden."
+  },
+  {
+   "id": "c",
+   "say": "The third one sounded like me, but something felt off."
+  },
+  {
+   "id": "d",
+   "say": "And the fourth one? You are listening to it right now."
+  }
+ ],
+ "shots": [
+  {
+   "at": [
+    "a",
+    0
+   ],
+   "show": "face",
+   "zoom": [
+    1.0,
+    1.05
+   ]
+  },
+  {
+   "at": [
+    "a",
+    9
+   ],
+   "show": "face",
+   "zoom": [
+    1.22,
+    1.28
+   ]
+  },
+  {
+   "at": [
+    "b",
+    0
+   ],
+   "show": "rows"
+  },
+  {
+   "at": [
+    "d",
+    0
+   ],
+   "show": "face",
+   "zoom": [
+    1.05,
+    1.08
+   ]
+  },
+  {
+   "at": [
+    "d",
+    4
+   ],
+   "show": "face",
+   "zoom": [
+    1.3,
+    1.38
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "t": "AI number 1",
+   "v": "Forgettable",
+   "at": [
+    "b",
+    0
+   ],
+   "say": [
+    "b",
+    6
+   ],
+   "wave": "C:/Users/anaim/ai-video-work/voice/same/vox_m3.wav"
+  },
+  {
+   "t": "AI number 2",
+   "v": "A woman?!",
+   "at": [
+    "b",
+    7
+   ],
+   "say": [
+    "b",
+    13
+   ],
+   "wave": "C:/Users/anaim/ai-video-work/voice/same/index_m3.wav"
+  },
+  {
+   "t": "AI number 3",
+   "v": "Feels off",
+   "at": [
+    "c",
+    0
+   ],
+   "say": [
+    "c",
+    8
+   ],
+   "wave": "C:/Users/anaim/ai-video-work/voice/same/cosy_m3.wav"
+  }
+ ],
+ "voice_fx": [
+  {
+   "line": "b",
+   "from": 12,
+   "to": 18,
+   "pitch": 1.55
+  }
+ ]
+}

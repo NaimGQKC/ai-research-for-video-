@@ -366,3 +366,6 @@ voice_t24_both,voice (doc 64),variations; standard sample; 2 hooks x 4 seeds; wo
 voice_t24_lively,voice (doc 64),variations; lively sample; 2 hooks x 4 seeds; words right 8 of 8,en,,,,,,,,,,,
 voice_t24_cosy,voice (doc 64),variations; CosyVoice; 2 hooks x 4 seeds; words right 7 of 8,en,,,,,,,,,,,
 hook_laptop,first hook with the owner's chosen voice (doc 64),Qwen q6 seed 1 + LatentSync 7 passes small file; 153 frames,en,330,,6.714,8.154,,,,,,,153
+social_v2_a,social video 2 (doc 65),LatentSync 7 passes small file; 134 frames,en,283,3080,6.488,9.213,,,,,,,134
+social_v2_d,social video 2 (doc 65),LatentSync 7 passes small file; 70 frames,en,166,3096,6.337,8.245,,,,,,,70
+bench_unet_p61,speed (doc 65),one lip pass: 8-bit 1.92 s / unpacked 1.87 / both branches 1.81,,,,,,,,,,,,

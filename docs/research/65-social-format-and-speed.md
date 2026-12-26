@@ -45,3 +45,21 @@ Shortcuts inside the lip model are closed: fewer guided passes and smaller crops
 - **3:** clip lengths of 16 k - 10 (the pipeline adds 2 frames) and no silent tail: 153 instead of 162 calls for the three clips of video 1 (-6 %). A block layout with fewer end blocks would give 2 more calls per clip and was dropped.
 - **4:** voice model kept loaded, one take if it is right: 44 s instead of 231 s; the first takes are the same bytes as before; 2.9 GB. Starting takes 18 s of the 44.
 - **5:** `make.py` runs everything from one command and pastes and aligns on the processor while the card works.
+
+## 5. Second video, one command (`social/v2`, 17.3 s, 15:44 to 15:53)
+Script: "I cloned my own voice with four different AIs. One of them turned me into a woman." The rows show the owner's own ear verdicts from trials 20 and 24 in short form. The words "a woman's voice, all of a" are pitched up in the edit (median 115 -> 175 Hz) as a joke; that effect is ours, not the sound the second model made. Face on screen 7.9 of 17.3 s.
+
+| Step | Seconds |
+|---|---|
+| Voice (4 lines, 5 takes, one had a wrong word) | 46 |
+| Choosing the footage | 8 |
+| Lips, two clips, 204 frames, 102 calls | 478 |
+| Rest of the pasting | 10 |
+| Cutting and sound | 27 |
+| Captions, graphics, export | 23 |
+| **All** | **592** |
+
+- Sync (distance / confidence): 6.5 / 9.2 and 6.3 / 8.2, both better than the three face clips of video 1. Two clips, footage picked by the new calmness rule and other sentences, so this does not prove the rule. All words right on the finished sound, -14.5 LUFS, peak -1.5 dB.
+- **Not a like-for-like speed gain:** most of the drop from 17 to 10 minutes comes from less face on screen and the faster voice step. The lips themselves still cost about 60 s per second of face shown.
+- **Heat:** 13 pauses at 87 C. 3.3 s per call here against 1.9 s on a cool card, so roughly 140 of the 334 s spent in the network were lost to heat (estimate from the bench, not a paired test). This is now the largest single loss.
+- Captions now split at punctuation and cuts into even groups of at most 3 words, so no word stands alone.

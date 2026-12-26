@@ -19,6 +19,10 @@ SH = ST["shots"]
 for h in SH: l, k = h["at"]; h["f0"] = LN[l]["f0"] if k == 0 else LN[l]["f0"] + int(round((LEAD + WT[l][k][1] - .04) * FPS)); h["line"] = l
 for a, b in zip(SH, SH[1:] + [dict(f0=N)]): a["f1"] = b["f0"]; assert a["f1"] > a["f0"], a
 # --- sound: the lines, the street's own noise in the gaps, a few soft effects
+for q in ST.get("voice_fx", []):   # a few words in another pitch, as a joke or a quote; only where no face is on screen
+    v, a, b = LN[q["line"]]["x"], *(int(WT[q["line"]][q[k]][j] * SR) for k, j in (("from", 1), ("to", 2))); b = min(b, len(v)); r = q["pitch"]; sg = subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}", "-f", "f32le", "-"], input=v[a:b].tobytes(), stdout=subprocess.PIPE, check=True).stdout
+    y = np.zeros(b - a, np.float32); z = np.frombuffer(sg, np.float32)[:b - a]; y[:len(z)] = z; m = SR // 100; w = np.ones(b - a, np.float32); w[:m] = np.linspace(0, 1, m); w[-m:] = w[:m][::-1]; v[a:b] = v[a:b] * (1 - w) + y * w
+    f = LN[q["line"]]["f0"] + LEAD * FPS; assert not any(h["show"] == "face" and h["f0"] < f + b / SR * FPS and h["f1"] > f + a / SR * FPS for h in SH), "voice_fx over a face"
 mix = np.zeros(N * SR // FPS, np.float32); gap = np.ones_like(mix)
 for v in LN.values(): a = int((v["f0"] / FPS + LEAD) * SR); b = min(a + len(v["x"]), len(mix)); mix[a:b] += v["x"][:b - a]; gap[a:b] = 0
 r = sound(ST["room"]); n = 2048; F = r[:len(r) // n * n].reshape(-1, n) * np.hanning(n); e = (F ** 2).mean(1); A = np.abs(np.fft.rfft(F[e < np.quantile(e, .06)], axis=1)).mean(0); z = rng.standard_normal(len(mix) + n).astype(np.float32); tone = np.zeros(len(mix) + 2 * n, np.float32)
