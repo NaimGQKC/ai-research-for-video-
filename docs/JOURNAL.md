@@ -486,3 +486,8 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - New approach: let the copy say sentences the owner really said and compare. First result: our copy talks about a quarter faster than the owner. Longer and shorter samples of the owner do not repair that. My first explanation (the sample is too long) did not hold up in the test.
 - Mistake caught before anyone listened: the first takes used a dull, low-quality copy of the recordings, and my notes had the two recordings swapped. All made again.
 - Next: the owner listens blind, with the real recording hidden among the copies. Two more models wait for the owner's yes to a download.
+
+## 2026-12-26, midday - Two more voices, and the fair listening test goes out
+- The owner said yes to VoxCPM2 and IndexTTS-2.5. Both work on the laptop. IndexTTS talks slower than the owner on every line, VoxCPM2 a bit faster, Qwen still the fastest.
+- Sent: 30 clips, four copies and the hidden real recording for each of six sentences the owner really said. The owner's ear decides, by a rule written beforehand.
+- The 32 waiting commits were pushed after a check that no private words were in them.

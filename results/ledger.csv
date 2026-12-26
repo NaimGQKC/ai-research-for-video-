@@ -360,3 +360,5 @@ voice_t11_q6BT,voice (doc 58),voice new scripts; arm q6BT; 32 takes; CAM++ 0.855
 voice_t11_q6B,voice (doc 58),voice new scripts; arm q6B; 32 takes; CAM++ 0.855; under 0.60: 0,en,,,,,,,,,,,
 voice_t11_qB,voice (doc 58),voice new scripts; arm qB; 32 takes; CAM++ 0.863; under 0.60: 0,en,,,,,,,,,,,
 voice_t11_q,voice (doc 58),voice new scripts; arm q; 32 takes; CAM++ 0.755; under 0.60: 4,en,,,,,,,,,,,
+voice_t20_vox,voice (doc 64),same words; VoxCPM2 q8; 6 lines; x1.16 faster than the owner,en,,4701,,,,,,,,,
+voice_t20_index,voice (doc 64),same words; IndexTTS-2.5 q8; 6 lines; x0.81 of the owner's speed,en,,5851,,,,,,,,,

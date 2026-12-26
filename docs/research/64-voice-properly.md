@@ -63,3 +63,16 @@ Same lines, seeds and measure as trial 21, against `short` (30 or 16 s). Arms: `
 - Six lines, one voice, free speech with hesitations: the owner may well say a written hook faster than these.
 
 **Ear test, fixed before anyone listens:** if the two downloads are allowed, the arms are Qwen, CosyVoice, VoxCPM2, IndexTTS-2.5 and the hidden real recording. If not: Qwen, the same Qwen takes slowed by 20 %, CosyVoice and the real recording (made and waiting, 24 clips, 2.5 minutes). The rule of section 3 stays.
+
+## Trial 20, all four systems made (2026-12-26, 12:46), sent to the owner, not yet answered
+The owner allowed the two downloads (checksums right). Six lines, first take with all words right; VoxCPM2 needed a second seed on one line, IndexTTS-2.5 on none. `results/voice_trial20_numbers.txt`.
+| system | times faster than the owner, mean (range) | highest graphics memory | seconds per take, checking included |
+|---|---|---|---|
+| Qwen, 6 bits | 1.22 (1.06 to 1.47) | 2.5 GB (doc 58) | 13 to 15 |
+| CosyVoice3 | 1.01 (0.79 to 1.56) | not measured here | |
+| VoxCPM2 | 1.16 (0.88 to 1.37) | 4.7 GB | 9 to 13 |
+| IndexTTS-2.5 | 0.81 (0.62 to 0.96), slower on all six | 5.9 GB | 16 to 19 |
+
+- IndexTTS has a length control, so its slowness can be set; it is also close to the 6 GB limit and would need shrinking. Neither matters unless the ear prefers it.
+- VoxCPM2 may retry a bad take by itself inside one seed (its default); that was left on.
+- Video `voice_test.mp4`: 30 clips, seed 41, key unopened. The rule of section 3 decides.

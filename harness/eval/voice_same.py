@@ -6,7 +6,7 @@ import voice_take as V
 a = argparse.ArgumentParser(); a.add_argument("sys", nargs="+"); a.add_argument("--seeds", type=int, nargs=2, default=(1, 8)); a.add_argument("--lines", nargs="*"); a = a.parse_args(); L = json.load(open(D + "same/lines.json", encoding="utf-8")); K = V.Check(); M = D + "models/"
 SY = dict(qwen=["qwen3_tts", "qwen3-tts-q6k.gguf", ["--language", "English", "--mode", "streaming", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", "--session-option", "qwen3_tts.stream_decoder=stateful"]],
     cosy=["cosyvoice3", "cosyvoice3-q8_0.gguf", ["--request-option", "template_name=zero_shot"]],
-    vox=["voxcpm2", "voxcpm2-q8_0.gguf", ["--request-option", "ultimate_clone=true"]], index=["index_tts2", "index-tts2_5-q8_0.gguf", []])
+    vox=["voxcpm2", "voxcpm2-q8_0.gguf", ["--request-option", "ultimate_clone=true", "--session-option", "voxcpm2.audiovae_encoder_sample_capacity=640000"]], index=["index_tts2", "index-tts2_5-q8_0.gguf", []])
 for s in a.sys:
     fam, mod, opt = SY[s]
     for n in a.lines or L:

@@ -13,3 +13,30 @@ cosy   m2    x0.90   -0.7   13.2 / 4.6   +0.36   0.435
 cosy   m3    x0.94   +8.3   2.1 / 6.5   -0.40   0.538
 cosy   m5    x0.85   +8.5   0.2 / 5.2   -0.33   0.536
 cosy   MEAN  x1.01   +3.4   7.5 / 5.6   +0.18   0.516
+vox    v1    x1.06   -0.3   12.7 / 5.3   +0.65   0.554
+vox    v2    x1.37   +1.6   11.5 / 13.9   +0.96   0.520
+vox    m1    x1.02   -1.6   5.2 / 5.7   -0.43   0.595
+vox    m2    x1.32   -3.7   13.2 / 3.9   +0.06   0.484
+vox    m3    x1.30   +7.9   2.1 / 6.0   -0.66   0.504
+vox    m5    x0.88   +8.1   0.2 / 4.9   -0.18   0.562
+vox    MEAN  x1.16   +2.0   7.5 / 6.6   +0.07   0.536
+index  v1    x0.96   -0.8   12.7 / 6.7   -0.20   0.559
+index  v2    x0.87   -0.5   11.5 / 4.3   +0.14   0.546
+index  m1    x0.67   +1.1   5.2 / 8.6   +0.44   0.599
+index  m2    x0.84   -2.7   13.2 / 8.0   +0.26   0.530
+index  m3    x0.89   +9.2   2.1 / 14.0   -0.35   0.550
+index  m5    x0.62   +9.1   0.2 / 7.3   +0.73   0.723
+index  MEAN  x0.81   +2.6   7.5 / 8.1   +0.17   0.584
+vox v1 seed 1: 13 s, words right, like 0.82
+vox m1 seed 1: 9 s, words WRONG, like 0.61
+vox m1 seed 2: 10 s, words right, like 0.64
+vox m2 seed 1: 10 s, words right, like 0.66
+vox m3 seed 1: 12 s, words right, like 0.68
+vox m5 seed 1: 9 s, words right, like 0.58
+vox: highest graphics memory 4701 MiB, lowest 96
+index v1 seed 1: 19 s, words right, like 0.89
+index m1 seed 1: 18 s, words right, like 0.79
+index m2 seed 1: 18 s, words right, like 0.82
+index m3 seed 1: 19 s, words right, like 0.79
+index m5 seed 1: 17 s, words right, like 0.74
+index: highest graphics memory 5851 MiB, lowest 96
