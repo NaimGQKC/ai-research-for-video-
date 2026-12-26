@@ -1,0 +1,27 @@
+q6BL 32 takes | like 0.983 (lowest 0.977) minus q6BL +0.000 [+0.000,+0.000] | words right 27 | pitch 109 (101-128) Hz, movement 7.8 st | 7.1 s, quiet 0.07 | melody like q6BL 1.00
+  second judge 0.855 (lowest 0.778, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | fees 0.855 tip 0.857 question 0.852 angry 0.857
+  second, outside part 0.811 (lowest 0.729, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | fees 0.796 tip 0.812 question 0.816 angry 0.818
+  first, outside part 0.979 (lowest 0.970, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | fees 0.979 tip 0.980 question 0.976 angry 0.979
+q6BC 32 takes | like 0.983 (lowest 0.976) minus q6BL -0.001 [-0.002,+0.001] | words right 32 | pitch 110 (95-130) Hz, movement 6.9 st | 7.1 s, quiet 0.05 | melody like q6BL 0.50
+  second judge 0.855 (lowest 0.790, under 0.60: 0) minus q6BL -0.001 [-0.017,+0.015] | fees 0.871 tip 0.846 question 0.854 angry 0.847
+  second, outside part 0.810 (lowest 0.722, under 0.60: 0) minus q6BL -0.000 [-0.020,+0.019] | fees 0.814 tip 0.800 question 0.820 angry 0.806
+  first, outside part 0.978 (lowest 0.972, under 0.60: 0) minus q6BL -0.000 [-0.002,+0.001] | fees 0.978 tip 0.980 question 0.977 angry 0.978
+over scripts: q6BC minus q6BL -0.001 [-0.020,+0.017] | fees +0.016 tip -0.011 question +0.002 angry -0.009
+words? q6BL_angry_61.wav 2 I'm so tired of this. They charge you for a service you never asked for and then they may get impossible to cancel. That is not okay.
+words? q6BL_fees_66.wav 3 Nobody tells you this about buying a home. The price is she's not the price you pay. So before you sign anything, ask one question. How much are the fees?
+words? q6BL_question_67.wav 1 Have you ever wondered why some videos get a million views and others get 10? It is not luck. It is the first three seconds of
+words? q6BL_tip_66.wav 1 There's a simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest one first.
+words? q6BL_tip_67.wav 1 Here's a simple habit that saves me an hour every day. I write down three things in the morning and I do the hardest form first.
+q6BL 30 takes | like 0.982 (lowest 0.972) minus q6BL +0.000 [+0.000,+0.000] | words right 30 | pitch 107 (93-135) Hz, movement 7.8 st | 6.5 s, quiet 0.07 | melody like q6BL 1.00
+  second judge 0.850 (lowest 0.756, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | surprise 0.824 worry 0.860 excited 0.865
+  second, outside part 0.800 (lowest 0.696, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | surprise 0.772 worry 0.803 excited 0.824
+  first, outside part 0.977 (lowest 0.968, under 0.60: 0) minus q6BL +0.000 [+0.000,+0.000] | surprise 0.976 worry 0.977 excited 0.977
+q6BC 30 takes | like 0.981 (lowest 0.971) minus q6BL -0.001 [-0.003,+0.001] | words right 27 | pitch 106 (96-122) Hz, movement 7.2 st | 6.5 s, quiet 0.06 | melody like q6BL 0.35
+  second judge 0.848 (lowest 0.749, under 0.60: 0) minus q6BL -0.002 [-0.015,+0.012] | surprise 0.816 worry 0.872 excited 0.855
+  second, outside part 0.798 (lowest 0.687, under 0.60: 0) minus q6BL -0.001 [-0.017,+0.015] | surprise 0.761 worry 0.821 excited 0.813
+  first, outside part 0.976 (lowest 0.967, under 0.60: 0) minus q6BL -0.001 [-0.002,+0.001] | surprise 0.975 worry 0.977 excited 0.978
+over scripts: q6BC minus q6BL -0.002 [-0.018,+0.015] | surprise -0.008 worry +0.012 excited -0.009
+words? q6BC_surprise_47.wav 2 Wait, what? I just saw a flat go for half the Yaskin Prize and nobody was talking about it. Here's how that happened.
+words? q6BC_surprise_48.wav 1 Wait, what? I just saw a flat go for half the Aspen price and nobody was talking about it. Here's how that happened.
+words? q6BC_worry_47.wav 2 Please don't make the mistake I made. I sang too fast and it caused me thousands. Here's what I wish someone had told me.
+q6BC: 62 takes, 407 joins, rougher than the 20 ms around: 1 (0.2 %), highest 1.2, worst [(1.1929214725865063, '7\\q6BC_surprise_45.wav', 115200)]; first or last sample highest 880

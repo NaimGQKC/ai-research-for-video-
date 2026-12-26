@@ -215,3 +215,8 @@ With the prefix, whole card, 6-bit file: `mem_saver` 4.42 GB (no gain, same soun
 
 ## Trials 15 and 16 (written before the takes)
 Same 62 texts and seeds. **15, `q6BT`:** graphics card, stateful, 12 frames, against `q6BL` of trial 14 (same codes). Taken if the bad end of the 95 % interval is not beyond -0.005 on either judge in both sets, words not more than one fewer (27, 30), none under 0.60, and at most 1 % of joins rougher than the 20 ms around them (one-piece takes at the same places as control). **16, `q6BC`:** slim program on the processor with the same settings; other codes, so other takes. Good enough if words right at least 26 of 32 and 28 of 30, none under 0.60, bad end not beyond -0.03 (second judge) and -0.01 (first).
+
+## Trial 15 result (2026-12-26, 01:01): taken (`results/voice_trial15.txt`)
+Against the one-piece takes: both judges 0.000 (no bad end beyond -0.0005) in both sets, words 27 and 30 as before, none under 0.60 (lowest 0.76), 2 of 410 joins (0.5 %) rougher than their surroundings and the same number at the same places without joins, sound differs by -43 dB (worst -40). **Standard on the graphics card: stateful, 12 frames, 2.5 GB on the whole card, any length.**
+## Trial 16 result (01:42): the slim program misses its rule by one take (`results/voice_trial16.txt`)
+Words right 32 of 32 on the new scripts, but 27 of 30 on the hooks (needed 28). The rest is met: second judge -0.001 (-0.017 to +0.015) and -0.002 (-0.015 to +0.012), first judge bad end -0.003, none under 0.60 (lowest 0.75), 1 of 407 joins rough. Together 59 of 62 right against 57 of 62 on the card. So no sign that it is worse, but the rule as written is not met. About 36 s per take. Some takes end abruptly (last sample up to 880): the 10 ms fade is needed.
