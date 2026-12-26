@@ -1,5 +1,5 @@
 """Social clip, step 4: the edit.  musetalk python, processor only.   build.py DIR      (after voice_lines.py, word_times.py and the lips of the face lines)
-DIR/story.json: scenes (spoken lines) and shots: {"at": [line, word number], "show": "face" | "voice" | "lips" | "laptop", "zoom": [from, to], ...}
+DIR/story.json: scenes (spoken lines) and shots: {"at": [line, word number], "show": "face" | "voice" | "lips" | "laptop" | "rows" | "pic" | "art", "zoom": [from, to], ...}
 Writes base.mp4 (pictures without text), mix.wav, tl.json; overlay.mjs draws the text and graphics on top and writes the finished file."""
 import json, os, subprocess, sys, wave
 import cv2, numpy as np
@@ -7,20 +7,23 @@ D = sys.argv[1]; W = "C:/Users/anaim/ai-video-work/"; ST = json.load(open(D + "/
 def sound(f): return np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], check=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE).stdout, np.float32).copy()
 def lev(x, q): n = SR // 20; return np.quantile(np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12), q)
 PLAN = json.load(open(D + "/plan.json")) if os.path.exists(D + "/plan.json") else {}   # written by lips.py
-ST.setdefault("clips", {}).update({l: dict(file=f"{D}/{l}_face.mp4", source=f"{D}/{l}_in.mp4", **{"from": v["a"]}) for l, v in PLAN.items()}); FIRST = next((h.get("clip", h["at"][0]) for h in ST["shots"] if h["show"] == "face"), None)
+ST.setdefault("clips", {}).update({l: dict(file=f"{D}/{l}_face.mp4", source=f"{D}/{l}_in.mp4", **{"from": v["a"]}) for l, v in PLAN.items()}); FIRST = next(iter(PLAN), None) or next((h["at"][0] for h in ST["shots"] if h["show"] == "face"), None)
 ST.setdefault("marks", W + f"seam/dump/{ST.get('person', 'me45')}.npz"); ST.setdefault("room", W + "voice/ref/vid24.wav"); ST.setdefault("sample", W + "voice/ref/me_both.wav")
-for h in ST["shots"]: h.setdefault("clip", h["at"][0] if h["show"] == "face" else FIRST)
 # --- timeline: every line starts on a frame, 0.12 s after its scene does (the lip clips are made with the same lead)
 t = 0; LN = {}
 for s in ST["scenes"]:
     x = sound(f"{D}/{s['id']}.wav"); x *= 10 ** (-17 / 20) / lev(x, .95); n = int(np.ceil((LEAD + len(x) / SR + s.get("tail", TAIL)) * FPS)); LN[s["id"]] = dict(f0=t, n=n, x=x); t += n
 N = t; print(f"{N / FPS:.2f} s, {N} frames")
 SH = ST["shots"]
+at = lambda q: LN[q[0]]["f0"] / FPS + LEAD + WT[q[0]][q[1]][1]
 for h in SH: l, k = h["at"]; h["f0"] = LN[l]["f0"] if k == 0 else LN[l]["f0"] + int(round((LEAD + WT[l][k][1] - .04) * FPS)); h["line"] = l
 for a, b in zip(SH, SH[1:] + [dict(f0=N)]): a["f1"] = b["f0"]; assert a["f1"] > a["f0"], a
+for h in SH:   # the lip clip that covers this shot, and where the shot starts in it
+    o = h["f0"] - LN[h["line"]]["f0"]; c = [(l, x["c0"] - x["s0"]) for l, v in PLAN.items() for x in v.get("parts", [dict(line=v.get("line", l), s0=v.get("s0", 0), s1=v.get("s0", 0) + v["need"], c0=0)]) if h["show"] == "face" and x["line"] == h["line"] and x["s0"] <= o and o + h["f1"] - h["f0"] <= x["s1"]]
+    h.setdefault("clip", c[0][0] if c else h["line"] if h["show"] == "face" and not PLAN else FIRST); assert h["show"] != "face" or h["clip"] in ST["clips"], ("no lip clip covers", h); h["off"] = o + (c[0][1] if c else 0)
 # --- sound: the lines, the street's own noise in the gaps, a few soft effects
-for q in ST.get("voice_fx", []):   # a few words in another pitch, as a joke or a quote; only where no face is on screen
-    v, a, b = LN[q["line"]]["x"], *(int(WT[q["line"]][q[k]][j] * SR) for k, j in (("from", 1), ("to", 2))); b = min(b, len(v)); r = q["pitch"]; sg = subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}", "-f", "f32le", "-"], input=v[a:b].tobytes(), stdout=subprocess.PIPE, check=True).stdout
+for q in ST.get("voice_fx", []):   # a few words in another pitch, or through an ffmpeg filter, as a joke or a quote; only where no face is on screen
+    v, a, b = LN[q["line"]]["x"], *(int(WT[q["line"]][q[k]][j] * SR) for k, j in (("from", 1), ("to", 2))); b = min(b, len(v)); r = q.get("pitch", 1); sg = subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", q.get("filter") or f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}", "-f", "f32le", "-"], input=v[a:b].tobytes(), stdout=subprocess.PIPE, check=True).stdout
     y = np.zeros(b - a, np.float32); z = np.frombuffer(sg, np.float32)[:b - a]; y[:len(z)] = z; m = SR // 100; w = np.ones(b - a, np.float32); w[:m] = np.linspace(0, 1, m); w[-m:] = w[:m][::-1]; v[a:b] = v[a:b] * (1 - w) + y * w
     f = LN[q["line"]]["f0"] + LEAD * FPS; assert not any(h["show"] == "face" and h["f0"] < f + b / SR * FPS and h["f1"] > f + a / SR * FPS for h in SH), "voice_fx over a face"
 mix = np.zeros(N * SR // FPS, np.float32); gap = np.ones_like(mix)
@@ -63,7 +66,7 @@ pkk = lambda x, m: [float(v) for v in (lambda q: q / q.max())(np.abs(x[:len(x) /
 ease = lambda u: 1 - (1 - np.clip(u, 0, 1)) ** 3
 enc = subprocess.Popen([FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OW}x{OH}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", "yuv420p", D + "/base.mp4"], stdin=subprocess.PIPE); info = []
 for h in SH:
-    n = h["f1"] - h["f0"]; k = h["show"]; off = h["f0"] - LN[h["line"]]["f0"]; ex = {}
+    n = h["f1"] - h["f0"]; k = h["show"]; off = h["off"]; ex = {}
     if k == "face":
         F, L, _ = clip(h["clip"]); C = smooth(L[:len(F), 30]); z0, z1 = h.get("zoom", [1, 1.04])
         for i in range(n):
@@ -75,6 +78,7 @@ for h in SH:
             for src in (S, F): o, (x, y, g) = crop(src[j], *m[j], w, OW, OH // 2, sharp=.5); p.append(o)
             b = L[j, 48:68]; ex["box"].append([float(v) for v in ((b[:, 0].min() - x) * g, (b[:, 1].min() - y) * g, (b[:, 0].max() - x) * g, (b[:, 1].max() - y) * g)]); ex["num"].append(j + 1); o = np.vstack(p); enc.stdin.write(o.tobytes())
     else:
+        if k in ("pic", "art"): enc.stdin.write(bytes(OW * OH * 3) * n); ex["m"] = [at(q) for q in h.get("mark", [])]; info.append({**{x: h[x] for x in h if x != "at"}, **ex}); continue   # drawn whole by overlay.html
         F, L, _ = clip(h["clip"]); R = h.get("screen")
         for i in range(n):
             o = dim(F[min(20 + i, len(F) - 1)])
@@ -83,8 +87,8 @@ for h in SH:
         if k == "voice":
             v = LN[h["line"]]["x"]; e = int(((h["f1"] - LN[h["line"]]["f0"]) / FPS - LEAD) * SR); ex["real"], ex["copy"] = pkk(sound(ST["sample"]), 150), pkk(v[:e], 60); ex["t0"] = LEAD; ex["t1"] = e / SR + LEAD
         if k == "rows":
-            at = lambda q: LN[q[0]]["f0"] / FPS + LEAD + WT[q[0]][q[1]][1]
             ex["rows"] = [dict(t=r["t"], v=r["v"], good=r.get("good", 0), a=at(r["at"]), b=at(r["say"]), p=pkk(sound(r["wave"]) if r.get("wave") else LN[r["at"][0]]["x"], 46)) for r in ST["rows"]]
     info.append({**{x: h[x] for x in h if x != "at"}, **ex})
 enc.stdin.close(); assert enc.wait() == 0
-json.dump(dict(n=N, fps=FPS, words=WS, shots=info, facts=ST.get("facts", [])), open(D + "/tl.json", "w")); print("base", N, "frames;", [(h["show"], h["f0"], h["f1"]) for h in SH])
+env = np.sqrt((mix[:N * (SR // FPS)].reshape(N, -1) ** 2).mean(1)); env = np.clip(env / np.quantile(env, .97), 0, 1).round(3).tolist()
+json.dump(dict(n=N, fps=FPS, amp=env, images=ST.get("images", {}), words=WS, shots=info, facts=ST.get("facts", [])), open(D + "/tl.json", "w")); print("base", N, "frames;", [(h["show"], h["f0"], h["f1"]) for h in SH])

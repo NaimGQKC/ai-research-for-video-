@@ -12,6 +12,7 @@ def end(j):
 S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 words = None if os.path.exists(D + "/words.json") else start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt")
+if words and any(h["show"] == "face" for h in S["shots"]) and any(h["at"][1] for h in S["shots"]): end(words); words = None   # cuts inside a line: the lips need the word times first
 if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
 C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
 if left:

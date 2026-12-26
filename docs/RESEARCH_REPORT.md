@@ -256,6 +256,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-26 (16:00): second social video from one command (`make.py`), 17.3 s with 7.9 s of face in 592 s; sync 6.5/9.2 and 6.3/8.2. Not like-for-like with the first (about 17 min, 12 s of face); lip time per second of face unchanged at about 60 s, about 40 % of it heat (estimate).
 - 2026-12-26 (16:15): first social video remade by one command, same words: 863 s against about 17 min; lips 736 s (not faster, 20 heat pauses, 3.3 s per call against 1.9 s cool). Sync of the three face lines 7.0/8.2, 7.8/7.3, 6.2/8.0.
 
+- 2026-12-26 (evening): owner sets the format: about half talking face, half relevant pictures. Only on-screen frames are drawn now (-36 % frames in `v3`). P62: all face parts drawn as one continuous take, lip step 450 -> 340 s (-24 %), mean sync confidence -0.2 on three parts of one video (weak evidence), taken. A first export with lips 60-110 ms off was sent and replaced; timing is now checked against the voice (doc 65, section 7).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

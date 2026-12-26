@@ -74,3 +74,25 @@ The only fair speed comparison: **863 s (14 min) against about 17 min** (sum of 
 | s6 | 7.2 / 6.3 | 6.2 / 8.0 |
 
 One of three lines clearly better, two about the same: weak support for the footage rule.
+
+## 7. Half face, half pictures (evening; the owner's direction)
+"If it's a 20-second video, 10 seconds are generated, and 10 seconds are pictures that are relevant." Three changes:
+- **Only the frames on screen are drawn.** Before, a line that showed the face for one second was drawn whole. In `social/v3` this is 216 frames instead of 338 (-36 %).
+- **Pictures:** cut-outs of the person from their own footage (`cutout.py`, sticker and x-ray look), drawn scenes (`art` shots) and any image file (`pic` shots). `photos.py` finds public-domain photos at Wikimedia Commons and NASA without account or key.
+- Two export faults found and fixed: pictures never finished loading in background browser tabs (the export hung), and 4 frames were dropped at cuts to full-screen pictures. The export now counts its frames and stops after 60 s without an answer.
+
+### P62: all face parts as one take (rule written before the run, 19:20)
+Idea: put the sound of all face parts behind each other and draw them on ONE unbroken stretch of footage. Fewer leftover frames, one start instead of four; two face shots that follow each other become seamless. Risk: the sound jumps at the joins, so lips next to a join may be wrong.
+Test: `v3` again, same sound, same shots. Taken if the lip step is at least 15 % faster AND the mean sync confidence of the four parts (same treatment, padded short clips) drops by no more than 0.5 AND I see no wrong mouth at the joins. Four parts only, so weak evidence either way; different footage is unavoidable.
+
+**Result (19:27): taken, now the default** (`"one_take": false` in the story switches it off).
+| | four clips | one take |
+|---|---|---|
+| Lip step inside the program | 450 s | 340 s (-24 %) |
+| Calls of the network | 120 | 86 |
+| Heat pauses | 17 | 15 |
+| Sync confidence of the finished cut, same treatment (opening / middle / last) | 6.5 / 5.9 / 3.3 | 5.7 / 6.1 / 3.3 (mean -0.2) |
+Mouths next to the joins looked right on contact sheets. The middle stretch now holds two parts in one shot, so three scores instead of four; other footage; one video only: weak evidence. The last part is under one second, its score means little.
+Whole video from text: voice 58 s, word times 20, footage about 8, the rest 461: **about 9 minutes for 23.3 s, face on screen 7.2 s** (sum of steps; video 1b: 14 minutes for 22.3 s with 11.8 s of face).
+
+**A fault of mine, found on the way:** the first export of `v3` had lips 60 to 110 ms off, because cutting the sound in ffmpeg shifted it. It had already been sent to the owner; the corrected one was sent 20 minutes later. The usual sync score did not show it: it judges the face clip together with the same shifted sound. Seen only because I compared sound files before and after a rewrite. Now `lips.py` compares the timing with the original voice and stops at 10 ms. On the finished videos the offset was 0 for the faulty one, 2 to 3 for the corrected one and 2 for the older good one (same treatment). Videos v1, v1b and v2 did not use that code.

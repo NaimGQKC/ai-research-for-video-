@@ -1,21 +1,40 @@
 """Social clip, step 3: the lips of the lines that show the face.  musetalk python.   lips.py plan DIR   |   lips.py paste DIR LINE      (the drawing itself: harness/eval/profile_latentsync.py on DIR/lips.json)
-plan: chooses for every face line the calmest stretch of the person's footage that is not used yet (or story["from"][line]) and cuts it to a length that wastes no frames: the lip model works in blocks of 16 whose borders move by 8, and adds 2 frames."""
+plan: only the stretches of a line where the face is on screen are drawn (words.json is needed when a cut falls inside a line); clip names: "e" from the start of line e, "e-37" from its frame 37.
+plan: chooses for every face clip the calmest stretch of the person's footage that is not used yet (or story["from"][clip]) and cuts it to a length that wastes no frames: the lip model works in blocks of 16 whose borders move by 8, and adds 2 frames."""
 import json, os, subprocess, sys
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "product/seam", R + "product", R + "eval"]
 import cv2, numpy as np
 import p32_render as p
+def lag(x, y):   # shift of x against y in ms, from their cross-correlation
+    n = 1 << int(np.ceil(np.log2(len(x) + len(y)))); c = np.fft.irfft(np.fft.rfft(x, n) * np.conj(np.fft.rfft(y, n)), n); k = int(c.argmax()); return (k - n if k > n // 2 else k) / 16
+def voice16(l): return np.frombuffer(subprocess.run([p.FF, "-v", "error", "-i", f"{D}/{l}.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
 cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")); z = np.load(f"{p.DUMP}/{ST.get('person', 'me45')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
 dur = lambda f: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
 if cmd == "plan":
-    lines = list(dict.fromkeys(h["at"][0] for h in ST["shots"] if h["show"] == "face")); tail = {s["id"]: s.get("tail", ST.get("tail", .1)) for s in ST["scenes"]}; w = np.linalg.norm(LM[:, 0] - LM[:, 16], axis=1); nose = LM[:, 30]; yaw = (nose[:, 0] - LM[:, 0, 0]) / (LM[:, 16, 0] - LM[:, 0, 0])
+    tail = {s["id"]: s.get("tail", ST.get("tail", .1)) for s in ST["scenes"]}; WT = json.load(open(D + "/words.json", encoding="utf-8")) if any(h["at"][1] for h in ST["shots"]) else {}; full = {l: int(np.ceil((.12 + dur(f"{D}/{l}.wav") + tail[l]) * 25)) for l in tail}; SEG = {}; run = None
+    at = lambda h: int(round((.12 + WT[h["at"][0]][h["at"][1]][1] - .04) * 25)) if h["at"][1] else 0   # the same frame as in build.py
+    for h, nx in zip(ST["shots"], ST["shots"][1:] + [None]):
+        l = h["at"][0]; s0 = at(h); s1 = at(nx) if nx and nx["at"][0] == l else full[l]
+        if h["show"] != "face": run = None; continue
+        if run and SEG[run]["line"] == l and SEG[run]["s1"] == s0: SEG[run]["s1"] = s1
+        else: run = l if s0 == 0 else f"{l}-{s0}"; SEG[run] = dict(line=l, s0=s0, s1=s1)
+    w = np.linalg.norm(LM[:, 0] - LM[:, 16], axis=1); nose = LM[:, 30]; yaw = (nose[:, 0] - LM[:, 0, 0]) / (LM[:, 16, 0] - LM[:, 0, 0])
     mv = np.r_[0, np.linalg.norm(np.diff(nose, axis=0), axis=1)] / w * 100; cost = mv + 12 * np.clip(abs(yaw - .45) - .06, 0, None); used = np.zeros(N, bool); out, plan = [], {}
-    need = {l: int(np.ceil((.12 + dur(f"{D}/{l}.wav") + tail[l]) * 25)) for l in lines}
-    for l in sorted(lines, key=lambda l: -need[l]):   # the longest line chooses first
-        n = -(-(need[l] + 10) // 16) * 16 - 10; c = np.convolve(cost, np.ones(n) / n, "valid"); u = np.convolve(used, np.ones(n), "valid") > .5; a = ST.get("from", {}).get(l); a = int(np.argmin(np.where(u, 1e9, c))) if a is None else a; b = a + n; assert b <= N and (l in ST.get("from", {}) or not u[a]), "not enough footage"
-        used[a:b] = True; v, s = f"{D}/{l}_in.mp4", f"{D}/{l}_in.wav"; subprocess.run([p.FF, "-y", "-v", "error", "-i", f"{D}/{l}.wav", "-af", AF.format(d=n / 25), "-t", str(n / 25), "-ac", "1", "-ar", "16000", s], check=True)
+    need = {l: g["s1"] - g["s0"] for l, g in SEG.items()}
+    parts = {l: [dict(line=g["line"], s0=g["s0"], s1=g["s1"], c0=0)] for l, g in SEG.items()}
+    if ST.get("one_take", True) and len(SEG) > 1:   # all face parts behind each other on one unbroken stretch of footage: fewer leftover frames, one start
+        ps, c0 = [], 0
+        for l, g in SEG.items(): ps.append(dict(line=g["line"], s0=g["s0"], s1=g["s1"], c0=c0)); c0 += g["s1"] - g["s0"]
+        parts = {"all": ps}; need = {"all": c0}
+    for l in sorted(parts, key=lambda l: -need[l]):   # the longest clip chooses first
+        n = -(-(need[l] + 10) // 16) * 16 - 10; q = parts[l][0]; pre = min(q["s0"], n - need[l]); q["s0"] -= pre; need[l] += pre; [x.update(c0=x["c0"] + pre) for x in parts[l][1:]]; c = np.convolve(cost, np.ones(n) / n, "valid"); u = np.convolve(used, np.ones(n), "valid") > .5; a = ST.get("from", {}).get(l); a = int(np.argmin(np.where(u, 1e9, c))) if a is None else a; b = a + n; assert b <= N and (l in ST.get("from", {}) or not u[a]), "not enough footage"
+        used[a:b] = True; v, s = f"{D}/{l}_in.mp4", f"{D}/{l}_in.wav"; buf = np.zeros(n * 640, np.float32)   # 16 kHz, 640 samples a frame
+        for i, x in enumerate(parts[l]):
+            e = n if i == len(parts[l]) - 1 else parts[l][i + 1]["c0"]; y = np.frombuffer(subprocess.run([p.FF, "-v", "error", "-i", f"{D}/{x['line']}.wav", "-af", AF.format(d=(x["s0"] + n) / 25), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)[x["s0"] * 640:][:(e - x["c0"]) * 640]; buf[x["c0"] * 640:][:len(y)] = y; w = np.r_[np.zeros(1920), voice16(x["line"])][x["s0"] * 640:][:len(y)]; assert abs(lag(y, w)) < 10, f"sound of {l} is {lag(y, w):.0f} ms off the voice"   # a sync score of the face clip cannot see this: it carries the same sound
+        subprocess.run([p.FF, "-y", "-v", "error", "-f", "f32le", "-ar", "16000", "-ac", "1", "-i", "-", s], input=buf.tobytes(), check=True)
         subprocess.run([p.FF, "-y", "-v", "error", "-i", str(z["video"]), "-vf", f"select=between(n\\,{a}\\,{b - 1}),setpts=N/25/TB", "-an", "-r", "25", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p", v], check=True); assert int(cv2.VideoCapture(v).get(7)) == n
         L = LM[a:b, 48:68]; g = np.linalg.norm(L[:, 13:16] - L[:, [19, 18, 17]], axis=2).mean(1) / np.linalg.norm(L[:, 0] - L[:, 6], axis=1); ok = np.where(g >= np.quantile(g, .8))[0]; far = lambda k: (lambda f: int(f[np.argmin(abs(f - k))]) if len(f) else int(ok[np.argmax(abs(ok - k))]))(ok[abs(ok - k) >= 15])
-        plan[l] = dict(a=a, n=n, need=need[l]); out.append(dict(steps=7, plan={"ts": [999, 795, 645, 500, 343, 173, 24], "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, hq_encode=True, fast_save=True, video=v, audio=s, ref_map=[far(k) for k in range(n)], windows="shift", name=f"soc_{os.path.basename(D)}_{l}")); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
+        plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(dict(steps=7, plan={"ts": [999, 795, 645, 500, 343, 173, 24], "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, hq_encode=True, fast_save=True, video=v, audio=s, ref_map=[far(k) for k in range(n)], windows="shift", name=f"soc_{os.path.basename(D)}_{l}")); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
     out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w"))
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; d = dict(frames=src, res=np.zeros(n), real_lm=z["real_lm"][P["a"]:P["a"] + n]); assert len(F) >= n
