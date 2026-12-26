@@ -248,6 +248,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-26: Voice trials 20 to 22, same words as the real recording (six lines, one voice): the Qwen copy talks 1.22 to 1.25 times faster than the owner, on every line. A 46 s sample makes it worse (1.41), a 5 s sample does not help (1.22), the voice print without transcript gives 1.10 but misses its rule. CosyVoice 1.01 on average, 0.79 to 1.56 per line.
 
 - 2026-12-26 (midday): voice trial 20 complete with VoxCPM2 and IndexTTS-2.5 (doc 64). Speed against the owner on the same six lines: Qwen x1.22, VoxCPM2 x1.16, CosyVoice x1.01, IndexTTS x0.81. Highest graphics memory 4.7 and 5.9 GB for the two new ones. Blind ear test sent, no answer yet, so no claim.
+- 2026-12-26 (midday): voice trial 20 answered on 1 of 6 lines only: real recording recognised; Qwen and CosyVoice "great", VoxCPM2 "good", IndexTTS-2.5 "not even me". Too little for the written rule, so no claim. VoxCPM2 and IndexTTS dropped (a practical choice). Trial 23, a short blind A/B of Qwen and CosyVoice, sent.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

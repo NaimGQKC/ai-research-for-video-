@@ -491,3 +491,4 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - The owner said yes to VoxCPM2 and IndexTTS-2.5. Both work on the laptop. IndexTTS talks slower than the owner on every line, VoxCPM2 a bit faster, Qwen still the fastest.
 - Sent: 30 clips, four copies and the hidden real recording for each of six sentences the owner really said. The owner's ear decides, by a rule written beforehand.
 - The 32 waiting commits were pushed after a check that no private words were in them.
+- The owner listened to one sentence of six and stopped; three minutes is too long. On it they recognised their real recording, called Qwen and CosyVoice great, VoxCPM2 good and IndexTTS "not even me". One sentence decides nothing by the rule, but the two new, heavier voices are dropped. A 28-second A/B between Qwen and CosyVoice follows; ear tests stay under half a minute from now on.

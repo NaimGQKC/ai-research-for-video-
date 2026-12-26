@@ -76,3 +76,9 @@ The owner allowed the two downloads (checksums right). Six lines, first take wit
 - IndexTTS has a length control, so its slowness can be set; it is also close to the 6 GB limit and would need shrinking. Neither matters unless the ear prefers it.
 - VoxCPM2 may retry a bad take by itself inside one seed (its default); that was left on.
 - Video `voice_test.mp4`: 30 clips, seed 41, key unopened. The rule of section 3 decides.
+
+## Trial 20, the owner's answer: one line only (2026-12-26)
+They listened to line 1 of 6 and stopped: 3 minutes is too long. Words, not marks: Qwen "great", CosyVoice "great", VoxCPM2 "good", IndexTTS-2.5 "not even me", the hidden real recording "is me". **One line, so the rule of section 3 is not met and nothing is decided by it.** What it does show: on this line the owner told the real recording from all four copies. The key was opened for line 1 only.
+- **Dropped after this answer (a choice made on one line, not a result):** IndexTTS-2.5 and VoxCPM2. Neither beat Qwen and both need about twice its graphics memory.
+- **Short follow-up, trial 23, fixed before it is heard:** Qwen against CosyVoice, the same takes, the three shortest lines (v2, m5, m2), blind pairs, half a minute, "which one is more you". CosyVoice replaces Qwen only if it is picked on 3 of 3; otherwise Qwen stays. Three pairs is weak (3 of 3 happens by luck 1 time in 8 for a given voice).
+- For all later ear tests: half a minute at most.
