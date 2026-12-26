@@ -1,0 +1,9 @@
+578 takes, limit for B set on t7: -1.95
+t7
+  A writes down: catches 36 of 46, rejects 93 of 404 good ones (23 %)
+  B follows the script: catches 42 of 46, rejects 383 of 404 good ones (95 %)
+  A or B: catches 45 of 46, rejects 388 of 404 good ones (96 %)
+t11
+  A writes down: catches 11 of 13, rejects 34 of 115 good ones (30 %)
+  B follows the script: catches 13 of 13, rejects 115 of 115 good ones (100 %)
+  A or B: catches 13 of 13, rejects 115 of 115 good ones (100 %)

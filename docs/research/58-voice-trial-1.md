@@ -220,3 +220,12 @@ Same 62 texts and seeds. **15, `q6BT`:** graphics card, stateful, 12 frames, aga
 Against the one-piece takes: both judges 0.000 (no bad end beyond -0.0005) in both sets, words 27 and 30 as before, none under 0.60 (lowest 0.76), 2 of 410 joins (0.5 %) rougher than their surroundings and the same number at the same places without joins, sound differs by -43 dB (worst -40). **Standard on the graphics card: stateful, 12 frames, 2.5 GB on the whole card, any length.**
 ## Trial 16 result (01:42): the slim program misses its rule by one take (`results/voice_trial16.txt`)
 Words right 32 of 32 on the new scripts, but 27 of 30 on the hooks (needed 28). The rest is met: second judge -0.001 (-0.017 to +0.015) and -0.002 (-0.015 to +0.012), first judge bad end -0.003, none under 0.60 (lowest 0.75), 1 of 407 joins rough. Together 59 of 62 right against 57 of 62 on the card. So no sign that it is worse, but the rule as written is not met. About 36 s per take. Some takes end abruptly (last sample up to 880): the 10 ms fade is needed.
+
+## Trial 17: can the tiny listener check the words? (written 01:43, before running)
+The word check uses Whisper small (0.93 GB folder). The lip step already ships Whisper tiny (75 MB). Reference = small's verdict (itself not perfect). All takes so far, without the three arms that repeat the codes of `q6B`. Two ways: **A** tiny writes down what it hears, any wrong word = reject. **B** tiny is given the known script and says how surprising each word is; reject when the most surprising word is beyond a limit, set on the three hooks (t7) so that 90 % of small's rejects are caught, then tested unchanged on the four new scripts (t11). **Good enough if** on t11 it catches at least 90 % of small's rejects and rejects at most 20 % of the takes small accepts.
+
+## Trial 17 result (2026-12-26, 01:49): tiny is not good enough (`results/voice_trial17.txt`)
+On the four new scripts (128 takes, 13 rejected by small): A catches 11 of 13 (needed 12) and rejects 34 of 115 good takes (30 %, limit 20 %). B rejects every take: useless in this form. On the hooks A catches 36 of 46 and rejects 23 %.
+
+## Trial 18: Whisper small at 8 bits (written 01:49, before running)
+Weights of the large tables stored at 8 bits with one scale per row, expanded to 16 bits when loaded, as for the lip model. **Taken if**, over the same 578 takes, its verdict (words right or not) is the same as at 16 bits in at least 98 %, and it misses at most 2 of the 59 rejects.
