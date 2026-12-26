@@ -48,3 +48,18 @@ Same six lines, Qwen, seeds 1 to 3, all takes counted. `short` = the samples of 
 
 ## Trial 22: a sample of 5 s, or the voice without its transcript (written 04:24, before the takes)
 Same lines, seeds and measure as trial 21, against `short` (30 or 16 s). Arms: `s5` = about 5 s of calm speech from the same recording as the line; `xp` and `xi` = the `short` samples but only the voice print, no transcript (`x_vector_only_mode`, text given at once or bit by bit). **An arm works if** its mean over lines is within 0.10 of the owner's speed and at least 5 of 6 lines are closer than `short`. Words right are counted and must not be more than one fewer than `short`. Likeness is for the ear: a 5 s sample may well sound less like the owner.
+
+## Trial 22 result (04:33): no Qwen setting brings the owner's pace (`results/voice_trial22.txt`)
+| sample | times faster than the owner | closer than now | words right |
+|---|---|---|---|
+| now (30 or 16 s) | 1.25 | | 16 of 18 |
+| 46 s, two rooms | 1.41 | 0 of 6 | 16 of 18 |
+| 5 s | 1.22 | 3 of 6 | 16 of 18 |
+| voice print only, no transcript | 1.10 | 4 of 6 | 18 of 18 |
+
+- **5 s fails.** So my explanation "the sample is too long" is not supported between 5 and 30 s: the pace hardly changes. Only the 46 s sample is worse, and it is also the only one from two rooms.
+- **Voice print only misses the rule** (4 of 6 lines closer, needed 5). Its mean of 1.10 hides lines from 0.84 to 1.51. It also gives up the owner's way of speaking by design. `xi` is the same file bit for bit as `xp`: that setting did nothing, so it was not tested.
+- **Left for pace:** stretch the finished take (trial 19: costs nothing the scores can see), or a model with a length control.
+- Six lines, one voice, free speech with hesitations: the owner may well say a written hook faster than these.
+
+**Ear test, fixed before anyone listens:** if the two downloads are allowed, the arms are Qwen, CosyVoice, VoxCPM2, IndexTTS-2.5 and the hidden real recording. If not: Qwen, the same Qwen takes slowed by 20 %, CosyVoice and the real recording (made and waiting, 24 clips, 2.5 minutes). The rule of section 3 stays.

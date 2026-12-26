@@ -480,3 +480,9 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Mistake found: the voice program ignores misspelled settings without a word. Three settings noted as useless had never been on. One of them is the solution above.
 - The same program works without a graphics card in 327 MB, about 36 seconds per line, but wants almost 7 GB of ordinary memory.
 - One command now turns a line of text into a checked recording: wrong word or wrong voice, and it makes another. Ten new hooks, ten takes that pass our own filter, two of them at the second try. The owner has not heard these yet.
+
+## 2026-12-26, early morning - The owner is not satisfied with the voice, and they are right
+- Asked whether we had analysed the voice properly. Honest answer: no. Two models were compared on one or two takes, and every later choice followed a likeness score that never agreed with the owner's ear. A listening study from October 2026 finds that such scores hardly follow listeners at all, and another finds that copies smooth non-native accents away.
+- New approach: let the copy say sentences the owner really said and compare. First result: our copy talks about a quarter faster than the owner. Longer and shorter samples of the owner do not repair that. My first explanation (the sample is too long) did not hold up in the test.
+- Mistake caught before anyone listened: the first takes used a dull, low-quality copy of the recordings, and my notes had the two recordings swapped. All made again.
+- Next: the owner listens blind, with the real recording hidden among the copies. Two more models wait for the owner's yes to a download.
