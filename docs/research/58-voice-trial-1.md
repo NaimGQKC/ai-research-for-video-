@@ -234,3 +234,6 @@ Weights of the large tables stored at 8 bits with one scale per row, expanded to
 Whisper small in 246 MB instead of the 927 MB folder: same verdict on 573 of 578 takes (99.1 %), 2 of 59 rejects missed (limit 2), 3 extra.
 ## The recipe in one command, and a dry run (written 01:52, before the run)
 `harness/product/voice_take.py`: makes a take with the standard settings, fades the ends, checks words and voice on the processor, makes another when needed (at most 6). Dry run on ten new hooks, starting seed 1. No rule, counted: tries per hook, hooks without a good take. Expected from the trials: about one try in seven rejected, no hook without a take.
+
+## Dry run result (2026-12-26, 01:58)
+Ten new hooks, 3.7 to 5.6 s long: all ten ended with a take that passes, eight at the first try, two at the second (heard: "for a month" instead of "per month", "surprise" instead of "surprised"). Likeness of the taken ones 0.80 to 0.89. About 13 to 14 s per try with the check, plus 5 s to load the checker. The checker's own mistakes count as rejects too. Nobody has listened to these takes.

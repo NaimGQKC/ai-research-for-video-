@@ -476,3 +476,7 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Measured for the first time: the voice step took more graphics memory (4.8 GB) than the lips (3.7 GB). It only needs 2 GB while speaking; the jump comes when the whole sound is unpacked at once.
 - Unpacking in pieces of 4 seconds saved the most but clicked at a join. One piece of 10 seconds has no join for a hook and needs 3.3 GB. Same voice, same words.
 - All models together went from 4.4 to 3.8 GB on disk. The programs that run them are now the bigger part.
+- Better still: pieces that remember the one before. No clicks, any length, 2.5 GB. Same voice in 62 of 62 takes.
+- Mistake found: the voice program ignores misspelled settings without a word. Three settings noted as useless had never been on. One of them is the solution above.
+- The same program works without a graphics card in 327 MB, about 36 seconds per line, but wants almost 7 GB of ordinary memory.
+- One command now turns a line of text into a checked recording: wrong word or wrong voice, and it makes another. Ten new hooks, ten good takes, two of them at the second try. The owner has not heard these yet.
