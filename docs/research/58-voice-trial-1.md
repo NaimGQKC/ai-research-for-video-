@@ -237,3 +237,19 @@ Whisper small in 246 MB instead of the 927 MB folder: same verdict on 573 of 578
 
 ## Dry run result (2026-12-26, 01:58)
 Ten new hooks, 3.7 to 5.6 s long: all ten ended with a take that passes, eight at the first try, two at the second (heard: "for a month" instead of "per month", "surprise" instead of "surprised"). Likeness of the taken ones 0.80 to 0.89. About 13 to 14 s per try with the check, plus 5 s to load the checker. The checker's own mistakes count as rejects too. Nobody has listened to these takes.
+
+# How the copy talks (2026-12-26, 03:52)
+Until now only "whose voice" was measured. `harness/eval/voice_pauses.py` compares pauses and speed with the real recordings, with the same background noise mixed into the takes. Pauses match: 12 % of the time and 2.3 per 10 s in the real sample, 9 to 15 % and 2.3 to 3.7 in the copies. **Speed does not: 4.5 words a second while talking against 3.2 in the real sample.** Part of it is the texts (hooks have shorter words): in syllables it is about 5.5 against 4.4, a quarter faster. The real recordings are read or free speech, not hooks, so a real hook by the owner might be faster too. A first measure without matched noise was thrown away (it found no pauses at all in the real recordings).
+
+## Trial 19: slowing the takes down (written 03:52, before any slowed take)
+Same 62 takes (`q6BT`), stretched in time without changing the pitch: 10 % longer (`S10`) and 20 % longer (`S20`), with ffmpeg's `atempo`. One change only, no new takes. **Technically fine if** in both sets the bad end of the 95 % interval against the unslowed take is not beyond -0.02 on the second judge, words right not more than one fewer (27 and 30), and none under 0.60. Whether slower sounds more like the owner is for the owner's ear, not for a score; a pass here only means it may be put before them.
+
+# Independent audit of trials 7 to 18 (2026-12-26, 03:53; a reviewer that ran none of it)
+Numbers, intervals and counts recompute from the raw files. Rules were committed before the first take, except trial 17 (first committed with its result, so its order cannot be shown). Problems, all accepted:
+1. The judges are not validated by ear (trials 6 and 8 unanswered; CAM++ failed its rule, 39 of 48; 0.60 was chosen on 14 known takes). "Sounds like a stranger" means only "under 0.60".
+2. The sum of the small losses was never given. Final setting against the 8-bit file with the same sample: hooks -0.018 (-0.032 to -0.006), new scripts -0.008 (-0.021 to +0.005), all 62 -0.013 (-0.022 to -0.004); words 57 against 58. Nearly all from the 6-bit step. On the hooks the bad end is just past the -0.03 used for trials 9 and 10.
+3. The combined sample was adopted although trial 11 missed its word rule by one (28, needed 29). Its gain of +0.108 leans on one script; without "question" it is +0.042 (+0.023 to +0.059).
+4. Trial 12's word limit (26 of 32) is looser than trial 10's (28 of 30), and the way of drawing the interval was fixed after seeing trial 10. It passes either way (-0.024).
+5. Seven scripts, the same seeds again and again, one voice; the hooks served for choosing and testing. Intervals over takes are too narrow.
+6. The word judge disagrees with itself on 4 of 578 takes between runs, so misses by one take (trials 11 and 16) are within its noise. It is also the filter of the recipe.
+7. No design audit was made, and the voice trials had no rows in the ledger (rows added now).

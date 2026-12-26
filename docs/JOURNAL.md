@@ -464,7 +464,7 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 
 ## 2026-12-25, late night - The voice problem was the sample, not the model
 - The owner's voice was copied from a calm recording, and lines with feeling came out like someone else. A speaker recogniser found inside a file we already had made this measurable: it clearly tells the owner from other people.
-- Five ways of making the voice and four samples of the owner were compared, 30 takes each. Simply giving the model the lively part of the same recording (best: calm and lively together) removes the takes that sound like a stranger. Clever detours, such as converting the finished take into the owner's voice, are not needed.
+- Five ways of making the voice and four samples of the owner were compared, 30 takes each. Simply giving the model the lively part of the same recording (best: calm and lively together) removes the takes that a speaker recogniser scores as another person (the owner has not confirmed this by ear). Clever detours, such as converting the finished take into the owner's voice, are not needed.
 - Shrinking the voice file to 4 bits breaks it. Gentler versions are being tested.
 - First complete hook, from typed text to finished video in the owner's face and voice: about 8 minutes on the laptop. The eyebrows keep the mood of the original video.
 - Before pushing everything to GitHub, a private sentence was removed from the history that had not been online yet.
@@ -479,4 +479,4 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 - Better still: pieces that remember the one before. No clicks, any length, 2.5 GB. Same voice in 62 of 62 takes.
 - Mistake found: the voice program ignores misspelled settings without a word. Three settings noted as useless had never been on. One of them is the solution above.
 - The same program works without a graphics card in 327 MB, about 36 seconds per line, but wants almost 7 GB of ordinary memory.
-- One command now turns a line of text into a checked recording: wrong word or wrong voice, and it makes another. Ten new hooks, ten good takes, two of them at the second try. The owner has not heard these yet.
+- One command now turns a line of text into a checked recording: wrong word or wrong voice, and it makes another. Ten new hooks, ten takes that pass our own filter, two of them at the second try. The owner has not heard these yet.
