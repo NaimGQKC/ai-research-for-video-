@@ -365,3 +365,4 @@ voice_t20_index,voice (doc 64),same words; IndexTTS-2.5 q8; 6 lines; x0.81 of th
 voice_t24_both,voice (doc 64),variations; standard sample; 2 hooks x 4 seeds; words right 6 of 8,en,,,,,,,,,,,
 voice_t24_lively,voice (doc 64),variations; lively sample; 2 hooks x 4 seeds; words right 8 of 8,en,,,,,,,,,,,
 voice_t24_cosy,voice (doc 64),variations; CosyVoice; 2 hooks x 4 seeds; words right 7 of 8,en,,,,,,,,,,,
+hook_laptop,first hook with the owner's chosen voice (doc 64),Qwen q6 seed 1 + LatentSync 7 passes small file; 153 frames,en,330,,6.714,8.154,,,,,,,153

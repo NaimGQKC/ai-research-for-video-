@@ -251,6 +251,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-26 (midday): voice trial 20 answered on 1 of 6 lines only: real recording recognised; Qwen and CosyVoice "great", VoxCPM2 "good", IndexTTS-2.5 "not even me". Too little for the written rule, so no claim. VoxCPM2 and IndexTTS dropped (a practical choice). Trial 23, a short blind A/B of Qwen and CosyVoice, sent.
 - 2026-12-26 (afternoon): owner on the voice: Qwen and CosyVoice "that's me"; IndexTTS slipped into another (female) voice, missed by the word check and the likeness score. Trial 24 (24 takes, exploratory): words right 6, 8 and 7 of 8 for three ways of making variations; same hook 4.4 to 6.4 s. Clip sent, no claim.
 - 2026-12-26 (afternoon): trial 24 answered, blind: Qwen with the standard sample > CosyVoice > Qwen with the lively sample; only the first "really sounded like me". Default voice unchanged. One hook, one listener.
+- 2026-12-26 (afternoon): first hook with the owner's chosen voice made (6.1 s, about 6 minutes in all; sync distance 6.714, confidence 8.154). Sent.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

@@ -95,3 +95,5 @@ Two hooks, four seeds each, three ways: the standard sample, only its lively par
 - **The scores would not have shown it:** likeness 0.885, 0.855, 0.854, and the lively-only sample had the most right words (8 of 8).
 - Weak: one hook, one take of each, one listener who made the samples. Good enough to choose for this project, no general claim.
 - The same take is now being put on the owner's video (`hook_laptop`).
+
+**First hook with the chosen voice (13:59):** `hook_laptop`, 6.1 s, lips 308 s and paste 22 s, plus about 16 s for the voice. Sync distance 6.714, confidence 8.154, offset 1; the three earlier hooks had 6.7 to 7.3 and 8.5 to 10.0. Sent to the owner, no answer yet.
