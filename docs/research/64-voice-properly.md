@@ -89,3 +89,9 @@ They listened to line 1 of 6 and stopped: 3 minutes is too long. Words, not mark
 Two hooks, four seeds each, three ways: the standard sample, only its lively part, CosyVoice. Reported: length, pitch, pitch movement, words right. Then one clip of under half a minute for the owner: the same hook three times, one from each way, each the first seed with all words right. Questions: are all three you, and do they differ enough to be worth choosing from?
 
 **Trial 24, takes made (`results/voice_trial24.txt`).** All words right: standard sample 6 of 8, lively part only 8 of 8, CosyVoice 7 of 8 (8 takes each is too few to rank them). The same hook runs from 4.4 to 6.4 s and from 2.5 to 4.1 s, so takes differ in pace by a third or more, from the seed alone too (4.95 to 6.13 s in the standard way). Whether that is heard as useful variation is for the owner: `hook_three_ways.mp4`, hook 1, seed 1 of each way, blind order. It replaces trial 23, which stays unanswered (no choice between the two voices is needed if both are used for variation).
+
+**Trial 24, the owner's answer (2026-12-26, afternoon):** A > C > B; "only A really sounded like me", B and C "at times, but then it'd feel off", would only pick A. Key: A = Qwen with the standard 30 s sample (the present default), C = CosyVoice, B = Qwen with only the lively part.
+- **Decision: the present voice stays** (Qwen, 6 bits, `me_both`). CosyVoice and the lively-only sample are not used for variations. Variations come from the seed only, and that is not yet heard.
+- **The scores would not have shown it:** likeness 0.885, 0.855, 0.854, and the lively-only sample had the most right words (8 of 8).
+- Weak: one hook, one take of each, one listener who made the samples. Good enough to choose for this project, no general claim.
+- The same take is now being put on the owner's video (`hook_laptop`).
