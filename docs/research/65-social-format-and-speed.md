@@ -63,3 +63,14 @@ Script: "I cloned my own voice with four different AIs. One of them turned me in
 - **Not a like-for-like speed gain:** most of the drop from 17 to 10 minutes comes from less face on screen and the faster voice step. The lips themselves still cost about 60 s per second of face shown.
 - **Heat:** 13 pauses at 87 C. 3.3 s per call here against 1.9 s on a cool card, so roughly 140 of the 334 s spent in the network were lost to heat (estimate from the bench, not a paired test). This is now the largest single loss.
 - Captions now split at punctuation and cuts into even groups of at most 3 words, so no word stands alone.
+
+## 6. Video 1 again, same words, by the one command (`social/v1b`, 22.3 s, 11.8 s of face)
+The only fair speed comparison: **863 s (14 min) against about 17 min** (sum of the separate steps, not timed as one run). Voice 47 s (was 231), lips 736 s for 160 calls (was 641 plus three starts of 12 s for 162 calls), rest about 80 s. So the lips were slightly SLOWER: 20 heat pauses, 3.3 s per call. Everything won is outside the lips.
+
+| Line | Sync before | Sync now |
+|---|---|---|
+| s1 (other take and other footage) | 6.7 / 8.2 | 7.0 / 8.2 |
+| s2 | 7.9 / 7.1 | 7.8 / 7.3 |
+| s6 | 7.2 / 6.3 | 6.2 / 8.0 |
+
+One of three lines clearly better, two about the same: weak support for the footage rule.

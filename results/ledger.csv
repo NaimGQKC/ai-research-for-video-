@@ -369,3 +369,6 @@ hook_laptop,first hook with the owner's chosen voice (doc 64),Qwen q6 seed 1 + L
 social_v2_a,social video 2 (doc 65),LatentSync 7 passes small file; 134 frames,en,283,3080,6.488,9.213,,,,,,,134
 social_v2_d,social video 2 (doc 65),LatentSync 7 passes small file; 70 frames,en,166,3096,6.337,8.245,,,,,,,70
 bench_unet_p61,speed (doc 65),one lip pass: 8-bit 1.92 s / unpacked 1.87 / both branches 1.81,,,,,,,,,,,,
+social_v1b_s1,social video 1 remade (doc 65),LatentSync 7 passes small file; 150 frames,en,300,3082,6.951,8.243,,,,,,,150
+social_v1b_s2,social video 1 remade (doc 65),LatentSync 7 passes small file; 102 frames,en,236,3098,7.761,7.274,,,,,,,102
+social_v1b_s6,social video 1 remade (doc 65),LatentSync 7 passes small file; 70 frames,en,170,3096,6.209,8.042,,,,,,,70
