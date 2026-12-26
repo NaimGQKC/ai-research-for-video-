@@ -362,3 +362,6 @@ voice_t11_qB,voice (doc 58),voice new scripts; arm qB; 32 takes; CAM++ 0.863; un
 voice_t11_q,voice (doc 58),voice new scripts; arm q; 32 takes; CAM++ 0.755; under 0.60: 4,en,,,,,,,,,,,
 voice_t20_vox,voice (doc 64),same words; VoxCPM2 q8; 6 lines; x1.16 faster than the owner,en,,4701,,,,,,,,,
 voice_t20_index,voice (doc 64),same words; IndexTTS-2.5 q8; 6 lines; x0.81 of the owner's speed,en,,5851,,,,,,,,,
+voice_t24_both,voice (doc 64),variations; standard sample; 2 hooks x 4 seeds; words right 6 of 8,en,,,,,,,,,,,
+voice_t24_lively,voice (doc 64),variations; lively sample; 2 hooks x 4 seeds; words right 8 of 8,en,,,,,,,,,,,
+voice_t24_cosy,voice (doc 64),variations; CosyVoice; 2 hooks x 4 seeds; words right 7 of 8,en,,,,,,,,,,,

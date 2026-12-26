@@ -1,0 +1,25 @@
+arm    hook seed  seconds  pitch st  pitch movement st  words  likeness
+both   h1   1     5.42     +1.9      5.2               right  0.885
+both   h1   2     6.13     +2.3      3.8               right  0.885
+both   h1   3     4.95     +2.0      6.7               right  0.805
+both   h1   4     5.27     +0.9      2.8               right  0.885
+both   h2   1     3.78     +3.0      5.5               WRONG  0.846
+both   h2   2     3.66     +1.6      7.6               right  0.823
+both   h2   3     3.03     +1.1      7.0               right  0.844
+both   h2   4     4.13     +5.2      9.8               WRONG  0.750
+lively h1   1     4.86     +1.9      5.2               right  0.855
+lively h1   2     5.13     -1.2      5.7               right  0.843
+lively h1   3     5.01     +2.8      5.3               right  0.834
+lively h1   4     5.69     -1.3      8.1               right  0.831
+lively h2   1     3.75     +0.5      7.3               right  0.859
+lively h2   2     3.55     +2.1      9.0               right  0.847
+lively h2   3     2.88     +3.0      3.7               right  0.826
+lively h2   4     3.92     +0.0      4.7               right  0.820
+cosy   h1   1     4.91     +3.0      4.5               right  0.854
+cosy   h1   2     6.39     +4.0      6.7               WRONG  0.846
+cosy   h1   3     4.38     +3.4      4.0               right  0.810
+cosy   h1   4     5.13     +3.9      4.6               right  0.852
+cosy   h2   1     2.54     +1.9      3.6               right  0.720
+cosy   h2   2     3.63     +3.9      8.1               right  0.724
+cosy   h2   3     3.04     +5.9      6.4               right  0.797
+cosy   h2   4     3.26     +2.0      4.2               right  0.768

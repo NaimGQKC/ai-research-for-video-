@@ -249,6 +249,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-26 (midday): voice trial 20 complete with VoxCPM2 and IndexTTS-2.5 (doc 64). Speed against the owner on the same six lines: Qwen x1.22, VoxCPM2 x1.16, CosyVoice x1.01, IndexTTS x0.81. Highest graphics memory 4.7 and 5.9 GB for the two new ones. Blind ear test sent, no answer yet, so no claim.
 - 2026-12-26 (midday): voice trial 20 answered on 1 of 6 lines only: real recording recognised; Qwen and CosyVoice "great", VoxCPM2 "good", IndexTTS-2.5 "not even me". Too little for the written rule, so no claim. VoxCPM2 and IndexTTS dropped (a practical choice). Trial 23, a short blind A/B of Qwen and CosyVoice, sent.
+- 2026-12-26 (afternoon): owner on the voice: Qwen and CosyVoice "that's me"; IndexTTS slipped into another (female) voice, missed by the word check and the likeness score. Trial 24 (24 takes, exploratory): words right 6, 8 and 7 of 8 for three ways of making variations; same hook 4.4 to 6.4 s. Clip sent, no claim.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
