@@ -1,0 +1,34 @@
+# Voice, done properly: what we know, what we do not, and a fair test (2026-12-26, 03:59)
+The owner is not satisfied with the voice and asked for deep research, assessment and experiments. This replaces the string of small trials in doc 58 as the plan.
+
+## 1. Assessment: what doc 58 did not do
+- **Two models compared, on one or two takes each.** The first choice of our own model search (VoxCPM2, `lit/J1_voice_cloning_2026-12.md`) was never run.
+- **Every choice after trial 7 rests on speaker recognisers that failed their own check against the owner's ear** (37 and 39 of 48 pairs, needed 41).
+- **No comparison with the truth.** The owner never said the hooks, so nobody can say how they would have sounded.
+- The owner's ear has answered on 14 takes in all. Trials 6 and 8 are open.
+- Measured last night: pauses as in the real recordings, but the copy talks about a quarter faster (doc 58, "How the copy talks").
+
+## 2. What the literature says (read 2026-12-26)
+- **Copies smooth the accent away.** 86 non-native English speakers copied with ElevenLabs V3, XTTS and Chatterbox; 177 US raters, 4,000 pairs: the copies were judged significantly more "native", while the ECAPA likeness stayed high (arXiv 2605.16578) [page read by a helper]. Qwen was not in that test.
+- **Likeness scores hardly follow listeners.** 47 listeners, 200 pairs with the same words, Scottish and Australian voices: ECAPA against rated speaker likeness -0.11, against rated accent likeness -0.32; the best of seven measures reaches 0.46 on one of three ratings and is weak on the others. Rated accent and rated speaker likeness go together (0.71) (arXiv 2610.37912, table 2) [verified, PDF read].
+- **Longer samples copy the way of speaking better, up to about 10 minutes** (arXiv 2610.19774, Qwen-based, their own trained version; the length curve is shown for Chinese only) [page read by a helper]. We have 90 seconds of the owner.
+- **ElevenLabs asks 1 to 2 minutes for its quick copy and at least 30 minutes for its professional one,** and says the quick one may struggle with uncommon accents [search summary, not opened].
+- **Training on a few minutes** is not expected to beat a plain copy [search summary]; the owner declined training anyway.
+- **One hands-on test of 11 open models** (one take per line, English and Chinese, a speaker score, so weak by the point above): VoxCPM2 0.78, IndexTTS-2.5 0.78, CosyVoice3 0.77, Chatterbox 0.75, Qwen3 0.74; wrong words 1.8, 5.4, 9.7, 8.7, 1.4 % (terryl.in, 2026-12-10) [page read by a helper].
+- **IndexTTS-2.5 takes the feeling from a second recording and has a length control** (`emotion_alpha`, `duration_scale`), both of which are our open problems (audio.cpp docs) [page read by a helper].
+
+**Guess that follows, not shown:** part of "good, but not me" is the owner's own accent and rhythm being smoothed, which our scores cannot see.
+
+## 3. The fair test: the same words, real and copied (trial 20)
+**Question.** Which system comes closest to the owner when they say the very same words?
+- **Truth:** lines the owner really said in the voice memo, which was never used as a sample. Sample: from the same memo, another part, about 15 s, so microphone and mood match. Texts and sound stay outside the repository.
+- **Systems, same sample, same lines, first take with all words right, no other picking:** Qwen3-TTS (6 bits, now standard), CosyVoice3, and, if the owner allows the downloads, VoxCPM2 and IndexTTS-2.5.
+- **Judge:** the owner, blind, order shuffled per line, the real recording hidden among them. Per clip a mark from 1 (not me) to 5 (that is me). A second listener who knows the owner well is worth more than any score, because people hear their own voice differently from others.
+- **Reading, fixed now:** the test counts only if the hidden real recording gets the highest mean mark. A system replaces Qwen if its mean mark is at least 0.5 higher over at least 6 lines and it is higher on at least 4 of them. Otherwise Qwen stays and the sample is the next thing to change.
+- **Numbers reported beside it, deciding nothing:** speed, pauses, pitch movement and wrong words against the real line.
+- Weak points: one voice, one or two listeners, few lines. A choice for this project, no general claim.
+
+## 4. After that, one at a time
+1. More sound of the owner: 15 s, 45 s, 90 s and, with a new recording, several minutes.
+2. Feeling: the owner reads three real hooks (happy, surprised, worried); the same words copied, compared as in trial 20.
+3. Speed: only if the copy is still too fast with the winner.
