@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><style>
+:root{--hot:#ffd43b;--ink:#0d1117;--paper:#f4f1ea;--mute:#a9b0ba}
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;color:var(--paper);font-family:Bahnschrift,"Segoe UI",sans-serif}
+.abs{position:absolute}
+#cap{left:100px;width:880px;text-align:center;font:900 96px/1.08 "Segoe UI Black","Arial Black",sans-serif;letter-spacing:-2px;transform-origin:50% 60%}
+#cap span{display:inline-block;white-space:pre;color:#fff;-webkit-text-stroke:14px rgba(8,10,14,.92);paint-order:stroke fill;text-shadow:0 10px 26px rgba(0,0,0,.45)}
+#cap span.on{color:var(--hot)}#cap span.big{font-size:124px}
+#cap .st{position:relative;-webkit-text-stroke:0;text-shadow:none}#cap .st i{position:absolute;left:-10px;right:-10px;top:58%;height:11px;border-radius:6px;background:#ff4d3d;box-shadow:0 0 0 3px rgba(8,10,14,.9);transform-origin:0 50%}
+.lab{font-weight:700;font-size:50px;line-height:1.1;letter-spacing:-.3px}.sub{font-weight:400;font-size:38px;color:var(--mute)}
+.tag{left:60px;padding:14px 24px 16px;background:rgba(10,13,18,.86);border-radius:12px;font-weight:700;font-size:46px;line-height:1}
+.br{border:7px solid var(--hot);border-radius:26px}
+</style><body><div id="g" class="abs" style="inset:0"></div><canvas id="cv" class="abs" width="1080" height="1920" style="left:0;top:0"></canvas><div id="cap" class="abs"></div><script>
+const E=u=>1-(1-Math.min(1,Math.max(0,u)))**3,cx=cv.getContext('2d');let T,CH=[];
+function init(tl){T=tl;let c=null;const nw=w=>w.replace(/[.,;:]$/,'');
+ for(const w of T.words){const len=c?c.ws.reduce((s,x)=>s+x.t.length+1,0):0;const cut=T.shots.some(s=>c&&s.f0/T.fps>c.ws[0].a+.05&&s.f0/T.fps<=w.a+.06);
+  if(!c||c.end||c.ws[0].line!=w.line||c.ws.length>=3||len+w.w.length>17||cut){c={ws:[]};CH.push(c)}
+  c.ws.push({...w,t:nw(w.w)});if(/[.,;:?!]$/.test(w.w))c.end=1}
+ CH.forEach((c,i)=>{c.a=i?c.ws[0].a-.03:-1;const l=c.ws.at(-1).b;c.b=i+1<CH.length?Math.min(l+.35,CH[i+1].ws[0].a-.03):l+.5;const q=T.shots.find(s=>s.f0/T.fps>c.ws.at(-1).a+.05);if(q)c.b=Math.min(c.b,Math.max(q.f0/T.fps-.001,l-.3))})}
+function wave(p,x,y,w,h,col,done,back){const n=p.length,s=w/n;for(let i=0;i<n;i++){const k=Math.max(.035,p[i])*h/2;cx.fillStyle=i/n<done?col:back;cx.beginPath();cx.roundRect(x+i*s+s*.16,y-k,s*.68,2*k,s*.34);cx.fill()}}
+function draw(i){const t=i/T.fps,s=T.shots.find(s=>i>=s.f0&&i<s.f1),j=i-s.f0,u=j/T.fps+(s.show=='face'?0:.12);cx.clearRect(0,0,1080,1920);let H='';let cy=1290;
+ if(s.show=='face')cy=s.capy||1300;
+ if(s.show=='voice'){cy=1290;const r=E(u/.7);cx.globalAlpha=E(u/.25);wave(s.real,90,560,900,300,'#f4f1ea',r,'rgba(244,241,234,.13)');wave(s.copy,90,985,900,300,'#ffd43b',Math.max(0,(j/T.fps-s.t0)/(s.t1-s.t0)),'rgba(255,212,59,.18)');cx.globalAlpha=1;
+  H+=`<div class="abs lab" style="left:90px;top:318px;opacity:${E(u/.25)}">Me, talking for 30 seconds</div><div class="abs lab" style="left:90px;top:748px;color:var(--hot);opacity:${E((u-.12)/.25)}">The copy, saying this</div>`}
+ if(s.show=='lips'){cy=905;const b=s.box[j],p=34;H+=`<div class="abs" style="left:0;top:955px;width:1080px;height:10px;background:var(--paper)"></div><div class="abs tag" style="top:236px">What I really said</div><div class="abs tag" style="top:1046px;color:var(--ink);background:var(--hot)">Redrawn, frame ${s.num[j]}</div>`;
+  const a=E(u/.3);H+=`<div class="abs br" style="left:${b[0]-p}px;top:${960+b[1]-p}px;width:${b[2]-b[0]+2*p}px;height:${b[3]-b[1]+2*p}px;opacity:${a};transform:scale(${1.25-.25*a})"></div>`}
+ if(s.show=='laptop'){cy=1330;const [x,y,w,h]=s.screen,a=E(u/.3);
+  H+=`<div class="abs" style="left:70px;top:400px;width:940px;height:632px;border-radius:34px;background:#05070a;-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 100%,linear-gradient(#000 0 0) ${x-70}px ${y-400}px/${w}px ${h}px no-repeat;-webkit-mask-composite:xor"></div>`;
+  H+=`<div class="abs" style="left:92px;top:422px;width:896px;height:588px;border-radius:14px;overflow:hidden"><div class="abs" style="left:${x-92}px;top:${y-422}px;width:${w}px;height:${h}px;border-radius:12px;box-shadow:0 0 0 2000px #141a22"></div></div>`;
+  H+=`<div class="abs" style="left:20px;top:1032px;width:1040px;height:46px;background:linear-gradient(#aab1ba,#6d747d);border-radius:4px 4px 40px 40px"></div><div class="abs" style="left:450px;top:1032px;width:180px;height:16px;background:#565c64;border-radius:0 0 14px 14px"></div>`;
+  T.facts.forEach((f,k)=>{const o=E((u-.2-k*.3)/.28);H+=`<div class="abs" style="left:${x+w+48}px;top:${y+18+k*132}px;width:480px;opacity:${o};transform:translateX(${(1-o)*30}px)"><div class="sub">${f[0]}</div><div class="lab" style="font-size:66px;${k==T.facts.length-1?'color:var(--hot)':''}">${f[1]}</div></div>`})}
+ if(s.show=='rows'){cy=1335;s.rows.forEach((r,k)=>{const o=E((t-r.a+.15)/.28);if(t<r.a-.15)return;const y=330+k*232,q=E((t-r.b+.04)/.16),c=r.good?'#ffd43b':'#ff6a5a',now=t>=r.a-.05&&!(s.rows[k+1]&&t>s.rows[k+1].a-.05);
+  H+=`<div class="abs" style="left:70px;top:${y}px;width:900px;height:206px;border-radius:28px;background:${now?'rgba(13,17,23,.94)':'rgba(13,17,23,.72)'};opacity:${o};transform:translateY(${(1-o)*40}px)"><div class="abs lab" style="left:40px;top:30px;font-size:44px;color:${now?'#f4f1ea':'#a9b0ba'}">${r.t}</div>`+(t>=r.b-.04?`<div class="abs" style="left:38px;top:88px;font-weight:700;font-size:74px;line-height:1.1;letter-spacing:-1px;color:${c};transform-origin:0 60%;transform:scale(${1.35-.35*q});opacity:${q}">${r.v}</div>`:'')+`</div>`;
+  cx.globalAlpha=o*(now?1:.45);wave(r.p,560,y+103+(1-o)*40,360,110,r.good?'#ffd43b':'#f4f1ea',now?(t-r.a)/1.6:1,'rgba(244,241,234,.18)');cx.globalAlpha=1})}
+ g.innerHTML=H;
+ const c=CH.find(c=>t>=c.a&&t<c.b);if(!c){cap.innerHTML='';return}
+ let o='',k=0;while(k<c.ws.length){if(c.ws[k].strike){let m=k;while(m+1<c.ws.length&&c.ws[m+1].strike)m++;const A=c.ws[k].a,B=c.ws[m].b;o+=`<span class="st">`+c.ws.slice(k,m+1).map(w=>`<span class="${t>=w.a-.03&&t<w.b?'on':''}">${w.t}</span>`).join(' ')+`<i style="transform:scaleX(${E((t-A-(B-A)*.7)/.18)});opacity:${t>A+(B-A)*.7?1:0}"></i></span> `;k=m+1;continue}
+  const w=c.ws[k],n=c.ws[k+1];const on=t>=w.a-.03&&t<(n?n.a-.03:c.b);o+=`<span class="${on?'on':''} ${w.hot?'big':''}">${w.t}</span> `;k++}
+ cap.innerHTML=o;const p=E((t-c.a)/.12);cap.style.top=cy+'px';cap.style.transform=`scale(${.9+.1*p})`;cap.style.opacity=.3+.7*p}
+</script>

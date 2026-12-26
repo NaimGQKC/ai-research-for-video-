@@ -1,0 +1,27 @@
+"""Text to finished social video, one command.  musetalk python.   make.py DIR       (DIR/story.json: the lines and the shots; see example_story.json)
+Graphics card: voice, then lips.  Processor at the same time: word times, pasting each face clip as soon as its lips are drawn, then cut, sound, captions, export.  Prints what each step took.  A step whose files exist is skipped."""
+import json, os, re, subprocess, sys, time
+R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
+E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"); NULL = subprocess.DEVNULL
+def start(name, cmd, log, **k): return dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
+def end(j):
+    rc = j["p"].wait(); LOG.append((j["name"], j["t"] - T0, time.time() - T0)); print(f"{j['name']:28} {time.time() - j['t']:6.0f} s", flush=True)
+    if rc: sys.exit(f"{j['name']} failed, see {j['log']}:\n" + "\n".join(open(j["log"], encoding="utf-8", errors="replace").read().splitlines()[-12:]))
+S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]
+if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
+words = None if os.path.exists(D + "/words.json") else start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt")
+if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
+C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
+if left:
+    json.dump([c for c in C if c["name"].rsplit("_", 1)[1] in left], open(D + "/lips_now.json", "w")); log = D + "/log_lips.txt"
+    lips = start("lips", [ME, R + "harness/overnight/guard.py", "--", LP, R + "harness/eval/profile_latentsync.py", D + "/lips_now.json"], log, cwd=W + "LatentSync16", env=dict(E, PYTHONPATH=W + "LatentSync16", LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt", LS_VAE=W + "small/vae16")); paste, todo = [], set(left)
+    while todo:
+        x = open(log, encoding="utf-8", errors="replace").read()
+        for l in sorted(todo):
+            if re.search(rf"PROFILE soc_{os.path.basename(D)}_{l} start_alloc", x): paste.append(start("paste " + l, [ME, H + "lips.py", "paste", D, l], f"{D}/log_paste_{l}.txt")); todo.discard(l)
+        if todo and lips["p"].poll() is not None: sys.exit("lips failed, see " + log + "\n" + x[-900:])
+        time.sleep(.5)
+    end(lips); [end(j) for j in paste]
+if words: end(words)
+end(start("cut and sound", [ME, H + "build.py", D], D + "/log_build.txt")); out = D + "/" + os.path.basename(D) + ".mp4"; end(start("captions and export", ["node", H + "overlay.mjs", D, out], D + "/log_overlay.txt"))
+print(f"{'ALL':28} {time.time() - T0:6.0f} s  -> {out}"); open(D + "/times.txt", "w").write("\n".join(f"{n},{a:.0f},{b:.0f}" for n, a, b in LOG) + f"\nall,0,{time.time() - T0:.0f}\n")

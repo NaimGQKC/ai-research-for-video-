@@ -252,6 +252,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-26 (afternoon): owner on the voice: Qwen and CosyVoice "that's me"; IndexTTS slipped into another (female) voice, missed by the word check and the likeness score. Trial 24 (24 takes, exploratory): words right 6, 8 and 7 of 8 for three ways of making variations; same hook 4.4 to 6.4 s. Clip sent, no claim.
 - 2026-12-26 (afternoon): trial 24 answered, blind: Qwen with the standard sample > CosyVoice > Qwen with the lively sample; only the first "really sounded like me". Default voice unchanged. One hook, one listener.
 - 2026-12-26 (afternoon): first hook with the owner's chosen voice made (6.1 s, about 6 minutes in all; sync distance 6.714, confidence 8.154). Sent.
+- 2026-12-26 (afternoon): owner about `hook_laptop`: "I'd post this". First edited social video (21.8 s, 12 s of face), doc 65. P61: voice step 231 s to 44 s for four lines with identical sound for the same seeds (one take instead of four, model kept loaded); unpacking the 8-bit lip model once: identical output, 3 % faster, 2.4 GB more memory, not taken; one lip pass 1.9 s cool against 2.6 s in real runs.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

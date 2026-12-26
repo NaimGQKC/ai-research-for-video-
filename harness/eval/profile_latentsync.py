@@ -356,6 +356,11 @@ QB, QG = int(os.environ.get("LS_QUANT", "0")), int(os.environ.get("LS_QGROUP", "
 nparams = sum(p.numel() for p in unet.parameters())
 assert not (QB and SMALL)
 if SMALL: load_small(unet, SMALL)
+if SMALL and os.environ.get("LS_UNPACK"):   # P61: unpack the 8-bit file once on the graphics card instead of before every layer of every call; same numbers, about 1.1 GB more
+    unet.to("cuda")
+    for m in unet.modules():
+        if hasattr(m, "_q"): _deq_pre(m, None); m._forward_pre_hooks.clear(); m._forward_hooks.clear(); del m._q, m._s
+    print("PROFILE small file unpacked once", flush=True)
 if QB: print(f"PROFILE quantized {quantize_unet(unet, QB, QG)} layers to {QB}-bit (group {QG or 'per-channel'})", flush=True)
 _unet_kw = "unet" if "unet" in inspect.signature(LipsyncPipeline.__init__).parameters else "denoising_unet"   # 1.5 code vs 1.6 code
 pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, scheduler=scheduler, **{_unet_kw: unet}).to("cuda")
@@ -383,7 +388,7 @@ for c in cfgs:
     try:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()
-        if RAW: np.savez_compressed(out_dir / "raw.npz", faces=np.stack([r[0] if r[0].shape[:2] == RAW[0][0].shape[:2] else cv2.resize(r[0], RAW[0][0].shape[1::-1]) for r in RAW]), mats=np.stack([r[1] for r in RAW]), sizes=np.array([r[0].shape[:2] for r in RAW]))
+        if RAW: (np.savez if c.get("fast_save") else np.savez_compressed)(out_dir / "raw.npz", faces=np.stack([r[0] if r[0].shape[:2] == RAW[0][0].shape[:2] else cv2.resize(r[0], RAW[0][0].shape[1::-1]) for r in RAW]), mats=np.stack([r[1] for r in RAW]), sizes=np.array([r[0].shape[:2] for r in RAW]))
     except Exception as e:     # record the failure (and how far it got) instead of losing the queue
         pk = torch.cuda.max_memory_allocated() / 2 ** 20
         import traceback; traceback.print_exc()
