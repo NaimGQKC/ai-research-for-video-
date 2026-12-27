@@ -16,6 +16,18 @@ def boot():   # sentences NOT in the test, so the sample never holds a test sent
     P = list(csv.DictReader(open(d + "/pick.csv", encoding="utf-8"))); W = []
     for k in range(3): r = max((r for r in P if r["name"][0] == str(k)), key=lambda r: int(r["th"]) / max(1, int(r["places"])) - .2 * int(r["wrong"]) + float(r["like"])); print("sample sentence", k, r["name"], r["th"], "of", r["places"], "like", r["like"]); W.append(sorted(glob.glob(f"{d}/o{r['name'][2]}/**/*.wav", recursive=True))[k])
     subprocess.run(["ffmpeg", "-y", "-v", "error", *sum([["-i", f] for f in W], []), "-filter_complex", "[0]apad=pad_dur=0.25[a];[1]apad=pad_dur=0.25[b];[a][b][2]concat=n=3:v=0:a=1", "-ar", "24000", "-ac", "1", BO], check=True, stdin=subprocess.DEVNULL); open(BO[:-3] + "txt", "w", encoding="utf-8").write(" ".join(X))
+B2 = O + "../boot2.wav"
+def boot2():   # third round: ten other sentences by the Spain pack with the owner's English sample, three random starts; the four that sound most like Spain and like the owner become the sample
+    X = ["Hoy empezamos despacio, porque hay cosas que merecen paciencia.", "Mi hermano hizo cinco viajes a Valencia y en ninguno lloró de felicidad.", "Entonces cerró la puerta, cogió la chaqueta y se marchó hacia la plaza.", "Es difícil decidir cuando conoces a diez personas con razón.", "La ciudad amanece en silencio y yo hago café con calma.", "Gracias por hacerme caso, de verdad, fue una noche fantástica.", "Quizá mañana llueva, pero hacia las doce saldrá el sol.", "Mis vecinos nacieron en Cáceres y crecieron en Barcelona.", "Empecé a cocinar a los quince, con recetas muy sencillas.", "Al principio parecía imposible, luego resultó bastante fácil."]
+    d = O + "../b_seed2"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/t"); [open(f"{d}/t/{k}.txt", "w", encoding="utf-8").write(t) for k, t in enumerate(X)]; C = {}
+    for n in range(3):
+        cli(["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", str(11 + n), "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", ME, "--batch-text-dir", d + "/t", "--out-dir", f"{d}/o{n}"])
+        for k, f in enumerate(sorted(glob.glob(f"{d}/o{n}/**/*.wav", recursive=True))): C[f"{k}_{n}"] = f
+    subprocess.run([sys.executable, os.path.dirname(os.path.abspath(__file__)) + "/p69_accent.py", d + "/pick.csv", *[f"{a}={f}::{X[int(a[0])]}" for a, f in C.items()]], check=True, stdin=subprocess.DEVNULL)
+    P = [r for r in csv.DictReader(open(d + "/pick.csv", encoding="utf-8")) if r["wrong"] == "0"]; P.sort(key=lambda r: -(int(r["th"]) / int(r["places"]) + 2 * float(r["like"]))); use = []
+    for r in P: r["name"][0] in [u["name"][0] for u in use] or use.append(r)
+    use = use[:4]; [print("sample", u["name"], u["th"], "of", u["places"], "like", u["like"]) for u in use]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *sum([["-i", C[u["name"]]] for u in use], []), "-filter_complex", "".join(f"[{i}]apad=pad_dur=0.25[a{i}];" for i in range(4)) + "[a0][a1][a2][a3]concat=n=4:v=0:a=1", "-ar", "24000", "-ac", "1", B2], check=True, stdin=subprocess.DEVNULL); open(B2[:-3] + "txt", "w", encoding="utf-8").write(" ".join(X[int(u["name"][0])] for u in use))
 def change(arm, src, a):   # voice changer: all files with one start
     d = O + "../b_" + arm; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/a"); [shutil.copy(O + f"{src}__{k}.wav", f"{d}/a/{k}.wav") for k in T]; cli([*a, "--batch-audio-dir", d + "/a", "--batch-audio-role", "audio", "--out-dir", d + "/o"])
     W = sorted(glob.glob(d + "/o/**/*.wav", recursive=True)); assert len(W) == len(T), W
@@ -34,6 +46,9 @@ for arm in sys.argv[1:]:
     elif arm in ("qwen_boot", "chat_boot"):   # second round: the sample is our own first result, the owner's voice already speaking with the accent of Spain
         if not os.path.exists(BO): boot()
         many(arm, [*Q, "--voice-ref", BO, "--reference-text", open(BO[:-3] + "txt", encoding="utf-8").read()] if arm == "qwen_boot" else ["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", "1", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", BO])
+    elif arm in ("qwen_boot2", "chat_boot2"):
+        if not os.path.exists(B2): boot2()
+        many(arm, [*Q, "--voice-ref", B2, "--reference-text", open(B2[:-3] + "txt", encoding="utf-8").read()] if arm == "qwen_boot2" else ["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", "1", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", B2])
     elif arm.startswith("chat_g"):   # chat_g0, chat_g2: guidance 0 or 0.2 instead of 0.5; the makers advise 0 when sample and text are in different languages.  chat_g0_7 = random start 7
         g, *sd = arm[6:].split("_"); many(arm, ["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", sd[0] if sd else "1", "--request-option", f"guidance_scale=0.{g}", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", ME])
     else: sys.exit("unknown way " + arm)

@@ -20,3 +20,22 @@ Practice data; no claim beyond these voices.
 - *boot*: the sample is our own output of way d. Sentences outside the test set.
 - *boot2*: the sample is made of four Spanish sentences by the Spain pack, chosen by the checker for accent and likeness. Sentences outside the test set. Because the checker picks the sample and also scores the result, only the owner's ear can confirm it.
 - Words: the listener writes "doce" as "12"; digits now count as the word (`p69_table.py`).
+
+# Results (27 December, 21:10). 12 sentences, 43 places, one take each
+**Check of the measure:** a voice from Spain 0.98 (42 of 43), a Mexican voice 0.14. Usable, by the rule set before.
+
+| Way | heard as *th* | sentences with all words right | likeness to the owner |
+|---|---|---|---|
+| Qwen, English sample (as in trial 1) | 0.00 | 2 of 12 | 0.80 |
+| Qwen, voice print only | 0.37 | 11 | 0.69 |
+| Qwen, sample from Spain (another voice) | **0.95** | 11 | 0.24 |
+| ... then CosyVoice into the owner | 0.63 | 10 | 0.68 |
+| ... then OpenVoice tone colour | 0.86 | 11 | 0.42 |
+| Chatterbox Spain pack, English sample | 0.47 | 7 | 0.77 |
+| ... guidance 0.2 / 0 | 0.53 / 0.30 | 9 / 10 | 0.76 / 0.80 |
+| Qwen / Chatterbox on our first good result (*boot*) | 0.70 / 0.70 | 12 / 10 | 0.63 / 0.64 |
+| **Qwen on the four best sentences (*boot2*)** | **0.84** | **12** | **0.64** |
+| Chatterbox on the same | 0.28 | 8 | 0.67 |
+
+**Answers.** (1) With a sample in Spanish from Spain the accent stays, 41 of 43; the sample was a clean synthetic voice, not a phone recording of a real person. (2) From an English sample alone the accent is lost completely. The chain English sample -> Spain pack -> pick the best sentences -> Qwen is the only way that sounds like the owner in part and passes all three gates. It goes to the owner's ear.
+**Limits:** one take each, 12 sentences, tried ten ways and took the best, so expect a little less on new sentences. Likeness 0.64 is well below English (0.75 and up). The measure hears only *z, ce, ci*.
