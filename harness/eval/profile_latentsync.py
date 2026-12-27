@@ -10,6 +10,7 @@ sys.path.insert(0, os.getcwd())
 from omegaconf import OmegaConf
 from diffusers import AutoencoderKL, DDIMScheduler
 from accelerate.utils import set_seed
+if os.environ.get("LS_FACE") == "free": sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import face_free; face_free.install()   # P68: no InsightFace
 from latentsync.models.unet import UNet3DConditionModel
 from latentsync.pipelines.lipsync_pipeline import LipsyncPipeline
 from latentsync.whisper.audio2feature import Audio2Feature
