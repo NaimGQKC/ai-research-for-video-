@@ -4,10 +4,10 @@ import json, os, sys
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product"]
 import numpy as np, torch, voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
 from transformers.models.whisper.generation_whisper import _dynamic_time_warping as dtw, _median_filter as med
-def times(P, M, wav, say):   # [[word, start, end], ...] in seconds
+def times(P, M, wav, say, lang="en"):   # [[word, start, end], ...] in seconds
     K = P.tokenizer; heads = M.generation_config.alignment_heads; cs = [M.config, M.model.config, M.model.decoder.config]; was = [c._attn_implementation for c in cs]
     for c in cs: c._attn_implementation = "eager"   # only this kind hands out its attention
-    y = C.wav(wav); n = len(y) / 16000; W = say.split(); T = [K.encode(" " + w, add_special_tokens=False) for w in W]; pre = K.convert_tokens_to_ids(["<|startoftranscript|>", "<|en|>", "<|transcribe|>", "<|notimestamps|>"]); ids = pre + sum(T, []) + [K.eos_token_id]
+    y = C.wav(wav); n = len(y) / 16000; W = say.split(); T = [K.encode(" " + w, add_special_tokens=False) for w in W]; pre = K.convert_tokens_to_ids(["<|startoftranscript|>", f"<|{lang}|>", "<|transcribe|>", "<|notimestamps|>"]); ids = pre + sum(T, []) + [K.eos_token_id]
     with torch.no_grad(): A = M(P(y, sampling_rate=16000, return_tensors="pt").input_features, decoder_input_ids=torch.tensor([ids]), output_attentions=True).cross_attentions
     for c, x in zip(cs, was): c._attn_implementation = x
     q = torch.stack([A[l][0, h] for l, h in heads])[:, :, :int(n * 50)]; q = med(q, 7); q = (q - q.mean(-2, keepdim=True)) / (q.std(-2, keepdim=True) + 1e-6); q = q.mean(0)[len(pre) - 1:-1].double().numpy()
@@ -19,6 +19,6 @@ def times(P, M, wav, say):   # [[word, start, end], ...] in seconds
     return [[w, round(float(x), 2), round(float(min(z, n)), 2)] for w, x, z in zip(W, a, e)]
 def show(i, T): return f"{i} " + " ".join(f"{w}({x:.2f}-{z:.2f})" for w, x, z in T)
 if __name__ == "__main__":
-    D = sys.argv[1]; P = WhisperProcessor.from_pretrained(S.SRC); M = S.load("C:/Users/anaim/ai-video-work/small/whisper_small_q8.pt").float(); out = {}
-    for s in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]: out[s["id"]] = times(P, M, f"{D}/{s['id']}.wav", s["say"]); print(show(s["id"], out[s["id"]]), flush=True)
+    D = sys.argv[1]; P = WhisperProcessor.from_pretrained(S.SRC); M = S.load("C:/Users/anaim/ai-video-work/small/whisper_small_q8.pt").float(); out = {}; Y = json.load(open(D + "/story.json", encoding="utf-8"))
+    for s in Y["scenes"]: out[s["id"]] = times(P, M, f"{D}/{s['id']}.wav", s["say"], Y.get("lang", "en")); print(show(s["id"], out[s["id"]]), flush=True)
     json.dump(out, open(sys.argv[2] if sys.argv[2:] else D + "/words.json", "w", encoding="utf-8"), indent=0)

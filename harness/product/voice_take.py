@@ -2,8 +2,8 @@
 6-bit Qwen3-TTS, calm + lively sample, joined pieces (stateful, 12 frames); redone while a word is wrong (Whisper small, 8 bits) or the voice is under 0.60 (CAM++); 10 ms fades."""
 import argparse, os, re, subprocess, sys, time, wave, numpy as np, torch
 R, W = "C:/Users/anaim/ai-research-for-video-/harness/", "C:/Users/anaim/ai-video-work/"; D = W + "voice/"; sys.path[:0] = [R + "eval", R + "product"]
-import voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
-from transformers.models.whisper.english_normalizer import EnglishTextNormalizer
+import number_es, voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
+from transformers.models.whisper.english_normalizer import BasicTextNormalizer, EnglishTextNormalizer
 def make(text, out, seed, slim):
     c = [D + ("bin/slim/" if slim else "bin/cuda/") + "audiocpp_cli.exe", "--task", "clon", "--family", "qwen3_tts", "--model", D + "models/qwen3-tts-q6k.gguf", "--backend", "cpu" if slim else "cuda", "--threads", "8", "--text", text, "--voice-ref", D + "ref/me_both.wav",
          "--reference-text", open(D + "ref/me_both.txt", encoding="utf-8").read().strip(), "--language", "English", "--seed", str(seed), "--mode", "streaming", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", "--session-option", "qwen3_tts.stream_decoder=stateful", "--out", out]
@@ -12,11 +12,12 @@ def fade(f, ms=10):
     w = wave.open(f); p = w.getparams(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close(); assert p.nchannels == 1 and p.sampwidth == 2; n = p.framerate * ms // 1000; r = np.linspace(0, 1, n); x[:n] *= r; x[-n:] *= r[::-1]
     w = wave.open(f, "wb"); w.setparams(p); w.writeframes(x.round().astype(np.int16).tobytes()); w.close()
 class Check:
-    def __init__(s):
-        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt").float(); s.N = EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
+    def __init__(s, lang="en"):
+        s.lang = lang
+        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt").float(); s.N = EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
     def __call__(s, f, text):
         y = C.wav(f)
-        with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features, task="transcribe", language="en"), skip_special_tokens=True)[0].strip()
+        with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features, task="transcribe", language=s.lang), skip_special_tokens=True)[0].strip()
         return s.N(h).split() == s.N(text).split(), float(C.embed(y) @ s.me), h
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("text"); a.add_argument("--seed", type=int, default=1); a.add_argument("--tries", type=int, default=6); a.add_argument("--slim", action="store_true"); a = a.parse_args(); t = time.time(); K = Check(); print(f"checker ready {time.time() - t:.0f} s", flush=True)
