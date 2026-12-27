@@ -3,7 +3,7 @@ Graphics card: voice, then lips.  Processor at the same time: sound, captions an
 story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  The lip program loads while the voice is being made and then waits for its job.  A step whose files exist is skipped, except the edit."""
 import json, os, re, subprocess, sys, threading, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
-E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"); NULL = subprocess.DEVNULL
+E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
 def start(name, cmd, log, **k):
     j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
     j["w"] = threading.Thread(target=lambda: (j["p"].wait(), j.update(e=time.time())), daemon=True); j["w"].start(); return j   # notes the real end, also when nobody is waiting for it yet

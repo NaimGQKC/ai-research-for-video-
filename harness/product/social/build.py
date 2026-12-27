@@ -11,7 +11,7 @@ def sound(f): return np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "
 def lev(x, q): n = SR // 20; return np.quantile(np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12), q)
 PLAN = json.load(open(D + "/plan.json")) if os.path.exists(D + "/plan.json") else {}   # written by lips.py
 ST.setdefault("clips", {}).update({l: dict(file=f"{D}/{l}_face.mp4", source=f"{D}/{l}_in.mp4", **{"from": v["a"]}) for l, v in PLAN.items()}); FIRST = next(iter(PLAN), None) or next((h["at"][0] for h in ST["shots"] if h["show"] in FACE), None)
-ST.setdefault("marks", W + f"seam/dump/{ST.get('person', 'me45')}.npz"); ST.setdefault("room", W + "voice/ref/vid24.wav"); ST.setdefault("sample", W + "voice/ref/me_both.wav")
+ST.setdefault("marks", W + f"seam/dump/{ST.get('person', 'me45f')}.npz"); ST.setdefault("room", W + "voice/ref/vid24.wav"); ST.setdefault("sample", W + "voice/ref/me_both.wav")
 # --- timeline: every line starts on a frame, 0.12 s after its scene does (the lip clips are made with the same lead)
 t = 0; LN = {}
 for s in ST["scenes"]:

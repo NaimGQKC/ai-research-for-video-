@@ -39,4 +39,11 @@ A face in every frame of all 28 clips. Frame-to-frame shake 10.2 against Insight
 
 **The new face points on the owner's footage:** same piece of footage chosen (frames 64 to 438). The paste outline overlaps 92 % with the old one; the chin line sits about 1 % of the face width higher. Reading 45 seconds of footage takes 29 s, once per person, on the processor.
 
-**First finished video with only the replaced parts** (`social/v12f`, same voice and story as `v12s`): no InsightFace, no DWPose, free fonts. Sync score 7.35 against 7.46, same offset. Five mouths and seven whole pictures looked at next to the old version by me: no new fault seen. The owner has not judged it yet, and the 28-clip scores are still to come.
+**First finished video with only the replaced parts** (`social/v12f`, same voice and story as `v12s`): no InsightFace, no DWPose, free fonts. Sync score 7.35 against 7.46, same offset. Five mouths and seven whole pictures looked at next to the old version by me: no new fault seen. The owner has not judged it yet.
+
+## Step 2 passed
+28 clips, 6 people, paired (`results/p68_lips.txt`, `harness/eval/p68_judge.py`): opening +0.003, closed +0.001, LSE-C -0.02, finest detail +0.010, medium detail +0.005, boil +0.039. All inside the limits. Stills of five people looked at: no difference in quality seen by me.
+
+**Weak spot, noted although the rule is passed:** boil (flicker inside the mouth) rises in all five Omar clips, +0.22 on their mean, and these clips were already the worst (1.1 to 1.9 against 1.0 for real footage). The other five people stay within 0.02. Not explained. Also "stuck" rises from 0.022 to 0.067 on the mean; it had no limit.
+
+**Default since now:** `make.py` uses the free finder and the free face points (`LS_FACE=old` brings InsightFace back, for tests only). The owner's word on the finished video is still open and can turn this round.

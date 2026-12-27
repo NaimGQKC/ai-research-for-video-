@@ -8,7 +8,7 @@ import p32_render as p
 def lag(x, y):   # shift of x against y in ms, from their cross-correlation
     n = 1 << int(np.ceil(np.log2(len(x) + len(y)))); c = np.fft.irfft(np.fft.rfft(x, n) * np.conj(np.fft.rfft(y, n)), n); k = int(c.argmax()); return (k - n if k > n // 2 else k) / 16
 def voice16(l): return np.frombuffer(subprocess.run([p.FF, "-v", "error", "-i", f"{D}/{l}.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
-cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")); z = np.load(f"{p.DUMP}/{ST.get('person', 'me45')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
+cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")); z = np.load(f"{p.DUMP}/{ST.get('person', 'me45f')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
 dur = lambda f: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
 if cmd == "plan":
     tail = {s["id"]: s.get("tail", ST.get("tail", .1)) for s in ST["scenes"]}; WT = json.load(open(D + "/words.json", encoding="utf-8")) if any(h["at"][1] for h in ST["shots"]) else {}; full = {l: int(np.ceil((.12 + dur(f"{D}/{l}.wav") + tail[l]) * 25)) for l in tail}; SEG = {}; run = None

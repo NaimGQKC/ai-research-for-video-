@@ -284,6 +284,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-27 (late evening): cost of the finished 26 s video: about 1 cent of electricity on the laptop, 5 to 10 cents calculated for a rented server (`results/server_cost.txt`). Replaces $0.16 to $0.29.
 
+- 2026-12-27 (night): P68, face finder and face points without licence problems (doc 71): passes all six limits on 28 clips of 6 people (LSE-C -0.02, detail +0.01, boil +0.04). Weak spot: more flicker inside the mouth in all 5 clips of one person (+0.22). Now the default; owner's eye open.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
