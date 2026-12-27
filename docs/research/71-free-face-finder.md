@@ -44,6 +44,8 @@ A face in every frame of all 28 clips. Frame-to-frame shake 10.2 against Insight
 ## Step 2 passed
 28 clips, 6 people, paired (`results/p68_lips.txt`, `harness/eval/p68_judge.py`): opening +0.003, closed +0.001, LSE-C -0.02, finest detail +0.010, medium detail +0.005, boil +0.039. All inside the limits. Stills of five people looked at: no difference in quality seen by me.
 
+**Control:** 3 clips drawn again with InsightFace give the same scores as the P54 runs (detail equal to 3 places, LSE-C 7.34 against 7.31), so the program itself has not moved.
+
 **Weak spot, noted although the rule is passed:** boil (flicker inside the mouth) rises in all five Omar clips, +0.22 on their mean, and these clips were already the worst (1.1 to 1.9 against 1.0 for real footage). The other five people stay within 0.02. Not explained. Also "stuck" rises from 0.022 to 0.067 on the mean; it had no limit.
 
 **Default since now:** `make.py` uses the free finder and the free face points (`LS_FACE=old` brings InsightFace back, for tests only). The owner's word on the finished video is still open and can turn this round.
