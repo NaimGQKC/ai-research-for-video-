@@ -48,3 +48,17 @@ In `social/v5` (three openings, 470 frames, 1,038 s, 65 pauses): reference frame
 Now each different reference is encoded once and the throw-away paste is skipped. Test: one short part of `v5` drawn both ways, same seed. Taken if the drawn faces differ by less than 1 grey level of 255 on average in the mouth region; the difference cannot be exactly zero, because encoding adds a tiny random part.
 
 **Result (03:25): taken, now the default.** 56 frames: the old way twice gives exactly the same faces; old against new differ by 0.010 grey levels on average, 0.018 in the lower half, 0.030 in the worst frame (limit 1). Encoding the references 3.7 to 1.0 s, second paste and file about 8 s to almost nothing. For a clip like `v5` this should save about 80 of 1,038 s; the network itself (752 s) is untouched.
+
+## 5. Three more stories and less waiting (2026-12-27, 03:25 to 04:25)
+| Set (three videos each) | Face frames | Lip step | Everything | Sync distance / confidence |
+|---|---|---|---|---|
+| `v5` rocket | 470 | 1,038 s | 1,306 s | 7.48 / 7.83 |
+| `v6` "is this AI?" | 406 | 840 s | 997 s + about 130 s voice and word times | 7.08 / 7.68 |
+| `v7` "stop asking for likes" | about 520 | 1,027 s | 1,302 s | 7.18 / 8.30 |
+| `v6b` = `v6` with more face, new maker | about 420 | 819 s | **1,011 s, all steps** | see the log |
+
+**The new maker:** the lip program loads while the voice is made; a take is checked while the next one is spoken; the checker also finds the word times (100 words of `v5` and 70 of `v4` identical to the old way, 87 of `v6` at most 0.04 s off). Voice and word times 70 s instead of about 100; the wait for the lip program to load is gone. Highest graphics memory in the whole run, desktop included: 4.9 GB, for the short time when both models are loaded.
+
+**Faults found by looking at the finished videos, repaired before sending:** headlines wider than the screen (now shrunk to fit), a list that stayed empty for three seconds (now dashed boxes with question marks), a number that landed when the shot was nearly over, 12 seconds without the face in `v6`.
+
+**Fact check stop that worked:** the writer refused "98,000" because the notes say 98,038. The estate agent story (`v8`) rests on Levitt and Syverson (2008); later studies explain part of the gap away, and the post text says so.

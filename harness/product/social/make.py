@@ -1,6 +1,6 @@
 """Text to finished social video, one command.  musetalk python.   make.py DIR       (DIR/story.json: the lines and the shots; see example_story.json)
 Graphics card: voice, then lips.  Processor at the same time: sound, captions and graphics (they need the words, not the lips) and pasting each face clip as soon as its lips are drawn; then one last pass that cuts and writes the file.
-story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  A step whose files exist is skipped, except the edit."""
+story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  The lip program loads while the voice is being made and then waits for its job.  A step whose files exist is skipped, except the edit."""
 import json, os, re, subprocess, sys, threading, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"); NULL = subprocess.DEVNULL
@@ -9,8 +9,13 @@ def start(name, cmd, log, **k):
     j["w"] = threading.Thread(target=lambda: (j["p"].wait(), j.update(e=time.time())), daemon=True); j["w"].start(); return j   # notes the real end, also when nobody is waiting for it yet
 def end(j):
     j["w"].join(); rc = j["p"].returncode; LOG.append((j["name"], j["t"] - T0, j["e"] - T0)); print(f"{j['name']:28} {j['e'] - j['t']:6.0f} s", flush=True)
-    if rc: sys.exit(f"{j['name']} failed, see {j['log']}:\n" + "\n".join(open(j["log"], encoding="utf-8", errors="replace").read().splitlines()[-12:]))
-S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]
+    if rc: job([]); sys.exit(f"{j['name']} failed, see {j['log']}:\n" + "\n".join(open(j["log"], encoding="utf-8", errors="replace").read().splitlines()[-12:]))
+JOB = D + "/lips_now.json"
+def job(c): json.dump(c, open(JOB + ".tmp", "w")); os.replace(JOB + ".tmp", JOB)   # an empty job lets the waiting lip program stop by itself
+def lips_on(): return start("lips", [ME, R + "harness/overnight/guard.py", "--", LP, R + "harness/eval/profile_latentsync.py", JOB], D + "/log_lips.txt", cwd=W + "LatentSync16", env=dict(E, LS_WAIT="900", PYTHONPATH=W + "LatentSync16", LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt", LS_VAE=W + "small/vae16"))
+S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]; lips = None
+if os.path.exists(JOB): os.remove(JOB)
+if not os.path.exists(D + "/plan.json"): lips = lips_on()
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 if not os.path.exists(D + "/words.json"): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))
 if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
@@ -19,8 +24,7 @@ def edit():   # everything that does not need the lips
     for h in HK: early.append(start("sound" + tag(h), [ME, H + "build.py", D, "time", *arg(h)], f"{D}/log_time{tag(h)}.txt")); early[-1]["w"].join(); early.append(start("graphics" + tag(h), ["node", H + "overlay.mjs", D, f"{D}/ov{tag(h)}.mkv", *arg(h)], f"{D}/log_overlay{tag(h)}.txt")); early[-1]["w"].join()
 ed = threading.Thread(target=edit); ed.start(); C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
 if left:
-    json.dump([c for c in C if c["name"].rsplit("_", 1)[1] in left], open(D + "/lips_now.json", "w")); log = D + "/log_lips.txt"
-    lips = start("lips", [ME, R + "harness/overnight/guard.py", "--", LP, R + "harness/eval/profile_latentsync.py", D + "/lips_now.json"], log, cwd=W + "LatentSync16", env=dict(E, PYTHONPATH=W + "LatentSync16", LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt", LS_VAE=W + "small/vae16")); paste, todo = [], set(left)
+    job([c for c in C if c["name"].rsplit("_", 1)[1] in left]); log = D + "/log_lips.txt"; lips = lips or lips_on(); paste, todo = [], set(left)
     while todo:
         x = open(log, encoding="utf-8", errors="replace").read()
         for l in sorted(todo):
@@ -28,6 +32,7 @@ if left:
         if todo and lips["p"].poll() is not None: sys.exit("lips failed, see " + log + "\n" + x[-900:])
         time.sleep(.5)
     end(lips); [end(j) for j in paste]
+elif lips: job([])
 ed.join(); [end(j) for j in early]; base = f"{D}/{os.path.basename(D)}"
 for h in HK: end(start("cut and export" + tag(h), [ME, H + "build.py", D, f"{base}{tag(h)}.mp4", *arg(h)], f"{D}/log_build{tag(h)}.txt")); os.remove(f"{D}/ov{tag(h)}.mkv")   # about 1 GB of see-through pictures
 for h in HK: print(subprocess.run([ME, H + "check.py", D, *arg(h)], capture_output=True, text=True, env=E).stdout)

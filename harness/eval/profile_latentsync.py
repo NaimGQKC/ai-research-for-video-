@@ -274,7 +274,6 @@ LipsyncPipeline.prepare_mask_latents, LipsyncPipeline.prepare_image_latents, Lip
 LipsyncPipeline.restore_video = lambda self, faces, *a: _rst(self, _Faces(faces) if CUR.get("windows") else faces, *a); ImageProcessor.prepare_masks_and_masked_images = _prep_half
 
 
-cfgs = json.load(open(sys.argv[1]))
 import inspect, gc
 CFG_PATH = os.environ.get("LS_CONFIG", "configs/unet/stage2.yaml"); CKPT = os.environ.get("LS_CKPT", "checkpoints/latentsync_unet.pt")
 config = OmegaConf.load(CFG_PATH)
@@ -377,6 +376,10 @@ print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({npara
 
 prof = W / "runs" / "profile_v2.csv"
 if os.environ.get("LS_CAP_GB"): torch.cuda.set_per_process_memory_fraction(min(1.0, float(os.environ["LS_CAP_GB"]) * 2 ** 30 / torch.cuda.get_device_properties(0).total_memory)); print("PROFILE memory cap", os.environ["LS_CAP_GB"], "GB", flush=True)   # pretend to be a smaller card: asking for more fails
+t1 = time.time()   # LS_WAIT = seconds: started early, while the voice is still being made; the job file comes later (written under another name and renamed, so it is never half there)
+while not os.path.exists(sys.argv[1]) and time.time() - t1 < float(os.environ.get("LS_WAIT", 0)): time.sleep(.1)
+if os.environ.get("LS_WAIT"): print(f"PROFILE waited {time.time() - t1:.0f} s for the job", flush=True)
+cfgs = json.load(open(sys.argv[1]))
 for c in cfgs:
     if os.environ.get("LS_STOP_AT") and cfgs.index(c) % 2 == 0 and time.strftime("%H:%M") >= os.environ["LS_STOP_AT"]: print("PROFILE stopped at the time limit before", c["name"], flush=True); break   # jobs come in pairs: never start half a pair
     if c.get("skip_done") and (W / "runs" / c["name"] / "raw.npz").exists(): print("PROFILE skip", c["name"], flush=True); continue   # finished earlier
