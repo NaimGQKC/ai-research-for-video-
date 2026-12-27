@@ -10,7 +10,7 @@ def one(a):
     st = 12 * np.log2(f0[v] / 100); g = np.where(v)[0]; seg = np.split(g, np.where(np.diff(g) > 1)[0] + 1); m = [np.median(12 * np.log2(f0[x] / 100)) for x in seg if len(x) >= 5]
     return [len(p) / T, len(p) / (T - L.sum()), 100 * L.sum() / T, 10 * len(L) / T, L.mean() if len(L) else 0, np.median(f0[v]), np.quantile(st, .9) - np.quantile(st, .1), np.mean(np.abs(np.diff(m))) if len(m) > 1 else 0, db[sp].std()]
 if __name__ == "__main__":
-    J = {"REAL video": [(D + "ref/a16.wav", o, 7.5) for o in np.arange(0, 45, 7.5)], "REAL memo": [(D + "ref/b16.wav", o, 7.5) for o in np.arange(0, 45, 7.5)]}
+    J = {"REAL memo": [(D + "ref/a16.wav", o, 7.5) for o in np.arange(0, 45, 7.5)], "REAL video": [(D + "ref/b16.wav", o, 7.5) for o in np.arange(0, 45, 7.5)]}
     for a in sys.argv[1:]:
         d, m = a.split("/"); J[a] = [(f, 0, None) for f in sorted(glob.glob(f"{D}{d}/{m}_[a-z]*_[0-9]*.wav"))]
     X = [j for v in J.values() for j in v]

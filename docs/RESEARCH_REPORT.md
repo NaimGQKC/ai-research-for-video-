@@ -265,6 +265,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-27 (04:45): four stories with three openings each, all from one command (doc 66, section 5). With the lip program loading during the voice, a set of three videos of about 20 s takes 17 to 19 minutes from text to files. Sync distance 7.1 to 7.5, confidence 7.7 to 8.3, one score per set. No viewer has seen them yet.
 
 - 2026-12-27 (09:00): four more stories with real public-domain photos (doc 66, section 6). One video with one opening: 797 s from text to file; sets of three 1,071 to 1,089 s. Sync distance 7.10 to 7.59 and confidence 7.64 to 8.78 for three of them; the fourth (Empire State) is weaker at 8.30 / 6.96, and 8.03 / 7.16 on other footage, so the footage is not the main cause (one pair). One score per set; no viewer has seen them.
+- 2026-12-27 (afternoon): voice, trial 25 (doc 67). Seven ways to more melody, 16 lines, 32 takes each, one voice. ZONOS3-Mini with its intonation dial at 1: pitch span 11.2 against 5.7 semitones for the present voice (+5.6, 95 % +4.6 to +6.5), words right 28 of 32 for both, likeness score 0.811 against 0.834, 146 against 210 words a minute, about 1.3 GB of graphics memory. Bolder sampling does nothing. The owner's ear has not answered. Correction: the labels of the two real recordings in `voice_prosody.py` were swapped (memo 12.3, video 8.7 semitones); no earlier conclusion used them.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
