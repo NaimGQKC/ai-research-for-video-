@@ -157,6 +157,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 ---
 
+- "A 26 s video costs $0.16 to $0.29 on a server" (2026-12-27): it charged the server for the laptop's cooling breaks. Corrected the same evening to 5 to 10 cents, calculated.
+- "A speed add-on may save 40 %" (told to the owner 2026-12-27, before the practice result): the add-on gives nothing; any saving comes from plainly using fewer passes, still to be confirmed on 28 clips.
+
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
 - 2026-12-18 (late): full-size 10 s run of the tight recipe: 240 s on this laptop (224 s official), core 17 s; blind pair sent; novelty check written.
@@ -274,6 +277,12 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-27 (night): P66, why some posts beat their own account's normal (doc 69). One of 18 wording and length features passes (text on screen, +15 %). A trained model ranks a hit above a normal post 55.6 % of the time. Similar follow-ups to a hit: 27 % are hits again against 15 % for different ones; only 22 % of hits get one. Licence blocker found for a product: InsightFace face weights are non-commercial. First version of the learning step built.
 
 - 2026-12-27 (night): P67, borrowing hot phrases, sounds and tags: +5 to +7 %, all below the 10 % rule (doc 70). A +305 % for eight-word lines fell apart on checking (one meme, few accounts) and is not used. First market sized: estate agents through offices and agencies; robustness 95 % / 49 %.
+
+- 2026-12-27 (late evening): P69, Spanish with the accent of Spain (doc 72). The accent measure separates Spain from Mexico (0.98 against 0.14). An English sample gives no Spanish accent at all; a sample made in two steps gives 0.84 with likeness 0.64 and 12 of 12 lines right. Owner's ear still open; one voice, 12 lines.
+
+- 2026-12-27 (late evening): P70 practice (doc 73), 4 clips only: 4 passes score like 7 (LSE-C 7.69 against 7.73, detail within 0.01); a borrowed speed add-on (LCM) adds nothing to that. 28-clip test queued.
+
+- 2026-12-27 (late evening): cost of the finished 26 s video: about 1 cent of electricity on the laptop, 5 to 10 cents calculated for a rented server (`results/server_cost.txt`). Replaces $0.16 to $0.29.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

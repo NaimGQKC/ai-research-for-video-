@@ -12,3 +12,9 @@ print(f"30 s video (soc_v12s), 15.0 s of face: laptop {wall:.0f} s, of which rea
 CARD = [("RTX 4090, paid by the second", 1.34, 3.1), ("RTX 4090, paid by the second, slow line from the paper", 1.34, per / 14), ("RTX 4090, whole hours and kept busy", .89, 3.1), ("RTX 3090, paid by the second, no faster than this laptop (worst case)", .75, 1.0)]
 print(f"\n{'dollars per video':72} 15 s face   10 s face   7 s face")
 for n, p, k in CARD: print(f"{n:72}" + "".join(f"{(per * s + voice) / k * p / 3600:9.3f}   " for s in (15, 10, 7)), f"{(per * 10 + voice) / k:4.0f} s for 10 s of face")
+# the finished 26 s video (story v12: 654 frames, 319 of them show the face, 326 drawn), with what the table above leaves out: finding the face, loading, starting
+w12, _ = lips("soc_v12_all"); small = 14.3 + 13.9; START = 30   # START is a guess, never measured on a server
+print(f"\n26 s video (soc_v12), 12.8 s of it with the face: work {w12:.0f} s for lips, {voice:.0f} s for four takes of the voice, {small:.0f} s small steps, {START} s start (guess)")
+for n, p, k in CARD[:2]: t = (w12 + voice) / k + small + START; print(f"{n:72}{t * p / 3600:9.3f} dollars, {t:4.0f} s")
+WATT = 93 + 70   # 93 W: graphics card, mean of 45 s while drawing (nvidia-smi); 70 W for the rest is a guess
+print(f"this laptop: 14 min at {WATT} W = {14 / 60 * WATT / 1000:.3f} kWh = {14 / 60 * WATT / 1000 * .28:.3f} euro at 0.28 a kWh (EU mean, first half of 2026)")

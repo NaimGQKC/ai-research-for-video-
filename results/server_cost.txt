@@ -5,3 +5,8 @@ RTX 4090, paid by the second                                                0.05
 RTX 4090, paid by the second, slow line from the paper                      0.086       0.060       0.044     160 s for 10 s of face
 RTX 4090, whole hours and kept busy                                         0.035       0.024       0.018      97 s for 10 s of face
 RTX 3090, paid by the second, no faster than this laptop (worst case)       0.090       0.063       0.046     302 s for 10 s of face
+
+26 s video (soc_v12), 12.8 s of it with the face: work 342 s for lips, 38 s for four takes of the voice, 28 s small steps, 30 s start (guess)
+RTX 4090, paid by the second                                                0.067 dollars,  181 s
+RTX 4090, paid by the second, slow line from the paper                      0.097 dollars,  260 s
+this laptop: 14 min at 163 W = 0.038 kWh = 0.011 euro at 0.28 a kWh (EU mean, first half of 2026)
