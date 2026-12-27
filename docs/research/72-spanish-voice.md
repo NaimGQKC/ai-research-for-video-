@@ -37,5 +37,5 @@ Practice data; no claim beyond these voices.
 | **Qwen on the four best sentences (*boot2*)** | **0.84** | **12** | **0.64** |
 | Chatterbox on the same | 0.28 | 8 | 0.67 |
 
-**Answers.** (1) With a sample in Spanish from Spain the accent stays, 41 of 43; the sample was a clean synthetic voice, not a phone recording of a real person. (2) From an English sample alone the accent is lost completely. The chain English sample -> Spain pack -> pick the best sentences -> Qwen is the only way that sounds like the owner in part and passes all three gates. It goes to the owner's ear.
+**Answers.** (1) With a sample in Spanish from Spain the accent stays, 41 of 43; the sample was a clean synthetic voice, not a phone recording of a real person. (2) From an English sample alone the accent is lost completely. The chain English sample -> Spain pack -> pick the best sentences -> Qwen passes all three gates with the best accent (*boot* with Qwen passes too, just: 0.70). It goes to the owner's ear.
 **Limits:** one take each, 12 sentences, tried ten ways and took the best, so expect a little less on new sentences. Likeness 0.64 is well below English (0.75 and up). The measure hears only *z, ce, ci*.
