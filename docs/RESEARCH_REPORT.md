@@ -286,6 +286,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-27 (night): P68, face finder and face points without licence problems (doc 71): passes all six limits on 28 clips of 6 people (LSE-C -0.02, detail +0.01, boil +0.04). Weak spot: more flicker inside the mouth in all 5 clips of one person (+0.22). Now the default; owner's eye open.
 
+- 2026-12-28 (night): cheapest cloud (doc 74), calculated only: a small RTX A4000 at $0.15 an hour gives about 2 to 3 cents a finished 26 s video from 10 a day on, a free allowance covers the first about 190 videos a month. Larger cards cost more per video. No cloud card timed yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
