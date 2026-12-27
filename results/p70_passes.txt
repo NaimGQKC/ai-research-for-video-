@@ -1,0 +1,9 @@
+28 clips, 6 people; change = b4 minus c7
+          mean of people  95 % over clips   limit                en_kendra      en_omar   en_william ig_valentine    presenter   tw_raphael
+opening           +0.001  -0.002 +0.004   -0.01          ok        -0.000       +0.004       +0.003       -0.002       +0.007       -0.006   lowest tw_raphael_1 -0.009
+closed            -0.003  -0.009 +0.004   -0.03          ok        -0.031       +0.000       -0.003       +0.003       +0.003       +0.008   lowest en_kendra_1 -0.067
+lse_c             -0.069  -0.170 +0.033   -0.30          ok        -0.099       -0.049       +0.014       -0.069       -0.138       -0.072   lowest presenter_3 -0.713
+fine              -0.002  -0.006 +0.002   -0.05          ok        -0.002       -0.001       +0.003       +0.001       -0.010       -0.002   lowest presenter_1 -0.019
+medium            -0.002  -0.005 +0.003   -0.05          ok        -0.015       +0.003       +0.005       -0.001       -0.008       +0.004   lowest presenter_1 -0.023
+boil              +0.024  +0.019 +0.029   -0.10 to +0.10 ok        +0.022       +0.021       +0.028       +0.022       +0.022       +0.026   lowest presenter_4 -0.005
+PASSED

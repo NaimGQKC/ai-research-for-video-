@@ -25,3 +25,11 @@
 **Test:** B on the 28 clips of P54 (6 people) against `p54_c7q8_*`: same seed, sound, face finder (InsightFace), reference frames, 8-bit file; only the pass plan changes (999, 645, 343, 24). Limits of P54: opening at most 0.01 lower; closed share at most 0.03 lower; LSE-C at most 0.3 lower; finest and medium detail at most 0.05 lower; boil within 0.10; all on the mean of the people. Inside all: one full-size video of the owner, 7 against 4 passes, goes to their eye, which decides. Outside one: 7 passes stay.
 **Practice next to it:** 3 passes (plan from the same formula) on the 4 practice clips. Goes on only if inside the same limits.
 Weak points: 28 clips, one seed; averages can hide one bad moment, so the worst clip is looked at.
+
+# Result of Amendment 1: 4 passes pass
+28 clips, 6 people, paired (`results/p70_passes.txt`): opening +0.001, closed -0.003, LSE-C -0.07 (95 % -0.17 to +0.03), finest detail -0.002, medium -0.002, boil +0.024. All inside, for each of the six people as well. Small but steady: boil rises by 0.02 for everyone (limit 0.10). Worst single clip: presenter_3, LSE-C -0.71.
+Network calls 23 instead of 40 on a 3 s clip; network time on the hot laptop 83 s against 124 and 140 s. For the 26 s video: 85 calls instead of 149 (calculated).
+
+**3 passes, practice (4 clips):** LSE-C 7.64 against 7.73, opening -0.005, boil +0.055, all inside the limits but every number a little worse than with 4. Not followed for now: the extra saving is 21 calls of 85, and 4 passes have to convince the owner first.
+
+Next: one finished video of the owner with 4 passes (`social/v12f4`) next to the one with 7 (`social/v12f`). Their eye decides; until then 7 passes stay the default.

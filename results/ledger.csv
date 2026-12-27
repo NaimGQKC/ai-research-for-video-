@@ -427,3 +427,4 @@ p67_borrow,"borrowing hot formats (doc 70)","421686 posts; hot before +5 phrase 
 p68_free,"free face finder instead of InsightFace (doc 71)","28 clips paired; opening +0.003 closed +0.001 fine +0.010 boil +0.039; LSE-C 6.55 vs 6.56",en,,,,6.55,,,,,,,
 p69_boot2,"Spanish with the accent of Spain, two-step sample (doc 72)","12 lines; Spain 0.84; likeness 0.64; words 12/12",es,,,,,,,,,,,
 p70_practice,"4 passes instead of 7, with and without LCM add-on (doc 73)","4 clips; LSE-C 7.69 / 7.68 vs 7.73",en,,,,7.69,,,,,,,
+p70_4passes,"4 passes instead of 7 (doc 73)","28 clips paired; opening +0.001 closed -0.003 fine -0.002 boil +0.024; LSE-C 6.49 vs 6.56",en,,2645,,6.49,,,,,,,

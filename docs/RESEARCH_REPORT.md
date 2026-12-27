@@ -288,6 +288,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28 (night): cheapest cloud (doc 74), calculated only: a small RTX A4000 at $0.15 an hour gives about 2 to 3 cents a finished 26 s video from 10 a day on, a free allowance covers the first about 190 videos a month. Larger cards cost more per video. No cloud card timed yet.
 
+- 2026-12-28 (night): P70, 4 passes instead of 7 (doc 73): inside all six limits on 28 clips and for each of 6 people (LSE-C -0.07, detail -0.002, boil +0.024). 43 % fewer network calls. Owner's eye open.
+
+- 2026-12-28 (night): P69 rounds 4 to 6 (doc 72): the owner found the Spanish voice like them "kinda", but sad. The voice copies the mood of its sample; a livelier sample raises the melody only from 5.9 to 6.6 (rule 7.9, failed). Keeping the liveliest of four, as in English, gives 7 to 15 on the first four lines of a real script, all with the th of Spain. Owner's ear open.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

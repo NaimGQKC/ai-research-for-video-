@@ -48,3 +48,10 @@ A phone voice note of 18 s; 13 s of it are used (names left out). Same twelve se
 
 ## Fifth round, written before the result: a lively Spanish sample
 `qwen_boot3`: as `qwen_boot2`, but from the lively English sample, with excited sentences and half of them with stronger emotion; chosen by melody among clips with every word right, 3 of 4 th places and likeness 0.70. Taken when the melody is at least 2 semitones above `qwen_boot2` (so 7.9 or more), th places at least 0.70, every word right in at least 11 of 12 lines, likeness not more than 0.04 lower. Then the owner's ear.
+
+**Results of rounds 4 and 5** (one take per sentence): melody `qwen_boot2` 5.9, `qwen_real` 4.2, `qwen_mix` 7.0, `qwen_boot3` 6.6. `qwen_boot3` **fails** its own rule (7.9 asked). Th places 31 of 35 in the ten sentences scored (two were cut off by a time limit), all words right once numbers are read the same way, likeness 0.65. `qwen_real` is less like the owner (0.47) and flatter: 13 s of calm speech are a poor sample. `qwen_mix` has melody but loses likeness (0.58). Only three excited sample sentences kept the accent: strong emotion often turns z and c into s.
+
+A thing I had overlooked: the English voice also has only 5.7 with one take (doc 67); it became lively by keeping the liveliest of four. That step was missing in Spanish.
+
+## Sixth round, written before the result: the liveliest of four, on the script of the Spanish video
+Five lines, both samples (`boot2`, `boot3`), the maker's own selection (words right, th at least 0.7 or the best there is, likeness at least 0.60, then the most melody). The sample with the higher mean melody is used if its mean th share is not more than 0.1 lower; five lines are few, so this only chooses what the owner hears, it proves nothing.
