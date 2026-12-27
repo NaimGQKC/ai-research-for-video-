@@ -63,3 +63,21 @@ Now each different reference is encoded once and the throw-away paste is skipped
 **Faults found by looking at the finished videos, repaired before sending:** headlines wider than the screen (now shrunk to fit), a list that stayed empty for three seconds (now dashed boxes with question marks), a number that landed when the shot was nearly over, 12 seconds without the face in `v6`.
 
 **Fact check stop that worked:** the writer refused "98,000" because the notes say 98,038. The estate agent story (`v8`) rests on Levitt and Syverson (2008); later studies explain part of the gap away, and the post text says so.
+
+## 6. Real photos and three new stories (2026-12-27, 07:10 to 09:00; the owner allowed reasonable downloads)
+**Where the photos come from.** Wikimedia's search was overloaded and Openverse stops after a few questions without an account, the Library of Congress refuses programs. What works: Wikimedia's category lists (`photos.py cat "Category"`) and NASA's library. Only public domain and CC0 are accepted; title, licence and page are kept for the credits.
+**Choosing the story by its photos** worked much better than looking for photos for a finished story: Apollo 12 (the lightning bolt was photographed), the White House as an empty shell (1950), the Empire State Building at night, Sears catalogue houses.
+**New drawings:** a photo, darkened and slowly moving, behind any drawing (`back`); a tower whose windows light up; a board of warning lights; a switch with a noisy line that becomes clean.
+
+| Video | Openings | Face frames | Lip step | Everything | Sync distance / confidence |
+|---|---|---|---|---|---|
+| `v9` Apollo 12 | 3 | 444 | 945 s | 1,072 s | 7.14 / 7.64 |
+| `v11` White House | 3 | 422 | 948 s | 1,071 s | 7.10 / 8.78 |
+| `v10` Empire State | 3 | 404 | 975 s | 1,089 s | 8.30 / 6.96 |
+| `v12` house from a catalogue | 1 | 319 | 731 s | **797 s** | 7.59 / 7.74 |
+
+One video with one opening therefore takes 13 minutes; two more openings cost about 5 minutes together. `v8` (estate agents) was redrawn with photos in 255 s without new voice or lips.
+
+**Facts, checked before writing.** Apollo 12: struck 36.5 and 52 s after launch; the engineer was not 24, as popular articles say (born 1943), so no age is given. Empire State Building: 23 % rented in the first year, lights left on in empty space, viewing deck about 2 million dollars, as much as the rent (all Willis and Friedman 1998, through Wikipedia). White House: piano leg 1948, split beam, interior removed, outer walls kept. Sears: more than 70,000 houses 1908 to 1942, more than 30,000 parts each, records destroyed.
+
+**Faults found by looking and listening, repaired:** a voice line that failed eight times because "Depression. In the" runs together (reworded; good lines are now kept when another fails); captions that said other words than the voice, because a line was reworded after it had been recorded (the maker now notices and records it again); "1 years" on the way to 3; a label over the title of a catalogue; a photo that stood for five seconds right after the opening.

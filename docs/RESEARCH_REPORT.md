@@ -264,6 +264,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-27 (04:45): four stories with three openings each, all from one command (doc 66, section 5). With the lip program loading during the voice, a set of three videos of about 20 s takes 17 to 19 minutes from text to files. Sync distance 7.1 to 7.5, confidence 7.7 to 8.3, one score per set. No viewer has seen them yet.
 
+- 2026-12-27 (09:00): four more stories with real public-domain photos (doc 66, section 6). One video with one opening: 797 s from text to file; sets of three 1,071 to 1,089 s. Sync distance 7.10 to 7.59 and confidence 7.64 to 8.78 for three of them; the fourth (Empire State) is weaker at 8.30 / 6.96, cause under test. One score per set; no viewer has seen them.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

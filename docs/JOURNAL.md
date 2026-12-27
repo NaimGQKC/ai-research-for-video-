@@ -514,3 +514,10 @@ The owner liked the first two social videos ("pretty good") and set the end form
 - Mistakes of mine tonight: three exports at once ran out of memory; an export with a wrong colour label made skin too red (seen before sending); a caption that said "my script" although the owner did not write it.
 - New: drawn scenes for any topic, a checklist, a text to paste under the post, a sheet for the numbers after posting, and a writer that turns a topic plus notes into a story. The writer itself could not be tried: the program it asks is logged out.
 - Later the same night: three more finished stories ("is this AI?", "stop asking for likes", "ask your estate agent"). Looking at the finished files found four faults that no check had caught (headline off the screen, empty list, late number, too long without the face); all repaired before sending. A set of three now takes 17 to 19 minutes.
+
+## 2026-12-27, morning: real pictures
+- The owner allowed reasonable downloads, so the videos now use real public-domain photos. Lesson: pick the story by which photos exist, not the other way round.
+- Four new stories: Apollo 12 hit by lightning, the White House as an empty shell, the half-empty Empire State Building, houses sold by catalogue. The estate-agent video was redrawn with photos behind the drawings.
+- One video with one opening takes 13 minutes from text to file, a set of three about 18.
+- The Empire State set scores lower on lip sync than all the others (8.30 / 6.96), and in every part, not in one bad place. It uses another stretch of footage; the same words on the usual stretch are being made to see whether that is the reason. One pair only, so a hint, not a finding.
+- Mistake of mine: I reworded a line after its voice was recorded, so the captions of one opening did not match the voice. Found by the word check, repaired, and the maker now notices this by itself.

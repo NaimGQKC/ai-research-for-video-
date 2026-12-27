@@ -44,7 +44,7 @@ if __name__ == "__main__":
                 if g: good[i].append(g)
         for s in todo:
             g = sorted(good[s["id"]])
-            if not g: sys.exit("no good take for " + s["id"])
-            shutil.copy(g[len(g) // 2][1], f"{a.dir}/{s['id']}.wav")
+            if g: shutil.copy(g[len(g) // 2][1], f"{a.dir}/{s['id']}.wav")   # good lines stay, also when another one fails
+        if not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
     import word_times as T; out = {s["id"]: T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"]) for s in S if s.get("say")}; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)
     print(f"all lines {time.time() - t0:.0f} s", flush=True)
