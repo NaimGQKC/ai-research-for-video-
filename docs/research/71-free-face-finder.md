@@ -38,3 +38,5 @@ A face in every frame of all 28 clips. Frame-to-frame shake 10.2 against Insight
 | SyncNet, DWPose, InsightFace in our tests | research | stay out of the product |
 
 **The new face points on the owner's footage:** same piece of footage chosen (frames 64 to 438). The paste outline overlaps 92 % with the old one; the chin line sits about 1 % of the face width higher. Reading 45 seconds of footage takes 29 s, once per person, on the processor.
+
+**First finished video with only the replaced parts** (`social/v12f`, same voice and story as `v12s`): no InsightFace, no DWPose, free fonts. Sync score 7.35 against 7.46, same offset. Five mouths and seven whole pictures looked at next to the old version by me: no new fault seen. The owner has not judged it yet, and the 28-clip scores are still to come.

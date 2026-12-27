@@ -1,4 +1,4 @@
-20 to 26 s video, 15.0 s of face: laptop 737 s, of which real work 395 s = 26 s per second of face
+30 s video (soc_v12s), 15.0 s of face: laptop 737 s, of which real work 395 s = 26 s per second of face
 
 dollars per video                                                        15 s face   10 s face   7 s face
 RTX 4090, paid by the second                                                0.052       0.036       0.027      97 s for 10 s of face
