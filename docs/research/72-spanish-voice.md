@@ -39,3 +39,12 @@ Practice data; no claim beyond these voices.
 
 **Answers.** (1) With a sample in Spanish from Spain the accent stays, 41 of 43; the sample was a clean synthetic voice, not a phone recording of a real person. (2) From an English sample alone the accent is lost completely. The chain English sample -> Spain pack -> pick the best sentences -> Qwen passes all three gates with the best accent (*boot* with Qwen passes too, just: 0.70). It goes to the owner's ear.
 **Limits:** one take each, 12 sentences, tried ten ways and took the best, so expect a little less on new sentences. Likeness 0.64 is well below English (0.75 and up). The measure hears only *z, ce, ci*.
+
+## Fourth round, written before the result: a real Spanish recording of the owner
+A phone voice note of 18 s; 13 s of it are used (names left out). Same twelve sentences, same measures, same limits. `qwen_real`: this sample alone. `qwen_mix`: the same followed by the made sample of `qwen_boot2`. The new way is taken when it keeps every word right in at least as many lines, says at least 0.70 of the th places and is not less like the owner than `qwen_boot2`. Known before: the real Spanish recording itself scores only 0.62 on the likeness measure (which compares with their English), so 0.64 was already the ceiling and this measure cannot tell the ways apart up there; the owner's ear decides.
+
+## Owner's ear on `qwen_boot2` (27 December, night)
+"yes it sounds like my voice kinda, he just sounds sad and chill". Measured afterwards (pitch span in semitones): the English sample 12.1, the made Spanish sample 5.3, the phone note 3.3; what is spoken from them: `qwen_boot2` 5.9, `qwen_real` 4.2, `qwen_mix` 7.0. So the voice copies the mood of its sample, and we had chosen a flat one.
+
+## Fifth round, written before the result: a lively Spanish sample
+`qwen_boot3`: as `qwen_boot2`, but from the lively English sample, with excited sentences and half of them with stronger emotion; chosen by melody among clips with every word right, 3 of 4 th places and likeness 0.70. Taken when the melody is at least 2 semitones above `qwen_boot2` (so 7.9 or more), th places at least 0.70, every word right in at least 11 of 12 lines, likeness not more than 0.04 lower. Then the owner's ear.

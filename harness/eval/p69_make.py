@@ -28,6 +28,21 @@ def boot2():   # third round: ten other sentences by the Spain pack with the own
     for r in P: r["name"][0] in [u["name"][0] for u in use] or use.append(r)
     use = use[:4]; [print("sample", u["name"], u["th"], "of", u["places"], "like", u["like"]) for u in use]
     subprocess.run(["ffmpeg", "-y", "-v", "error", *sum([["-i", C[u["name"]]] for u in use], []), "-filter_complex", "".join(f"[{i}]apad=pad_dur=0.25[a{i}];" for i in range(4)) + "[a0][a1][a2][a3]concat=n=4:v=0:a=1", "-ar", "24000", "-ac", "1", B2], check=True, stdin=subprocess.DEVNULL); open(B2[:-3] + "txt", "w", encoding="utf-8").write(" ".join(X[int(u["name"][0])] for u in use))
+B3 = O + "../boot3.wav"
+def boot3():   # fifth round: the voice copies the mood of its sample, and boot2 is flat (5 semitones, the English sample 12).  Excited sentences, the lively English sample, normal and strong emotion, two random starts; of the clips with every word right, 3 of 4 th places and likeness 0.70 the four with the most melody become the sample
+    X = ["¡No te lo vas a creer! Vendieron la casa en cinco días.", "¿En serio? ¡Pero si hace una semana decías justo lo contrario!", "¡Ojo con esto! Porque casi nadie lo hace, y es facilísimo.", "¿Sabes qué pasó? ¡Que apareció el dueño con cien cajas de cerveza!", "¡Es una locura! Quince personas haciendo cola a las diez de la noche.", "Y entonces va y me dice: ¡gracias, me has cambiado la vida!", "¿Quién paga eso? ¡Nadie! Y aun así lo siguen anunciando.", "¡Venga, hazlo ya! Que mañana empieza otra vez la misma historia.", "¡Qué maravilla de cocina! Y mira la luz que entra por la terraza.", "¿Y lo mejor? ¡Que no te cuesta ni un céntimo!"]
+    d = O + "../b_seed3"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/t"); [open(f"{d}/t/{k}.txt", "w", encoding="utf-8").write(t) for k, t in enumerate(X)]; C = {}
+    for n, (ex, seed) in enumerate(((.5, 21), (.5, 22), (.9, 23), (.9, 24))):
+        cli(["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", str(seed), "--request-option", f"exaggeration={ex}", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", D + "ref/me_lively.wav", "--batch-text-dir", d + "/t", "--out-dir", f"{d}/o{n}"])
+        for k, f in enumerate(sorted(glob.glob(f"{d}/o{n}/**/*.wav", recursive=True))): C[f"{k}_{n}"] = f
+    A = list(C.items()); print("seeds made", len(A), flush=True); H = os.path.dirname(os.path.abspath(__file__))
+    J = [subprocess.Popen([sys.executable, H + "/p69_accent.py", f"{d}/pick{q}.csv", *[f"{a}={f}::{X[int(a[0])]}" for a, f in A[q::2]]], stdin=subprocess.DEVNULL) for q in (0, 1)]; assert not any([j.wait() for j in J])
+    sys.path.insert(0, H + "/../product/social"); import voice_lines as L; Z = L.lively(list(C.values())); P = [r for q in (0, 1) for r in csv.DictReader(open(f"{d}/pick{q}.csv", encoding="utf-8"))]
+    for r in sorted(P, key=lambda r: -Z[C[r["name"]]][1]): print(r["name"], "melody %.1f" % Z[C[r["name"]]][1], r["th"], "of", r["places"], "wrong", r["wrong"], "like", r["like"])
+    P = [r for r in P if r["wrong"] == "0" and int(r["th"]) >= .75 * int(r["places"]) and float(r["like"]) >= .70]; P.sort(key=lambda r: -Z[C[r["name"]]][1]); use = []
+    for r in P: r["name"][0] in [u["name"][0] for u in use] or use.append(r)
+    use = use[:4]; print("sample", [u["name"] for u in use]); assert len(use) >= 3
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *sum([["-i", C[u["name"]]] for u in use], []), "-filter_complex", "".join(f"[{i}]apad=pad_dur=0.25[a{i}];" for i in range(len(use))) + "".join(f"[a{i}]" for i in range(len(use))) + f"concat=n={len(use)}:v=0:a=1", "-ar", "24000", "-ac", "1", B3], check=True, stdin=subprocess.DEVNULL); open(B3[:-3] + "txt", "w", encoding="utf-8").write(" ".join(X[int(u["name"][0])] for u in use))
 def change(arm, src, a):   # voice changer: all files with one start
     d = O + "../b_" + arm; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + "/a"); [shutil.copy(O + f"{src}__{k}.wav", f"{d}/a/{k}.wav") for k in T]; cli([*a, "--batch-audio-dir", d + "/a", "--batch-audio-role", "audio", "--out-dir", d + "/o"])
     W = sorted(glob.glob(d + "/o/**/*.wav", recursive=True)); assert len(W) == len(T), W
@@ -49,6 +64,10 @@ for arm in sys.argv[1:]:
     elif arm in ("qwen_boot2", "chat_boot2"):
         if not os.path.exists(B2): boot2()
         many(arm, [*Q, "--voice-ref", B2, "--reference-text", open(B2[:-3] + "txt", encoding="utf-8").read()] if arm == "qwen_boot2" else ["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", "1", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", B2])
+    elif arm in ("qwen_real", "qwen_mix"): B = O + f"../{arm[5:]}"; many(arm, [*Q, "--voice-ref", B + ".wav", "--reference-text", open(B + ".txt", encoding="utf-8").read()])   # fourth round: the owner's own Spanish (13 s), alone or followed by boot2
+    elif arm == "qwen_boot3":
+        if not os.path.exists(B3): boot3()
+        many(arm, [*Q, "--voice-ref", B3, "--reference-text", open(B3[:-3] + "txt", encoding="utf-8").read()])
     elif arm.startswith("chat_g"):   # chat_g0, chat_g2: guidance 0 or 0.2 instead of 0.5; the makers advise 0 when sample and text are in different languages.  chat_g0_7 = random start 7
         g, *sd = arm[6:].split("_"); many(arm, ["--task", "clon", "--family", "chatterbox", "--model", D + "models/chatter_es", "--language", "es", "--seed", sd[0] if sd else "1", "--request-option", f"guidance_scale=0.{g}", "--session-option", "chatterbox.multilingual_t3=v3", "--voice-ref", ME])
     else: sys.exit("unknown way " + arm)
