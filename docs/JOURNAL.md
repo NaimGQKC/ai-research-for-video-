@@ -522,3 +522,4 @@ The owner liked the first two social videos ("pretty good") and set the end form
 - The Empire State set scores lower on lip sync than all the others (8.30 / 6.96), and in every part, not in one bad place. It uses another stretch of footage; the same words on the usual stretch are being made to see whether that is the reason. One pair only, so a hint, not a finding.
 - Mistake of mine: I reworded a line after its voice was recorded, so the captions of one opening did not match the voice. Found by the word check, repaired, and the maker now notices this by itself.
 - Result of that test: 8.03 / 7.16 on the other footage, only slightly better. The footage is not the main reason. The better of the two versions is kept.
+- The generated voice talks about 30 % faster than the owner does in the sample. A slower copy of the catalogue video was made for comparison; it takes longer to make and to watch. Undecided until the owner has heard both.
