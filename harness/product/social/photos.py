@@ -1,4 +1,5 @@
 """Free pictures for the cutaways, no account and no key.   photos.py find "words" ["more words" ...]      prints candidates from Wikimedia Commons (public domain / CC0 only), nothing is saved
+photos.py cat "Category name" ...      lists one category of Wikimedia Commons (and names its sub-categories); works also when their search is overloaded
 photos.py nasa "words" ...      the same in NASA's own library (its photos are free to use, but not to suggest that NASA backs you)
 photos.py get DIR name="File title.jpg" | name=nasa:ID ...      saves the named ones to DIR/art/name.jpg, at most 1600 px wide, and writes DIR/art/sources.json (title, licence, page) for the credits"""
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
@@ -22,6 +23,12 @@ if __name__ == "__main__":
             print("##", q); time.sleep(1)
             for r in [row(p) for p in sorted(query(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=30), key=lambda p: p["index"])]:
                 if OK.match(r["licence"]) and min(r["w"], r["h"]) >= 700: print(f"  {r['title'][:100]}   {r['w']}x{r['h']}  {r['mb']} MB  {r['licence']}")
+    elif sys.argv[1] == "cat":
+        for q in sys.argv[2:]:
+            print("##", q); time.sleep(1); sub = ask("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(dict(action="query", format="json", list="categorymembers", cmtitle="Category:" + q, cmtype="subcat", cmlimit=60)))["query"]["categorymembers"]
+            for r in map(row, (p for p in query(generator="categorymembers", gcmtitle="Category:" + q, gcmtype="file", gcmlimit=50) if "imageinfo" in p)):
+                if OK.match(r["licence"]) and min(r["w"], r["h"]) >= 700: print(f"  {r['title'][:100]}   {r['w']}x{r['h']}  {r['mb']} MB  {r['licence']}")
+            if sub: print("  inside:", " | ".join(x["title"][9:] for x in sub))
     elif sys.argv[1] == "nasa":
         for q in sys.argv[2:]:
             print("##", q); time.sleep(1)
