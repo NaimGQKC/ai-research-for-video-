@@ -387,3 +387,7 @@ P63_64_10_A_p64,heat schedule,16.78 calls/min; 12 pauses; 101 W; 83.6 C,,150,,,,
 P65_old,reference once,"as before, 56 frames",en,135.3,3072,,,,,,,,,56
 P65_new,reference once,"each reference once, no second paste",en,126.3,3070,,,,,,,,,56
 social_v5,social three openings,"rocket story, 470 face frames, one take",en,1038,3384,7.48,7.83,,,,,,,470
+social_v6,social three openings,is this AI,en,840,,7.083,7.684,,,,,,,
+social_v7,social three openings,stop asking for likes,en,1027,,7.18,8.298,,,,,,,
+social_v6b,social three openings,is this AI; more face; new maker,en,819,,7.214,7.727,,,,,,,
+social_v8,social three openings,estate agents; new maker,en,,,7.306,8.055,,,,,,,

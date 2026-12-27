@@ -262,6 +262,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-27 (night): P65 (doc 66): each different reference frame encoded once, throw-away paste skipped: faces differ by 0.018 of 255 grey levels in the lower half (one clip of 56 frames). Taken; saves an estimated 8 % of the lip step, not yet measured on a whole video.
 - 2026-12-27 (night): one body with three openings (`social/v5`): three finished videos of 24 to 26 s in 22 minutes, network 752 s of 1,038 s lip step, sync 7.5 / 7.8. Evidence on engagement collected by helpers (doc 66, section 2); nothing about viewers has been measured by us.
 
+- 2026-12-27 (04:45): four stories with three openings each, all from one command (doc 66, section 5). With the lip program loading during the voice, a set of three videos of about 20 s takes 17 to 19 minutes from text to files. Sync distance 7.1 to 7.5, confidence 7.7 to 8.3, one score per set. No viewer has seen them yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

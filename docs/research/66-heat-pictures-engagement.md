@@ -55,7 +55,8 @@ Now each different reference is encoded once and the throw-away paste is skipped
 | `v5` rocket | 470 | 1,038 s | 1,306 s | 7.48 / 7.83 |
 | `v6` "is this AI?" | 406 | 840 s | 997 s + about 130 s voice and word times | 7.08 / 7.68 |
 | `v7` "stop asking for likes" | about 520 | 1,027 s | 1,302 s | 7.18 / 8.30 |
-| `v6b` = `v6` with more face, new maker | about 420 | 819 s | **1,011 s, all steps** | see the log |
+| `v6b` = `v6` with more face, new maker | about 420 | 819 s | **1,011 s, all steps** | 7.21 / 7.73 |
+| `v8` estate agents, new maker | see plan | 1,042 s with loading | **1,162 s, all steps** | 7.31 / 8.06 |
 
 **The new maker:** the lip program loads while the voice is made; a take is checked while the next one is spoken; the checker also finds the word times (100 words of `v5` and 70 of `v4` identical to the old way, 87 of `v6` at most 0.04 s off). Voice and word times 70 s instead of about 100; the wait for the lip program to load is gone. Highest graphics memory in the whole run, desktop included: 4.9 GB, for the short time when both models are loaded.
 
