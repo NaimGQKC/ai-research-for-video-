@@ -258,6 +258,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-26 (evening): owner sets the format: about half talking face, half relevant pictures. Only on-screen frames are drawn now (-36 % frames in `v3`). P62: all face parts drawn as one continuous take, lip step 450 -> 340 s (-24 %), mean sync confidence -0.2 on three parts of one video (weak evidence), taken. A first export with lips 60-110 ms off was sent and replaced; timing is now checked against the voice (doc 65, section 7).
 
+- 2026-12-27 (night): P63 and P64 (doc 66): four ways of scheduling the lip step on a hot laptop (waiting asleep plus economical processor speed, earlier freezes, many short breaths, as now). None is faster: about 17 network calls per minute, 101 to 107 W carried away at 84 C, two rounds each. Three guesses of ours were wrong. Only less energy per call (lower clock, needs an administrator) or fewer calls can help.
+- 2026-12-27 (night): P65 (doc 66): each different reference frame encoded once, throw-away paste skipped: faces differ by 0.018 of 255 grey levels in the lower half (one clip of 56 frames). Taken; saves an estimated 8 % of the lip step, not yet measured on a whole video.
+- 2026-12-27 (night): one body with three openings (`social/v5`): three finished videos of 24 to 26 s in 22 minutes, network 752 s of 1,038 s lip step, sync 7.5 / 7.8. Evidence on engagement collected by helpers (doc 66, section 2); nothing about viewers has been measured by us.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

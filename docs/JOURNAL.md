@@ -505,3 +505,11 @@ Where the softness comes from (`harness/eval/p44_compressor.py`, 12 clips and th
 
 ## 2026-12-26, evening: half face, half pictures
 The owner liked the first two social videos ("pretty good") and set the end format: in a 20 s video about 10 s of well-made face and 10 s of pictures that fit the words, as on social media, because that also cuts the computing. Third video made (why you hate your own voice): 7.2 s of face, 16 s of pictures drawn from the person's own footage. Only the frames on screen are drawn now, and all face parts are drawn as one take: about 9 minutes from text to video for 23 s. One mistake: the first export had lips about 0.1 s off and had already been sent; found, replaced, and now checked automatically. Next: a true story with public-domain photos (the lost 1962 Mariner 1 rocket).
+
+## 2026-12-27, night: engagement first
+- The owner: quality is good enough, push for engagement, then for time; show only finished videos. Photos for the rocket story allowed. The lower clock for the graphics card waits for a click at the laptop.
+- Four helpers read MoneyPrinterTurbo's source, the evidence on engagement, the ways to get our own numbers back, and current formats. MoneyPrinterTurbo never ties a picture to a sentence. The evidence about editing is thin: too many cuts seem to hurt, the point must come early, and realistic AI posts without a label are no longer recommended on Instagram.
+- The rocket story was made again: 9 shots instead of 13, the rocket and the face together in the first frame, a price as headline, three openings for one body. One photo was dropped because it showed the wrong control room.
+- Heat: three ideas in a row failed. The laptop can carry away about 105 W and no timetable changes that.
+- Mistakes of mine tonight: three exports at once ran out of memory; an export with a wrong colour label made skin too red (seen before sending); a caption that said "my script" although the owner did not write it.
+- New: drawn scenes for any topic, a checklist, a text to paste under the post, a sheet for the numbers after posting, and a writer that turns a topic plus notes into a story. The writer itself could not be tried: the program it asks is logged out.

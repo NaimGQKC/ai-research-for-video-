@@ -53,6 +53,7 @@ _sub_run = subprocess.run
 
 
 def _run_hq(cmd, *a, **k):    # the stock final encode "-c:v libx264 -q:v 0" is low quality (x264 ignores qscale): use crf 12 instead
+    if CUR.get("faces_only") and isinstance(cmd, str) and "-q:v 0 -q:a 0" in cmd: return None
     if CUR["hq"] and isinstance(cmd, str) and "-q:v 0 -q:a 0" in cmd:
         cmd = cmd.replace("-c:v libx264 -c:a aac -q:v 0 -q:a 0", "-c:v libx264 -crf 12 -pix_fmt yuv420p -c:a aac -b:a 192k")
     return _sub_run(cmd, *a, **k)
@@ -69,7 +70,7 @@ def _write_video_hq(path, frames, fps):   # stock writer uses OpenCV mp4v (lossy
     p.stdin.close(); p.wait()
 
 
-LP.write_video = lambda path, frames, fps: (_write_video_hq if CUR["hq"] else _write_video)(path, frames, 12.5 if CUR["half"] else fps)
+LP.write_video = lambda path, frames, fps: None if CUR.get("faces_only") else (_write_video_hq if CUR["hq"] else _write_video)(path, frames, 12.5 if CUR["half"] else fps)
 _aff_timed = LipsyncPipeline.affine_transform_video
 FACE_CACHE = {}
 
@@ -247,7 +248,13 @@ def _pm_cut(self, mask, masked, *a, **k):
     r = [_pm(self, m.cuda().float(), i, *a, **k) for m, i in zip(_cut(mask), _cut(masked))]; return tuple(torch.cat(t, dim=2) for t in zip(*r))
 
 
+def _pil_once(self, *a, **k):   # P65: many frames share one reference frame (ref_map); each different one is encoded once
+    m = CUR["ref_map"]; n = CUR["at"], len(a[0]); CUR["at"] += n[1]; idx = [m[min(q, len(m) - 1)] for q in range(n[0], n[0] + n[1])]; u = sorted(set(idx)); f = CUR["faces"]
+    z = torch.cat([_ref_orig(self, self.image_processor.prepare_masks_and_masked_images(f[c], affine_transform=False)[0], *a[1:], **k) for c in _cut(u)], dim=2); w = {v: i for i, v in enumerate(u)}; return z[:, :, [w[v] for v in idx]]
+
+
 def _pil_cut(self, images, *a, **k):   # _ref_mapped counts frames itself, so handing it 16 at a time is safe
+    if CUR.get("ref_once") and CUR.get("ref_map") and CUR.get("windows"): return _pil_once(self, images, *a, **k)
     return _pil(self, images, *a, **k) if not CUR.get("windows") else torch.cat([_pil(self, c, *a, **k) for c in _cut(images)], dim=2)
 
 
@@ -285,6 +292,7 @@ def _restore_masked(self, input_img, face, affine_matrix):
     if torch.is_tensor(affine_matrix): affine_matrix = affine_matrix.detach().float().cpu().numpy().reshape(2, 3)   # 1.6 code passes tensors
     if torch.is_tensor(face): face = ((face.detach().float() / 2 + 0.5).clamp(0, 1) * 255).permute(1, 2, 0).cpu().numpy()
     RAW.append((face.round().astype(np.uint8), np.array(affine_matrix, np.float64)))
+    if CUR.get("faces_only"): return input_img[:2, :2]   # the product pastes the faces itself (lips.py paste): no second paste and no out.mp4 here
     h, w, _ = input_img.shape; h_up, w_up = int(h * self.upscale_factor), int(w * self.upscale_factor)
     up = cv2.resize(input_img, (w_up, h_up), interpolation=cv2.INTER_LANCZOS4)
     inv = cv2.invertAffineTransform(affine_matrix); inv *= self.upscale_factor
@@ -375,7 +383,7 @@ for c in cfgs:
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
     json.dump({**c, "env": {k: v for k, v in os.environ.items() if k.startswith("LS_")}}, open(out_dir / "run.json", "w"))   # every setting of this run
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["faces_only"], CUR["ref_once"] = c.get("faces_only"), c.get("ref_once"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20

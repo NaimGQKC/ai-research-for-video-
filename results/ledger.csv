@@ -374,3 +374,16 @@ social_v1b_s2,social video 1 remade (doc 65),LatentSync 7 passes small file; 102
 social_v1b_s6,social video 1 remade (doc 65),LatentSync 7 passes small file; 70 frames,en,170,3096,6.209,8.042,,,,,,,70
 P62_four_clips,social one take,v3 face parts as four clips,en,450,3072,6.32,5.21,,,,,,,216
 P62_one_take,social one take,v3o same sound face parts as one continuous take,en,340,3084,6.44,5.04,,,,,,,182
+P63_64_1_A,heat schedule,21.47 calls/min; 9 pauses; 116 W; 84.7 C,,150,,,,,,,,,,
+P63_64_2_B,heat schedule,18.19 calls/min; 11 pauses; 106 W; 83.7 C,,150,,,,,,,,,,
+P63_64_3_C,heat schedule,15.43 calls/min; 23 pauses; 107 W; 83.2 C,,150,,,,,,,,,,
+P63_64_4_C,heat schedule,14.79 calls/min; 31 pauses; 110 W; 84.2 C,,150,,,,,,,,,,
+P63_64_5_B,heat schedule,17.84 calls/min; 10 pauses; 104 W; 83.6 C,,150,,,,,,,,,,
+P63_64_6_A,heat schedule,17.93 calls/min; 10 pauses; 103 W; 83.7 C,,150,,,,,,,,,,
+P63_64_7_A_p64,heat schedule,17.73 calls/min; 10 pauses; 102 W; 83.7 C,,150,,,,,,,,,,
+P63_64_8_D85_p64,heat schedule,16.80 calls/min; 9 pauses; 107 W; 83.8 C,,150,,,,,,,,,,
+P63_64_9_D85_p64,heat schedule,16.51 calls/min; 9 pauses; 103 W; 83.5 C,,150,,,,,,,,,,
+P63_64_10_A_p64,heat schedule,16.78 calls/min; 12 pauses; 101 W; 83.6 C,,150,,,,,,,,,,
+P65_old,reference once,"as before, 56 frames",en,135.3,3072,,,,,,,,,56
+P65_new,reference once,"each reference once, no second paste",en,126.3,3070,,,,,,,,,56
+social_v5,social three openings,"rocket story, 470 face frames, one take",en,1038,3384,7.48,7.83,,,,,,,470

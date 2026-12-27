@@ -15,7 +15,7 @@ if cmd == "plan":
     at = lambda h: int(round((.12 + WT[h["at"][0]][h["at"][1]][1] - .04) * 25)) if h["at"][1] else 0   # the same frame as in build.py
     for h, nx in zip(ST["shots"], ST["shots"][1:] + [None]):
         l = h["at"][0]; s0 = at(h); s1 = at(nx) if nx and nx["at"][0] == l else full[l]
-        if h["show"] != "face": run = None; continue
+        if h["show"] not in ("face", "split"): run = None; continue
         if run and SEG[run]["line"] == l and SEG[run]["s1"] == s0: SEG[run]["s1"] = s1
         else: run = l if s0 == 0 else f"{l}-{s0}"; SEG[run] = dict(line=l, s0=s0, s1=s1)
     w = np.linalg.norm(LM[:, 0] - LM[:, 16], axis=1); nose = LM[:, 30]; yaw = (nose[:, 0] - LM[:, 0, 0]) / (LM[:, 16, 0] - LM[:, 0, 0])
@@ -34,7 +34,7 @@ if cmd == "plan":
         subprocess.run([p.FF, "-y", "-v", "error", "-f", "f32le", "-ar", "16000", "-ac", "1", "-i", "-", s], input=buf.tobytes(), check=True)
         subprocess.run([p.FF, "-y", "-v", "error", "-i", str(z["video"]), "-vf", f"select=between(n\\,{a}\\,{b - 1}),setpts=N/25/TB", "-an", "-r", "25", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p", v], check=True); assert int(cv2.VideoCapture(v).get(7)) == n
         L = LM[a:b, 48:68]; g = np.linalg.norm(L[:, 13:16] - L[:, [19, 18, 17]], axis=2).mean(1) / np.linalg.norm(L[:, 0] - L[:, 6], axis=1); ok = np.where(g >= np.quantile(g, .8))[0]; far = lambda k: (lambda f: int(f[np.argmin(abs(f - k))]) if len(f) else int(ok[np.argmax(abs(ok - k))]))(ok[abs(ok - k) >= 15])
-        plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(dict(steps=7, plan={"ts": [999, 795, 645, 500, 343, 173, 24], "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, hq_encode=True, fast_save=True, video=v, audio=s, ref_map=[far(k) for k in range(n)], windows="shift", name=f"soc_{os.path.basename(D)}_{l}")); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
+        plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(dict(steps=7, plan={"ts": [999, 795, 645, 500, 343, 173, 24], "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, faces_only=True, ref_once=True, fast_save=True, video=v, audio=s, ref_map=[far(k) for k in range(n)], windows="shift", name=f"soc_{os.path.basename(D)}_{l}")); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
     out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w"))
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; d = dict(frames=src, res=np.zeros(n), real_lm=z["real_lm"][P["a"]:P["a"] + n]); assert len(F) >= n

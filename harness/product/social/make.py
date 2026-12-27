@@ -1,5 +1,6 @@
 """Text to finished social video, one command.  musetalk python.   make.py DIR       (DIR/story.json: the lines and the shots; see example_story.json)
-Graphics card: voice, then lips.  Processor at the same time: word times, pasting each face clip as soon as its lips are drawn, then cut, sound, captions, export.  Prints what each step took.  A step whose files exist is skipped."""
+Graphics card: voice, then lips.  Processor at the same time: sound, captions and graphics (they need the words, not the lips) and pasting each face clip as soon as its lips are drawn; then one last pass that cuts and writes the file.
+story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  A step whose files exist is skipped, except the edit."""
 import json, os, re, subprocess, sys, threading, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"); NULL = subprocess.DEVNULL
@@ -11,10 +12,12 @@ def end(j):
     if rc: sys.exit(f"{j['name']} failed, see {j['log']}:\n" + "\n".join(open(j["log"], encoding="utf-8", errors="replace").read().splitlines()[-12:]))
 S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
-words = None if os.path.exists(D + "/words.json") else start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt")
-if words and any(h["show"] == "face" for h in S["shots"]) and any(h["at"][1] for h in S["shots"]): end(words); words = None   # cuts inside a line: the lips need the word times first
+if not os.path.exists(D + "/words.json"): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))
 if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
-C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
+HK = S.get("hooks") or [None]; tag = lambda h: f"_{h}" if h else ""; arg = lambda h: [h] if h else []; early = []
+def edit():   # everything that does not need the lips
+    for h in HK: early.append(start("sound" + tag(h), [ME, H + "build.py", D, "time", *arg(h)], f"{D}/log_time{tag(h)}.txt")); early[-1]["w"].join(); early.append(start("graphics" + tag(h), ["node", H + "overlay.mjs", D, f"{D}/ov{tag(h)}.mkv", *arg(h)], f"{D}/log_overlay{tag(h)}.txt")); early[-1]["w"].join()
+ed = threading.Thread(target=edit); ed.start(); C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
 if left:
     json.dump([c for c in C if c["name"].rsplit("_", 1)[1] in left], open(D + "/lips_now.json", "w")); log = D + "/log_lips.txt"
     lips = start("lips", [ME, R + "harness/overnight/guard.py", "--", LP, R + "harness/eval/profile_latentsync.py", D + "/lips_now.json"], log, cwd=W + "LatentSync16", env=dict(E, PYTHONPATH=W + "LatentSync16", LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt", LS_VAE=W + "small/vae16")); paste, todo = [], set(left)
@@ -25,6 +28,7 @@ if left:
         if todo and lips["p"].poll() is not None: sys.exit("lips failed, see " + log + "\n" + x[-900:])
         time.sleep(.5)
     end(lips); [end(j) for j in paste]
-if words: end(words)
-end(start("cut and sound", [ME, H + "build.py", D], D + "/log_build.txt")); out = D + "/" + os.path.basename(D) + ".mp4"; end(start("captions and export", ["node", H + "overlay.mjs", D, out], D + "/log_overlay.txt"))
-print(f"{'ALL':28} {time.time() - T0:6.0f} s  -> {out}"); open(D + "/times.txt", "w").write("\n".join(f"{n},{a:.0f},{b:.0f}" for n, a, b in LOG) + f"\nall,0,{time.time() - T0:.0f}\n")
+ed.join(); [end(j) for j in early]; base = f"{D}/{os.path.basename(D)}"
+for h in HK: end(start("cut and export" + tag(h), [ME, H + "build.py", D, f"{base}{tag(h)}.mp4", *arg(h)], f"{D}/log_build{tag(h)}.txt")); os.remove(f"{D}/ov{tag(h)}.mkv")   # about 1 GB of see-through pictures
+for h in HK: print(subprocess.run([ME, H + "check.py", D, *arg(h)], capture_output=True, text=True, env=E).stdout)
+print(f"{'ALL':28} {time.time() - T0:6.0f} s  -> {base}*.mp4"); open(D + "/times.txt", "w").write("\n".join(f"{n},{a:.0f},{b:.0f}" for n, a, b in LOG) + f"\nall,0,{time.time() - T0:.0f}\n")
