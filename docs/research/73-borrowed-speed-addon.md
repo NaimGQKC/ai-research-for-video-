@@ -11,3 +11,17 @@
 - D: 4 passes with the add-on, no sound guidance (4 runs instead of 14), one clip only
 
 **Goes on to 28 clips only if** C is better than B and, against A, loses at most 0.05 finest detail, 0.3 sync score and 0.01 mouth opening on the average of the 4, and the stills show no blur. If B already passes, B goes on instead. Otherwise closed, no tuning of the add-on strength beyond one second try at half strength.
+
+# Practice result (27 December, 20:57; 4 clips, no claim)
+| | finest detail | medium detail | boil | opening | closed share | sync (LSE-C) |
+|---|---|---|---|---|---|---|
+| A: 7 passes | 0.775 | 0.901 | 0.700 | 0.174 | 0.160 | 7.73 |
+| B: 4 passes, nothing added | 0.767 | 0.895 | 0.705 | 0.176 | 0.160 | 7.69 |
+| C: 4 passes with the add-on | 0.765 | 0.894 | 0.713 | 0.177 | 0.170 | 7.68 |
+
+**The add-on does nothing useful.** C is not better than B, so by the rule it is closed. What we learned instead: 4 passes alone seem enough, inside every limit. D (no sound guidance) was made for one clip and not scored.
+
+# Amendment 1, written before the next run
+**Test:** B on the 28 clips of P54 (6 people) against `p54_c7q8_*`: same seed, sound, face finder (InsightFace), reference frames, 8-bit file; only the pass plan changes (999, 645, 343, 24). Limits of P54: opening at most 0.01 lower; closed share at most 0.03 lower; LSE-C at most 0.3 lower; finest and medium detail at most 0.05 lower; boil within 0.10; all on the mean of the people. Inside all: one full-size video of the owner, 7 against 4 passes, goes to their eye, which decides. Outside one: 7 passes stay.
+**Practice next to it:** 3 passes (plan from the same formula) on the 4 practice clips. Goes on only if inside the same limits.
+Weak points: 28 clips, one seed; averages can hide one bad moment, so the worst clip is looked at.

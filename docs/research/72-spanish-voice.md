@@ -14,3 +14,9 @@ Written 2026-12-27, evening, before the first test sentence was made.
 **Set:** 12 sentences with 3 or more z/ce/ci places each, about social posts and homes, every way the same sentences and seed. So 36 or more places per way.
 **Goes to the owner's ear** if *th* is at least 0.7, at least 11 of 12 sentences have the right words and likeness is at least 0.60 (the gate used for English). The ear decides, not these numbers.
 Practice data; no claim beyond these voices.
+
+## Added on the way (27 December, before their scores)
+- *chat_g0, chat_g2*: Chatterbox with less guidance; its makers advise 0 when sample and text differ in language.
+- *boot*: the sample is our own output of way d. Sentences outside the test set.
+- *boot2*: the sample is made of four Spanish sentences by the Spain pack, chosen by the checker for accent and likeness. Sentences outside the test set. Because the checker picks the sample and also scores the result, only the owner's ear can confirm it.
+- Words: the listener writes "doce" as "12"; digits now count as the word (`p69_table.py`).
