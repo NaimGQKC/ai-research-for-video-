@@ -1,7 +1,7 @@
-"""Social clip, step 1: the spoken lines.  latentsync16 python, graphics card.   voice_lines.py DIR [--takes 1]
+"""Social clip, step 1: the spoken lines.  latentsync16 python, graphics card.   voice_lines.py DIR [--takes 4]
 DIR/story.json: {"scenes": [{"id": "s2", "say": "...", ...}]}; a scene with "voice" uses that finished file instead.
 The voice model stays loaded for all lines (server mode of the same program, only reachable from this computer).  Per line the takes are made one by one until --takes of them have all words right and pass the likeness gate;
-a take is checked while the next one is being spoken; the one with the middle length is kept (no very hurried or slow outlier).  At the end the same checker writes words.json (word_times.py)."""
+a take is checked while the next one is being spoken; the liveliest is kept: the pitch that moves most among takes that clearly sound like the owner (0.75) and are not much higher or lower than the rest (doc 67, the owner's blind choice).  At the end the same checker writes words.json (word_times.py)."""
 import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = "C:/Users/anaim/ai-video-work/voice/"
 class Server:
@@ -20,9 +20,16 @@ class Server:
         try: r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{s.port}/v1/audio/speech", b, {"Content-Type": "application/json"}), timeout=300)
         except urllib.error.HTTPError as e: sys.exit("voice server: " + e.read().decode()[:600])
         x = r.read(); w = wave.open(out, "wb"); w.setparams((1, 2, int(r.headers.get("X-Audio-Sample-Rate", 24000)), 0, "NONE", "")); w.writeframes(x); w.close()
+def lively(files):   # middle pitch (Hz) and pitch span (semitones) of each file, by the measure the blind test was picked with
+    c = "import sys, json; sys.path.insert(0, sys.argv[1]); import voice_prosody as M; from concurrent.futures import ProcessPoolExecutor as E\nif __name__ == '__main__': print(json.dumps([[float(z[5]), float(z[6])] for z in E(4).map(M.one, [(f, 0, None) for f in sys.argv[2:]])]))"
+    f = os.path.join(D, "lively_job.py"); open(f, "w").write(c); r = subprocess.run(["C:/Users/anaim/anaconda3/envs/musetalk/python.exe", f, R + "eval", *files], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if r.returncode: sys.exit("pitch measure failed: " + r.stderr[-600:])
+    return dict(zip(files, json.loads(r.stdout.splitlines()[-1])))
+def pick(takes, Z):   # takes: (likeness, file)
+    m = sorted(Z[f][0] for _, f in takes); m = (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= .75 and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=1); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8"))["scenes"]; os.makedirs(a.dir + "/takes", exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=4); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8"))["scenes"]; os.makedirs(a.dir + "/takes", exist_ok=True)
     for s in S:
         if s.get("voice") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(s["voice"], f"{a.dir}/{s['id']}.wav")
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
@@ -32,7 +39,7 @@ if __name__ == "__main__":
         from concurrent.futures import ThreadPoolExecutor
         good, seen, ex = {s["id"]: [] for s in todo}, {s["id"]: 0 for s in todo}, ThreadPoolExecutor(1)
         def look(s, k, f, m):
-            t = time.time(); V.fade(f); ok, like, h = K(f, s["say"]); print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", flush=True); return s["id"], (sec(f), f) if ok and like >= .6 else None
+            t = time.time(); V.fade(f); ok, like, h = K(f, s["say"]); print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", flush=True); return s["id"], (like, f) if ok and like >= .6 else None
         while True:   # rounds: every line that still lacks good takes gets its next ones; the same takes are judged as one after another
             jobs = []
             for s in todo:
@@ -42,9 +49,11 @@ if __name__ == "__main__":
             for j in jobs:
                 i, g = j.result()
                 if g: good[i].append(g)
+        t1 = time.time(); Z = lively([f for g in good.values() for _, f in g]) if a.takes > 1 and any(good.values()) else {}
         for s in todo:
-            g = sorted(good[s["id"]])
-            if g: shutil.copy(g[len(g) // 2][1], f"{a.dir}/{s['id']}.wav")   # good lines stay, also when another one fails
+            g = good[s["id"]]
+            if g: f = pick(g, Z) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"pitch span {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
+        print(f"picked in {time.time() - t1:.0f} s", flush=True)
         if not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
     import word_times as T; out = {s["id"]: T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"]) for s in S if s.get("say")}; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)
     print(f"all lines {time.time() - t0:.0f} s", flush=True)
