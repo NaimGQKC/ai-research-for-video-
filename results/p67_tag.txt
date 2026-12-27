@@ -1,0 +1,4 @@
+== tag: 421686 posts, 276042 with an earlier use by another account 3-9 days before
+hot 3-9 days BEFORE                        +6% (95% +4% to +7%, p=2e-16) halves +6% +5% | hot posts 162997 | 5x own normal: hot 7.3% cold 7.3%
+hot 3-9 days AFTER (nobody could copy)     +4% (95% +3% to +6%, p=9e-11) halves +4% +4% | hot posts 170294 | 5x own normal: hot 7.6% cold 7.8%
+hot 10-30 days before                      +6% (95% +4% to +8%, p=3e-12) halves +5% +7% | hot posts 208347 | 5x own normal: hot 7.3% cold 7.3%

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First market for avatars</title>
+<meta name="claude:search" content="A visual walk from market data to a choice of first customer for an AI avatar video tool. Ten markets run as lines through four questions and one reaches the end. Below are market size with a price slider, yearly retention by price, cost per video, what works in posts, risks and a source table. A market sizing or go-to-market report in the style of a metro map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f3f4f6);--dim:light-dark(#555b66,#a9b0bc);--rail:light-dark(#e4e6ea,#262b34);--off:light-dark(#8d939e,#7d8492);--red:light-dark(#e6261f,#ff5a52);--blue:light-dark(#0a5cff,#5b93ff);--slab:light-dark(#e6261f,#b81c16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::after{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 14px;max-width:18ch;text-wrap:balance}
+h2{font-size:clamp(25px,3.2vw,36px);line-height:1.1;font-weight:800;margin:0 0 10px;max-width:24ch;text-wrap:balance}
+p{max-width:66ch;margin:0 0 14px}.dim{color:var(--dim)}small,.note{font-size:14px;color:var(--dim);line-height:1.45}
+a{color:inherit;text-underline-offset:3px}
+.gates{display:grid;grid-template-columns:repeat(5,1fr);font-weight:600;font-size:clamp(13px,1.6vw,16px);margin:26px 0 6px;text-align:right}
+.row{padding:7px 0}.row b{font-weight:800}.row span{font-size:14px;color:var(--dim);margin-left:8px}
+.track{height:8px;background:var(--rail);border-radius:4px;margin-top:5px;position:relative}
+.track i{display:block;height:8px;border-radius:4px;background:var(--off);position:relative}
+.track i::after{content:"";position:absolute;right:-2px;top:-5px;width:18px;height:18px;border-radius:50%;background:var(--bg);border:5px solid var(--off)}
+.blue i{background:var(--blue)}.blue i::after{border-color:var(--blue)}
+.win{padding-top:12px}.win b{font-size:22px}.win .track,.win i{height:14px;border-radius:7px}.win i{background:var(--red)}.win i::after{border-color:var(--red);width:28px;height:28px;top:-7px;border-width:7px}
+.red{background:var(--slab);color:#fff}.red .note,.red small{color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 56px;margin-top:26px}
+.bar{margin:0 0 14px}.bar div{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.bar strong{font-weight:800;font-size:20px;white-space:nowrap}
+.bar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--off);margin-top:4px;min-width:3px}.bar.hi i{background:var(--red)}.red .bar i{background:#fff}
+h3{font-size:18px;font-weight:800;margin:0 0 14px}
+.nest{display:grid;gap:4px;margin:22px 0}.nest div{padding:14px 0;border-top:2px solid #fff}.nest strong{display:block;font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.1}
+label{font-weight:600;display:block}input[type=range]{width:min(100%,460px);height:44px;accent-color:#fff;display:block}input:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+ol{padding-left:1.3em;margin:18px 0;max-width:70ch}li{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rail);vertical-align:top}
+@media(max-width:600px){.row span{display:block;margin:0}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--rail)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<section class="band"><div class="in">
+<h1>Start with estate agents, not with every business</h1>
+<p>Ten possible markets for a cheap video avatar of a real person. Each line runs until a question stops it. Estate agents pass all four. Marketing agencies join them as the way to sell.</p>
+<div class="gates" aria-hidden="true"><div>Own face</div><div>Fits today</div><div>Paid now</div><div>Reachable</div><div>Start</div></div>
+<div id="lines"></div>
+<p class="note" style="margin-top:18px;max-width:100ch">Own face: must it be this person? Fits today: recorded, English, calm, head and shoulders. Paid now: did I find proof that they pay for this? Reachable: one clear group, large enough. The stops are my judgement on the evidence below. I also scored all ten on six points: with random weights, agents came first 95 % of the time. When I shook my scores as well, that fell to 49 %, with coaches second at 20 %. A strong bet, not a certainty.</p>
+</div></section>
+
+<section class="band red"><div class="in">
+<h2>How big is it?</h2>
+<label for="price">Price per agent: $<output id="pv" for="price">49</output> a month</label>
+<input type="range" id="price" min="19" max="299" step="10" value="49">
+<div class="nest">
+<div><strong id="t"></strong>a year if every agent paid (TAM). 2.0 million: 1.47 million members of the US association, plus 531,000 property service firms in the EU.</div>
+<div><strong id="s"></strong>a year from those we could serve today (SAM). 529,000: US agents who use social media (75 %) and use AI weekly (48 %).</div>
+<div><strong id="o"></strong>a year from a first foothold (SOM). 5,300 agents, 1 % of the line above. The 1 % is my assumption.</div>
+</div>
+<p class="note">All small businesses together are 35 times bigger (70 million in the US and EU). That is the market to grow into. It is a poor place to start: no shared need, no single list, and only 26 % of US small firms use video marketing at all.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Cheap subscriptions leak. Sell to the office.</h2>
+<p>One customer at $250 a month brings in about nine times as much over three years as one at $49. Over half of agents spend no more than that on all their software together, but an office or a small agency serving many agents can.</p>
+<div class="two"><div><h3>Yearly revenue AI products keep, by monthly price</h3><div id="keep"></div><p class="note">About 200 AI companies, 2025. Price and loyalty go together here; that does not prove price is the cause.</p></div>
+<div><h3>What agents spend a month on all their software</h3><div id="spend"></div><p class="note">US agents, 2026. The shares add to 95 % in the source.</p></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>A web version would cost cents</h2>
+<p>One 26-second video of yourself. Ours takes 13 minutes on the laptop. The bar assumes a rented card is no faster, so it should be the high end.</p>
+<div id="cost" style="max-width:760px"></div>
+<p class="note">Ours is computing cost only, at $1.34 an hour, not yet measured on a rented card. The others are selling prices. Ours shows the face for about 10 of the 26 seconds, so this is not like for like.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>Repeating your own hit beats copying a trend</h2>
+<p>I tested both on TikTok posts, comparing every account only with itself.</p>
+<div id="learn" style="max-width:760px"></div>
+<p>Copying what is hot gave a small lift, below the 10 % I had set as a pass. The same words did almost as well when others only had their hit afterwards, so most of it is a good topic, not good timing.</p>
+<p class="note">Two limits. The data holds about 4,500 accounts, so much of what people really copied is invisible. And it sees words, sounds and tags, not how a video is filmed. Borrowing a whole format is still untested. So: borrow to get started, then repeat what works for you, and test openings with trial reels.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>What speaks against it</h2>
+<ol>
+<li><b>HeyGen is already there.</b> In 2026 it launched a version just for real estate, reportedly its first for one profession. That is a sign of demand, and it means price alone won't win. Our difference has to be cost plus knowing what to post next.</li>
+<li><b>People distrust AI adverts.</b> In a 2026 survey, 57 % said AI content made them trust brand messages less. The video must show the real agent, with consent and a label.</li>
+<li><b>English only for now.</b> Spain has 67,000 property service firms, but our Spanish voice is not good enough yet.</li>
+<li><b>One part can't be sold.</b> The face finder is for non-commercial use. Free ones that allow selling exist, such as YuNet. Swapping it still has to be tested.</li>
+</ol>
+</div></section>
+
+<section class="band red"><div class="in">
+<h2>Three things to decide</h2>
+<ol>
+<li><b>First customer:</b> estate agents, in English. If that fails, coaches are next.</li>
+<li><b>Who pays:</b> offices and small agencies, from about $250 a month, instead of single agents at $29 to $49.</li>
+<li><b>What we ship first:</b> a web version for them, since they won't install anything. The free local version stays for everyone else.</li>
+</ol>
+<p><b>The test that could prove this wrong:</b> make one video each for ten agents who agree to it, then ask for money for the next month. Three or more pay: go. Fewer: try coaches. Both numbers are my suggestion.</p>
+</div></section>
+
+<section class="band"><div class="in"><h2>Where the numbers come from</h2>
+<table class="stack"><thead><tr><th>Number</th><th>Source</th><th>How solid</th></tr></thead><tbody id="src"></tbody></table>
+</div></section>
+<script>{
+const $=i=>document.getElementById(i),bar=(n,v,w,hi)=>`<div class="bar${hi?' hi':''}"><div><span>${n}</span><strong>${v}</strong></div><i style="width:${w}%"></i></div>`;
+$('lines').innerHTML=[["Shop adverts",20,"any actor will do"],["Company training",20,"a stock presenter will do"],["Live talking avatars",40,"we record, we are not live"],["Full-time creators",40,"need livelier acting than ours"],["Lawyers",60,"no proof found that they pay for this"],["Insurance and finance advisers",60,"no proof found; many videos need sign-off first"],["Any small business",80,"70 million, but no way to reach them as one group"],["Coaches",80,"good fit, but only 123,000 worldwide"],["Marketing agencies",100,"not the face, but the ones who sell it",'blue'],["Estate agents",100,"their face is the brand, and they already buy this",'win']].map(([n,w,r,c])=>`<div class="row ${c||''}"><b>${n}</b><span>${r}</span><div class="track"><i style="width:${w}%"></i></div></div>`).join('');
+$('keep').innerHTML=bar('Under $50','23 %',23)+bar('$50 to $249','45 %',45)+bar('Over $250','70 %',70,1);
+$('spend').innerHTML=bar('Under $50','18 %',18*2)+bar('$50 to $250','36 %',72)+bar('$251 to $500','19 %',38)+bar('Over $500','22 %',44,1);
+$('cost').innerHTML=bar('Ours on a rented server','$0.29',29,1)+bar('Argil, $39 plan','$0.68',68)+bar('HeyGen, $29 plan, own twin','$1.01',100);
+$('learn').innerHTML=bar('Repeat your own last hit','+69 %',100,1)+bar('Use a sound that is hot elsewhere','+7 %',10)+bar('Use a topic tag that is hot elsewhere','+6 %',8.7)+bar('Use a phrase that is hot elsewhere','+5 %',7.2);
+const f=x=>x>=1e9?'$'+(x/1e9).toFixed(1)+' billion':'$'+(x/1e6).toFixed(x<1e7?1:0)+' million',up=()=>{const p=$('price').value*12;$('pv').value=$('price').value;$('t').textContent=f(1999934*p);$('s').textContent=f(528886*p);$('o').textContent=f(5289*p)};
+$('price').addEventListener('input',up);up();
+$('src').innerHTML=[["1,469,127 US agents","HousingWire on the association's own count, Sept 2026","https://www.housingwire.com/articles/nar-membership-revenue-budget-2026/","Solid count of members, not of active sellers"],
+["531,000 EU and 67,000 Spanish property service firms; 34 million EU firms","Eurostat business statistics, 2024","https://ec.europa.eu/eurostat/databrowser/view/sbs_sc_ovw/default/table","Official. Includes property managers"],
+["36.2 million US small businesses","US Small Business Administration, 2026","https://advocacy.sba.gov/2026/02/03/frequently-asked-questions-about-small-business-2026/","Official"],
+["75 % on social media","Realtors survey, 2025","https://www.housingwire.com/articles/nar-2025-technology-survey-realtor-tech-usage-trends/","Survey, 1,241 answers"],
+["48 % use AI weekly; software budgets","Realtors technology report, 2026","https://www.nar.realtor/research-and-statistics/research-reports/realtor-technology-report","Survey. I assumed AI use and social use are unrelated"],
+["26 % use video marketing","LocaliQ, 2026 report","https://localiq.com/blog/small-business-marketing-trends-report-2026/","Survey by a marketing company, about 300 firms"],
+["Revenue kept, by price","ChartMogul","https://chartmogul.com/reports/saas-retention-the-ai-churn-wave/","Real billing data, about 200 AI companies"],
+["123,000 coaches","International Coaching Federation, 2025","https://coachingfederation.org/resource/2025-icf-global-coaching-study-executive-summary/","Industry body's estimate"],
+["HeyGen's real estate package","Kompozy news, Aug 2026","https://kompozy.io/news/heygen-real-estate-launch","Trade news. No count of agents who pay is published"],
+["Price of Argil","Argil","https://www.argil.ai/pricing","Listed price: $39 for up to 25 minutes"],
+["Prices of HeyGen and server cards","Heyperai comparison (HeyGen); Runpod (cards)","https://www.runpod.io/pricing","Listed prices, December 2026. HeyGen figure from a rival's site"],
+["57 % trust brands less","Gartner, 2026","https://www.gartner.com/en/newsroom/press-releases/2026-09-22-gartner-marketing-survuey-finds-35-percent-of-consumers-rely-on-influencers-less-due-to-ai","Survey, 1,006 US consumers. I read a summary, not the full page"],
+["Repeat +69 %; copying +5 to +7 %","Our own tests, P66 and P67",0,"325,000 and 422,000 TikTok posts. Shows what goes together, not cause. Different kinds of comparison"]].map(([a,b,u,c])=>`<tr><td>${a}</td><td>${u?`<a href="${u}">${b}</a>`:b}</td><td>${c}</td></tr>`).join('');
+}</script></body></html>
