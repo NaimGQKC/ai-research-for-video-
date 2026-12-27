@@ -1,0 +1,38 @@
+419696 videos, 2525 creators, median followers 10865, median views day 7 754
+spread of ln views: between creators 73%, creator-months 78%, left inside 22%
+hits (5x own normal): 27674 of 394446 = 7.0%; 10x: 3.7%
+
+feature                 posts   hits |  naive | within  half1 half2 | counts | shares/view
+text on screen            49%    57% |   +31% |   +14%   +13%  +15% |   YES  | +2%
+caption 1-5 words         31%    27% |   -18% |    -2%    -3%   -2% |    no  | +1%
+caption over 30 words      9%     9% |   -22% |    -4%    -4%   -3% |    no  | +1%
+question                  12%    14% |   +37% |    +2%    +1%   +2% |    no  | -4%
+digit                     24%    27% |    +7% |    +1%    +1%   +1% |    no  | -1%
+you/your                  26%    28% |   -14% |    -1%    -2%   +1% |    no  | +3%
+negative word             14%    16% |    +4% |    +6%    +6%   +5% |    no  | -2%
+how to/tips/ways           2%     2% |   -10% |    +1%    -1%   +3% |    no  | +4%
+POV/when you               4%     5% |   +31% |    +8%    +7%   +8% |    no  | +3%
+I/my                      42%    42% |   -10% |    +1%    +1%   +1% |    no  | -2%
+call to act                4%     3% |    +2% |   -12%   -12%  -12% |   YES  | +3%
+generic tags              33%    29% |   -16% |    -1%    +1%   -3% |    no  | +4%
+5+ hashtags               52%    52% |   -21% |    +9%   +10%   +9% |    no  | +3%
+own sound                 65%    69% |   +21% |    +6%    +6%   +5% |    no  | +2%
+under 10 s                18%    20% |    +5% |   +10%    +9%  +10% |    no  | -4%
+10-20 s                   26%    22% |    -8% |    +3%    +3%   +3% |    no  | -2%
+40-90 s                   26%    27% |   +68% |    -2%    -2%   -2% |    no  | +5%
+over 90 s                 13%    14% |   +77% |    +1%    +3%   -2% |    no  | +14%
+shuffled features that count: 0
+held-out half 0: share of the inside spread explained 0.7%
+held-out half 1: share of the inside spread explained 0.7%
+a hit is ranked above a normal post of the same creator and month: 54.8% (coin 50%)
+
+repeating a hit: views of the next 10 posts against the normal before (middle of ln)
+              mean  median    count
+hit   like                         
+False False  0.152   0.015  2294743
+      True   0.063  -0.008   116523
+True  False  0.441   0.130   237075
+      True   0.931   0.625    12944
+all: like minus different after hits +63%, after ordinary -9%, extra +78% (95% +67% to +92%)
+half1: like minus different after hits +65%, after ordinary -9%, extra +81% (95% +64% to +102%)
+half2: like minus different after hits +61%, after ordinary -8%, extra +75% (95% +60% to +92%)

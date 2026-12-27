@@ -1,0 +1,19 @@
+followers 1000-100000: 324977 videos
+same source post                   after hits +69% (+59% to +79%), 3680 hits of 841 creators | after ordinary -4% (-6% to -3%)
+not within 48 h                    after hits +59% (+47% to +72%), 2078 hits of 680 creators | after ordinary -4% (-5% to -3%)
+no near-copies (overlap < 60 %)    after hits +67% (+58% to +78%), 3511 hits of 826 creators | after ordinary -4% (-5% to -3%)
+other sound                        after hits +64% (+54% to +74%), 3495 hits of 814 creators | after ordinary -4% (-6% to -3%)
+all three together                 after hits +50% (+40% to +61%), 1864 hits of 654 creators | after ordinary -4% (-5% to -3%)
+by overlap with the hit: 0%-0%: +45% mean, 1.07x middle, n=73054; 0%-10%: +60% mean, 1.15x middle, n=64553; 10%-20%: +104% mean, 1.40x middle, n=14304; 20%-40%: +145% mean, 1.73x middle, n=6577; 40%-101%: +164% mean, 1.94x middle, n=2519
+hits followed by at least one similar post in the next 10: 22%
+chance that a follow-up is again 5x the old normal: different 14.9% similar 27.3%
+followers 100000-1000000000000: 94547 videos
+same source post                   after hits +80% (+65% to +97%), 1944 hits of 315 creators | after ordinary -4% (-8% to +1%)
+not within 48 h                    after hits +73% (+54% to +93%), 1212 hits of 284 creators | after ordinary -1% (-6% to +4%)
+no near-copies (overlap < 60 %)    after hits +76% (+62% to +93%), 1864 hits of 312 creators | after ordinary -2% (-6% to +2%)
+other sound                        after hits +77% (+61% to +95%), 1826 hits of 310 creators | after ordinary -3% (-7% to +1%)
+all three together                 after hits +69% (+51% to +91%), 1083 hits of 277 creators | after ordinary +0% (-4% to +5%)
+  and place in the row removed     after hits +68% (+50% to +90%), 1083 hits of 277 creators | after ordinary +0% (-4% to +5%)
+by overlap with the hit: 0%-0%: +46% mean, 1.11x middle, n=45691; 0%-10%: +58% mean, 1.20x middle, n=32274; 10%-20%: +100% mean, 1.55x middle, n=7189; 20%-40%: +151% mean, 1.95x middle, n=2775; 40%-101%: +191% mean, 2.46x middle, n=1072
+hits followed by at least one similar post in the next 10: 21%
+chance that a follow-up is again 5x the old normal: different 17.6% similar 28.7%
