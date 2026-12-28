@@ -307,6 +307,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-28: Trial 33: with conversational wording and the person's own pitch as the yardstick, likeness is 0.81 to 0.89 and pauses 0 to 6 %; the limit for liveliness was narrowly missed (7.7 of 8 semitones). Doc 79.
 - 2026-12-28: P75, first look: Wan 2.1 VACE 1.3B repaints a puffer jacket as blazer and shirt over 33 frames in 6.0 GB, 1,186 s; stills look real, motion and joins not tested. Doc 80.
 
+- 2026-12-28: Finished video `v15` (story rules, natural voice, 13 shots, 55 % face, 27.1 s): LSE-C 7.51 on the face video, 7.25 at offset 0 on the last 6 s of the finished cut. `v14` had 8.86 on its face video: other words, voice and sample, so not a like-for-like drop, but worth watching. First full make 635 s, 545 s of it lips. New step `tails.py` cuts the 0.1 to 0.3 s of street noise after each line; its first version cut the s off "ghosts", found by the word check, now fixed (all 6 lines right). Speech is 228 words a minute against our own limit of 200. Waits for the owner.
+- 2026-12-28: Owner on the blazer picture: "looks horrible". P75 closed; my own reading of the stills ("look real") was wrong.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

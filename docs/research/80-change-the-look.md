@@ -18,3 +18,5 @@
 **Other candidate:** FASHN VTON 1.5 (Apache 2.0, 1.9 GB), single pictures from a photo of a garment; no video.
 
 **P75, first look: works.** 33 frames, navy blazer and white shirt, 20 steps: 1,186 s (the card paused for heat and shared its last minutes with a voice job), most graphics memory 6.0 GB. By eye, five moments: a real-looking shirt and lapels, the same in all of them, clean neck and jaw, face and background untouched. Faults: blazer dark and a little too blue, a pink spot at the left edge in one frame. Still open: flicker in motion, joining several pieces, and time: at this speed 15 s of face would take about 3 to 4 hours, once per person and outfit. Next: fewer steps, then two pieces that must join.
+
+**The owner's verdict on the blazer picture (28 December): "looks horrible". P75 is closed;** my own eye had called it good, so my eye is not a judge of this. No outfit changes in the product. The model files (19 GB, `ai-video-work/fit`) can go when space is needed.

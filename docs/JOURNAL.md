@@ -542,3 +542,6 @@ The owner set the direction: the app is free, web version first, laptop version 
 
 ## 2026-12-28, night: free parts, four passes, Spanish that is awake, and the bill
 The free face finder passed on 28 clips and is now the standard. Four passes instead of seven also passed, for each of the six people. The owner heard the Spanish voice: theirs, "kinda", but sad. Reason found: the voice copies the mood of its sample, and I had chosen a flat one; a livelier sample and the best of four tries repaired it, and a first full Spanish video was sent. Two deep searches were made at the owner's wish. Cheapest cloud: a small card at $0.15 an hour, about 2 to 3 cents a video, and a free monthly allowance to start with. New ways to cut the work: together perhaps two thirds less than with seven passes, all still to be tested. The owner likes the free start.
+
+## 28 December, night: a story instead of facts
+The owner would not post the excited video: the voice had feeling but did not sound natural. The new one uses their normal pitch and a script written like speech, built on what the storytelling search found (doc 81). The clothes change (blazer) was rejected on sight and is closed. The trimmer for silences cut a final "s" at first; the word check caught it before the video went out.

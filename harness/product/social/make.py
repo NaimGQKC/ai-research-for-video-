@@ -24,6 +24,7 @@ json.dump(now, open(SAID, "w", encoding="utf-8"), ensure_ascii=False)
 if not os.path.exists(D + "/plan.json"): lips = lips_on()
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 if not os.path.exists(D + "/words.json"): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))
+if not os.path.exists(D + "/plan.json"): end(start("trim line ends", [ME, H + "tails.py", D], D + "/log_tails.txt"))
 if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
 HK = S.get("hooks") or [None]; tag = lambda h: f"_{h}" if h else ""; arg = lambda h: [h] if h else []; early = []
 def edit():   # everything that does not need the lips
