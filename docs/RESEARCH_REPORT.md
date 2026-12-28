@@ -318,6 +318,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - **28 December, afternoon:** outfit change reopened for one last try at the owner's wish (P79, doc 84). A clothes model (FASHN VTON 1.5) on one still frame, three garments: leather jacket usable by my eye, grey jacket copied its hanger, denim failed; 42 to 57 s, 2.7 GB. Waits for the owner; nothing in motion yet. Third story video (`v16`, words in home listings) made in 477 s, lip sync LSE-C 8.21, offset 1. The word check now accepts "a hundred thousand" heard as "100,000"; before, it threw away right takes.
 
+- 2026-12-28 (evening): the owner would post the haunted-house video; voice "definitely" theirs, but less excited than they are for an audience; pictures a little too much; clothes change closed. Trial 34 (doc 85, 16 openings, 64 takes per arm): opening lines stress words less than the owner does; a run-up sentence does not reliably help (+0.13, -0.06 to +0.30), lifting one word helps a little by design (+0.15); most of the difference is luck between takes, so openings now get 12 takes and the one with the most stress is kept. The ear has not answered.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

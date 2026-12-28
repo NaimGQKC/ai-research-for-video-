@@ -1,4 +1,4 @@
-"""Trial 34 (doc 85): an opening line with some push.   voice_opening.py make | check K/N | lift | melody | table      takes: voice/t34/ARM_LINE_SEED.wav
+"""Trial 34 (doc 85): an opening line with some push.   voice_opening.py make | check K/N [w] | lift | melody | table      takes: voice/t34/ARM_LINE_SEED.wav
 make, check: latentsync16 python; lift, melody, table: musetalk python"""
 import glob, json, os, sys, time, wave
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; W = "C:/Users/anaim/ai-video-work/"; D = W + "voice/"; T = D + "t34/"; os.makedirs(T, exist_ok=True)
@@ -21,7 +21,7 @@ if __name__ == "__main__":
         open(T + "made", "w").write("ok"); print(n, f"takes in {time.time() - t0:.0f} s")
     elif c == "check":   # p takes are cut first, at the quietest spot between the run-up and the line
         import torch; torch.set_num_threads(5); import voice_take as V, word_times as X; K = V.Check(); i, N = map(int, sys.argv[2].split("/")); J = {}
-        for a in "npw":
+        for a in sys.argv[3] if len(sys.argv) > 3 else "np":
             for q, (l, x) in enumerate(LINES.items()):
                 if q % N != i: continue
                 for k in (1, 2, 3, 4):

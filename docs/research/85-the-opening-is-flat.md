@@ -24,3 +24,21 @@ The body of a story moves like the owner; the opening does not stress anything. 
 **Score L:** mean of three z values (pitch span, loudness stress, pitch stress) against the 20 real pieces; 0 = the owner's average.
 **p or w passes if** its words are right in at most 3 takes fewer than n, mean likeness is at most 0.05 lower, its middle pitch (median) is 100 to 130 Hz, and L is above n with the whole 95 % interval (bootstrap over the 16 lines). For w the gain in L is by design and proves nothing.
 **Then the ear:** one pair, the same opening line, under 10 s, blind. L is not a goal by itself: an energy score has misled us before (doc 79).
+
+## Trial 34, result (`results/voice_trial34.txt`)
+| arm | words right of 64 | likeness (lowest) | L | L minus n (95 %) | middle pitch | passes |
+|---|---|---|---|---|---|---|
+| n, as now | 55 | 0.822 (0.68) | -0.39 | | 112 Hz | base |
+| p, after a run-up | 58 | 0.805 (0.69) | -0.26 | +0.13 (-0.06 to +0.30) | 114 Hz | **no**, the interval includes zero |
+| w, key word lifted | 54 | 0.822 (0.67) | -0.24 | +0.15 (+0.03 to +0.29) | 114 Hz | yes, but the gain is by design and small; not heard, not used |
+
+Seen afterwards, so hints only:
+- Openings are indeed below the owner's average (0) in this set too. "There's a house in New York that's legally haunted" is the flattest of the 16 (-1.35).
+- Only about 22 % of the differences belong to the sentence; the rest is luck between takes. The best of four right takes already reaches +0.23. So more takes help more than either trick.
+- Several "wrong" words are the checker mixing up "a" and "the", or "estate" and "state"; the same for all arms.
+
+**Now in `voice_lines.py`:** 12 takes for opening lines, every second one with the run-up (for variety, not because it won), and the take with the highest L among those with right words, likeness of at least 0.75 and a middle pitch within 15 % of the person's own. First use (`v17`): L 0.9 against -0.6 for the first take, 99 s for one line. Choosing by L makes L high by design; only the owner's ear can say whether it sounds more excited.
+**Departure from the plan:** no separate blind pair. The owner is tired of comparisons, so the new opening goes to them inside a finished video, with one question. That is weaker evidence.
+
+## The edit: calmer
+`v15` had 7 picture moments, some of 1 s, and 3 loud effects. New rule in `check.py` and `write.py`: at most 5 picture moments, none under 1.5 s, at most 2 loud effects. `write.py` now also asks for the story shape of doc 81 and sends a script back that breaks it. Tested on one good and two bad drafts; the writer itself still waits for the owner's sign-in.

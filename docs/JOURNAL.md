@@ -550,3 +550,6 @@ Two speed ideas failed the same night. Compiling the lip network made it 11 % sl
 
 ## 28 December 2026, afternoon
 The laptop had stood idle since about 5:50. The owner asked whether the outfit swap was really dead ("could be nice"), so it gets one last try: a real garment photo on one still frame. Of three garments one looked usable to me (leather), one had its hanger copied, one failed. The owner judges the picture, because my eye was wrong last time. A third story video, about words in home listings, is made; one line was reworded because "Granite's a fact" was heard as "granted, it's a fact".
+
+## 28 December 2026, evening: the opening is the flat part
+The owner would "100 % post" the haunted-house video and says the voice is theirs, about 60 % of the way: for an audience they talk more excitedly. Measured against their real recordings, the body of our stories moves like them, the opening lines do not. Two tricks helped little; making 12 takes of the opening and choosing the one that stresses its words most helped more. The pictures were too much, so there is now a rule for calm. The clothes change is closed. The script writer had still been working by the old recipe of listing facts; it now asks for a story. My first run of the checks failed because the path to the sound tool was missing.
