@@ -310,6 +310,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-28: Finished video `v15` (story rules, natural voice, 13 shots, 55 % face, 27.1 s): LSE-C 7.51 on the face video, 7.25 at offset 0 on the last 6 s of the finished cut. `v14` had 8.86 on its face video: other words, voice and sample, so not a like-for-like drop, but worth watching. First full make 635 s, 545 s of it lips. New step `tails.py` cuts the 0.1 to 0.3 s of street noise after each line; its first version cut the s off "ghosts", found by the word check, now fixed (all 6 lines right). Speech is 228 words a minute against our own limit of 200. Waits for the owner.
 - 2026-12-28: Owner on the blazer picture: "looks horrible". P75 closed; my own reading of the stills ("look real") was wrong.
 
+- 2026-12-28: P77 negative: compiling the lip network (torch 2.9.1, 58 blocks) makes a call 11 % slower on the RTX 2080 Super (2.14 against 1.92 s) with the same output; a newer torch alone changes nothing. Closed for the laptop, not tested on other cards. In `v15` about 43 % of the network's time was waiting for the card to cool (3.35 against 1.92 s per call). Doc 82.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
