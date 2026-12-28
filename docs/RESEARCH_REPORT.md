@@ -314,6 +314,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: P78 negative: rebuilding every second drawn mouth from its neighbours (28 clips, 6 people, best case without the network) costs 0.53 LSE-C, and 0.38 with the fastest block kept in full (limit 0.30); opening, closure and detail stay inside. English only; not seen by a person. Doc 83.
 
+- 2026-12-28: Spanish version of the haunted-house video (`v15es`, 30.0 s, 4 passes, store on): LSE-C 7.12 at offset +1 (English version 7.51), all six lines right, likeness 0.59 to 0.74 (English 0.78 to 0.89), 579 s from recorded lines to file. 242 words a minute, above our own limit. One video, not seen by the owner.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
