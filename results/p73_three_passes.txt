@@ -1,0 +1,27 @@
+MEAN of 28 c7       fine +0.704 medium +0.865 skin +0.692 boil +0.755 stuck +0.022 gloss +0.836
+MEAN of 28 b4       fine +0.702 medium +0.864 skin +0.691 boil +0.779 stuck +0.016 gloss +0.840
+MEAN of 28 b3       fine +0.694 medium +0.853 skin +0.685 boil +0.828 stuck +0.025 gloss +0.827
+c7       clips 28 open_p90 0.219 closed 0.079 corr_source 0.278 flicker 0.990 lse_c 6.56
+b4       clips 28 open_p90 0.220 closed 0.077 corr_source 0.277 flicker 1.006 lse_c 6.49
+b3       clips 28 open_p90 0.219 closed 0.084 corr_source 0.304 flicker 1.007 lse_c 6.45
+SCORED 03:11
+28 clips, 6 people; change = b3 minus c7
+          mean of people  95 % over clips   limit                en_kendra      en_omar   en_william ig_valentine    presenter   tw_raphael
+opening           +0.000  -0.003 +0.004   -0.01          ok        +0.003       -0.003       +0.003       +0.001       +0.003       -0.006   lowest tw_raphael_2 -0.015
+closed            +0.003  -0.005 +0.018   -0.03          ok        -0.036       +0.011       +0.000       +0.003       +0.032       +0.008   lowest en_kendra_1 -0.054
+lse_c             -0.108  -0.166 -0.048   -0.30          ok        -0.101       +0.009       -0.121       -0.214       -0.034       -0.186   lowest ig_valentine_3 -0.376
+fine              -0.010  -0.015 -0.003   -0.05          ok        -0.027       +0.016       -0.019       -0.014       -0.003       -0.015   lowest en_kendra_1 -0.040
+medium            -0.013  -0.017 -0.007   -0.05          ok        -0.028       +0.007       -0.006       -0.010       -0.017       -0.026   lowest tw_raphael_1 -0.036
+boil              +0.071  +0.063 +0.082   -0.10 to +0.10 ok        +0.049       +0.111       +0.059       +0.088       +0.049       +0.069   lowest presenter_3 +0.033
+PASSED
+28 clips, 6 people; change = b3 minus b4
+          mean of people  95 % over clips   limit                en_kendra      en_omar   en_william ig_valentine    presenter   tw_raphael
+opening           -0.001  -0.004 +0.001   -0.01          ok        +0.003       -0.006       -0.000       +0.003       -0.004       -0.001   lowest en_omar_2 -0.014
+closed            +0.006  -0.001 +0.017   -0.03          ok        -0.005       +0.011       +0.003       +0.000       +0.029       +0.000   lowest en_kendra_2 -0.027
+lse_c             -0.039  -0.154 +0.075   -0.30          ok        -0.002       +0.058       -0.135       -0.145       +0.103       -0.114   lowest en_kendra_4 -0.513
+fine              -0.009  -0.014 -0.001   -0.05          ok        -0.025       +0.017       -0.022       -0.015       +0.007       -0.013   lowest ig_valentine_3 -0.044
+medium            -0.011  -0.016 -0.007   -0.05          ok        -0.013       +0.004       -0.011       -0.009       -0.009       -0.030   lowest tw_raphael_1 -0.049
+boil              +0.047  +0.039 +0.059   -0.10 to +0.10 ok        +0.027       +0.090       +0.031       +0.066       +0.027       +0.043   lowest en_william_2 -0.000
+PASSED
+
+[exited with code 0]

@@ -7,3 +7,5 @@ Written on 28 December 2026 before the result. The owner will not film extra foo
 **Expected saving:** about 17 s of card time (laptop, cool) per second of face not drawn (doc 75, calculated).
 
 **Made and sent (28 December):** `social/v12h`, 29.8 s with 8.9 s of face (30 %) in 3 pieces, 11 shots. Two pictures were changed after I looked at the first version (a dark night photo, a crowded newspaper page). It goes against two rules of our own checklist (face 40 to 60 %, 4 to 8 shots), which come from doc 69 and not from tests with our videos. The lips were cut from the finished 14.4 s, so the saving is calculated, not timed. The owner's answer is open.
+
+**The owner's answer (28 December):** would probably not post it: too little face, wants more cuts where the face suddenly shows up, and liked every cut back to it. For estate agents the face is what viewers must remember. Next edit: doc 79 (`v14`: 15 of 30 s, six moments).

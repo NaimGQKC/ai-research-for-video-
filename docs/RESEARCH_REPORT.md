@@ -294,6 +294,11 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: **P71, two cheap ideas (doc 76, 4 practice clips).** Drawing at 448 instead of 512 pixels fails: grey blocks at the edge of the redrawn area, mouth too open, closed share 0.106 against 0.160. No silent run in the last pass stays just inside the limits (sync 7.40 against 7.69), but plain 3 passes save more and lose less (7.64), so those go to 28 clips (P73).
 
+- 2026-12-28: 4 passes became the default after the owner saw a finished video ("it looked fine"). P73: 3 passes stay inside all limits on 28 clips of 6 people (LSE-C -0.11 against 7 passes, -0.04 against 4; restless skin +0.071, limit 0.10); waits for the owner's eye. Doc 76.
+- 2026-12-28: P72 step 1: what does not depend on the words can be stored per person; stored and normal output differ by 0.01 of 255 on average. Doc 78.
+- 2026-12-28: Voice trials 31 and 32: cloning from an excited synthetic copy raises energy but loses the person (likeness 0.734 and 0.694 against 0.799). CosyVoice3 with its own "very happy" wording, sped up by at most 1.2, speaks the new video. Doc 79.
+- 2026-12-28: Clothes can be recoloured on the finished clip on the processor, 0.25 s per frame; one person tested. Real outfit changes (P75): rules written, no result yet. Doc 80.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

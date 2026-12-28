@@ -31,3 +31,6 @@ Written on 28 December 2026 before any clip was made. Source of the ideas: `75-n
 # P73, written before the clips: 3 passes on the 28 clips
 Same as Amendment 1 of doc 73, with the plan 999, 500, 24. Base: 7 passes (`p54_c7q8_*`), so that small losses cannot add up unseen. Limits of P54 on the mean of the people, all six numbers. In addition, against 4 passes: LSE-C at most 0.15 lower and closed share at most 0.03 lower. Stills of the two worst clips are looked at.
 **If it passes:** one finished video of the owner with 3 passes, only after they have answered on 4. Until then nothing changes in the product.
+
+**P73, result (28 clips, 6 people): PASSED.** Against 7 passes: LSE-C -0.11 (-0.17 to -0.05, limit -0.30), closed share +0.003, detail -0.010 and -0.013, restless skin +0.071 (+0.063 to +0.082, limit 0.10: the nearest to its limit). Against 4 passes: LSE-C -0.04 (limit -0.15), closed share +0.006. Weakest single clips: ig_valentine_3 (LSE-C -0.38 against 7), en_kendra_4 (-0.51 against 4). Next: the video `v14` once more with 3 passes, everything else the same (`LS_PASSES=3`), for the owner's eye.
+Stills of the two weakest clips (8 moments each, 7 / 4 / 3 passes under each other): same mouth shapes and teeth, no fault seen; in one moment of en_kendra_4 the mouth is open a little less with 3.
