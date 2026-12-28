@@ -322,6 +322,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28 (evening): `v17`, the listings story with the new opening and calmer pictures, lip sync 7.08 at +1 (earlier cut 8.21; opening alone 7.63 against 6.54). Sent, not yet judged (doc 85).
 
+- **28 December, trials 35 and 36 (doc 86), Spanish from Spain:** people will speak Spanish in their own clip, so no crossing from English. With a real Spanish sample the present model keeps the accent (th 0.72 to 0.87 for three people; one of them has 0.77 in real life), gets all words right in 29 to 36 of 36 takes (always at least once in three), likeness 0.74 and 0.79 for two outside people (real ceiling 0.93). One of three passes every rule set before. A model retrained for Spain (published 27 December) was worse in likeness for all and often stopped at once: not used. Two outside speakers only, no ear yet.
+- **28 December, v17 by ear:** "super strong" video, but the opening is still "chill" and one word had the wrong tone. Picking the opening by word stress raised the number, not the excitement.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

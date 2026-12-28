@@ -4,7 +4,7 @@ The voice model stays loaded for all lines (server mode of the same program, onl
 a take is checked while the next one is being spoken; the liveliest is kept: the pitch that moves most among takes that clearly sound like the owner (0.75) and are not much higher or lower than the rest (doc 67, the owner's blind choice).  At the end the same checker writes words.json (word_times.py).
 Opening lines (English, doc 85) come out flat, and luck matters most there: 12 takes instead of 4, every second one spoken after a run-up that is cut off, and the one that stresses its words most is kept (against the person's own recordings, ref/me_move.json).
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
-"lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December)."""
+"lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86)."""
 import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = "C:/Users/anaim/ai-video-work/voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
     if not todo: sys.exit(0)
     with Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
-        import voice_take as V; K = V.Check(lang); TH = {}; ear = None
+        import voice_take as V; K = V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); TH = {}; ear = None
         if lang == "es": import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor

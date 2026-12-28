@@ -12,9 +12,10 @@ def fade(f, ms=10):
     w = wave.open(f); p = w.getparams(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close(); assert p.nchannels == 1 and p.sampwidth == 2; n = p.framerate * ms // 1000; r = np.linspace(0, 1, n); x[:n] *= r; x[-n:] *= r[::-1]
     w = wave.open(f, "wb"); w.setparams(p); w.writeframes(x.round().astype(np.int16).tobytes()); w.close()
 class Check:
-    def __init__(s, lang="en"):
+    def __init__(s, lang="en", own=None):   # own: the recording to compare with, for a person whose sample is in the language of the video (doc 86)
         s.lang = lang
         s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt").float(); s.N = (lambda t, n=EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer): n(re.sub(r"\ba (?=(hundred|thousand|million)\b)", "one ", t, flags=re.I))) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
+        if own: s.me = C.mean(C.parts(C.wav(own)))
     def __call__(s, f, text):
         y = C.wav(f)
         with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features, task="transcribe", language=s.lang), skip_special_tokens=True)[0].strip()

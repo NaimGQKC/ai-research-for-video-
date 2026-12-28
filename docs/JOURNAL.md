@@ -553,3 +553,9 @@ The laptop had stood idle since about 5:50. The owner asked whether the outfit s
 
 ## 28 December 2026, evening: the opening is the flat part
 The owner would "100 % post" the haunted-house video and says the voice is theirs, about 60 % of the way: for an audience they talk more excitedly. Measured against their real recordings, the body of our stories moves like them, the opening lines do not. Two tricks helped little; making 12 takes of the opening and choosing the one that stresses its words most helped more. The pictures were too much, so there is now a rule for calm. The clothes change is closed. The script writer had still been working by the old recipe of listing facts; it now asks for a story. My first run of the checks failed because the path to the sound tool was missing.
+
+## 28 December 2026, evening: verdict on v17, and Spanish
+- **The owner on v17 (listings, English):** "really strong", "super strong"; the opening is still "me like chill", and one word had the wrong tone for its meaning. So picking the opening by word stress (trial 34) did not give the excitement it was meant to give, although the number went up (L 0.9 against -0.6).
+- **New priority: Spanish from Spain.** A retrained version of our own voice model for Spain exists since 27 December (Apache 2.0). It is packed and ready to test (doc 86).
+- **Simpler than planned:** people will speak Spanish in their own clip, so no voice has to cross from English to Spanish. Trial 35 stopped half way for that reason; trial 36 tests real people from Spain.
+- **Trial 36 result:** our present voice model works from real Spanish recordings of three people and beats the retrained Spain model for all of them (likeness, words). One of three passes every rule set before, the others miss narrowly. A Spanish video from the owner's own recording is being made.

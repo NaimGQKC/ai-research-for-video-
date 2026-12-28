@@ -45,3 +45,5 @@ Seen afterwards, so hints only:
 
 ## First video with both changes (`v17`, 28 December, evening)
 Home-listings story of `v16`: same lines b to e, new opening, 4 picture moments instead of 6, face 64 %. Made in 471 s plus 99 s for the opening (lips 397 s). Lip sync, whole video: 7.08 at +1 frame, against 8.21 for `v16`; the opening alone 7.63 against 6.54, the ending 7.18 against 7.56 (one pair each, other stretch of footage, so no conclusion). Checker flags: four separate face moments instead of five (the calmer edit joins them), one pause of 0.80 s, 202 words a minute. Sent to the owner with one question: does the opening sound like them when they hype something?
+
+**The owner's ear (28 December):** the video is "super strong", but the opening still "sounds like me like chill", and one word had the wrong tone for its meaning. The score L rose; the excitement they want did not arrive. L is kept for picking among takes, not as a measure of excitement.
