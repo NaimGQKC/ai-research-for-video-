@@ -35,3 +35,5 @@ Network calls 23 instead of 40 on a 3 s clip; network time on the hot laptop 83 
 Next: one finished video of the owner with 4 passes (`social/v12f4`) next to the one with 7 (`social/v12f`). Their eye decides; until then 7 passes stay the default.
 
 **The owner's video with 4 passes** (`social/v12f4`): sync 7.29 against 7.35, offset +1 both; mean difference of the drawn faces 1.8 of 255, 3.6 in the worst frame; the eight most different frames looked at, no new fault. Network 389 s instead of 584 s on the hot laptop, whole lip step 551 s instead of 731 s. Sent on 28 December; the owner's answer is open.
+
+**The owner's eye (28 December):** "the 4 passes instead of 7, it looked fine". So **4 passes are the default** in `lips.py` from now on (7 before): plan 999, 645, 343, 24.

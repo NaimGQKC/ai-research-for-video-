@@ -1,0 +1,19 @@
+# A voice for people who scroll, and more moments of face (28 December 2026)
+
+**The owner, after the house video with less face (`v12h`):** the voice is far too slow and tame for social media, "something more exciting". Less face: would not post; wants "a little bit more face, or more cuts where my face suddenly shows up"; liked the moment it cut back to the face. For estate agents the face is the business, so viewers must remember it. 4 passes instead of 7: "looked fine".
+
+**A mistake of mine behind the slow voice:** `v12f`, `v12f4` and `v12h` use the lines of `v12s`, which I had stretched to 87 % speed in an earlier test (doc 66). The untouched lines run at 213 to 225 words a minute. Whether slower was better was left "for the owner's ear"; the answer is no.
+
+## Trial 31, written before any take: an excited sample
+Doc 72 showed that the model copies the mood of its sample. So: `me_hype`, made from excited sentences in the owner's voice by two free models (`p74_hype.py`), none of them in a test.
+| arm | what |
+|---|---|
+| q | present voice, 30 takes of trial 26 |
+| ch | CosyVoice3 "very happy", 30 takes of trial 27 |
+| **hy** | present model with the excited sample |
+
+Same 10 opening lines, 3 random starts, same table as doc 68. **hy passes if** words are right in at most two takes fewer than q, mean likeness is at most 0.05 under q, at most 2 takes are under 0.60, and the energy score is above q with the whole 95 % interval. **If it passes,** it speaks the next finished video, brought to 210 words a minute if it is slower. If only `ch` passes, `ch` speaks it. The owner's ear decides, in a real video.
+**Weak:** the likeness score has been wrong before; the sample is a copy of a copy.
+
+## More moments of face at the same cost
+Drawing time depends on the seconds of face, not on the number of cuts. New edit rule to try: about 11 to 12 s of face in 26 s, cut into 6 or 7 short appearances, never longer than 6 s without the face.
