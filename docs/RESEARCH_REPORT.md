@@ -320,6 +320,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28 (evening): the owner would post the haunted-house video; voice "definitely" theirs, but less excited than they are for an audience; pictures a little too much; clothes change closed. Trial 34 (doc 85, 16 openings, 64 takes per arm): opening lines stress words less than the owner does; a run-up sentence does not reliably help (+0.13, -0.06 to +0.30), lifting one word helps a little by design (+0.15); most of the difference is luck between takes, so openings now get 12 takes and the one with the most stress is kept. The ear has not answered.
 
+- 2026-12-28 (evening): `v17`, the listings story with the new opening and calmer pictures, lip sync 7.08 at +1 (earlier cut 8.21; opening alone 7.63 against 6.54). Sent, not yet judged (doc 85).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

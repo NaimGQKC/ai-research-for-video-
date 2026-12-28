@@ -42,3 +42,6 @@ Seen afterwards, so hints only:
 
 ## The edit: calmer
 `v15` had 7 picture moments, some of 1 s, and 3 loud effects. New rule in `check.py` and `write.py`: at most 5 picture moments, none under 1.5 s, at most 2 loud effects. `write.py` now also asks for the story shape of doc 81 and sends a script back that breaks it. Tested on one good and two bad drafts; the writer itself still waits for the owner's sign-in.
+
+## First video with both changes (`v17`, 28 December, evening)
+Home-listings story of `v16`: same lines b to e, new opening, 4 picture moments instead of 6, face 64 %. Made in 471 s plus 99 s for the opening (lips 397 s). Lip sync, whole video: 7.08 at +1 frame, against 8.21 for `v16`; the opening alone 7.63 against 6.54, the ending 7.18 against 7.56 (one pair each, other stretch of footage, so no conclusion). Checker flags: four separate face moments instead of five (the calmer edit joins them), one pause of 0.80 s, 202 words a minute. Sent to the owner with one question: does the opening sound like them when they hype something?
