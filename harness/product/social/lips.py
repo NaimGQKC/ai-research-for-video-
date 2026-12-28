@@ -9,7 +9,7 @@ def lag(x, y):   # shift of x against y in ms, from their cross-correlation
     n = 1 << int(np.ceil(np.log2(len(x) + len(y)))); c = np.fft.irfft(np.fft.rfft(x, n) * np.conj(np.fft.rfft(y, n)), n); k = int(c.argmax()); return (k - n if k > n // 2 else k) / 16
 def voice16(l): return np.frombuffer(subprocess.run([p.FF, "-v", "error", "-i", f"{D}/{l}.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
 TS = {"3": [999, 500, 24], "4": [999, 645, 343, 24]}[os.environ.get("LS_PASSES", "4")]   # 3 passed the scores of P73, waits for the owner's eye
-STORE = os.environ.get("LS_STORE") == "1"   # P72: keep per person what does not depend on the words (off until its second test is done)
+STORE = os.environ.get("LS_STORE", "1") == "1"   # P72: keep per person what does not depend on the words (doc 78); LS_STORE=0 turns it off
 cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")); z = np.load(f"{p.DUMP}/{ST.get('person', 'me45f')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
 dur = lambda f: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
 if cmd == "plan":

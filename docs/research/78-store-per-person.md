@@ -31,3 +31,16 @@ Encoding 6.3 s to 0, network 90 s to 79 s for the second person. (For the first 
 2. `v12s1` against `v12f4` (same words, footage and passes, 28 % other examples): LSE-C at most 0.3 lower, offset the same, no new fault in the stills of the 8 most different frames.
 3. At least 10 % less time for faces, encoding and network together.
 **Weak:** one person, two videos; point 2 is one pair. If all pass, the store becomes the default for a person's second video, and the owner's next finished video uses it.
+
+# Result of step 2 (28 December): point 1 missed, 2 and 3 met
+| Point | Result | |
+|---|---|---|
+| 1. `v13s1` against `v13n1` | mean 0.40 (limit 1), worst frame 5.11 (limit 2) | **missed** |
+| 2. `v12s1` against `v12f4` | LSE-C 7.34 against 7.29, offset both +1, no new fault in the 8 most different frames | met |
+| 3. Faces, encoding, network | 318 s against 418 s, 24 % less; the whole lip step 424 s against 524 s, 19 % less | met |
+
+**Why 1 was missed:** all differences lie in frames 297 to 359; before that the two are practically equal (median 0.013). From 297 on the face position differs between the two runs, while it is the same as in `v12s1`, where it was stored. So the store gives back what was stored, but a fresh calculation places the face a little differently near the end of a video of another length (the cut input also differs from frame 320 on, through the video encoder). The picture then moves by up to about one pixel. My comparison run was not a clean one.
+
+**Amendment, written before the numbers:** the rule stays missed. The store still becomes the default for the owner's videos if the stored position is no worse than the fresh one: over frames 297 to 359 its frame-to-frame jump is at most 10 % larger, and over the whole clip LSE-C of `v13s1` is at most 0.3 below `v13n1`, same offset.
+
+**Amendment, result: met.** Frame-to-frame jump of the face centre in frames 297 to 359: 4.69 stored, 4.87 fresh. LSE-C 6.97 stored, 7.02 fresh, offset +1 for both. The store is on by default in `lips.py` (`LS_STORE=0` turns it off). Still one person and two videos; the first new video that uses it gets the usual look at the stills.

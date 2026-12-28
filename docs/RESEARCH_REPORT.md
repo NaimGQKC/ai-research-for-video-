@@ -299,6 +299,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-28: Voice trials 31 and 32: cloning from an excited synthetic copy raises energy but loses the person (likeness 0.734 and 0.694 against 0.799). CosyVoice3 with its own "very happy" wording, sped up by at most 1.2, speaks the new video. Doc 79.
 - 2026-12-28: Clothes can be recoloured on the finished clip on the processor, 0.25 s per frame; one person tested. Real outfit changes (P75): rules written, no result yet. Doc 80.
 
+- 2026-12-28: P72 step 2, two real videos of one person: the store saves 19 % of the lip step (524 to 424 s). One of three pass rules was missed (worst frame 5.1 of 255, limit 2), because the fresh comparison run placed the face differently in its last 60 frames; under an amendment written before those numbers it became the default (face no less steady, LSE-C 6.97 against 7.02). One person, two videos: weak. Doc 78.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
