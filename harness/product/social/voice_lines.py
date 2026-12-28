@@ -6,6 +6,14 @@ a take is checked while the next one is being spoken; the liveliest is kept: the
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December)."""
 import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = "C:/Users/anaim/ai-video-work/voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
+HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
+class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by CosyVoice3 (Apache 2.0); it speaks slowly, so each line is sped up to about 200 words a minute, at most 1.2 times, pitch kept (doc 79)
+    def __init__(s, lang="en"): assert lang == "en", "excited voice: English only so far"; import voice_emote as E; s.S = E.Server(D + "models/cosyvoice3-q8_0.gguf", "cosyvoice3", "tts", "--request-option", "template_name=instruct", "--request-option", "instruct=" + HAPPY); s.me = {"voice_ref": D + "ref/me_both.wav", "reference_text": open(D + "ref/me_both.txt", encoding="utf-8").read().strip()}
+    def __enter__(s): s.S.__enter__(); return s
+    def __exit__(s, *a): s.S.__exit__(*a)
+    def __call__(s, text, out, seed):
+        s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); w = wave.open(out + ".raw.wav"); n = w.getnframes() / w.getframerate(); w.close(); k = min(1.2, max(1., 200 / (len(text.split()) / n * 60)))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out + ".raw.wav", "-af", f"atempo={k:.3f}", "-ar", "24000", "-ac", "1", out], check=True, stdin=subprocess.DEVNULL); os.remove(out + ".raw.wav")
 class Server:
     def __init__(s, lang="en", ref=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref
     def __enter__(s):
@@ -32,12 +40,12 @@ def pick(takes, Z, least=.75):   # takes: (likeness, file)
     m = sorted(Z[f][0] for _, f in takes); m = (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=4); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); lang = S.get("lang", "en"); ref = S.get("sample"); S = S["scenes"]; os.makedirs(a.dir + "/takes", exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=4); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); lang = S.get("lang", "en"); ref = S.get("sample"); mood = S.get("mood"); S = S["scenes"]; os.makedirs(a.dir + "/takes", exist_ok=True)
     for s in S:
         if s.get("voice") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(s["voice"], f"{a.dir}/{s['id']}.wav")
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
     if not todo: sys.exit(0)
-    with Server(lang, ref) as srv:   # the checker loads while the voice model does
+    with Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
         import voice_take as V; K = V.Check(lang); TH = {}; ear = None
         if lang == "es": import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)

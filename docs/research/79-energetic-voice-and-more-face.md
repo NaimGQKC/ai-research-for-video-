@@ -29,3 +29,5 @@ The sample does carry its mood over, but choosing it by melody took four Chatter
 
 ## Trial 32, written before any take: the same with CosyVoice clips only
 `hc`: present model, sample `me_happy` from four of the CosyVoice "very happy" clips already made (sentences 3, 9, 5, 2: the most melody among those with likeness 0.75 and at least 160 words a minute, by the rounded numbers in the log; for sentence 5 the faster of its two clips). Same lines, starts, table and rules. **If it passes it speaks the next video; if not, `ch` does, sped up by at most 1.2.**
+
+**Trial 32, result (`results/voice_trial32.txt`):** `hc` has the most energy of all (+0.23, +0.20 to +0.25), 29 of 30 lines right, 197 words a minute, but likeness is 0.694 (0.105 under q): **fails**. Pattern over both rounds: a copy of a copy loses the person, the more so the stronger the mood. So `ch` speaks the next video, sped up by at most 1.2 to about 193 words a minute (`"mood": "happy"` in `voice_lines.py`).
