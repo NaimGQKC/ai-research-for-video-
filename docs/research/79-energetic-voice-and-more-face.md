@@ -31,3 +31,20 @@ The sample does carry its mood over, but choosing it by melody took four Chatter
 `hc`: present model, sample `me_happy` from four of the CosyVoice "very happy" clips already made (sentences 3, 9, 5, 2: the most melody among those with likeness 0.75 and at least 160 words a minute, by the rounded numbers in the log; for sentence 5 the faster of its two clips). Same lines, starts, table and rules. **If it passes it speaks the next video; if not, `ch` does, sped up by at most 1.2.**
 
 **Trial 32, result (`results/voice_trial32.txt`):** `hc` has the most energy of all (+0.23, +0.20 to +0.25), 29 of 30 lines right, 197 words a minute, but likeness is 0.694 (0.105 under q): **fails**. Pattern over both rounds: a copy of a copy loses the person, the more so the stronger the mood. So `ch` speaks the next video, sped up by at most 1.2 to about 193 words a minute (`"mood": "happy"` in `voice_lines.py`).
+
+**The owner's answer on `v14` (28 December):** would not post it because of the voice: it has emotion now but does not feel natural, it sounds soft and unlike them. The rest was good.
+
+**Why (measured afterwards, `voice_prosody.py`):**
+| | middle pitch | pitch span | pauses |
+|---|---|---|---|
+| four real recordings | 109 to 115 Hz | 12.1 to 13.2 semitones | 0 to 2 % |
+| `v14`, "very happy" voice | 143 to 181 Hz | 7.9 to 12.5 | 4 to 14 % |
+| `v12`, present voice at its own speed | 106 to 119 Hz | 4.5 to 12.3, mostly about 5 | 0 to 10 % |
+
+The excited voice is about 5 to 9 semitones too high and chopped; the calm one has the right height but is flat. The likeness score saw neither. My picker compared a take's pitch with the other takes, so a voice that is always too high passed. **The energy score rewarded exactly what the owner disliked.** It is no longer a goal.
+
+## Trial 33, written before any take: natural first
+**Target:** the owner's own way of speaking: middle pitch 100 to 125 Hz, span as near to 12.5 as possible, pauses under 6 %, at least 190 words a minute, all words right, likeness at least 0.75.
+**Text:** the same story as people say it: contractions, short clauses, no exclamation marks.
+**Arms:** present model with `me_both` (`nb`) and with `me_lively` (`nl`), 5 lines, 6 takes each, at their own speed. Per line the take nearest to the target is kept.
+**Goes to the owner's ear if** at least 4 of 5 kept takes are inside all limits and the mean span is at least 8. The arm with the larger mean span is sent, one short sound. Weak: one person, one story; the ear decides.

@@ -301,6 +301,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: P72 step 2, two real videos of one person: the store saves 19 % of the lip step (524 to 424 s). One of three pass rules was missed (worst frame 5.1 of 255, limit 2), because the fresh comparison run placed the face differently in its last 60 frames; under an amendment written before those numbers it became the default (face no less steady, LSE-C 6.97 against 7.02). One person, two videos: weak. Doc 78.
 
+- 2026-12-28: The owner rejected the "very happy" voice in a finished video: emotion, but not natural. Measured afterwards: middle pitch 143 to 181 Hz against 109 to 115 in four real recordings, and 4 to 14 % pauses against 0 to 2. The energy score had rewarded it and the likeness score had not seen it: an automatic emotion score is not a measure of a good voice. New target: pitch, span, pauses and pace of the person's own recordings (trial 33). Doc 79.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

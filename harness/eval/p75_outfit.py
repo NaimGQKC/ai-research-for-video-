@@ -20,13 +20,17 @@ if cmd == "words":
         torch.save(e.half(), f"{O}{n}.pt"); print(n, k, "word parts", f"{time.time() - t:.0f} s", flush=True)
     sys.exit()
 a, N = int(sys.argv[3]), int(sys.argv[4]); steps = int(sys.argv[5]) if len(sys.argv) > 5 else 20; assert N % 4 == 1
+sdpa = torch.nn.functional.scaled_dot_product_attention
+def plain(*x, enable_gqa=False, **k): assert not enable_gqa; return sdpa(*x, **k)   # torch 2.4 does not know this switch; it is always off here
+torch.nn.functional.scaled_dot_product_attention = plain
 from diffusers import AutoencoderKLWan, UniPCMultistepScheduler, WanVACEPipeline, WanVACETransformer3DModel; from PIL import Image; import look as K
 c = cv2.VideoCapture(str(np.load(W + "seam/dump/me45f.npz")["video"])); c.set(1, a); F = [c.read()[1] for _ in range(N)]; seg = K.Clothes(); C = [seg(f) for f in F]; C = [np.average([C[max(0, i - 1)], C[i], C[min(N - 1, i + 1)]], axis=0, weights=[1, 2, 1]).astype(np.float32) for i in range(N)]
 m = [cv2.dilate((cv2.resize(x, (w, h)) > .35).astype(np.uint8), np.ones((9, 9))) for x in C]; f = [cv2.resize(x, (w, h), interpolation=cv2.INTER_AREA)[:, :, ::-1] for x in F]
 vid = [Image.fromarray(np.where(b[..., None] > 0, 128, x).astype(np.uint8)) for x, b in zip(f, m)]; msk = [Image.fromarray(b * 255) for b in m]; t = time.time()
 V = AutoencoderKLWan.from_pretrained(M, subfolder="vae", torch_dtype=torch.float32); T = WanVACETransformer3DModel.from_pretrained(M, subfolder="transformer", torch_dtype=torch.float16)
 P = WanVACEPipeline(tokenizer=None, text_encoder=None, transformer=T, vae=V, scheduler=UniPCMultistepScheduler.from_pretrained(M, subfolder="scheduler", flow_shift=3.0)); V.enable_tiling(); P.enable_model_cpu_offload(); torch.cuda.reset_peak_memory_stats(); print(f"loaded {time.time() - t:.0f} s", flush=True); t = time.time()
-r = P(video=vid, mask=msk, prompt_embeds=torch.load(f"{O}{name}.pt").half(), negative_prompt_embeds=torch.load(f"{O}NEG.pt").half(), height=h, width=w, num_frames=N, num_inference_steps=steps, guidance_scale=5.0, generator=torch.Generator("cpu").manual_seed(1), output_type="np").frames[0]
+P.encode_prompt = lambda *_, device=None, **k: tuple(torch.load(f"{O}{n}.pt", weights_only=True).to(device) for n in (name, "NEG"))   # sentences made beforehand; this library version refuses them as an argument
+r = P(video=vid, mask=msk, prompt="ready", height=h, width=w, num_frames=N, num_inference_steps=steps, guidance_scale=5.0, generator=torch.Generator("cpu").manual_seed(1), output_type="np").frames[0]
 print(f"{N} frames, {steps} steps: {time.time() - t:.0f} s, most graphics memory {torch.cuda.max_memory_allocated() / 2 ** 30:.1f} GB", flush=True); H, B = F[0].shape[:2]; out = []
 for x, q, b in zip(F, r, m): z = cv2.resize((np.clip(q, 0, 1) * 255).astype(np.uint8)[:, :, ::-1], (B, H), interpolation=cv2.INTER_LANCZOS4); k = cv2.GaussianBlur(cv2.resize(b.astype(np.float32), (B, H)), (0, 0), 3)[..., None]; out.append((x * (1 - k) + z * k).astype(np.uint8))
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{B}x{H}", "-r", "25", "-i", "-", "-c:v", "libx264", "-crf", "14", "-pix_fmt", "yuv420p", f"{O}{name}_{a}.mp4"], stdin=subprocess.PIPE); [p.stdin.write(x.tobytes()) for x in out]; p.stdin.close(); p.wait()
