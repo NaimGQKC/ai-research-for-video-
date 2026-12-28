@@ -33,3 +33,5 @@ Network calls 23 instead of 40 on a 3 s clip; network time on the hot laptop 83 
 **3 passes, practice (4 clips):** LSE-C 7.64 against 7.73, opening -0.005, boil +0.055, all inside the limits but every number a little worse than with 4. Not followed for now: the extra saving is 21 calls of 85, and 4 passes have to convince the owner first.
 
 Next: one finished video of the owner with 4 passes (`social/v12f4`) next to the one with 7 (`social/v12f`). Their eye decides; until then 7 passes stay the default.
+
+**The owner's video with 4 passes** (`social/v12f4`): sync 7.29 against 7.35, offset +1 both; mean difference of the drawn faces 1.8 of 255, 3.6 in the worst frame; the eight most different frames looked at, no new fault. Network 389 s instead of 584 s on the hot laptop, whole lip step 551 s instead of 731 s. Sent on 28 December; the owner's answer is open.
