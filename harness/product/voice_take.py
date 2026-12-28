@@ -14,7 +14,7 @@ def fade(f, ms=10):
 class Check:
     def __init__(s, lang="en"):
         s.lang = lang
-        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt").float(); s.N = EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
+        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt").float(); s.N = (lambda t, n=EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer): n(re.sub(r"\ba (?=(hundred|thousand|million)\b)", "one ", t, flags=re.I))) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
     def __call__(s, f, text):
         y = C.wav(f)
         with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features, task="transcribe", language=s.lang), skip_special_tokens=True)[0].strip()

@@ -547,3 +547,6 @@ The free face finder passed on 28 clips and is now the standard. Four passes ins
 The owner would not post the excited video: the voice had feeling but did not sound natural. The new one uses their normal pitch and a script written like speech, built on what the storytelling search found (doc 81). The clothes change (blazer) was rejected on sight and is closed. The trimmer for silences cut a final "s" at first; the word check caught it before the video went out.
 
 Two speed ideas failed the same night. Compiling the lip network made it 11 % slower on this card. Drawing every second mouth and rebuilding the others kept the picture but lost too much sync, also with the fastest part drawn in full.
+
+## 28 December 2026, afternoon
+The laptop had stood idle since about 5:50. The owner asked whether the outfit swap was really dead ("could be nice"), so it gets one last try: a real garment photo on one still frame. Of three garments one looked usable to me (leather), one had its hanger copied, one failed. The owner judges the picture, because my eye was wrong last time. A third story video, about words in home listings, is made; one line was reworded because "Granite's a fact" was heard as "granted, it's a fact".

@@ -316,6 +316,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: Spanish version of the haunted-house video (`v15es`, 30.0 s, 4 passes, store on): LSE-C 7.12 at offset +1 (English version 7.51), all six lines right, likeness 0.59 to 0.74 (English 0.78 to 0.89), 579 s from recorded lines to file. 242 words a minute, above our own limit. One video, not seen by the owner.
 
+- **28 December, afternoon:** outfit change reopened for one last try at the owner's wish (P79, doc 84). A clothes model (FASHN VTON 1.5) on one still frame, three garments: leather jacket usable by my eye, grey jacket copied its hanger, denim failed; 42 to 57 s, 2.7 GB. Waits for the owner; nothing in motion yet. Third story video (`v16`, words in home listings) made in 477 s. The word check now accepts "a hundred thousand" heard as "100,000"; before, it threw away right takes.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
