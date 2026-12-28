@@ -4,25 +4,28 @@ Every number and claim must come from the notes: the prompt says so, and any num
 Photos: put them into DIR/art first (photos.py); the writer then sees their names and titles from DIR/art/sources.json and uses them as full pictures, behind drawings and above the face in the opening.
 Word positions are given as words, not as numbers, because models count badly; they are looked up here."""
 import argparse, json, os, re, shutil, subprocess, sys
-ARTS = dict(date="month, day, note", number="to (a number), pre, post, note", list="title, items (2 to 4 texts of at most 26 letters), bad (true for mistakes)", versus="a [label, number], b [label, number], pre, post", words="lines (2 to 4 very short texts)", alarm="items (4 to 8 names of at most 12 letters that light up as warnings), note", switch="name, from, to (a switch that is thrown)", tower="share (0 to 1: part of the windows that is lit), all (true: all lights go on), big (text such as 23%), note")
-NEED = dict(number=1, versus=2, alarm=1, switch=1, tower=1)
+import story as TELL   # the story rules of doc 81; the first script written to them is the one the owner would post (v15)
+ARTS = dict(date="month, day, note", number="to (a number), pre, post, note", list="title, items (2 to 4 texts of at most 26 letters), bad (true for mistakes)", versus="a [label, number], b [label, number], pre, post", words="lines (2 to 4 very short texts)", alarm="items (4 to 8 names of at most 12 letters that light up as warnings), note", page="head (2 very short lines of a headline), note (at most 20 letters)", ruling="top (who decides), lines (2 or 3 short lines), stamp (one word)", switch="name, from, to (a switch that is thrown)", tower="share (0 to 1: part of the windows that is lit), all (true: all lights go on), big (text such as 23%), note")
+NEED = dict(number=1, page=1, versus=2, alarm=1, switch=1, tower=1)
 RULES = """You write short vertical videos in which one real person talks to the camera. Return ONE JSON object and nothing else.
 
 {"hooks": [{"say": "...", "headline": "at most 4 words", "kind": "claim|question|confession|challenge"}, two more, each of another kind],
  "body": [{"say": "one or two short sentences", "shots": [{"from": "first word of the shot", "show": "face"} or {"from": "...", "show": "art", "art": "number", ...}]}],
  "post": "two sentences for the text under the post, ending in a question"}
 
-Script
-- Hook: 8 to 14 words, spoken in under 4 seconds. Say the surprising thing at once, concretely, without giving away the end. No greeting, no "did you know", no "in this video".
+Script: ONE true story, told the way you tell it to a friend. Not a list of facts.
+- Hook: 6 to 13 words, one sentence, spoken in under 4 seconds. The odd result at once, with one part missing. No greeting, no "let me tell you", no "did you know", no "in this video", no question that can be answered with no.
 - All three hooks must lead into the same body.
-- Body: 40 to 52 words in 3 to 5 lines. One idea. Every line makes the viewer want the next one. The answer to the hook comes before the last line.
-- Last line: exactly one request to the viewer. Prefer "send this to somebody who ..." or a question that is easy to answer in the comments. It should lead back into the hook.
+- Body: 50 to 72 words in 4 or 5 lines. First what makes it real, then a turn, then a bigger turn, then the answer to the hook, late. Join the steps with "but", "so", "then", never with "and then"; at least three such turns, one of them "but".
+- Short sentences: 9 words on average, never more than 16. At most three numbers in the whole script. No exclamation marks at all.
+- Last line: what it means for the viewer or somebody they know, with exactly one request ("tell your agent first", "send this to somebody who ..."). It picks up a word of the hook.
+- The speaker was not there: no "I sold", no "my client".
 - Spoken English: contractions, short words, no lists of adjectives, no "game changer", "unlock", "dive in", "let that sink in", no dashes, no emojis. Numbers up to one hundred as words.
 - Use ONLY facts, numbers and names from the notes. If the notes are thin, make the video about fewer things. Never invent an example, a client or a quote.
 
 Shots
-- 4 to 7 shots in the body together; the hook is always the face with the headline.
-- The face has 40 to 60 percent of all time and always the last shot.
+- Keep it calm: 2 to 4 drawings or photos in the whole body, each on screen for at least 5 spoken words. Everything else is the face.
+- The face has 40 to 70 percent of all time, comes back at least three times in the body, says the main turn itself, and always has the last shot.
 - Every drawing shows exactly what is being said at that moment. Do not use the same kind of drawing twice in a row.
 - "from" is a word (or two words) of this line, exactly as written there; the first shot of a line starts at its first word.
 - "mark" is a list of words of this line at which something in the drawing happens: for number the word on which it lands; for list one word per item; for versus one per bar; for words one per line of text.
@@ -37,7 +40,7 @@ def tell(P): return "" if not P else f"""
 
 Photos you can use (name: title)
 {chr(10).join(f"- {k}: {t}" for k, (_, t) in P.items())}
-- A photo shot is {{"from": "...", "show": "pic", "file": name, "label": "at most 20 letters, or leave it out"}}. Use 2 to 4 of them, each only where the words say what the photo shows. The label must be true for that photo.
+- A photo shot is {{"from": "...", "show": "pic", "file": name, "label": "at most 20 letters, or leave it out"}}. Use 1 to 3 of them, each only where the words say what the photo shows. The label must be true for that photo.
 - "photo": name in a hook puts that photo above the face: take the most surprising one.
 - "back": name in a drawing puts the photo, darkened, behind it."""
 
@@ -60,7 +63,10 @@ def story(d, notes, P={}):
     if bad: raise ValueError(f"not wanted: {', '.join(bad)}")
     if len(d["hooks"]) != 3: raise ValueError("three hooks are needed")
     n = sum(len(b["say"].split()) for b in d["body"])
-    if not 34 <= n <= 60: raise ValueError(f"the body has {n} words, 40 to 52 are wanted")
+    if not 45 <= n <= 78: raise ValueError(f"the body has {n} words, 50 to 72 are wanted")
+    for k, h in enumerate(d["hooks"]):
+        no = [f"{r[1]} (now {r[3]})" if r[3] != "" else r[1] for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]]) if not r[2] and r[0] in "EO"]   # the guesses (G) are only printed by story.py
+        if no: raise ValueError(f"with hook {k + 1} the script breaks: " + "; ".join(no))
     S, H = dict(scenes=[], hooks=[], shots=[], post=d["post"]), []
     for k, h in enumerate(d["hooks"]):
         i = "a" + ("" if not k else str(k + 1)); S["hooks"].append(i); S["scenes"].append(dict(id=i, say=h["say"]))
@@ -77,14 +83,20 @@ def story(d, notes, P={}):
                 if s.get("art") not in ARTS: raise ValueError(f'unknown drawing {s.get("art")}')
                 h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
                 for q in m: c = where(b["say"], q, c); h["mark"].append([i, c])
-                need = {**NEED, "list": len(s.get("items", [])), "words": len(s.get("lines", []))}.get(s["art"], 0)
+                need = {**NEED, "list": len(s.get("items", [])), "words": len(s.get("lines", [])), "ruling": len(s.get("lines", [])) + 1}.get(s["art"], 0)
                 if len(h["mark"]) != need: raise ValueError(f'{s["art"]} needs {need} marks, not {len(h["mark"])}')
                 if s["art"] in ("number", "versus") and any(isinstance(v, str) for v in ([s["to"]] if s["art"] == "number" else [s["a"][1], s["b"][1]])): raise ValueError("a number must be a number, without quotes")
             else: raise ValueError(f'unknown shot {s["show"]}')
             H.append(h)
     if H[-1]["show"] != "face": raise ValueError("the last shot must be the face")
-    if not 4 <= len(H) <= 8: raise ValueError(f"{len(H)} shots in the body, 4 to 7 are wanted")
-    S["shots"] += H; S["images"] = used; return S
+    if not 5 <= len(H) <= 11: raise ValueError(f"{len(H)} shots in the body, 6 to 10 are wanted")
+    calm = [h for h in H if h["show"] != "face"]; L = {x["id"]: len(x["say"].split()) for x in S["scenes"]}
+    if not 2 <= len(calm) <= 4: raise ValueError(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
+    for h, nx in zip(H, H[1:]):
+        w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
+        if h["show"] != "face" and w < 5: raise ValueError(f"the drawing or photo in line {h['at'][0]} from word {h['at'][1] + 1} is over after {w} words, at least 5 are wanted")
+    if sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < 3: raise ValueError("the face must come back at least three times in the body")
+    S["shots"] += H; S["images"] = used; S["sample"] = "me_lively"; return S
 
 
 if __name__ == "__main__":
