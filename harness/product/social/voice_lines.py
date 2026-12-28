@@ -52,6 +52,8 @@ if __name__ == "__main__":
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
     if not todo: sys.exit(0)
     with Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
+        if "CHECK_DEV" not in os.environ:   # the checks run on the graphics card when there is room (trial 37, doc 87: same verdict on 397 of 398 takes, 3 to 4 times faster)
+            import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
         import voice_take as V; K = V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); TH = {}; ear = None
         if lang == "es": import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)

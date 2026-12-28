@@ -325,6 +325,13 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **28 December, trials 35 and 36 (doc 86), Spanish from Spain:** people will speak Spanish in their own clip, so no crossing from English. With a real Spanish sample the present model keeps the accent (th 0.72 to 0.87 for three people; one of them has 0.77 in real life), gets all words right in 29 to 36 of 36 takes (always at least once in three), likeness 0.74 and 0.79 for two outside people (real ceiling 0.93). One of three passes every rule set before. A model retrained for Spain (published 27 December) was worse in likeness for all and often stopped at once: not used. Two outside speakers only, no ear yet.
 - **28 December, v17 by ear:** "super strong" video, but the opening is still "chill" and one word had the wrong tone. Picking the opening by word stress raised the number, not the excitement.
 
+- 2026-12-28: Owner's verdict on `v18es` (Spanish, voice from their own Spanish recording): "good enough", feels like their voice, would post it; too slow to make (284 s voice, 613 s lip step). One video, one listener.
+- 2026-12-28: `v18es` once more with a filled store and 3 passes instead of 4 (`v18p3`; same voice, footage, cuts): lip step 356 s against 613 s, all without the voice 442 s against 700 s, network 194 against 398 s. Two changes at once; the first run had found nothing in the store because the footage chooser took a stretch never used before (fixed: a stored stretch wins if at most 15 % more restless). 3 passes still wait for the owner's eye. Doc 87.
+
+- 2026-12-28: Trial 37: voice checks (words, likeness, accent) on the graphics card give the same verdict as on the processor on 397 of 398 takes, 3 to 4 times faster. Default when there is room. Doc 87.
+- 2026-12-28: P83 negative: the first pass of the lip network cannot be looked up from a person's earlier videos; nearest sounds explain 10 to 20 % of what the sound changes (rule 70 %). One person, six sound tracks. Doc 87.
+- 2026-12-28: P85b: picture decoder without the forehead, with its normalising averages measured once on 8 whole faces and then fixed: 29 % less time for that step, mean difference 0.18 of 255 over a whole video (456 pictures), no colour shift; the same cut without fixed averages shifts the skin colour by about 1 of 255 (mean difference 1.6). One person. Default. Doc 87.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

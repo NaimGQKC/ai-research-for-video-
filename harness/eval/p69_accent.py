@@ -23,11 +23,11 @@ def places(want, got):   # what was heard at every T: list of phonetic letters, 
         else: j -= 1
     return o[::-1], C[n, m] / n
 class Ear:
-    def __init__(s):
-        from transformers import Wav2Vec2ForCTC; s.V = {v: k for k, v in json.load(open(W + "phon/vocab.json", encoding="utf-8")).items()}; s.M = Wav2Vec2ForCTC.from_pretrained(W + "phon").eval()
+    def __init__(s, dev=os.environ.get("CHECK_DEV", "cpu")):
+        from transformers import Wav2Vec2ForCTC; s.V = {v: k for k, v in json.load(open(W + "phon/vocab.json", encoding="utf-8")).items()}; s.M = Wav2Vec2ForCTC.from_pretrained(W + "phon").eval(); s.M = s.M if dev == "cpu" else s.M.half().to(dev)
     def __call__(s, y):
         x = torch.tensor((y - y.mean()) / (y.std() + 1e-7), dtype=torch.float32)[None]
-        with torch.no_grad(): i = s.M(x).logits[0].argmax(-1).tolist()
+        with torch.no_grad(): i = s.M(x.to(s.M.device, s.M.dtype)).logits[0].argmax(-1).tolist()
         return [s.V[a] for k, a in enumerate(i) if (k == 0 or a != i[k - 1]) and not s.V[a].startswith(("<", "[", "|"))]
 if __name__ == "__main__":
     import voice_cam as V; from transformers import WhisperProcessor; import shrink_whisper as S

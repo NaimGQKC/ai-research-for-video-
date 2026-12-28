@@ -8,9 +8,9 @@ def times(P, M, wav, say, lang="en"):   # [[word, start, end], ...] in seconds
     K = P.tokenizer; heads = M.generation_config.alignment_heads; cs = [M.config, M.model.config, M.model.decoder.config]; was = [c._attn_implementation for c in cs]
     for c in cs: c._attn_implementation = "eager"   # only this kind hands out its attention
     y = C.wav(wav); n = len(y) / 16000; W = say.split(); T = [K.encode(" " + w, add_special_tokens=False) for w in W]; pre = K.convert_tokens_to_ids(["<|startoftranscript|>", f"<|{lang}|>", "<|transcribe|>", "<|notimestamps|>"]); ids = pre + sum(T, []) + [K.eos_token_id]
-    with torch.no_grad(): A = M(P(y, sampling_rate=16000, return_tensors="pt").input_features, decoder_input_ids=torch.tensor([ids]), output_attentions=True).cross_attentions
+    with torch.no_grad(): A = M(P(y, sampling_rate=16000, return_tensors="pt").input_features.to(M.device, M.dtype), decoder_input_ids=torch.tensor([ids], device=M.device), output_attentions=True).cross_attentions
     for c, x in zip(cs, was): c._attn_implementation = x
-    q = torch.stack([A[l][0, h] for l, h in heads])[:, :, :int(n * 50)]; q = med(q, 7); q = (q - q.mean(-2, keepdim=True)) / (q.std(-2, keepdim=True) + 1e-6); q = q.mean(0)[len(pre) - 1:-1].double().numpy()
+    q = torch.stack([A[l][0, h] for l, h in heads]).float().cpu()[:, :, :int(n * 50)]; q = med(q, 7); q = (q - q.mean(-2, keepdim=True)) / (q.std(-2, keepdim=True) + 1e-6); q = q.mean(0)[len(pre) - 1:-1].double().numpy()
     i, j = dtw(-q); t0 = j[np.pad(np.diff(i), (1, 0), constant_values=1).astype(bool)] / 50; b = np.cumsum([0] + [len(x) for x in T]); a, e = t0[b[:-1]], t0[b[1:]]
     r = np.sqrt((y[:len(y) // 320 * 320].reshape(-1, 320) ** 2).mean(1)); loud = r > np.quantile(r, .95) * 10 ** (-16 / 20); L = lambda t: loud[min(int(t * 50), len(loud) - 1)]
     for k in range(len(W)):   # (row k of the attention belongs to the word that comes next, hence the shift by one above)  a start or end that falls into silence is moved to where the voice really begins or stops

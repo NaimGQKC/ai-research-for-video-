@@ -63,3 +63,6 @@ Two other people passed the accent check of their own clip: Santiago Navarro (CC
 - **A fault found:** the app compared Spanish takes with the owner's English recordings. Now a story with its own Spanish sample is compared with that sample.
 - Weak: two outside speakers, one of them a trained speaker; sentences short; no ear yet.
 
+
+## The owner's ear on `v18es` (28 December, about 22:00)
+"Sounds good enough. I would post this. It feels like my voice. I like it." So the Spanish voice is settled for the owner: present model, own Spanish recording. No wrong word was named. Technical: all kept lines right, Spain share 1.00, likeness to the own sample 0.68 to 0.73, 232 words a minute (our own limit is 200), sync offset +1. Open: more speakers from Spain. Next order: time and compute (doc 87).
