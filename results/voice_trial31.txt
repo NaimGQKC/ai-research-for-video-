@@ -1,0 +1,58 @@
+Chatterbox done
+  S = {k: (v[0].float() * v[1].float()).half() if isinstance(v, tuple) else v for k, v in torch.load(out, map_location="cpu").items()}; M = WhisperForConditionalGeneration(WhisperConfig.from_pretrained(SRC)).half()
+You have passed task=transcribe, but also have set `forced_decoder_ids` to [[1, None], [2, 50359]] which creates a conflict. `forced_decoder_ids` will be ignored in favor of task=transcribe.
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+c1 0 melody 9.1 middle 121 Hz like 0.79 113 words/min right
+c2 0 melody 8.8 middle 164 Hz like 0.80 89 words/min right
+c1 1 melody 7.2 middle 161 Hz like 0.72 152 words/min right
+c2 1 melody 7.0 middle 144 Hz like 0.81 177 words/min right
+c1 2 melody 8.7 middle 155 Hz like 0.75 198 words/min right
+c2 2 melody 9.4 middle 132 Hz like 0.74 189 words/min right
+c1 3 melody 9.1 middle 150 Hz like 0.74 148 words/min right
+c2 3 melody 12.2 middle 145 Hz like 0.77 171 words/min right
+c1 4 melody 8.9 middle 172 Hz like 0.73 185 words/min right
+c2 4 melody 8.8 middle 148 Hz like 0.79 162 words/min right
+c1 5 melody 10.2 middle 168 Hz like 0.75 160 words/min right
+c2 5 melody 9.3 middle 167 Hz like 0.76 189 words/min right
+c1 6 melody 12.8 middle 151 Hz like 0.74 183 words/min right
+c2 6 melody 8.5 middle 139 Hz like 0.83 212 words/min right
+c1 7 melody 12.0 middle 159 Hz like 0.73 170 words/min right
+c2 7 melody 10.2 middle 140 Hz like 0.74 168 words/min right
+c1 8 melody 11.5 middle 169 Hz like 0.68 168 words/min WRONG But here is the crazy part. It worked on the very 
+c2 8 melody 10.0 middle 170 Hz like 0.65 186 words/min right
+c1 9 melody 10.5 middle 153 Hz like 0.75 188 words/min right
+c2 9 melody 7.8 middle 169 Hz like 0.74 188 words/min right
+h1 0 melody 14.2 middle 127 Hz like 0.69 146 words/min right
+h1 1 melody 12.6 middle 106 Hz like 0.81 193 words/min right
+h1 2 melody 7.6 middle 114 Hz like 0.67 276 words/min WRONG could not believe my eyes so I went back and check
+h1 3 melody 12.4 middle 119 Hz like 0.81 171 words/min right
+h1 4 melody 13.8 middle 118 Hz like 0.63 201 words/min right
+h1 5 melody 7.6 middle 119 Hz like 0.82 214 words/min right
+h1 6 melody 12.7 middle 117 Hz like 0.76 214 words/min right
+h1 7 melody 11.5 middle 116 Hz like 0.79 235 words/min right
+h1 8 melody 13.6 middle 121 Hz like 0.79 167 words/min right
+h1 9 melody 14.6 middle 129 Hz like 0.69 254 words/min right
+h2 0 melody 10.5 middle 112 Hz like 0.83 121 words/min right
+h2 1 melody 12.5 middle 119 Hz like 0.80 205 words/min right
+h2 2 melody 13.8 middle 109 Hz like 0.64 256 words/min WRONG could not believe my eyes so I went back and check
+h2 3 melody 10.4 middle 114 Hz like 0.69 190 words/min right
+h2 4 melody 14.2 middle 128 Hz like 0.69 201 words/min right
+h2 5 melody 6.3 middle 119 Hz like 0.80 216 words/min right
+h2 6 melody 11.4 middle 119 Hz like 0.67 309 words/min right
+h2 7 melody 5.4 middle 118 Hz like 0.75 238 words/min right
+h2 8 melody 13.9 middle 121 Hz like 0.66 161 words/min right
+h2 9 melody 12.9 middle 113 Hz like 0.68 199 words/min right
+sample: ['h1_6', 'h1_1', 'h1_3', 'h1_7']
+written 15.24 s
+[guard] GPU 87C: paused
+[guard] GPU 78C: resumed
+hy 30 takes in 75 s
+30 measured
+feel hy 30 [0.454, 0.544, 0.44]
+words hy 30 [0.833, 0.734]
+arm   n words like  min <.60 | arousal  minus q (95 %)          valence | span st  Hz  words/min | passes
+q     30  24 0.799 0.67   0 | 0.398 +0.000 (+0.000 to +0.000)  0.468 |   6.8   116   205 | no
+ch    30  29 0.765 0.66   0 | 0.597 +0.199 (+0.178 to +0.219)  0.430 |   9.2   137   161 | yes
+hy    30  25 0.734 0.56   1 | 0.454 +0.056 (+0.035 to +0.079)  0.440 |   8.5   116   224 | no
+
+[exited with code 0]

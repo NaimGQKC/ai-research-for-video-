@@ -60,7 +60,7 @@ if __name__ == "__main__":
         for a in A:
             t0 = time.time(); n = 0
             if a == "q": S = Server(BASE, "qwen3_tts", "clon"); b = {"language": "English", **me}
-            elif a == "hy": S = Server(BASE, "qwen3_tts", "clon"); b = {"language": "English", "voice_ref": D + "ref/me_hype.wav", "reference_text": open(D + "ref/me_hype.txt", encoding="utf-8").read().strip()}   # doc 79: the excited sample
+            elif a in ("hy", "hc"): h = D + "ref/" + dict(hy="me_hype", hc="me_happy")[a]; S = Server(BASE, "qwen3_tts", "clon"); b = {"language": "English", "voice_ref": h + ".wav", "reference_text": open(h + ".txt", encoding="utf-8").read().strip()}   # doc 79: the excited sample
             elif a[:2] == "xo": patch(tau(a[2:]) if a[2:] else 0 * tau("an10")); S = Server(COPY, "qwen3_tts", "clon", "--request-option", "x_vector_only_mode=true"); b = {"language": "English", "voice_ref": me["voice_ref"]}
             elif a[:2] == "vc": S = Server(D + "models/cosyvoice3-q8_0.gguf", "cosyvoice3", "vc"); b = None
             elif a[:2] == "s5": patch(tau(a[2:])); S = Server(COPY, "qwen3_tts", "clon"); b = {"language": "English", "voice_ref": D + "ref/memo5.wav", "reference_text": open(D + "ref/memo5.txt", encoding="utf-8").read().strip()}

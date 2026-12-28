@@ -17,14 +17,21 @@ def smooth_light(f): h = cv2.resize(f, None, fx=.5, fy=.5, interpolation=cv2.INT
 def paint(lab, w, c, base):   # base: usual brightness of this piece in the whole clip, so the colour does not pump
     t = cv2.cvtColor(np.float32([[c]]) / 255, cv2.COLOR_RGB2LAB)[0, 0]; l = np.clip((lab[..., 0] - base) * (1.3 if t[0] > 45 and base < 45 else .8 if t[0] > 80 else 1.) + t[0], 2, 97); k = np.clip(l / max(t[0], 1), .35, 1.5); return lab * (1 - w[..., None]) + np.dstack([l, t[1] * k, t[2] * k]) * w[..., None]
 def recolor(frames, jacket, top, seg=None):
-    seg = seg or Clothes(); C = [seg(f) for f in frames]; C = [np.average([C[max(0, i - 1)], C[i], C[min(len(C) - 1, i + 1)]], axis=0, weights=[1, 2, 1]).astype(np.float32) for i in range(len(C))]   # a little calmer in time
+    S = seg or [Clothes() for _ in range(4)]; C = [None] * len(frames)   # four finders side by side, each takes every fourth frame
+    def find(t):
+        for i in range(t, len(frames), len(S)): C[i] = S[t](frames[i])
+    with ThreadPoolExecutor(len(S)) as ex: list(ex.map(find, range(len(S))))
+    C = [np.average([C[max(0, i - 1)], C[i], C[min(len(C) - 1, i + 1)]], axis=0, weights=[1, 2, 1]).astype(np.float32) for i in range(len(C))]   # a little calmer in time
     H, W = frames[0].shape[:2]; big = lambda x: cv2.resize(x, (W, H), interpolation=cv2.INTER_LINEAR); pick = range(0, len(frames), max(1, len(frames) // 12)); q = np.concatenate([smooth_light(frames[i])[cv2.resize(C[i], (W // 2, H // 2)) > .9] for i in pick]); thr = cv2.threshold(q.astype(np.uint8).reshape(-1, 1), 0, 255, cv2.THRESH_OTSU)[0]; two = min((q < thr).mean(), (q >= thr).mean()) > .08
     bj, bt = (float(np.median(x)) / 2.55 for x in ((q[q < thr], q[q >= thr]) if two else (q, q)))
     def one(i):
-        f = frames[i]; g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255; w = np.clip((guided(g, big(C[i]), 6, 1e-4) - .3) / .4, 0, 1); j = 1 / (1 + np.exp((big(smooth_light(f)) - thr) / 4)) if two else np.ones_like(w); lab = cv2.cvtColor(f.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
+        ys, xs = np.where(C[i] > .05)
+        if not len(ys): return frames[i]
+        y0, y1, x0, x1 = max(0, ys.min() * H // 256 - 24), min(H, (ys.max() + 1) * H // 256 + 24), max(0, xs.min() * W // 256 - 24), min(W, (xs.max() + 1) * W // 256 + 24); box = np.s_[y0 // 2 * 2:y1, x0 // 2 * 2:x1]   # only where clothes are
+        f = frames[i][box]; g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255; w = np.clip((guided(g, big(C[i])[box], 6, 1e-4) - .3) / .4, 0, 1); j = 1 / (1 + np.exp((cv2.resize(smooth_light(f), (f.shape[1], f.shape[0])) - thr) / 4)) if two else np.ones_like(w); lab = cv2.cvtColor(f.astype(np.float32) / 255, cv2.COLOR_BGR2LAB)
         if jacket: lab = paint(lab, w * j, jacket, bj)
         if top and two: lab = paint(lab, w * (1 - j), top, bt)
-        o = np.clip(cv2.cvtColor(lab.astype(np.float32), cv2.COLOR_LAB2BGR) * 255, 0, 255); return np.where(w[..., None] > 0, o, f).round().astype(np.uint8)
+        o = np.clip(cv2.cvtColor(lab.astype(np.float32), cv2.COLOR_LAB2BGR) * 255, 0, 255); r = frames[i].copy(); r[box] = np.where(w[..., None] > 0, o, f).round().astype(np.uint8); return r
     with ThreadPoolExecutor(4) as ex: return list(ex.map(one, range(len(frames))))
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("inp"); a.add_argument("out"); a.add_argument("--jacket", default="keep"); a.add_argument("--top", default="keep"); a = a.parse_args(); t = time.time(); c = cv2.VideoCapture(a.inp); fps = c.get(5); F = []

@@ -17,3 +17,15 @@ Same 10 opening lines, 3 random starts, same table as doc 68. **hy passes if** w
 
 ## More moments of face at the same cost
 Drawing time depends on the seconds of face, not on the number of cuts. New edit rule to try: about 11 to 12 s of face in 26 s, cut into 6 or 7 short appearances, never longer than 6 s without the face.
+
+**Trial 31, result (`results/voice_trial31.txt`)**
+| arm | words right of 30 | likeness (lowest) | energy, minus q (95 %) | melody | words a minute | passes |
+|---|---|---|---|---|---|---|
+| q | 24 | 0.799 (0.67) | (0.398) | 6.8 | 205 | |
+| ch | 29 | 0.765 (0.66) | +0.20 (+0.18 to +0.22) | 9.2 | 161 | yes (trial 27) |
+| hy | 25 | 0.734 (0.56) | +0.06 (+0.04 to +0.08) | 8.5 | 224 | **no**, likeness 0.065 under q (limit 0.05) |
+
+The sample does carry its mood over, but choosing it by melody took four Chatterbox clips: lively up and down, yet low and not loud (middle pitch 118 Hz against about 150 for the CosyVoice clips). Melody is not energy.
+
+## Trial 32, written before any take: the same with CosyVoice clips only
+`hc`: present model, sample `me_happy` from four of the CosyVoice "very happy" clips already made (sentences 3, 9, 5, 2: the most melody among those with likeness 0.75 and at least 160 words a minute, by the rounded numbers in the log; for sentence 5 the faster of its two clips). Same lines, starts, table and rules. **If it passes it speaks the next video; if not, `ch` does, sped up by at most 1.2.**
