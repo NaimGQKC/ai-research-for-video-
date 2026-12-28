@@ -9,3 +9,10 @@
 **Limits:** colours only, not another cut of clothes; one person, one jacket tested; strong patterns, clothes of the same brightness and long hair over the shoulders not tested. Making dark clothes light also lifts noise (camel). A real change of clothes or room needs a picture model per frame: heavy, and flickers. The app must recolour only a person's own clip.
 
 **Same look or a new one each time?** Not measured by us. A guess to be tested with real posts: keep one colour per person or series as a signature, and change it between series.
+
+# P75, written before the first picture: other clothes, not only another colour
+**The owner:** "what about changing the fit, like not just the color of the jacket?" Colour cannot do that; the clothes must be painted new in every frame. **Way tried:** Wan 2.1 VACE 1.3B (Apache 2.0, 7 GB file, made for repainting a masked part of a video from a sentence) repaints only the clothes; the finder of `look.py` gives the mask. Done **once per person and outfit** on their one clip, stored, and used by every later video, so it adds nothing to the cost per video. The lips are drawn afterwards as always.
+**First look:** 33 frames of the owner, a navy blazer with a white shirt, 480 x 848, 20 steps.
+**Goes on if:** it runs in 8 GB; the clothes look real and are the ones asked for; they keep their shape over the clip (no swimming buttons or lapels); neck and jaw edges are clean. My eye first, then the owner's.
+**Expected trouble:** softer than the filmed face (480 against 720 wide); the whole 45 s must be made in pieces of about 3 s that have to match; the light must fit.
+**Other candidate:** FASHN VTON 1.5 (Apache 2.0, 1.9 GB), single pictures from a photo of a garment; no video.
