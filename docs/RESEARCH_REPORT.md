@@ -292,6 +292,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28 (night): P69 rounds 4 to 6 (doc 72): the owner found the Spanish voice like them "kinda", but sad. The voice copies the mood of its sample; a livelier sample raises the melody only from 5.9 to 6.6 (rule 7.9, failed). Keeping the liveliest of four, as in English, gives 7 to 15 on the first four lines of a real script, all with the th of Spain. Owner's ear open.
 
+- 2026-12-28: **P71, two cheap ideas (doc 76, 4 practice clips).** Drawing at 448 instead of 512 pixels fails: grey blocks at the edge of the redrawn area, mouth too open, closed share 0.106 against 0.160. No silent run in the last pass stays just inside the limits (sync 7.40 against 7.69), but plain 3 passes save more and lose less (7.64), so those go to 28 clips (P73).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
