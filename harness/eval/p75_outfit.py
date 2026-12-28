@@ -9,10 +9,14 @@ END = " He films himself with a phone outdoors on a sunny day, blue sky, realist
 SAY = dict(blazer="A young man wearing a tailored navy blue suit blazer over a crisp white dress shirt with an open collar." + END, hoodie="A young man wearing a plain cream cotton hoodie with drawstrings." + END, coat="A young man wearing a camel wool overcoat over a black turtleneck sweater." + END, NEG="blurry, distorted, extra collar, text, logo, cartoon, painting, low quality, flicker, deformed")
 cmd, name = sys.argv[1:3]
 if cmd == "words":
-    from transformers import AutoTokenizer, UMT5EncoderModel; t = time.time(); T = AutoTokenizer.from_pretrained(M + "/tokenizer"); E = UMT5EncoderModel.from_pretrained(M + "/text_encoder", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True).eval()
+    from transformers import AutoTokenizer, UMT5EncoderModel; t = time.time(); T = AutoTokenizer.from_pretrained(M + "/tokenizer"); E = UMT5EncoderModel.from_pretrained(M + "/text_encoder", torch_dtype=torch.bfloat16, low_cpu_mem_usage=True).eval(); torch.set_num_threads(8)
+    def up(m, a): m.float()   # stored in 16 bits, calculated one layer at a time in 32: 16 bits are very slow on this processor
+    def down(m, a, o): m.bfloat16()
+    E.encoder.embed_tokens.register_forward_hook(lambda m, a, o: o.float())
+    for b in [*E.encoder.block, E.encoder.final_layer_norm]: b.register_forward_pre_hook(up); b.register_forward_hook(down)
     for n in ["NEG", *sys.argv[2:]]:
-        q = T([SAY[n]], padding="max_length", max_length=512, truncation=True, return_tensors="pt"); k = int(q.attention_mask.sum())
-        with torch.no_grad(): e = E(q.input_ids, q.attention_mask).last_hidden_state.float(); e[:, k:] = 0
+        q = T([SAY[n]], return_tensors="pt"); k = q.input_ids.shape[1]   # without the empty words up to 512; they are masked out anyway
+        with torch.no_grad(): e = E(q.input_ids, q.attention_mask).last_hidden_state.float(); assert torch.isfinite(e).all(); e = torch.cat([e, torch.zeros(1, 512 - k, e.shape[2])], 1)
         torch.save(e.half(), f"{O}{n}.pt"); print(n, k, "word parts", f"{time.time() - t:.0f} s", flush=True)
     sys.exit()
 a, N = int(sys.argv[3]), int(sys.argv[4]); steps = int(sys.argv[5]) if len(sys.argv) > 5 else 20; assert N % 4 == 1
