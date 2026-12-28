@@ -15,12 +15,12 @@ def job(c): json.dump(c, open(JOB + ".tmp", "w")); os.replace(JOB + ".tmp", JOB)
 def lips_on(): return start("lips", [ME, R + "harness/overnight/guard.py", "--", LP, R + "harness/eval/profile_latentsync.py", JOB], D + "/log_lips.txt", cwd=W + "LatentSync16", env=dict(E, LS_WAIT="900", PYTHONPATH=W + "LatentSync16", LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt", LS_VAE=W + "small/vae16"))
 S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]; lips = None
 if os.path.exists(JOB): os.remove(JOB)
-SAID = D + "/said.json"; now = {s["id"]: s["say"] for s in S["scenes"] if s.get("say")}; old = json.load(open(SAID, encoding="utf-8")) if os.path.exists(SAID) else {}; stale = [i for i in now if i in old and old[i] != now[i]]
+SAID = D + "/said.json"; now = {s["id"]: s["say"] for s in S["scenes"] if s.get("say")}; old = json.load(open(SAID, encoding="utf-8")) if os.path.exists(SAID) else {}; how = json.dumps([S.get("voice", {"by": "ours"}), S.get("level", "normal")], sort_keys=True); other = bool(old) and old.pop("_how", json.dumps([{"by": "ours"}, "normal"])) != how; made = {s["id"] for s in S["scenes"] if not s.get("voice")}; stale = [i for i in now if i in old and i in made and (other or old[i] != now[i])]   # another voice or level: all lines again
 if stale:   # a line was reworded: its recording and everything made from it must go, or the captions would say something else than the voice
-    print("reworded, made again:", ", ".join(stale)); import glob
+    print("reworded, or another voice or level, made again:", ", ".join(stale)); import glob
     for f in [f"{D}/{i}.wav" for i in stale] + glob.glob(D + "/*_face.mp4") + [D + "/words.json", D + "/plan.json", D + "/lips.json"]: os.path.exists(f) and os.remove(f)
     for i in stale: [os.remove(f) for f in glob.glob(f"{D}/takes/{i}_*.wav")]
-json.dump(now, open(SAID, "w", encoding="utf-8"), ensure_ascii=False)
+json.dump(dict(now, _how=how), open(SAID, "w", encoding="utf-8"), ensure_ascii=False)
 if not os.path.exists(D + "/plan.json"): lips = lips_on()
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 if not os.path.exists(D + "/words.json"): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))

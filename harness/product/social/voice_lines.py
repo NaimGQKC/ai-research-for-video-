@@ -4,7 +4,8 @@ The voice model stays loaded for all lines (server mode of the same program, onl
 a take is checked while the next one is being spoken; the liveliest is kept: the pitch that moves most among takes that clearly sound like the owner (0.75) and are not much higher or lower than the rest (doc 67, the owner's blind choice).  At the end the same checker writes words.json (word_times.py).
 Opening lines (English, doc 85) come out flat, and luck matters most there: 12 takes instead of 4, every second one spoken after a run-up that is cut off, and the one that stresses its words most is kept (against the person's own recordings, ref/me_move.json).
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
-"lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86)."""
+"lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
+"level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
 import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = "C:/Users/anaim/ai-video-work/voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
@@ -46,16 +47,22 @@ def pick(takes, Z, least=.75, own=None):   # takes: (likeness, file); own: middl
     m = sorted(Z[f][0] for _, f in takes); m = own or (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=4); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); lang = S.get("lang", "en"); ref = S.get("sample"); mood = S.get("mood"); st = S; S = S["scenes"]; mv = D + "ref/me_move.json"; first = set(st.get("hooks") or [S[0]["id"]]) if lang == "en" and mood != "happy" and os.path.exists(mv) and a.takes > 1 else set(); os.makedirs(a.dir + "/takes", exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); level = S.get("level", "normal"); voice = S.get("voice") or {"by": "ours"}; by = voice["by"]
+    if by not in ("ours", "elevenlabs", "me"): sys.exit(f"unknown voice: {by}")
+    a.takes = a.takes or (int(voice.get("takes", 2)) if by == "elevenlabs" else {"light": 1, "normal": 4, "best": 8}[level]); open_takes = 4 if level == "light" else 12; lang = S.get("lang", "en"); ref = S.get("sample"); mood = S.get("mood"); st = S; S = S["scenes"]; mv = D + "ref/me_move.json"; first = set(st.get("hooks") or [S[0]["id"]]) if lang == "en" and mood != "happy" and os.path.exists(mv) and by == "ours" else set(); os.makedirs(a.dir + "/takes", exist_ok=True)
     for s in S:
         if s.get("voice") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(s["voice"], f"{a.dir}/{s['id']}.wav")
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
     if not todo: sys.exit(0)
-    with Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
+    if by == "me":
+        os.environ.setdefault("CHECK_DEV", "cpu"); import voice_take as V, voice_other as O; K = V.Check(lang); O.recording(K, voice, [s for s in S if s.get("say")], a.dir, lang); todo = []
+    elif by == "elevenlabs": import voice_other as O
+    from contextlib import nullcontext
+    with nullcontext() if by == "me" else O.ElevenLabs(voice, lang) if by == "elevenlabs" else Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
         if "CHECK_DEV" not in os.environ:   # the checks run on the graphics card when there is room (trial 37, doc 87: same verdict on 397 of 398 takes, 3 to 4 times faster)
             import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
-        import voice_take as V; K = V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); TH = {}; ear = None
-        if lang == "es": import p69_accent as A; ear = A.Ear()
+        import voice_take as V; K = K if by == "me" else V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); TH = {}; ear = None
+        if lang == "es" and todo: import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor
         good, seen, ex = {s["id"]: [] for s in todo}, {s["id"]: 0 for s in todo}, ThreadPoolExecutor(1)
@@ -64,21 +71,21 @@ if __name__ == "__main__":
             if s["id"] in first and k % 2 == 0: cut_run(K, f, s["say"])
             V.fade(f); ok, like, h = K(f, s["say"])
             if ear: q = A.places(A.letters(s["say"]), ear(V.C.wav(f)))[0]; TH[f] = sum(z[:1] in ("θ", "ð") for z in q) / len(q) if q else 1.
-            print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); return s["id"], (like, f) if ok and like >= .6 else None
+            print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); return s["id"], (like, f) if ok and (like >= .6 or by != "ours") else None
         while True:   # rounds: every line that still lacks good takes gets its next ones; the same takes are judged as one after another
             jobs = []
             for s in todo:
-                i = s["id"]; n = min(a.takes - len(good[i]), 8 - seen[i]) if i not in first else 12 - seen[i]
-                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + s["say"], f, k); jobs.append(ex.submit(look, s, k, f, time.time() - t)); seen[i] = k
+                i = s["id"]; n = min(a.takes - len(good[i]), max(8, a.takes + 4) - seen[i]) if i not in first else open_takes - seen[i]
+                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k); jobs.append(ex.submit(look, s, k, f, time.time() - t)); seen[i] = k
             if not jobs: break
             for j in jobs:
                 i, g = j.result()
                 if g: good[i].append(g)
-        t1 = time.time(); mine = D + f"ref/{ref or LANG[lang][1]}.wav"; Z = lively([mine] + [f for i, g in good.items() for _, f in g if i not in first]) if a.takes > 1 and any(good.values()) else {}; Z.update(lively([f for i in first if i in good for _, f in good[i]], json.load(open(mv))) if any(good.get(i) for i in first) else {}); slow = lambda q, s: len(s['say'].split()) / sec(q[1]) * 60 <= 240   # faster than this sounds rushed
+        t1 = time.time(); mine = D + f"ref/{ref or LANG[lang][1]}.wav"; Z = lively([mine] + [f for i, g in good.items() for _, f in g if i not in first]) if (a.takes > 1 or first) and any(good.values()) else {}; Z.update(lively([f for i in first if i in good for _, f in good[i]], json.load(open(mv))) if any(good.get(i) for i in first) else {}); slow = lambda q, s: len(s['say'].split()) / sec(q[1]) * 60 <= 240   # faster than this sounds rushed
         for s in todo:
             g = good[s["id"]]
-            if g: g = [q for q in g if slow(q, s)] or g; g = [q for q in g if TH[q[1]] >= min(.7, max(TH[x[1]] for x in g))] if ear else g; f = pick(g, Z, .6 if ear else .75, Z[mine][0]) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"{'push' if s['id'] in first else 'pitch span'} {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
+            if g: g = [q for q in g if slow(q, s)] or g; g = [q for q in g if TH[q[1]] >= min(.7, max(TH[x[1]] for x in g))] if ear else g; f = pick(g, Z, -1 if by != "ours" else .6 if ear else .75, None if by != "ours" else Z[mine][0]) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"{'push' if s['id'] in first else 'pitch span'} {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
         print(f"picked in {time.time() - t1:.0f} s", flush=True)
-        if not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
+        if todo and not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
     import word_times as T; out = {s["id"]: T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"], lang) for s in S if s.get("say")}; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)
     print(f"all lines {time.time() - t0:.0f} s", flush=True)

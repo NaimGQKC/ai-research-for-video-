@@ -8,9 +8,9 @@ import p32_render as p
 def lag(x, y):   # shift of x against y in ms, from their cross-correlation
     n = 1 << int(np.ceil(np.log2(len(x) + len(y)))); c = np.fft.irfft(np.fft.rfft(x, n) * np.conj(np.fft.rfft(y, n)), n); k = int(c.argmax()); return (k - n if k > n // 2 else k) / 16
 def voice16(l): return np.frombuffer(subprocess.run([p.FF, "-v", "error", "-i", f"{D}/{l}.wav", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
-TS = {"3": [999, 500, 24], "4": [999, 645, 343, 24]}[os.environ.get("LS_PASSES", "4")]   # 3 passed the scores of P73, waits for the owner's eye
 STORE = os.environ.get("LS_STORE", "1") == "1"   # P72: keep per person what does not depend on the words (doc 78); LS_STORE=0 turns it off
-cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")) if cmd != "learn" else {"person": D}; z = np.load(f"{p.DUMP}/{ST.get('person', 'me45f')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
+cmd, D = sys.argv[1:3]; ST = json.load(open(D + "/story.json", encoding="utf-8")) if cmd != "learn" else {"person": D}; TS = {"3": [999, 500, 24], "4": [999, 645, 343, 24]}[os.environ.get("LS_PASSES") or {"light": "3"}.get(ST.get("level"), "4")]   # 3 passes: same scores (P73, doc 87), waits for the owner's eye; for weak machines ("level": "light") it is on
+z = np.load(f"{p.DUMP}/{ST.get('person', 'me45f')}.npz"); LM = z["real_lm"].astype(float); N = len(LM); AF = "loudnorm=I=-16:TP=-1.5,adelay=120:all=1,apad=whole_dur={d}"
 OPEN = (lambda G: np.linalg.norm(G[:, 13:16] - G[:, [19, 18, 17]], axis=2).mean(1) / np.linalg.norm(G[:, 0] - G[:, 6], axis=1))(LM[:, 48:68])
 def examples(a, b): al = np.where(OPEN >= np.quantile(OPEN, .8))[0]; return [(lambda f: int(f[np.argmin(abs(f - k))]) - a)(al[abs(al - k) >= 15]) for k in range(a, b)]   # the example frame of a frame is chosen from the whole footage, so it is the same in every video
 def job(a, n, v, s, ref, name, **k): return dict(steps=len(TS), plan={"ts": TS, "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, faces_only=True, ref_once=True, fast_save=True, cut_decode=True, video=v, audio=s, ref_map=ref, windows="shift", name=name, **k)

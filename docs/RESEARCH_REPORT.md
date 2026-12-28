@@ -336,6 +336,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: The Spanish video from text to file in one command: 668 s (`v19es`) against 984 s (`v18es`), 32 % less, with 3 passes, full store, voice checks on the card and the cheaper decoder. LSE-C on the face clip 6.61 against 6.59, offset the same. One person, one text; 3 passes not yet judged by the owner. A quicker pasting step (27 against 64 s, pixels within 2 of 255) came after that run. Doc 87.
 
+- 2026-12-29: Trial 39: short questions go up in only 17 % (English) and 36 % (Spanish) of the cases, and choosing among 4 takes gives a fully right take for 7 of 14 texts (rule: 95 %), so it is not used. P88: the head of the real clip follows the voice no more clearly than chance allows (0.236, 95 % limit of the control 0.242), closed. Doc 88.
+- 2026-12-29: The voice is now a part that can be swapped (own model, ElevenLabs account, own recording) and there are levels light, normal, best. ElevenLabs was only tested against a stand-in server. Doc 89.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
