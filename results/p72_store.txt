@@ -1,0 +1,9 @@
+en_kendra_1: from store 0.01 (worst frame 0.02), other words 6.48, matrices differ by 0.0000 ok
+   norm  whole 83.9 s, network 52.5, faces 3.1, encoding 6.3, decoding 16.5
+   fill  whole 120.0 s, network 82.5, faces 3.2, encoding 6.4, decoding 22.5
+   from  whole 96.8 s, network 72.6, faces 2.2, encoding 0.0, decoding 16.6
+en_omar_1: from store 0.01 (worst frame 0.04), other words 8.52, matrices differ by 0.0000 ok
+   norm  whole 121.9 s, network 90.4, faces 3.2, encoding 6.3, decoding 16.6
+   fill  whole 128.7 s, network 90.3, faces 3.5, encoding 6.4, decoding 22.7
+   from  whole 102.9 s, network 79.1, faces 2.2, encoding 0.0, decoding 16.4
+PASSED

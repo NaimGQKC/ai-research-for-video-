@@ -95,8 +95,16 @@ def _detect_stored(det):   # the finder's answer for a frame of the person's foo
     return f
 
 
+def _align_stored(tr):   # the cut of a frame is smoothed over the frames before it, so it depends on where a video starts; the first video's cut is kept, or stored pictures and new cuts would be a fraction of a pixel apart
+    def f(*a, **k):
+        S = CUR["store"]; q = f"pm:{S.at + CUR['pt'] - 1}"; r = S.get(q)   # "pt" was moved on by the face finder just before
+        if r is None: r = tr(*a, **k); S.put(q, (torch.from_numpy(r[0].copy()), r[1].detach().cpu())); return r
+        return r[0].numpy(), r[1].cuda()
+    return f
+
+
 def _aff_keep(self, video_frames):
-    if CUR.get("store"): CUR["pt"] = 0; self.image_processor.face_detector = _detect_stored(self.image_processor.face_detector)
+    if CUR.get("store"): CUR["pt"] = 0; p = self.image_processor; p.face_detector = _detect_stored(p.face_detector); p.restorer.transformation_from_points = _align_stored(p.restorer.transformation_from_points)
     r = _aff_cached(self, video_frames); CUR["faces"], CUR["at"], CUR["mats"] = r[0], 0, r[2]; return r
 
 
