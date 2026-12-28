@@ -312,6 +312,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: P77 negative: compiling the lip network (torch 2.9.1, 58 blocks) makes a call 11 % slower on the RTX 2080 Super (2.14 against 1.92 s) with the same output; a newer torch alone changes nothing. Closed for the laptop, not tested on other cards. In `v15` about 43 % of the network's time was waiting for the card to cool (3.35 against 1.92 s per call). Doc 82.
 
+- 2026-12-28: P78 negative: rebuilding every second drawn mouth from its neighbours (28 clips, 6 people, best case without the network) costs 0.53 LSE-C, and 0.38 with the fastest block kept in full (limit 0.30); opening, closure and detail stay inside. English only; not seen by a person. Doc 83.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
