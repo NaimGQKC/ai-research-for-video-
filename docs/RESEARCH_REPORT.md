@@ -303,6 +303,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-28: The owner rejected the "very happy" voice in a finished video: emotion, but not natural. Measured afterwards: middle pitch 143 to 181 Hz against 109 to 115 in four real recordings, and 4 to 14 % pauses against 0 to 2. The energy score had rewarded it and the likeness score had not seen it: an automatic emotion score is not a measure of a good voice. New target: pitch, span, pauses and pace of the person's own recordings (trial 33). Doc 79.
 
+- 2026-12-28: Literature on short-video storytelling (doc 81): no study found that tests story structure on 20 to 30 s social clips and measures who stays; rules are borrowed from films, ads and articles. `story.py` checks a script against 14 of them before anything is made (`v14` 9, `v15` 14). Not evidence that people will watch.
+- 2026-12-28: Trial 33: with conversational wording and the person's own pitch as the yardstick, likeness is 0.81 to 0.89 and pauses 0 to 6 %; the limit for liveliness was narrowly missed (7.7 of 8 semitones). Doc 79.
+- 2026-12-28: P75, first look: Wan 2.1 VACE 1.3B repaints a puffer jacket as blazer and shirt over 33 frames in 6.0 GB, 1,186 s; stills look real, motion and joins not tested. Doc 80.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

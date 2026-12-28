@@ -36,8 +36,8 @@ def lively(files):   # middle pitch (Hz) and pitch span (semitones) of each file
     f = os.path.join(D, "lively_job.py"); open(f, "w").write(c); r = subprocess.run(["C:/Users/anaim/anaconda3/envs/musetalk/python.exe", f, R + "eval", *files], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode: sys.exit("pitch measure failed: " + r.stderr[-600:])
     return dict(zip(files, json.loads(r.stdout.splitlines()[-1])))
-def pick(takes, Z, least=.75):   # takes: (likeness, file)
-    m = sorted(Z[f][0] for _, f in takes); m = (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
+def pick(takes, Z, least=.75, own=None):   # takes: (likeness, file); own: middle pitch of the person's sample (a voice that is too high in every take must not pass, doc 79)
+    m = sorted(Z[f][0] for _, f in takes); m = own or (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int, default=4); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); lang = S.get("lang", "en"); ref = S.get("sample"); mood = S.get("mood"); S = S["scenes"]; os.makedirs(a.dir + "/takes", exist_ok=True)
@@ -64,10 +64,10 @@ if __name__ == "__main__":
             for j in jobs:
                 i, g = j.result()
                 if g: good[i].append(g)
-        t1 = time.time(); Z = lively([f for g in good.values() for _, f in g]) if a.takes > 1 and any(good.values()) else {}
+        t1 = time.time(); mine = D + f"ref/{ref or LANG[lang][1]}.wav"; Z = lively([mine] + [f for g in good.values() for _, f in g]) if a.takes > 1 and any(good.values()) else {}; slow = lambda q, s: len(s['say'].split()) / sec(q[1]) * 60 <= 240   # faster than this sounds rushed
         for s in todo:
             g = good[s["id"]]
-            if g: g = [q for q in g if TH[q[1]] >= min(.7, max(TH[x[1]] for x in g))] if ear else g; f = pick(g, Z, .6 if ear else .75) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"pitch span {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
+            if g: g = [q for q in g if slow(q, s)] or g; g = [q for q in g if TH[q[1]] >= min(.7, max(TH[x[1]] for x in g))] if ear else g; f = pick(g, Z, .6 if ear else .75, Z[mine][0]) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"pitch span {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
         print(f"picked in {time.time() - t1:.0f} s", flush=True)
         if not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
     import word_times as T; out = {s["id"]: T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"], lang) for s in S if s.get("say")}; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)

@@ -16,3 +16,5 @@
 **Goes on if:** it runs in 8 GB; the clothes look real and are the ones asked for; they keep their shape over the clip (no swimming buttons or lapels); neck and jaw edges are clean. My eye first, then the owner's.
 **Expected trouble:** softer than the filmed face (480 against 720 wide); the whole 45 s must be made in pieces of about 3 s that have to match; the light must fit.
 **Other candidate:** FASHN VTON 1.5 (Apache 2.0, 1.9 GB), single pictures from a photo of a garment; no video.
+
+**P75, first look: works.** 33 frames, navy blazer and white shirt, 20 steps: 1,186 s (the card paused for heat and shared its last minutes with a voice job), most graphics memory 6.0 GB. By eye, five moments: a real-looking shirt and lapels, the same in all of them, clean neck and jaw, face and background untouched. Faults: blazer dark and a little too blue, a pink spot at the left edge in one frame. Still open: flicker in motion, joining several pieces, and time: at this speed 15 s of face would take about 3 to 4 hours, once per person and outfit. Next: fewer steps, then two pieces that must join.

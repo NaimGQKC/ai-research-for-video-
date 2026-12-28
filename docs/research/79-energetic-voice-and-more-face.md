@@ -48,3 +48,6 @@ The excited voice is about 5 to 9 semitones too high and chopped; the calm one h
 **Text:** the same story as people say it: contractions, short clauses, no exclamation marks.
 **Arms:** present model with `me_both` (`nb`) and with `me_lively` (`nl`), 5 lines, 6 takes each, at their own speed. Per line the take nearest to the target is kept.
 **Goes to the owner's ear if** at least 4 of 5 kept takes are inside all limits and the mean span is at least 8. The arm with the larger mean span is sent, one short sound. Weak: one person, one story; the ear decides.
+
+**Trial 33, result:** 5 of 5 kept takes inside all limits for both arms (pitch 101 to 118 Hz, pauses 0 to 6 %, likeness 0.81 to 0.89), mean span 7.4 (`nb`) and 7.7 (`nl`) against the limit of 8: **missed, narrowly**. Afterwards: the limit came from long recordings. In pieces of 5 s the owner's real speech spans 7.2, 10.4 and 12.7 semitones in three recordings (middle half 4 to 12), so the kept lines lie inside their range, towards its flat end. It goes to the owner's ear anyway, in a finished video (`v15`, sample `me_lively`), because the rejected voice was the alternative.
+**Now in `voice_lines.py`:** a take's pitch is compared with the person's own sample, not with the other takes; takes above 240 words a minute are left out when slower ones are right.
