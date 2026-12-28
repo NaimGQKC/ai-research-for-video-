@@ -52,5 +52,5 @@ elif cmd == "plan":
         plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(job(a, n, v, s, ref, f"soc_{os.path.basename(D)}_{l}", **keep)); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
     out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w"))
 else:
-    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; d = dict(frames=src, res=np.zeros(n), real_lm=z["real_lm"][P["a"]:P["a"] + n]); assert len(F) >= n
-    o = np.load; np.load = lambda *_, **__: {"faces": F, "mats": M}; V = p.render_ls(d, "x", "x", face=True); np.load = o; p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)
+    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
+    V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only); p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)

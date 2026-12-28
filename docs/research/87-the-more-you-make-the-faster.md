@@ -51,3 +51,33 @@ P51 left out the forehead (rows 0 to 15 of 64) in the lip network: 27 % less wor
 **D, P85b: passes and is on by default (`cut_decode`).** Whole lip step of `v18p3` with the same start: 456 pictures, mean difference 0.18 of 255, worst picture 0.57, colour shift at most 0.04. The step took 82 s against 99 s although the card was hotter in this run (the network, same work, took 230 s against 194 s); in turns on one card it is 29 % less.
 
 **E, P86, first run not valid:** the new clips used the free face finder, the base InsightFace, so the faces were cut out differently (the skin script stopped on exactly that). Repeated with the same finder as `p86b`; the numbers of the first run (opening -0.022, LSE-C -0.33) are not used.
+
+**E, P86 repeated with the same face finder (`p86b`): fails, closed for good.** Four practice clips, 4 passes, against the base:
+| | base | forehead cut, fixed averages | limit |
+|---|---|---|---|
+| opening | 0.176 | 0.158 | 0.166 |
+| closed share | 0.160 | 0.130 | 0.130 (just outside before rounding) |
+| LSE-C | 7.69 | 7.31 | 7.39 |
+| finest / medium detail | 0.767 / 0.895 | 0.759 / 0.891 | 0.717 / 0.845 |
+| boil | 0.705 | 0.687 | 0.605 to 0.805 |
+| skin, largest shift per person | | 1.0, 0.8, 1.0, 2.6 | 1.0 |
+
+The averages did explain a part: the darkest chin went from up to 13 of 255 (P51) to a mean shift of at most 2.6, and the lips close more often than in P51 (0.130 against 0.079). But the network also looks across the whole picture in its attention layers, and there the forehead is missing. In the picture decoder that matters little, in the lip network it does.
+
+**B in real use:** the six Spanish lines with 3 takes wanted and the checks on the card: 138 s against 284 s (6 takes wanted, checks on the processor). All six kept lines right, Spain share 1.00, likeness 0.68 to 0.76. Highest graphics memory of the whole card 4.5 GB.
+
+**F. Pasting.** Only the part of each picture the face covers, several pictures at a time (`harness/product/fast_paste.py`): 120 pictures in 1.5 s against 9.7 s, largest difference 2 of 255, 0.0035 % of the values differ. The whole step (reading, pasting, writing 447 pictures) 27 s against 64 s.
+
+**Learning a person once** (`lips.py learn me45f`): 93 s for the 234 frames that were still missing, file 93 MB for the whole 45 s clip.
+
+## The whole Spanish video from text to file, one command
+| | `v18es` | `v19es` |
+|---|---|---|
+| Voice (6 / 4 takes wanted) | 284 s | 193 s |
+| Everything after it | 700 s | 475 s |
+| **Together** | **984 s (16.4 min)** | **668 s (11.1 min)** |
+
+`v19es`: 3 passes, full store, voice checks on the card, decoder with fixed averages. The quicker pasting came after this run; it takes 37 s off, so about 10.5 min (calculated). The card was hot from the start (the learning step ran just before) and paused 23 times.
+**Lips, face clips only, SyncNet:** `v18es` LSE-C 6.59, `v18p3` 6.59, `v19es` 6.61, offset +1 for all three. One person, one text. The owner's eye is open: 3 passes become the default only on their yes.
+
+**Where the time goes now:** the network 247 s, of which about 170 s is work and the rest waiting for the card to cool; decoder 81 s; voice 193 s; export 26 s.

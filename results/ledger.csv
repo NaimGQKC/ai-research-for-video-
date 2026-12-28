@@ -430,3 +430,8 @@ p70_practice,"4 passes instead of 7, with and without LCM add-on (doc 73)","4 cl
 p70_4passes,"4 passes instead of 7 (doc 73)","28 clips paired; opening +0.001 closed -0.003 fine -0.002 boil +0.024; LSE-C 6.49 vs 6.56",en,,2645,,6.49,,,,,,,
 p71_r448,"draw at 448 px instead of 512, 4 passes",practice 4 clips,en,93,2392,,7.42,,,,,,,77
 p71_last,"no silent run in last pass, 4 passes",practice 4 clips,en,105,2645,,7.4,,,,,,,77
+v18es,"finished Spanish video, own Spanish sample, 4 passes, store empty",lip step,es,613,2948,,5.86,,,,,,,456
+v18p3,"same video, 3 passes, store full",lip step,es,356,2949,,,,,,,,,456
+p85_v18p3cut,"same, decoder without forehead and fixed averages",lip program only,es,337,2954,,,,,,,,,456
+p86b_cf,"forehead cut in the network with fixed averages, 4 passes",practice 4 clips,en,91,2654,,7.31,,,,,,,77
+v19es,"finished Spanish video from text, 3 passes, store full, fixed-average decoder",text to file,es,668,2954,8.038,6.611,,,,,,,456

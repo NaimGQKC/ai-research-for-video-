@@ -332,6 +332,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-28: P83 negative: the first pass of the lip network cannot be looked up from a person's earlier videos; nearest sounds explain 10 to 20 % of what the sound changes (rule 70 %). One person, six sound tracks. Doc 87.
 - 2026-12-28: P85b: picture decoder without the forehead, with its normalising averages measured once on 8 whole faces and then fixed: 29 % less time for that step, mean difference 0.18 of 255 over a whole video (456 pictures), no colour shift; the same cut without fixed averages shifts the skin colour by about 1 of 255 (mean difference 1.6). One person. Default. Doc 87.
 
+- 2026-12-28: P86 negative: leaving the forehead out of the lip network (P51) once more, now with fixed normalising averages, four practice clips: opening 0.158 against 0.176, LSE-C 7.31 against 7.69, one person's skin 2.6 of 255 off. Better than P51 but outside four limits. The first run was thrown away because it used another face finder than the base. Doc 87.
+
+- 2026-12-28: The Spanish video from text to file in one command: 668 s (`v19es`) against 984 s (`v18es`), 32 % less, with 3 passes, full store, voice checks on the card and the cheaper decoder. LSE-C on the face clip 6.61 against 6.59, offset the same. One person, one text; 3 passes not yet judged by the owner. A quicker pasting step (27 against 64 s, pixels within 2 of 255) came after that run. Doc 87.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
