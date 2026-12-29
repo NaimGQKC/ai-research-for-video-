@@ -96,3 +96,6 @@ Success bar chosen by the owner (29 December): any 8 GB laptop, no graphics card
 
 ## Correction: the 13 GB memory figure
 Withdrawn: "the lip step needs about 13 GB of memory on the processor" (told to the owner 29 December). The test script built the model and then read a second full copy while loading, both in 32-bit numbers, and did not use the compressed 8-bit file; the peak it printed was that loading moment. What the step needs on the processor is not yet measured.
+
+## Pair test
+Pair test drawn (three new lines, one Spanish; today's 4 passes against 1 pass + mouth-and-chin paste + colour repair) and sent with names hidden; answers open. Network time 437 / 375 / 560 s against 121 / 89 / 138 s (3.6 to 4.2 times less); the whole lip step 665 / 575 / 838 s against 339 / 300 / 410 s (about 2 times less), because turning the drawing into pictures and the other work do not shrink.
