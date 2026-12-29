@@ -1,0 +1,33 @@
+{
+ "topic": "a week without training",
+ "facts": [
+  {
+   "fact": "A tired client rested for a week and came back stronger",
+   "source": "own story (made up for this example)"
+  }
+ ],
+ "own_story": true,
+ "draft": {
+  "hooks": [
+   {
+    "say": "I told a client to stop training for a week.",
+    "headline": "Stop training"
+   }
+  ],
+  "body": [
+   {
+    "say": "She came to me tired, and she wasn't getting stronger. She thought she had to do more."
+   },
+   {
+    "say": "But we cut everything. Seven days, only walking and sleep."
+   },
+   {
+    "say": "Then she came back, and lifted more than ever. She laughed out loud."
+   },
+   {
+    "say": "So if you're stuck, maybe it isn't the plan. Maybe you're just tired. Send this to someone who never rests."
+   }
+  ],
+  "post": "When was your last real week off?"
+ }
+}

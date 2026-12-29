@@ -1,0 +1,33 @@
+{
+ "topic": "bread in the fridge",
+ "facts": [
+  {
+   "fact": "Bread goes stale faster in the fridge than at room temperature, freezing stops it",
+   "source": "own trade knowledge, check before posting"
+  }
+ ],
+ "own_story": true,
+ "draft": {
+  "hooks": [
+   {
+    "say": "Your bread goes stale faster in the fridge.",
+    "headline": "Not the fridge"
+   }
+  ],
+  "body": [
+   {
+    "say": "Most people put it there to keep it fresh. But that's exactly what makes it go hard."
+   },
+   {
+    "say": "So what do we do at the bakery? We slice it on day one, and freeze it."
+   },
+   {
+    "say": "Then you toast it straight from the freezer. It's like this morning's."
+   },
+   {
+    "say": "And that heel you always throw away? Keep it. It protects the rest. So tell whoever does your shopping."
+   }
+  ],
+  "post": "Fridge, freezer or bread box: where does yours live?"
+ }
+}
