@@ -8,7 +8,7 @@ W = "C:/Users/anaim/ai-video-work/"; R = os.path.dirname(os.path.dirname(os.path
 TEXT = "My grandma never measured anything. Flour, water, salt, and a look on her face that said, don't ask me how much."
 S = "qwen3_tts."
 VOICE = dict(plain={}, saver={S + "mem_saver": "true"}, arenas={S + "talker_graph_arena_mb": "64", S + "speech_decoder_graph_arena_mb": "64", S + "speech_encoder_graph_arena_mb": "64", S + "speaker_encoder_graph_arena_mb": "64"},
-             small_weights={S + "speech_decoder_weight_type": "f16", S + "speech_encoder_weight_type": "f16", S + "conv_weight_type": "f16"}, q4={})
+             small_weights={S + "speech_decoder_weight_type": "f16", S + "speech_encoder_weight_type": "f16", S + "conv_weight_type": "f16"}, q4={}, kv16={S + "kv_cache_type": "f16"}, act16={S + "activation_type": "f16"})
 
 
 class PMC(ctypes.Structure):
@@ -25,15 +25,15 @@ def sound(f):
 
 
 def voice(names):
-    D = W + "voice/"; O = D + "mem_cpu/"; os.makedirs(O, exist_ok=True); ref = open(D + "ref/me_both.txt", encoding="utf-8").read().strip()
+    D = W + "voice/"; O = D + "mem_cpu/"; os.makedirs(O, exist_ok=True)
     for n in names or VOICE:
-        model = D + ("models/qwen3-tts-q4k.gguf" if n == "q4" else "models/qwen3-tts-q6k.gguf"); opts = {S + "stream_decoder": "stateful", **VOICE[n]}
-        c = [D + "bin/slim/audiocpp_cli.exe", "--task", "clon", "--family", "qwen3_tts", "--model", model, "--backend", "cpu", "--threads", "8", "--text", TEXT, "--voice-ref", D + "ref/me_both.wav", "--reference-text", ref, "--language", "English",
+        parts = n.split("+"); model = D + ("models/qwen3-tts-q4k.gguf" if "q4" in parts else "models/qwen3-tts-q6k.gguf"); who = next((q[4:] for q in parts if q.startswith("ref_")), "me_both"); ref = open(D + f"ref/{who}.txt", encoding="utf-8").read().strip(); opts = {S + "stream_decoder": "stateful", **{k: v for q in parts for k, v in VOICE.get(q, {}).items()}}   # ref_NAME: another (shorter) voice sample; A+B: both settings
+        c = [D + "bin/slim/audiocpp_cli.exe", "--task", "clon", "--family", "qwen3_tts", "--model", model, "--backend", "cpu", "--threads", "8", "--text", TEXT, "--voice-ref", D + f"ref/{who}.wav", "--reference-text", ref, "--language", "English",
              "--seed", "1", "--mode", "streaming", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", "--out", O + n + ".wav"]
         for k, v in opts.items(): c += ["--session-option", f"{k}={v}"]
         t = time.time(); log = open(O + n + ".log", "w"); p = subprocess.Popen(c, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT); e = p.wait(900); held, asked = peaks(p)
         line = f"{n:14} exit {e}  {time.time() - t:4.0f} s  most held {held:.2f} GB  most asked for {asked:.2f} GB"
-        if e == 0 and os.path.exists(O + "plain.wav"):
+        if e == 0 and who == "me_both" and os.path.exists(O + "plain.wav"):
             a, b = sound(O + n + ".wav"), sound(O + "plain.wav"); k = min(len(a), len(b)); d = a[:k] - b[:k]
             line += f"  length {len(a) / 24000:.1f} s  difference from plain {10 * np.log10((d @ d + 1e-9) / (b[:k] @ b[:k])):.0f} dB"
         print(line, flush=True)

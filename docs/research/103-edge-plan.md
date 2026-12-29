@@ -99,3 +99,18 @@ Withdrawn: "the lip step needs about 13 GB of memory on the processor" (told to 
 
 ## Pair test
 Pair test drawn (three new lines, one Spanish; today's 4 passes against 1 pass + mouth-and-chin paste + colour repair) and sent with names hidden; answers open. Network time 437 / 375 / 560 s against 121 / 89 / 138 s (3.6 to 4.2 times less); the whole lip step 665 / 575 / 838 s against 339 / 300 / 410 s (about 2 times less), because turning the drawing into pictures and the other work do not shrink.
+
+## Voice memory without a graphics card (29 December, `harness/eval/cpu_mem.py voice`)
+One ~7 s English line, one run each. "Held" includes the model file read from disk; "asked" is what the program reserved.
+| Setting | Most held, GB | Most asked, GB |
+|---|---|---|
+| today (6-bit model, 30 s voice sample) | 6.94 | 6.35 |
+| memory saver option; smaller working areas | 6.94 to 6.95 | 6.35 to 6.65 (sound identical: the options change nothing) |
+| 16-bit cache | 6.92 | 6.33 |
+| smaller number types | 6.50 | 5.91 |
+| 4-bit model (failed the quality mark in doc 58) | 6.08 | 5.90 |
+| 17 s sample | 6.36 | 5.77 |
+| 10 s sample | 5.84 | 5.21 |
+| 10 s sample + smaller types + 16-bit cache | 5.67 | 5.07 |
+| 10 s sample + 4-bit + smaller types + cache | 4.84 | 4.66 |
+Over time: loading the model takes 2.9 GB, reading the 30 s sample lifts it to 5.4 GB, speaking peaks at 6.35 GB. No quality judged: shorter samples and smaller types change the voice and need the owner's ear.

@@ -52,7 +52,7 @@ def unet(cls, model_config, path):
         o = v["q"].shape[0]; m._wshape = v["q"].shape; m.weight = nn.Parameter(torch.empty(0, dtype=DT), requires_grad=False)
         m.register_buffer("_q", v["q"].reshape(o, 1, -1), persistent=False); m.register_buffer("_s", v["s"].reshape(o, 1, 1), persistent=False)
         m.register_forward_pre_hook(_unpack); m.register_forward_hook(_drop); n += 1
-    missing, _ = net.load_state_dict(plain, strict=False, assign=True)
+    missing, _ = nn.Module.load_state_dict(net, plain, strict=False, assign=True)   # the class has its own, without "assign"
     left = [k for k, t in list(net.named_parameters()) + list(net.named_buffers()) if t.is_meta]
     assert n == 522 and not left, ("small file does not fill the network", n, left[:5])
     return net.eval().requires_grad_(False)
