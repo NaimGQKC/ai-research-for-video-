@@ -1,6 +1,6 @@
 """Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
-import json, msvcrt, os, subprocess, sys, time
+import json, msvcrt, os, shutil, subprocess, sys, time
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
     f = d + "/state.json"; s = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}; s.update(k); json.dump(s, open(f + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(f + ".tmp", f)
@@ -20,6 +20,12 @@ def tell(title, text, open_=None):
     ps = "[void][Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime];[void][Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom,ContentType=WindowsRuntime];$x=New-Object Windows.Data.Xml.Dom.XmlDocument;$x.LoadXml($env:TV_X);[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))"
     try: subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=dict(os.environ, TV_X=x), stdin=subprocess.DEVNULL, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=30)
     except Exception: pass   # a missing message must not spoil a finished video
+def undo(d):
+    """A change that failed must not leave the person without the video they had: the version before comes back."""
+    b = d + "/before"; n = sorted(map(int, os.listdir(b))) if os.path.isdir(b) else []; name = os.path.basename(d)
+    if not n or not os.path.exists(f"{b}/{n[-1]}/{name}.mp4") or os.path.exists(f"{d}/{name}.mp4"): return False
+    for f in os.listdir(f"{b}/{n[-1]}"): shutil.copy(f"{b}/{n[-1]}/{f}", f"{d}/{f}")
+    return True
 if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
@@ -33,6 +39,7 @@ if __name__ == "__main__":
     try:
         if os.path.exists(d + "/photos.json") and not os.path.exists(d + "/art/sources.json"): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
         with open(d + "/log_make.txt", "w", encoding="utf-8") as log: rc = subprocess.run([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=subprocess.CREATE_NO_WINDOW).returncode
-        out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); note(d, state="finished" if ok else "failed", ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "Your video stopped", t if ok else "Not your fault. Ask your AI to try once more.", out if ok else None)
+        out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
+        note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "The change did not work" if back else "Your video stopped", t if ok else "Your video is still there, as it was before." if back else "Not your fault. Ask your AI to try once more.", out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)

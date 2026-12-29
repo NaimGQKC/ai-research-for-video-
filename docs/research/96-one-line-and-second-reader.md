@@ -16,3 +16,18 @@ Rules written before any result.
 **Dropped if** the owner hears no difference.
 
 ## Results
+
+### Trial 45: dots.tts fails in both languages
+30 takes per language; difference to our present voice with its 95 % interval.
+
+| | right takes | likeness | melody width (half tones) | middle pitch |
+|---|---|---|---|---|
+| English, present | 30 of 30 | 0.794 | 5.9 | 113 Hz |
+| English, dots.tts | 24 of 30 | 0.677 (-0.160 to -0.086) | 9.4 (+1.5 to +5.3) | 134 Hz |
+| Spanish, base voice | 21 of 30 | 0.636 | 5.2 | 100 Hz |
+| Spanish, dots.tts | 6 of 30 | 0.699 (+0.042 to +0.090) | 4.3 (-1.5 to -0.2) | 104 Hz |
+
+- English: livelier, but it fails on right words, likeness and pitch. It is livelier by being less like the person.
+- Spanish: it often swallows the first words. The comparison here is the voice without the per-person training; the tuned one we use now was not part of this table.
+- Not tried: other settings, a longer sample. The 6-in-30 result could be partly our way of calling it (8-bit file, audio.cpp); the makers' own program was not tested.
+- Not sent to the owner. Closed.

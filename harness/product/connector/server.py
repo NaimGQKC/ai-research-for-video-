@@ -129,13 +129,14 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
         if s.get("again", 0) >= 2: s.update(state="failed", error="stopped three times")
         else: s.update(again=s.get("again", 0) + 1, asked=time.time(), state="waiting"); json.dump(s, open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D); return ["It had been interrupted, for example by a restart of the computer. It goes on now from where it stopped; ask again in a few minutes."]
     if s["state"] == "waiting": return ["Waiting for its turn, another video is being made."]
-    if s["state"] == "failed":
+    if s["state"] == "failed" or s.get("undone"):
         say(s.get("error")); m = re.search(r"no good take for ([\w, ]+):", s.get("error") or "")
-        if m: L = {x["id"]: x["say"] for x in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]}; return ["The voice cannot say this clearly: " + " / ".join(L.get(x, x) for x in m[1].split(", ")) + "\nSay it in other words (a name or a rare word is often the reason), call check_script, show the user the new line, then make_video."]
+        if m: L = {x["id"]: x["say"] for x in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]}; return ["The voice cannot say this clearly: " + " / ".join(L.get(x, x) for x in m[1].split(", ")) + "\nSay it in other words (a name or a rare word is often the reason), " + ("then call change_line again. The video is still there, as it was before the change." if s.get("undone") else "call check_script, show the user the new line, then make_video.")]
+        if s.get("undone"): return ["The change did not work, because of a fault in the tool. The video is still there, as it was before the change. Call change_line once more; if it stops again, tell the user."]
         return ["It stopped because of a fault in the tool, not in the script. Call make_video again with the same draft once; if it stops again, tell the user."]
     if s["state"] == "making":
         t = time.time() - s["started"]; log = open(D + "/log_make.txt", encoding="utf-8", errors="replace").read() if os.path.exists(D + "/log_make.txt") else ""; n = len(json.load(open(D + "/lips.json"))) if os.path.exists(D + "/lips.json") else 0; done = sum(os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4") for c in json.load(open(D + "/lips.json"))) if n else 0; step = "finishing" if n and done == n else f"drawing the lips, part {min(done + 1, n)} of {n}" if n else "speaking the words"
-        left = max(1, round(({"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")] - t) / 60)); return [f"Working: {step}. {t / 60:.0f} minutes so far, about {left} to go."]
+        left = max(1, round((s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t) / 60)); return [f"Working: {step}. {t / 60:.0f} minutes so far, about {left} to go."]
     import glob; V = sorted(glob.glob(f"{D}/{id}*.mp4")); post = "\n\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(D + "/post*.txt"))[:1]); f = D + "/pictures.jpg"
     if not os.path.exists(f): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", V[0], "-vf", "fps=1/6,scale=270:-2,tile=4x1", "-frames:v", "1", f], env=ENV, stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
     return ["Finished:\n" + "\n".join(V) + "\n\nText for the post:\n" + post] + ([Image(path=f)] if os.path.exists(f) else [])
@@ -162,7 +163,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
     import glob; v = f"{D}/before/{len(os.listdir(D + '/before')) + 1 if os.path.isdir(D + '/before') else 1}"; os.makedirs(v); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     import shutil; shutil.copy(D + "/story.json", v + "/story.json")
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal")), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
+    json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=300), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
     return f"Started. Only this line is made again: \"{x['say']}\". id stays {id}. Use video_status."
 
 @mcp.prompt(title="Make a video of me")

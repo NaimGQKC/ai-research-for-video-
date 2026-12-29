@@ -346,6 +346,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-29: New limit: the face speaks 40 to 58 % of the words. Shots are planned by plain rules without an AI; 13 of 19 older scripts got a plan at the first try, later four new trades did too. Whether viewers prefer half face is not tested.
 - 2026-12-29: Desk research: why people want AI video of themselves (doc 95) and how others make voices (doc 94). The largest survey comes from HeyGen and asked its own users only.
 
+- 2026-12-29: Trial 45, dots.tts as a livelier reader: failed its rules. English 24 of 30 takes right against 30 of 30, likeness 0.68 against 0.79; Spanish 6 of 30 right. Only our 8-bit way of running it was tested (doc 96).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
