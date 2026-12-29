@@ -139,3 +139,5 @@ Remaining small chin jump, not found yet. Ruled out: the filmed chin showing thr
 Chin closed by the owner: no longer sees a jump; they think it was their own Adam's apple going far. No open chin fault.
 
 Voice memory on the processor, voice print only (`x_vector_only_mode`, the sample is not read as sound codes), one 8.5 s line, one seed: held 5.60 GB (today 6.94); with smaller weight types and 16-bit cache 5.31; with the 4-bit file as well 4.54 (the 4-bit file failed the word mark in doc 58). Words right in all four (the checker tripped on flour/flower only). Likeness score to the sample: today 0.88, print only 0.79, 0.78, 0.76, so the owner's ear decides (hidden-order clip sent). Peaks here are in units of 10^9 bytes, as in the earlier voice table.
+
+Voice ear test, unsealed: A = voice print only (5.60 GB), B = print only + 4-bit + smaller types + cache (4.54 GB), C = today (6.94 GB). The owner: all three sounded like them. One line, one seed. Not yet adopted: the 4-bit file failed the 30-take word mark before, so a word test comes first.
