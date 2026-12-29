@@ -30,6 +30,8 @@ def voice(names):
         parts = n.split("+"); model = D + ("models/qwen3-tts-q4k.gguf" if "q4" in parts else "models/qwen3-tts-q6k.gguf"); who = next((q[4:] for q in parts if q.startswith("ref_")), "me_both"); ref = open(D + f"ref/{who}.txt", encoding="utf-8").read().strip(); opts = {S + "stream_decoder": "stateful", **{k: v for q in parts for k, v in VOICE.get(q, {}).items()}}   # ref_NAME: another (shorter) voice sample; A+B: both settings
         c = [D + "bin/slim/audiocpp_cli.exe", "--task", "clon", "--family", "qwen3_tts", "--model", model, "--backend", "cpu", "--threads", "8", "--text", TEXT, "--voice-ref", D + f"ref/{who}.wav", "--reference-text", ref, "--language", "English",
              "--seed", "1", "--mode", "streaming", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", "--out", O + n + ".wav"]
+        if "window" in parts: opts.pop(S + "stream_decoder")   # the sound is turned into a wave a window at a time, not with a kept history
+        if "offline" in parts: i = c.index("--mode"); c[i + 1:i + 6] = ["offline"]   # not streamed: all the sound codes first, then the wave
         for k, v in opts.items(): c += ["--session-option", f"{k}={v}"]
         if "xonly" in parts: c += ["--request-option", "x_vector_only_mode=true"]   # voice print only: the sample is not read as sound codes
         t = time.time(); log = open(O + n + ".log", "w"); p = subprocess.Popen(c, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT); e = p.wait(900); held, asked = peaks(p)

@@ -5,6 +5,8 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(
 import json, os, re, subprocess, sys, threading, time
 R = tv_paths.REPO; W = tv_paths.WORK; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = tv_paths.LIPS_PY; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
+LOW = bool(os.environ.get("LS_CPU"))   # LS_CPU=1: no graphics card, and one step at a time so that only one model is in memory (doc 103)
+if LOW: E["CUDA_VISIBLE_DEVICES"] = "-1"
 def start(name, cmd, log, **k):
     j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
     j["w"] = threading.Thread(target=lambda: (j["p"].wait(), j.update(e=time.time())), daemon=True); j["w"].start(); return j   # notes the real end, also when nobody is waiting for it yet
@@ -28,7 +30,7 @@ if stale or cut:   # a line has other words, or "again" went up (same words, new
         if os.path.exists(q): v = json.load(open(q)); json.dump({c: dict(x, parts=p) for c, x in v.items() for p in [[z for z in x["parts"] if z["line"] not in stale]] if p and os.path.exists(f"{D}/{c}_face.mp4")}, open(D + "/plan_old.json", "w"))
     kill([D + "/plan.json", D + "/lips.json"])
 json.dump(dict(now, _how=how, _faces=FACES), open(SAID, "w", encoding="utf-8"), ensure_ascii=False)
-if not os.path.exists(D + "/plan.json"): lips = lips_on()
+if not os.path.exists(D + "/plan.json") and not LOW: lips = lips_on()
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 if not os.path.exists(D + "/words.json") or set(now) - set(json.load(open(D + "/words.json", encoding="utf-8"))): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))
 if not os.path.exists(D + "/plan.json"): end(start("trim line ends", [ME, H + "tails.py", D], D + "/log_tails.txt"))
@@ -36,9 +38,10 @@ if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "l
 HK = S.get("hooks") or [None]; tag = lambda h: f"_{h}" if h else ""; arg = lambda h: [h] if h else []; early = []
 def edit():   # everything that does not need the lips
     for h in HK: early.append(start("sound" + tag(h), [ME, H + "build.py", D, "time", *arg(h)], f"{D}/log_time{tag(h)}.txt")); early[-1]["w"].join(); early.append(start("graphics" + tag(h), ["node", H + "overlay.mjs", D, f"{D}/ov{tag(h)}.mkv", *arg(h)], f"{D}/log_overlay{tag(h)}.txt")); early[-1]["w"].join()
-ed = threading.Thread(target=edit); ed.start(); C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
+ed = threading.Thread(target=edit); ed.start(); LOW and ed.join(); C = json.load(open(D + "/lips.json")); left = [c["name"].rsplit("_", 1)[1] for c in C if not os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4")]
 if left:
     job([c for c in C if c["name"].rsplit("_", 1)[1] in left]); log = D + "/log_lips.txt"; lips = lips or lips_on(); paste, todo = [], set(left)
+    if LOW: end(lips); [end(start("paste " + l, [ME, H + "lips.py", "paste", D, l], f"{D}/log_paste_{l}.txt")) for l in sorted(todo)]; todo.clear()
     while todo:
         x = open(log, encoding="utf-8", errors="replace").read()
         for l in sorted(todo):

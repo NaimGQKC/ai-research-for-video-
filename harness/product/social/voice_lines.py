@@ -21,8 +21,8 @@ class Server:
     def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.model = model or (own if os.path.exists(own) else D + "models/qwen3-tts-q6k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
     def __enter__(s):
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.t = time.time()
-        s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",
-            "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12"], stdin=subprocess.DEVNULL, stdout=open(D + "server.log", "w"), stderr=subprocess.STDOUT); s.text = open(D + f"ref/{s.ref}.txt", encoding="utf-8").read().strip()
+        s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cpu" if os.environ.get("LS_CPU") else "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",
+            "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", *(["--request-option", "x_vector_only_mode=true"] if os.environ.get("VOICE_PRINT") else [])], stdin=subprocess.DEVNULL, stdout=open(D + "server.log", "w"), stderr=subprocess.STDOUT); s.text = open(D + f"ref/{s.ref}.txt", encoding="utf-8").read().strip()
         for _ in range(240):
             if s.p.poll() is not None: sys.exit("voice server stopped: " + open(D + "server.log", errors="replace").read()[-800:])
             try: urllib.request.urlopen(f"http://127.0.0.1:{s.port}/health", timeout=2); return s
@@ -47,6 +47,16 @@ def lively(files, move=None):   # middle pitch (Hz) and pitch span (semitones) o
 def pick(takes, Z, least=.75, own=None):   # takes: (likeness, file); own: middle pitch of the person's sample (a voice that is too high in every take must not pass, doc 79)
     m = sorted(Z[f][0] for _, f in takes); m = own or (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
+class Turns:   # no graphics card (LS_CPU): the voice model and the word checker take turns in memory, never both (doc 103)
+    def __init__(s, make, leave=None): s.make, s.leave, s.x = make, leave, None
+    def get(s): s.x = s.x or s.make(); return s.x
+    def __getattr__(s, n): return getattr(s.get(), n)
+    def __call__(s, *a): return s.get()(*a)
+    def stop(s):
+        if s.x is not None and s.leave: s.leave(s.x)
+        s.x = None; import gc; gc.collect()
+    def __enter__(s): return s
+    def __exit__(s, *_): s.stop()
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); level = S.get("level", "normal"); voice = S.get("voice") or {"by": "ours"}; by = voice["by"]
     if by not in ("ours", "elevenlabs", "me"): sys.exit(f"unknown voice: {by}")
@@ -60,10 +70,11 @@ if __name__ == "__main__":
         os.environ.setdefault("CHECK_DEV", "cpu"); import voice_take as V, voice_other as O; K = V.Check(lang); O.recording(K, voice, [s for s in S if s.get("say")], a.dir, lang); todo = []
     elif by == "elevenlabs": import voice_other as O
     from contextlib import nullcontext
-    with nullcontext() if by == "me" else O.ElevenLabs(voice, lang) if by == "elevenlabs" else Happy(lang) if mood == "happy" else Server(lang, ref) as srv:   # the checker loads while the voice model does
+    low = bool(os.environ.get("LS_CPU")) and by == "ours"; made = lambda: Happy(lang) if mood == "happy" else Server(lang, ref)
+    with nullcontext() if by == "me" else O.ElevenLabs(voice, lang) if by == "elevenlabs" else Turns(lambda: made().__enter__(), lambda x: x.__exit__()) if low else made() as srv:   # the checker loads while the voice model does
         if "CHECK_DEV" not in os.environ:   # the checks run on the graphics card when there is room (trial 37, doc 87: same verdict on 397 of 398 takes, 3 to 4 times faster)
             import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
-        import voice_take as V; K = K if by == "me" else V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); TH = {}; ear = None
+        import voice_take as V; check = lambda: V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); K = K if by == "me" else Turns(check) if low else check(); TH = {}; ear = None
         if lang == "es" and todo: import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor
@@ -75,13 +86,14 @@ if __name__ == "__main__":
             if ear: q = A.places(A.letters(s["say"]), ear(V.C.wav(f)))[0]; TH[f] = sum(z[:1] in ("θ", "ð") for z in q) / len(q) if q else 1.
             print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); ok or near.setdefault(s["id"], []).append((difflib.SequenceMatcher(None, K.N(h).split(), K.N(s["say"]).split()).ratio(), like, f, h)); return s["id"], (like, f) if ok and (like >= .6 or by != "ours") else None
         while True:   # rounds: every line that still lacks good takes gets its next ones; the same takes are judged as one after another
-            jobs = []
+            jobs = []; low and K.stop()
             for s in todo:
                 i = s["id"]; n = min(a.takes - len(good[i]), max(8, a.takes + 4) - seen[i]) if i not in first else open_takes - seen[i]
-                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append(ex.submit(look, s, k, f, time.time() - t)); seen[i] = k
+                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append((lambda *q: q if low else ex.submit(look, *q))(s, k, f, time.time() - t)); seen[i] = k
             if not jobs: break
+            low and srv.stop()
             for j in jobs:
-                i, g = j.result()
+                i, g = look(*j) if low else j.result()
                 if g: good[i].append(g)
         if st.get("kind") == "own":   # their own script is never sent back: the take with the fewest wrong words, and the person is told to listen to that line
             sure = {}
