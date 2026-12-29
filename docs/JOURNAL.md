@@ -582,3 +582,7 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 - The whole path from hearing about it to posting was drawn as a phone you can tap through. Filming and posting lose more people than the choice of AI (estimates, nobody was watched yet).
 - The owner wants the tool, the repository and the research to stay general, not only for estate agents. Tried with a baker, a dentist, a coach and a Spanish baker: works unchanged. There is now a README with the parts that can be swapped.
 - Why do people want this? Time, and films they made but never posted. Why would somebody leave HeyGen? In the bad reviews we read, mostly paying for mistakes. So changing one line without making everything again moved to the top (doc 95, 96).
+- First video made from words alone, without anybody planning pictures: 12.4 minutes. Then one sentence changed in 4 minutes, and nothing else was touched. This is the answer to "HeyGen makes me pay for mistakes".
+- The real test found two faults that 35 dry tests had missed. A failed change now gives the old video back.
+- Word cards now show a small picture when a word clearly means a thing (127 words in two languages, a list anybody can extend). A first try with a big dictionary was wrong about a third of the time.
+- Another voice program (dots.tts) was livelier in English but less like the person and made more mistakes. Dropped.

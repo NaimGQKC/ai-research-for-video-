@@ -41,3 +41,5 @@ Rules written before any result.
 | 4. sync within 1.0 | yes: 7.66 against 7.83 |
 
 Before that the change stopped at once: a slip in the code that the 35 dry tests could not see, because they never start the real maker. Repairs: a line that was all face stays all face; if a change fails, the video from before comes back and the person is told so. One video, one line: this shows that it works, not how often.
+
+**Second run, after the repair (same new words, face from the first word on):** the check finds nothing new, so rule 2 holds as well. 196 s, but the voice was already there, so the time that counts stays 240 s. Sync of this second face part was not measured.
