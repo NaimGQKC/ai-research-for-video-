@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import load
 from package import render_pk
 cv2.setNumThreads(2); W = tv_paths.WORK; FF = tv_paths.FFMPEG; DUMP = W + "seam/dump"; VID, BLIND = W + "p32/vid", W + "review/p32_two_models"; PW = PH = 640
-_m = cv2.resize(cv2.cvtColor(cv2.imread(W + "LatentSync16/latentsync/utils/mask.png"), cv2.COLOR_BGR2RGB), (512, 512), interpolation=cv2.INTER_LANCZOS4) / 255.0
+_m = cv2.resize(cv2.cvtColor(cv2.imread(os.environ.get("LS_MASK") or W + "LatentSync16/latentsync/utils/mask.png"), cv2.COLOR_BGR2RGB), (512, 512), interpolation=cv2.INTER_LANCZOS4) / 255.0
 REGION = (1 - _m[..., 0]).astype(np.float32)   # same mask as profile_latentsync.py
 face_of = lambda i: "presenter" if re.match("(en|es)(re|ph)", i) else i.rsplit("_", 1)[0]
 

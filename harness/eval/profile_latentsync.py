@@ -344,6 +344,7 @@ LipsyncPipeline.restore_video = lambda self, faces, *a: _rst(self, _Faces(faces)
 import inspect, gc
 CFG_PATH = os.environ.get("LS_CONFIG", "configs/unet/stage2.yaml"); CKPT = os.environ.get("LS_CKPT", "checkpoints/latentsync_unet.pt")
 config = OmegaConf.load(CFG_PATH)
+if os.environ.get("LS_MASK"): config.data.mask_image_path = os.environ["LS_MASK"]   # which part of the face is hidden and redrawn (doc 103, the chin)
 from latentsync.utils.affine_transform import AlignRestore
 from latentsync.utils.image_processor import load_fixed_mask
 REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates

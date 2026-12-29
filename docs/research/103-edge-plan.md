@@ -114,3 +114,10 @@ One ~7 s English line, one run each. "Held" includes the model file read from di
 | 10 s sample + smaller types + 16-bit cache | 5.67 | 5.07 |
 | 10 s sample + 4-bit + smaller types + cache | 4.84 | 4.66 |
 Over time: loading the model takes 2.9 GB, reading the 30 s sample lifts it to 5.4 GB, speaking peaks at 6.35 GB. No quality judged: shorter samples and smaller types change the voice and need the owner's ear.
+
+## Chin fault (owner, 29 December): rule written before the fix
+Owner: a split-second wrong chin, "I see it clearly in 1a"; B above A in all three pairs, "always cause of the same thing". Unsealed: A = 1 pass, B = today.
+Cause found: where the filmed mouth was wide open, the real chin tip sticks out below the hidden area; the model sees it and leaves a blob under the new chin. It is in today's version too, weaker.
+Change (one only): the hidden area reaches 6 % of the face height further down (`LS_MASK`). Test: the bread line, 4 passes, today's paste.
+Pass: no blob at frames 80 to 86, no new fault on neck or collar, and the owner's eye.
+Note: the pair test changed three things at once (passes, paste, colour repair), so it cannot say whether 1 pass alone is worse.
