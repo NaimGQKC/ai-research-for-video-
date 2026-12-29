@@ -13,9 +13,10 @@ def make(text, out, seed, slim):
 def fade(f, ms=10):
     w = wave.open(f); p = w.getparams(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close(); assert p.nchannels == 1 and p.sampwidth == 2; n = p.framerate * ms // 1000; r = np.linspace(0, 1, n); x[:n] *= r; x[-n:] *= r[::-1]
     w = wave.open(f, "wb"); w.setparams(p); w.writeframes(x.round().astype(np.int16).tobytes()); w.close()
+SPELT = dict(mum="mom", mums="moms", mummy="mommy", okay="ok")   # one word, two spellings: the check writes the American one
 def same(N, heard, text):
     """Were the right words said?  Two things only a reader can tell apart count as right: where a word ends ("the mall" / "them all") and how a name is spelled ("Macefield" / "Maysfield")."""
-    a, b = N(heard).split(), N(text).split()
+    a, b = ([SPELT.get(x, x) for x in N(t).split()] for t in (heard, text))
     if "".join(a) == "".join(b): return True
     names = {x for w in re.findall(r"(?<![.?!:¿¡] )(?<!^)\b[A-ZÁÉÍÓÚÑ][\w'’-]{3,}", text) for x in N(w).split()}
     made = {x for w in re.findall(r"\b[A-Z][a-z]+[A-Z]\w+", text) for x in N(w).split()}   # HeyGen, YouTube: a name wherever it stands; it may be heard as two words ("Hey Jen")

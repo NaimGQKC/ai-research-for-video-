@@ -1,6 +1,6 @@
 """Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
-import json, msvcrt, os, shutil, subprocess, sys, time
+import ctypes, json, msvcrt, os, shutil, subprocess, sys, time
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
     f = d + "/state.json"; s = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}; s.update(k); json.dump(s, open(f + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(f + ".tmp", f)
@@ -26,6 +26,9 @@ def undo(d):
     if not n or not os.path.exists(f"{b}/{n[-1]}/{name}.mp4") or os.path.exists(f"{d}/{name}.mp4"): return False
     for f in os.listdir(f"{b}/{n[-1]}"): shutil.copy(f"{b}/{n[-1]}/{f}", f"{d}/{f}")
     return True
+def awake(on):
+    """Asks Windows not to fall asleep while a video is made, as a film player does; the screen may go dark. Ends by itself with this program; no setting is changed."""
+    return ctypes.windll.kernel32.SetThreadExecutionState(ctypes.c_uint(0x80000001 if on else 0x80000000))
 if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
@@ -35,11 +38,11 @@ if __name__ == "__main__":
     while True:
         try: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
         except OSError: time.sleep(3)
-    note(d, state="making", started=time.time())
+    note(d, state="making", started=time.time()); awake(True)
     try:
         if os.path.exists(d + "/photos.json") and not os.path.exists(d + "/art/sources.json"): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
         with open(d + "/log_make.txt", "w", encoding="utf-8") as log: rc = subprocess.run([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=subprocess.CREATE_NO_WINDOW).returncode
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
         note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "The change did not work" if back else "Your video stopped", t if ok else "Your video is still there, as it was before." if back else "Not your fault. Ask your AI to try once more.", out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
-    finally: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+    finally: awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
