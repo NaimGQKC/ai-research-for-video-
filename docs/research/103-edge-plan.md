@@ -73,3 +73,18 @@ Same drawn faces, pasted on the mouth and chin only (cheeks and nose stay filmed
 
 ## Ladder, second blind result
 Second blind result on the ladder (same clip, mouth-and-chin paste, new letters): A > F > G > D > B > E > C; C unpostable, B and E weak. Unsealed: A = big2 narrow, F = big1 narrow (1 pass), G = big4 as it is today, D = big4 narrow, B = small4, E = small2, C = MuseTalk. F: strong lips, but once the lower lip switched colour. Over both rounds the 512 px model with 1 or 2 passes was never below today's by a clear margin; the 256 px model and MuseTalk are dropped. Still one clip and one viewer.
+
+## Lip colour jumps (rule written before the repair)
+Measure (`harness/eval/lip_colour.py`): mean lip colour in each frame (lips found by the face parser), distance from the middle colour of the 9 frames around it.
+| Lower lip, same clip | typical | frames over 5 units (of about 327) |
+|---|---|---|
+| footage (real) | 0.7 | 11 |
+| today, 4 passes | 0.7 | 1 |
+| 2 passes | 0.8 | 2 |
+| 1 pass | 1.8 | 10 |
+Repair tried: each lip held at the middle colour of the 9 frames around it (after drawing; no extra lip-model work).
+Pass: 1 pass after repair at typical 1.0 or lower and at most 2 frames over 5, and the owner sees no switch and no new fault.
+
+## Success bars (proposed to the owner, 29 December; not yet chosen)
+Quality for every bar: the owner would post it. 1) NVIDIA 6 GB or more, under 10 min a video. 2) NVIDIA 4 GB, under 20 min. 3) No graphics card, 16 GB memory, under 2 h or overnight (proposed as "success"). 4) No graphics card, 8 GB, overnight. 5) Recent iPhone, under 30 min.
+Processor-only estimate for 13 s of face, from the measured block: 4 passes 3.9 h; 2 passes about 2.3 h; 1 pass about 1.6 h (182 min of network divided by 2 or 4, plus 49 min of picture decoding).
