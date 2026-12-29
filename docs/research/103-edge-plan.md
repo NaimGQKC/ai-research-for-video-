@@ -121,3 +121,9 @@ Cause found: where the filmed mouth was wide open, the real chin tip sticks out 
 Change (one only): the hidden area reaches 6 % of the face height further down (`LS_MASK`). Test: the bread line, 4 passes, today's paste.
 Pass: no blob at frames 80 to 86, no new fault on neck or collar, and the owner's eye.
 Note: the pair test changed three things at once (passes, paste, colour repair), so it cannot say whether 1 pass alone is worse.
+
+## Mouth memory without a graphics card
+Mouth step run without a graphics card for the first time (one short block, 1 pass, `harness/eval/cpu_mem.py lips`): finished; most held 5.19 GB, most asked 6.77 GB (PyTorch built for graphics cards already asks for 1.7 GB at start). The drawn faces look like the card's by my eye; the owner has not judged them. Held memory rises from 1.6 GB to 5.2 GB inside the drawing model. Times not usable (other checks ran alongside).
+
+## Pair test, answers
+Pair test unsealed: A = 1 pass, B = today; owner preferred B all three times, naming a chin fault. Three things differed (passes, paste, colour repair), so it does not show that 1 pass alone is worse. The owner also rejected two of the research points (post kinds: the writer already has eight; measuring posted videos: not needed now).
