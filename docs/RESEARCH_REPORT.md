@@ -360,6 +360,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: First video written for one named viewer (people about to sell their home, afraid of asking the wrong price; the 12-year sale of Michael Jordan's house). Planned by the tool, 722 s in all (voice 185, lips 666 partly at the same time), 27.9 s long, 54 % face, sync 7.81 (mall video 7.83). Afterwards one drawing was redrawn by hand order (76 s): a falling price now falls instead of counting up; the planner does this by itself from now on. Still over our own rules: 216 words a minute, one picture 4.1 s, no direct request found, shot order 89 % like the mall video. Owner's verdict: waiting.
 
+- 2026-12-29: Trial 46, ear test: the owner preferred today's voice over the acted and converted take, blind ("really bad and zesty"). Way closed. It had passed every number, melody +1.6 half tones included: a wider melody does not mean a better voice (one listener, two openings).
+- 2026-12-29: Tried to make each new video's order of shots differ from earlier ones by choosing among nearly equal plans: at or over 85 % alike 13 of 18 scripts instead of 14, five exactly equal both ways. Not kept. The planner only knows two kinds of drawing; variety must come from more kinds, not from the order.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

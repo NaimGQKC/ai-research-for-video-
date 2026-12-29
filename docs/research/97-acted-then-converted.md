@@ -26,4 +26,5 @@ Rules written before any result.
 - Moving pitch and pace before converting was supposed to be the missing step. It is not: the converter sets the pitch by itself (acted takes at 108 to 194 Hz came out near 124), and the moved sound costs words. The control won.
 - The word count of `now` is low because of two openings that the listener program writes differently each time ("Why build the tallest..."); the same for all ways.
 - `vc0` is 7 % slower than today's voice. It needs two more model files (the actor and CosyVoice3) and a second run on the card.
-- To the ear: `now` against `vc0`, two openings, blind. Waiting for the owner.
+- To the ear: `now` against `vc0`, two openings, blind.
+- **Owner's verdict, 29 December, blind:** today's voice (B) over the acted one (A); A was "really bad and zesty". By the rule above: **dropped.** The melody was wider by the numbers and worse to the ear, so a wider melody is no goal by itself. One listener, two openings.
