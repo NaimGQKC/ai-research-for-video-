@@ -70,3 +70,6 @@ First blind result on the quality ladder (owner, one 6 s clip, seven rungs): ord
 
 ## Third round (written before running)
 Same drawn faces, pasted on the mouth and chin only (cheeks and nose stay filmed), for every rung alike; today's big4 kept as it is as the control. One change: the paste.
+
+## Ladder, second blind result
+Second blind result on the ladder (same clip, mouth-and-chin paste, new letters): A > F > G > D > B > E > C; C unpostable, B and E weak. Unsealed: A = big2 narrow, F = big1 narrow (1 pass), G = big4 as it is today, D = big4 narrow, B = small4, E = small2, C = MuseTalk. F: strong lips, but once the lower lip switched colour. Over both rounds the 512 px model with 1 or 2 passes was never below today's by a clear margin; the 256 px model and MuseTalk are dropped. Still one clip and one viewer.
