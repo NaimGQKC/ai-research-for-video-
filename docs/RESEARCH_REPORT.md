@@ -369,6 +369,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: Script rules changed after the owner's choice (one listener, "probably b", two openings read as text): own moment first, then the speaker's own streets, famous stories last; the place is named early for local trades. Three turns and the repeated opening word are advice now, no longer a stop. No video made with the new rules yet.
 
+- 2026-12-29: Doc 100c (from views to customers): social media is about 3 % of a typical US agent's business; 48 small accounts in our data had 319 views per typical video. Survey figures checked in the 2025 NAR report itself. Owner's decision: no AI label on the picture, a recommended line in the post text.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
