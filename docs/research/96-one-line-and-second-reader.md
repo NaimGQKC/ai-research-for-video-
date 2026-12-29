@@ -31,3 +31,13 @@ Rules written before any result.
 - Spanish: it often swallows the first words. The comparison here is the voice without the per-person training; the tuned one we use now was not part of this table.
 - Not tried: other settings, a longer sample. The 6-in-30 result could be partly our way of calling it (8-bit file, audio.cpp); the makers' own program was not tested.
 - Not sent to the owner. Closed.
+
+### P96: first real change (mall video, last line: a request to the viewer added)
+| rule | result |
+|---|---|
+| 1. everything else the same files | yes: five voice files and the drawn faces identical byte for byte |
+| 2. check finds nothing new | **no**: the new line got its own card right behind another card, 1.3 s long, a fifth picture |
+| 3. at most half the time | yes: 240 s against 745 s (32 %) |
+| 4. sync within 1.0 | yes: 7.66 against 7.83 |
+
+Before that the change stopped at once: a slip in the code that the 35 dry tests could not see, because they never start the real maker. Repairs: a line that was all face stays all face; if a change fails, the video from before comes back and the person is told so. One video, one line: this shows that it works, not how often.

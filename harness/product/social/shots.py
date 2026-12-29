@@ -6,23 +6,27 @@ W = lambda s: re.findall(r"[\w'’$€%.,-]*\w[\w'’%]*", s); TONES = ["paper",
 LEAD = r"^(?:and|but|so|then|that|because|until|who|which|when|while|y|pero|así que|entonces|que|porque|hasta que|cuando|mientras)\s+"
 WEAK = r"\b(the|a|an|of|to|in|on|at|for|and|but|its|his|her|your|el|la|los|las|un|una|de|del|en|y|tu|su|que|con|por)$"
 MULT = {"hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9, "mil": 1000, "millón": 10**6, "millones": 10**6}
+NUM = {w: v for t in ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", "_ dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve") for v, w in enumerate(t.split(), 1)} | {w: v * 10 for t in ("twenty thirty forty fifty sixty seventy eighty ninety", "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa") for v, w in enumerate(t.split(), 2)}
+def spelled(w):   # "ninety-eight" -> 98, "treinta" -> 30, no number -> None
+    v = [NUM.get(x) for x in w.lower().strip(".,;:?!¡¿").split("-")]; return None if None in v or len(v) > 2 or (len(v) == 2 and not (v[0] >= 20 and v[1] < 10)) else sum(v)
 def clauses(say):   # (first word, number of words, text) of every piece between commas and full stops; tokens as split() gives them, as in write.where
     t = say.split(); out, b = [], 0
     for i, w in enumerate(t):
-        if re.search(r"[,.;:?]$", w) or i == len(t) - 1: out.append((b, i + 1 - b, " ".join(t[b:i + 1]))); b = i + 1
+        if re.search(r"[,.;:?!]$", w) or i == len(t) - 1: out.append((b, i + 1 - b, " ".join(t[b:i + 1]))); b = i + 1
     return out
 def number(words):   # the largest amount of money, percentage or count in these words, and at which word it lands
     best = None
     for i, w in enumerate(words):
-        m = re.fullmatch(r"([$€£]?)(\d[\d.,]*?)([%€]?)[.,;:?]*", w); nx = words[i + 1].strip(".,;:?").lower() if i + 1 < len(words) else ""
+        m = re.fullmatch(r"([$€£]?)(\d[\d.,]*?)([%€]?)[.,;:?!]*", w); nx = words[i + 1].strip(".,;:?!¡¿").lower() if i + 1 < len(words) else ""
         if m:
             v = float(re.sub(r"[.,](?=\d{3}\b)", "", m[2]).replace(",", ".")); at = i
             if nx in MULT: v *= MULT[nx]; at = i + 1
             if 1900 <= v <= 2100 and not m[1] and not m[3]: continue   # a year
             pre, post = m[1], m[3]
         elif w.lower() in ("a", "one", "un") and nx in MULT: v, at, pre, post = MULT[nx], i + 1, "", ""
+        elif spelled(w) and (nx in MULT or spelled(w) >= 10): v = spelled(w); at = i + (nx in MULT); v *= MULT.get(nx, 1); pre = post = ""
         else: continue
-        after = " ".join(words[at + 1:at + 2]).strip(".,;:?").lower()
+        after = " ".join(words[at + 1:at + 2]).strip(".,;:?!¡¿").lower()
         if after in ("dollars", "dollar", "dólares"): pre = "$"
         if after in ("euros", "euro"): post = "€"
         if after == "percent" or after == "por": post = "%"
@@ -31,7 +35,7 @@ def number(words):   # the largest amount of money, percentage or count in these
 def lines_of(cl, cap=22):   # the few words that stand on the drawing: one or two short lines per clause, each with the word at which it appears
     out = []
     for b, n, t in cl:
-        s = re.sub(LEAD, "", t.strip(" .,;:?"), flags=re.I); w = s.split(); at = b + n - len(w)
+        s = re.sub(LEAD, "", t.strip(" .,;:?!¡¿"), flags=re.I); w = s.split(); at = b + n - len(w)
         if not w: continue
         for r in (1, 2, 3):   # as few lines as fit, as even as possible, and no line that ends on "the" or "of"
             best = None
@@ -48,8 +52,8 @@ def candidates(i, say, last, lang="en"):
         for z in range(a, len(C)):
             b, e = C[a][0], C[z][0] + C[z][1]; n = e - b
             if not 5 <= n <= 13 or (last and e == len(t)): continue
-            if not (re.search(r"[.?;:]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
-            full = a == 0 or re.search(r"[.?;:]$", C[a - 1][2]); q = number(t[b:e])
+            if not (re.search(r"[.?!;:]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
+            full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e])
             if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}))))
             L = lines_of(C[a:z + 1])
             if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))

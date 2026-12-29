@@ -154,11 +154,12 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
         if not 4 <= n <= max(22, old + 4): raise ToolError(f"The new line has {n} words; 4 to {max(22, old + 4)} fit here.")
         if bad := sorted(q for q in num(new_words) - num(" ".join(q["fact"] for q in facts) + x["say"] + " " + s["topic"]) if int(q) > 10): raise ToolError(f"The number {bad[0]} is not in the facts. Ask the user, then give it in new_fact.")
         x["say"] = new_words.strip(); x.pop("again", None); hooks = set(Y.get("hooks") or [L[0]["id"]]); i = x["id"]
-        if i not in hooks:   # its pictures belong to the old words: new ones are planned for this line only
+        if i not in hooks and any(h["at"][0] == i and h["show"] != "face" for h in Y["shots"]):   # its pictures belong to the old words: new ones are planned for this line only.  A line that was all face stays so: a new card could stand right behind the card of the line before (seen on 29 December)
             body = SH.plan(L[0]["say"], [q["say"] for q in L if q["id"] not in hooks], Y.get("lang", "en")); mine = []
             try: N = WR.story(dict(hooks=[dict(say=L[0]["say"], headline="x")], body=body, post=Y["post"]), " ".join(q["fact"] for q in facts) + " " + " ".join(q["say"] for q in L), {}, Y.get("lang", "en"), Y["sample"], True, 1) if body else dict(shots=[], images={}); mine = [h for h in N["shots"] if h["at"][0] == i]; Y["images"].update({h["icon"]: N["images"][h["icon"]] for h in mine if h.get("icon")})
             except (ValueError, KeyError, TypeError, IndexError) as e: say(e)
             k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for h in Y["shots"] if h["at"][0] != i]; Y["shots"][k:k] = mine or [dict(at=[i, 0], show="face", zoom=[1.05, 1.12])]
+        elif i not in hooks: k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for q, h in enumerate(Y["shots"]) if h["at"][0] != i or q == k]   # one face shot; later ones point at old word places
     else: x["again"] = x.get("again", 0) + 1
     import glob; v = f"{D}/before/{len(os.listdir(D + '/before')) + 1 if os.path.isdir(D + '/before') else 1}"; os.makedirs(v); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     import shutil; shutil.copy(D + "/story.json", v + "/story.json")
