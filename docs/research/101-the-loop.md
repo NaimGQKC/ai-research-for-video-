@@ -7,7 +7,7 @@ The owner asked for a chain of research agents: one works, another criticises, a
 |---|---|---|---|
 | 1 | Researcher: pain points | 101-1-pain-points.md | done |
 | 2 | New critic of 1, then 1 repairs | 101-2-critique.md | done, 12 repairs |
-| 3 | Website: what to say and show, from the repaired 1 | 101-3-website.md | running |
+| 3 | Website: what to say and show, from the repaired 1 | 101-3-website.md | done, critic next |
 | 4 | User flow, from download to posted | 101-4-user-flow.md | running |
 | 5 | New critic of 3 and 4, then both repair | 101-5-critique.md | waits |
 | 6 | Second critic, fresh eyes, as a 50-year-old who is not technical | 101-6-last-check.md | waits |
