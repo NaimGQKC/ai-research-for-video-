@@ -203,13 +203,17 @@ def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
         nh = None if encoder_hidden_states is None else encoder_hidden_states.shape[0] // 2   # audio embeds are stacked as [2*frames, ...]
         one = lambda i: (_norm_key(i), _orig_fwd(self, sample[i:i + 1], timestep, encoder_hidden_states=None if nh is None else encoder_hidden_states[i * nh:(i + 1) * nh], **k).sample)[1]
         S = CUR.get("store"); q = None
-        if S and CUR.get("block") and CUR["block"][0] == 0:   # first pass, no sound: only noise and footage go in, so the answer is the same in every video
+        R = CUR.get("reuse")   # P93 (doc 104b): work out what the sound changes in the first pass only and use it again in the later ones. "measure": run everything, print how alike the two are
+        if R and R != "measure" and CUR["block"][0] > 0:
+            v = one(1); d = _reused(timestep, sample.shape[2], R).to(v.device, v.dtype); outs = [v - d, v]; T["cfg_skipped"] += 1
+        elif S and CUR.get("block") and CUR["block"][0] == 0:   # first pass, no sound: only noise and footage go in, so the answer is the same in every video
             q = _u_key(S, CUR["block"][1], sample.shape[2], timestep); u = S.get(q)
             if u is None: u = one(0); S.put(q, u)
             else: T["stored_runs"] += 1
             u = u[:, :, :, -sample.shape[3]:]   # P86: a block without the forehead takes the same rows of the stored answer
             outs = [u.to(sample.device, sample.dtype), one(1) if CUR.get("first_dump") != "learn" else u.to(sample.device, sample.dtype)]
         else: outs = [one(0), one(1)]
+        if R: _keep_or_measure(outs, timestep, sample.shape[2], R)
         r = types.SimpleNamespace(sample=torch.cat(outs))
     else:
         r = _orig_fwd(self, sample, timestep, encoder_hidden_states=encoder_hidden_states, **k)
@@ -220,6 +224,23 @@ def _fwd_block(self, sample, timestep, encoder_hidden_states=None, **k):
 
 
 _fwd_whole = _fwd_block
+
+
+def _scale(t):   # the same change to the clean picture is a larger change to the predicted noise when there is less noise
+    a = scheduler.alphas_cumprod.double(); f = lambda q: float((a[int(q)] / (1 - a[int(q)])) ** .5); return f(t) / f(CUR["t_first"])
+
+
+def _reused(timestep, m, how): s = CUR["block"][1]; return CUR["dmap"][:, :, s:s + m] * (_scale(timestep) if how == "x0" else 1.0)
+
+
+def _keep_or_measure(outs, timestep, m, how):
+    j, s = CUR["block"]; d = (outs[1].float() - outs[0].float()).cpu()
+    if j == 0:
+        if CUR.get("dmap") is None or CUR["dmap"].shape[2] != CUR["n"]: CUR["dmap"] = torch.zeros(1, d.shape[1], CUR["n"], *d.shape[3:])
+        CUR["dmap"][:, :, s:s + m] = d; CUR["t_first"] = int(timestep)
+    elif how == "measure":
+        a, b = CUR["dmap"][:, :, s:s + m, 24:60].double().flatten(), d[:, :, :, 24:60].double().flatten()   # the rows that are redrawn
+        k = float(a @ b / (a @ a)); print(f"PROFILE reuse t {int(timestep)} match {float(a @ b / (a.norm() * b.norm())):.3f} size {float(b.norm() / a.norm()):.2f} best_scale {k:.2f} rule_scale {_scale(timestep):.2f} left_over {float((b - k * a).norm() / b.norm()):.2f}", flush=True)
 
 
 def _u_key(S, s, m, timestep): fr = range(s, s + m); rm = CUR["ref_map"]; return f"n:{S.ids(fr, len(CUR['mats']))}|{[S.at + rm[min(x, len(rm) - 1)] for x in fr]}|{int(timestep)}"
@@ -263,7 +284,7 @@ def windows(n, step, mode, size=16):
 
 def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
     if not CUR.get("windows"): return _fwd_block(self, sample, timestep, encoder_hidden_states, **k)
-    n = sample.shape[2]; j = CUR["pass"]; CUR["pass"] += 1; out = torch.zeros_like(sample[:, :4], dtype=torch.float32); wsum = torch.zeros(n, device=sample.device); nh = sample.shape[0]; e = encoder_hidden_states; e = e.reshape(nh, n, *e.shape[1:]); L = windows(n, j, CUR["windows"]); W_ = {len(L) // 2} if len(L) < 12 else {len(L) // 4, 3 * len(L) // 4}   # P86: these blocks are run whole and first
+    n = sample.shape[2]; j = CUR["pass"]; CUR["pass"] += 1; CUR["n"] = n; out = torch.zeros_like(sample[:, :4], dtype=torch.float32); wsum = torch.zeros(n, device=sample.device); nh = sample.shape[0]; e = encoder_hidden_states; e = e.reshape(nh, n, *e.shape[1:]); L = windows(n, j, CUR["windows"]); W_ = {len(L) // 2} if len(L) < 12 else {len(L) // 4, 3 * len(L) // 4}   # P86: these blocks are run whole and first
     for i_, (s, a, b) in sorted(enumerate(L), key=lambda q: q[0] not in W_):
         m = min(16, n); CUR["whole"] = i_ in W_ or bool(j == 0 and CUR.get("store") and _u_key(CUR["store"], s, m, timestep) not in CUR["store"].d); CUR["block"] = (j, s); r = _fwd_block(self, sample[:, :, s:s + m], timestep, e[:, s:s + m].reshape(nh * m, *e.shape[2:]), **k).sample.float(); w = torch.zeros(m, device=sample.device)
         w[a - s:b - s] = 1 if CUR["windows"] != "over" else torch.minimum(torch.arange(1, m + 1), torch.arange(m, 0, -1)).to(w); out[:, :, s:s + m] += r * w[None, None, :, None, None]; wsum[s:s + m] += w
@@ -472,7 +493,7 @@ for c in cfgs:
     name = c["name"]; m = re.search(r"_(s\d\d_(?:en|es))$", name)
     out_dir = W / "runs" / name; out_dir.mkdir(parents=True, exist_ok=True)
     json.dump({**c, "env": {k: v for k, v in os.environ.items() if k.startswith("LS_")}}, open(out_dir / "run.json", "w"))   # every setting of this run
-    CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["faces_only"], CUR["ref_once"] = c.get("faces_only"), c.get("ref_once"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); CUR["block"] = None; CUR["first_dump"] = c.get("first_dump"); CUR["cut_decode"] = c.get("cut_decode"); CUR["crop_fixed"] = c.get("crop_fixed"); CUR.get("norms") and CUR["norms"].clear(); CUR["store"] = Store(c["store"], c.get("store_at", 0), c.get("store_key", "")) if c.get("store") else None; assert not c.get("store") or (c.get("windows") and c.get("ref_once") and c.get("ref_map") and c.get("seq_cfg")), "store needs windows, ref_once, ref_map, seq_cfg"; assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
+    CUR["reuse"], CUR["dmap"] = c.get("reuse"), None; CUR["seq_cfg"] = bool(c.get("seq_cfg")); CUR["cache_face"] = bool(c.get("cache_face")); CUR["half"] = bool(c.get("half")); CUR["mask_paste"] = bool(c.get("mask_paste")); CUR["hq"] = bool(c.get("hq_encode")); CUR["ref_map"] = c.get("ref_map"); CUR["faces_only"], CUR["ref_once"] = c.get("faces_only"), c.get("ref_once"); CUR["init"], CUR["strength"] = c.get("init"), c.get("strength", 1.0); CUR["lips_npz"], CUR["lips_grow"], CUR["inj"] = c.get("lips_npz"), c.get("lips_grow", 12), None; CUR["lips_part"] = c.get("lips_part"); CUR["windows"], CUR["pass"] = c.get("windows"), 0; CUR["lie"], CUR["lied"] = c.get("lie"), 0; CUR["cfg_win"] = c.get("cfg_win"); CUR["crop_after"] = c.get("crop_after"); CUR["block"] = None; CUR["first_dump"] = c.get("first_dump"); CUR["cut_decode"] = c.get("cut_decode"); CUR["crop_fixed"] = c.get("crop_fixed"); CUR.get("norms") and CUR["norms"].clear(); CUR["store"] = Store(c["store"], c.get("store_at", 0), c.get("store_key", "")) if c.get("store") else None; assert not c.get("store") or (c.get("windows") and c.get("ref_once") and c.get("ref_map") and c.get("seq_cfg")), "store needs windows, ref_once, ref_map, seq_cfg"; assert c.get("crop_after") is None or c.get("windows"), "crop_after counts passes, which needs windows"; CUR["plan"] = Plan(c["plan"]["ts"], c["plan"]["solver"], scheduler.alphas_cumprod.cpu().numpy(), c["plan"].get("end")) if c.get("plan") else None; CUR["g_early"], CUR["g_until"], CUR["g"] = c.get("g_early"), c.get("g_until", 501), c.get("guidance", 1.5)   # "inner": only the drawn mouth opening, not the lip outline
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
