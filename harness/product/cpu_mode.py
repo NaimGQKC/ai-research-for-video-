@@ -15,9 +15,9 @@ def _moved(orig):
     return lambda self, *a, **k: orig(self, *[_cpu(x) for x in a], **{n: _cpu(v) for n, v in k.items()})
 
 
-def _peak():
+def note(stage):   # which stage pushed the peak up
     import psutil; m = psutil.Process().memory_info()
-    print(f"PROFILE processor memory: most held at once {m.peak_wset / 1e9:.2f} GB, most asked for {m.peak_pagefile / 1e9:.2f} GB", flush=True)
+    print(f"PROFILE memory after {stage}: held {m.rss / 1e9:.2f} GB, most held so far {m.peak_wset / 1e9:.2f} GB, most asked for {m.peak_pagefile / 1e9:.2f} GB", flush=True)
 
 
 def install():
@@ -30,7 +30,8 @@ def install():
     from latentsync.utils.affine_transform import AlignRestore
     init = AlignRestore.__init__
     AlignRestore.__init__ = lambda self, *a, **k: init(self, *a, **dict(k, device="cpu", dtype=DT))
-    atexit.register(_peak)
+    atexit.register(note, "the end")
+    note("start")
 
 
 def _unpack(mod, inp): mod.weight.data = (mod._q.to(DT) * mod._s.to(DT)).reshape(mod._wshape)

@@ -34,6 +34,7 @@ def _begin():
 def _end(label):
     p = torch.cuda.max_memory_allocated() / 2 ** 20
     PK[label] = max(PK[label], p); RUN["peak"] = max(RUN["peak"], p)
+    if CPU: cpu_mode.note(label)
 
 
 def timed(label, fn):
