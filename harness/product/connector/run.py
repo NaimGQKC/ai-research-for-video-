@@ -12,7 +12,7 @@ def photos(d, P):
         if not r.returncode: break
         time.sleep(30)
     else: raise RuntimeError("a photo could not be fetched: " + (r.stdout + r.stderr)[-300:])
-    S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: next(f"art/{k}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{k}.{e}")) for k in S["images"]}; json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: S["images"][k] if k.startswith("icon_") else next(f"art/{k}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{k}.{e}")) for k in S["images"]}; json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 def tell(title, text, open_=None):
     """A message from Windows itself, so nobody has to wait or ask."""
     e = lambda x: x.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;"); act = f' activationType="protocol" launch="file:///{e(open_)}"' if open_ else ""

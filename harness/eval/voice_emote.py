@@ -1,6 +1,7 @@
 """Trial 26 (doc 68): strong emotion, same voice.   voice_emote.py make ARM.. | words ARM.. | feel ARM.. | melody ARM.. | table        takes: voice/t26/ARM_LINE_SEED.wav"""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/product"); import tv_paths
 import glob, json, os, shutil, struct, subprocess, sys, time, urllib.request, wave
-R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; W = "C:/Users/anaim/ai-video-work/"; D = W + "voice/"; T = D + "t26/"
+R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; W = tv_paths.WORK; D = W + "voice/"; T = D + "t26/"
 import numpy as np
 LINES = {f"{v}{s['id']}": s["say"] for v in ("v9", "v10", "v11", "v12") for s in json.load(open(f"{W}social/{v}/story.json", encoding="utf-8"))["scenes"] if s["id"] in ("a", "a2", "a3") and s.get("say")}
 SEEDS = (1, 2, 3); BASE = D + "models/qwen3-tts-q6k.gguf"; COPY = T + "qwen_emo.gguf"

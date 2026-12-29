@@ -1,8 +1,9 @@
 """The voice recipe of doc 58: text in, checked take out.  latentsync16 python.   voice_take.py OUT.wav "TEXT" [--seed 1] [--tries 6] [--slim]
 6-bit Qwen3-TTS, calm + lively sample, joined pieces (stateful, 12 frames); redone while a word is wrong (Whisper small, 8 bits) or the voice is under 0.60 (CAM++); 10 ms fades."""
+import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); import tv_paths
 import difflib
 import argparse, os, re, subprocess, sys, time, wave, numpy as np, torch
-R, W = "C:/Users/anaim/ai-research-for-video-/harness/", "C:/Users/anaim/ai-video-work/"; D = W + "voice/"; sys.path[:0] = [R + "eval", R + "product"]
+R, W = tv_paths.REPO + "harness/", tv_paths.WORK; D = W + "voice/"; sys.path[:0] = [R + "eval", R + "product"]
 import number_es, voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
 from transformers.models.whisper.english_normalizer import BasicTextNormalizer, EnglishTextNormalizer
 def make(text, out, seed, slim):

@@ -2,9 +2,10 @@
 "time" needs the voice, words.json and plan.json, not the lips: it writes tl.json and mix.wav, so that overlay.mjs can draw text and graphics (ov.mkv) while the graphics card still works on the lips.  The second form cuts the pictures, lays ov.mkv over them and writes the finished file in one go.
 HOOK: story["hooks"] = ["a", "a2", ...] lists opening lines that replace each other; the one named here is used, the others are left out (default: the first).
 DIR/story.json: scenes (spoken lines) and shots: {"at": [line, word number], "show": "face" | "voice" | "lips" | "laptop" | "rows" | "pic" | "art" | "split" (picture above, face below), "zoom": [from, to], "sfx": ["thud", "boom", "pop", "whoosh"] or [], ...}"""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, subprocess, sys, wave
 import cv2, numpy as np
-D, MODE = sys.argv[1:3]; DRAW = MODE != "time"; W = "C:/Users/anaim/ai-video-work/"; ST = json.load(open(D + "/story.json", encoding="utf-8")); WT = json.load(open(D + "/words.json", encoding="utf-8")); FPS, SR, OW, OH = 25, 48000, 1080, 1920; LEAD, TAIL = .12, ST.get("tail", .10); rng = np.random.default_rng(3); FF = "ffmpeg"
+D, MODE = sys.argv[1:3]; DRAW = MODE != "time"; W = tv_paths.WORK; ST = json.load(open(D + "/story.json", encoding="utf-8")); WT = json.load(open(D + "/words.json", encoding="utf-8")); FPS, SR, OW, OH = 25, 48000, 1080, 1920; LEAD, TAIL = .12, ST.get("tail", .10); rng = np.random.default_rng(3); FF = "ffmpeg"
 HK = ST.get("hooks", []); PICK = sys.argv[3] if len(sys.argv) > 3 else (HK or [None])[0]; assert not HK or PICK in HK; TAG = f"_{PICK}" if HK else ""; no = set(HK) - {PICK}; ST["scenes"] = [s for s in ST["scenes"] if s["id"] not in no]; ST["shots"] = [h for h in ST["shots"] if h["at"][0] not in no]
 FACE = ("face", "split")
 def sound(f): return np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], check=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE).stdout, np.float32).copy()

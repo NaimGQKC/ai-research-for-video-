@@ -4,6 +4,7 @@ Every number and claim must come from the notes: the prompt says so, and any num
 Photos: put them into DIR/art first (photos.py); the writer then sees their names and titles from DIR/art/sources.json and uses them as full pictures, behind drawings and above the face in the opening.
 Word positions are given as words, not as numbers, because models count badly; they are looked up here."""
 import argparse, json, os, re, shutil, subprocess, sys
+import sys as _s; _s.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import icons, tv_paths
 import story as TELL   # the story rules of doc 81; the first script written to them is the one the owner would post (v15)
 ARTS = dict(date="month, day, note", number="to (a number), pre, post, note", list="title, items (2 to 4 texts of at most 26 letters), bad (true for mistakes)", versus="a [label, number], b [label, number], pre, post", words="lines (2 to 4 very short texts)", alarm="items (4 to 8 names of at most 12 letters that light up as warnings), note", page="head (2 very short lines of a headline), note (at most 20 letters)", ruling="top (who decides), lines (2 or 3 short lines), stamp (one word)", switch="name, from, to (a switch that is thrown)", tower="share (0 to 1: part of the windows that is lit), all (true: all lights go on), big (text such as 23%), note")
 NEED = dict(number=1, page=1, versus=2, alarm=1, switch=1, tower=1)
@@ -85,6 +86,10 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
                 if s.get("art") not in ARTS: no(f'{me}: unknown drawing "{s.get("art")}", known are {", ".join(ARTS)}'); H.append(h); continue
                 h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
                 for q in m: c = word(b["say"], me + ", mark", q, c); h["mark"].append([i, c])
+                if s.get("icon") and s["art"] == "words":   # an illustration above the words; without internet the card stays as it is
+                    f = icons.fetch(str(s["icon"]), tv_paths.WORK + "emoji/svg") if re.fullmatch(r"assets/[A-Za-z0-9 -]+/Color/[a-z0-9_-]+_color\.svg", str(s["icon"])) else None
+                    if f: h["icon"] = "icon_" + os.path.basename(f)[:-10]; used[h["icon"]] = f
+                    else: h.pop("icon")
                 need = {**NEED, "list": len(s.get("items", [])), "words": len(s.get("lines", [])), "ruling": len(s.get("lines", [])) + 1}.get(s["art"], 0)
                 if len(h["mark"]) != need: no(f'{me}: the drawing {s["art"]} needs {need} marks (words of the line at which its parts appear), not {len(h["mark"])}')
                 v = [s.get("to")] if s["art"] == "number" else [(s.get(x) or ["", None])[-1] for x in "ab"] if s["art"] == "versus" else []

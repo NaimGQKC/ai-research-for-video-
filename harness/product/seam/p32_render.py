@@ -1,11 +1,12 @@
 """P32 (CPU): both models on the SAME original frames, encoded the same way.  python p32_render.py ID...
 Writes 640-px pk_/ls_/source_ videos for scoring and, for the 14 clips picked by pick(), a shuffled side-by-side pair (key in KEY_n.csv, private)."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import csv, os, random, re, subprocess, sys
 import cv2, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import load
 from package import render_pk
-cv2.setNumThreads(2); W = "C:/Users/anaim/ai-video-work/"; FF = "C:/Users/anaim/anaconda3/envs/musetalk/Library/bin/ffmpeg.exe"; DUMP = W + "seam/dump"; VID, BLIND = W + "p32/vid", W + "review/p32_two_models"; PW = PH = 640
+cv2.setNumThreads(2); W = tv_paths.WORK; FF = tv_paths.FFMPEG; DUMP = W + "seam/dump"; VID, BLIND = W + "p32/vid", W + "review/p32_two_models"; PW = PH = 640
 _m = cv2.resize(cv2.cvtColor(cv2.imread(W + "LatentSync16/latentsync/utils/mask.png"), cv2.COLOR_BGR2RGB), (512, 512), interpolation=cv2.INTER_LANCZOS4) / 255.0
 REGION = (1 - _m[..., 0]).astype(np.float32)   # same mask as profile_latentsync.py
 face_of = lambda i: "presenter" if re.match("(en|es)(re|ph)", i) else i.rsplit("_", 1)[0]

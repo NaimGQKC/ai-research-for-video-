@@ -6,8 +6,9 @@ Opening lines (English, doc 85) come out flat, and luck matters most there: 12 t
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
-R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = "C:/Users/anaim/ai-video-work/voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
+R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = tv_paths.WORK + "voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
 class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by CosyVoice3 (Apache 2.0); it speaks slowly, so each line is sped up to about 200 words a minute, at most 1.2 times, pitch kept (doc 79)
     def __init__(s, lang="en"): assert lang == "en", "excited voice: English only so far"; import voice_emote as E; s.S = E.Server(D + "models/cosyvoice3-q8_0.gguf", "cosyvoice3", "tts", "--request-option", "template_name=instruct", "--request-option", "instruct=" + HAPPY); s.me = {"voice_ref": D + "ref/me_both.wav", "reference_text": open(D + "ref/me_both.txt", encoding="utf-8").read().strip()}
@@ -40,7 +41,7 @@ def cut_run(K, f, say):   # takes the run-up off, at the quietest spot before th
     b, e = max(0, int((z[m - 1][2] - .06) * sr)), int((z[m][1] + .04) * sr); r = [(y[j:j + 2 * h] ** 2).mean() for j in range(b, max(b + 1, e - h), h)]; y = y[b + int(np.argmin(r)) * h:]; w = wave.open(f, "wb"); w.setparams(p); w.writeframes(y.round().astype(np.int16).tobytes()); w.close()
 def lively(files, move=None):   # middle pitch (Hz) and pitch span (semitones) of each file, by the measure the blind test was picked with
     c = "import sys, json; sys.path.insert(0, sys.argv[1]); import voice_%s as M; from concurrent.futures import ProcessPoolExecutor as E\nif __name__ == '__main__': print(json.dumps(%s for z in E(6).map(M.one, [(f, 0, None) for f in sys.argv[2:]])]))" % (("prosody", "[[float(z[5]), float(z[6])]") if not move else ("gap", f"[[float(z[2]), sum((float(z[i]) - a) / b for i, a, b in zip((3, 6, 7), {move['mean']}, {move['sd']})) / 3]"))
-    f = os.path.join(D, "lively_job.py"); open(f, "w").write(c); r = subprocess.run(["C:/Users/anaim/anaconda3/envs/musetalk/python.exe", f, R + "eval", *files], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    f = os.path.join(D, "lively_job.py"); open(f, "w").write(c); r = subprocess.run([tv_paths.PY, f, R + "eval", *files], capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode: sys.exit("pitch measure failed: " + r.stderr[-600:])
     return dict(zip(files, json.loads(r.stdout.splitlines()[-1])))
 def pick(takes, Z, least=.75, own=None):   # takes: (likeness, file); own: middle pitch of the person's sample (a voice that is too high in every take must not pass, doc 79)

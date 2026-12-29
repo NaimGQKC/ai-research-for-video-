@@ -19,7 +19,7 @@ English and Spanish (Spain).
 ## What it needs
 Measured on one laptop only: Windows 11, NVIDIA RTX 2080 Super with 8 GB, 32 GB of memory. A finished video of about 25 seconds takes 11 to 15 minutes there, much of it cooling breaks. The lip step uses about 3 GB of graphics memory, the highest we saw in the whole chain is 4.5 GB.
 
-**Not ready for a simple install.** Several files still contain folders of the author's laptop (`C:/Users/anaim/...`), and there is no installer. That is the next thing to fix for anybody who wants to try it.
+**No simple install yet.** There is no installer and no list of downloads. The folders can be changed: [`tv_paths.py`](harness/product/tv_paths.py) prints where the tool looks for everything and what is missing. Older research scripts still contain folders of the author's laptop.
 
 ## Parts you can swap
 | Part | Now | Where | How to change it |
@@ -31,6 +31,7 @@ Measured on one laptop only: Windows 11, NVIDIA RTX 2080 Super with 8 GB, 32 GB 
 | Script rules | | [`story.py`](harness/product/social/story.py), [`write.py`](harness/product/social/write.py) | every rule says whether it rests on evidence, on a guess or on taste |
 | Face or picture | half and half | [`shots.py`](harness/product/social/shots.py) | plain rules, no AI |
 | Drawings, captions, colours | | [`overlay.html`](harness/product/social/overlay.html) | plain HTML and JavaScript, one function a drawing |
+| Pictures on word cards | 127 clear words, English and Spanish, with Microsoft's Fluent Emoji (MIT) | [`icons.txt`](harness/product/social/icons.txt) | add a line with the words of your trade |
 | Your AI | any MCP client | [`connector/server.py`](harness/product/connector/server.py) | six actions; `connector/call.py` runs them without an AI |
 
 `story.json` is the whole video in one file: words, shots, voice, level. `make.py FOLDER` turns it into the video and skips every step that is already done.

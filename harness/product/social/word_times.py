@@ -1,7 +1,8 @@
 """Social clip, step 2: when each word is said (for the captions).  latentsync16 python, processor.   word_times.py DIR   (voice_lines.py does this itself with the checker it has already loaded)
 The script's own words are laid onto the sound (Whisper small, attention of its alignment heads, time warping, as in openai-whisper's find_alignment), so a caption can never show a misheard word."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, sys
-R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "eval", R + "product"]
+R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product"]
 import numpy as np, torch, voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
 from transformers.models.whisper.generation_whisper import _dynamic_time_warping as dtw, _median_filter as med
 def times(P, M, wav, say, lang="en"):   # [[word, start, end], ...] in seconds
@@ -19,6 +20,6 @@ def times(P, M, wav, say, lang="en"):   # [[word, start, end], ...] in seconds
     return [[w, round(float(x), 2), round(float(min(z, n)), 2)] for w, x, z in zip(W, a, e)]
 def show(i, T): return f"{i} " + " ".join(f"{w}({x:.2f}-{z:.2f})" for w, x, z in T)
 if __name__ == "__main__":
-    D = sys.argv[1]; P = WhisperProcessor.from_pretrained(S.SRC); M = S.load("C:/Users/anaim/ai-video-work/small/whisper_small_q8.pt").float(); out = {}; Y = json.load(open(D + "/story.json", encoding="utf-8"))
+    D = sys.argv[1]; P = WhisperProcessor.from_pretrained(S.SRC); M = S.load(tv_paths.WORK + "small/whisper_small_q8.pt").float(); out = {}; Y = json.load(open(D + "/story.json", encoding="utf-8"))
     for s in Y["scenes"]: out[s["id"]] = times(P, M, f"{D}/{s['id']}.wav", s["say"], Y.get("lang", "en")); print(show(s["id"], out[s["id"]]), flush=True)
     json.dump(out, open(sys.argv[2] if sys.argv[2:] else D + "/words.json", "w", encoding="utf-8"), indent=0)

@@ -1,6 +1,7 @@
 """The connector: any AI program that speaks MCP can make videos with this tool.   Local, over stdin/stdout; nothing listens on the network.
 The person types one sentence.  Their AI finds the facts and writes the script; this program checks it, sends it back with the reason when it is not good enough, and makes the video.  No key, no file, no second language model.
 Python 3.10+ with the package "mcp" (MIT).  Settings: ai-video-work/connector.json (python, folders, the people whose clip is stored).   Doc 93."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import hashlib, json, os, re, subprocess, sys, time
 from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP, Image
@@ -8,7 +9,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 HERE = os.path.dirname(os.path.abspath(__file__)); SOC = os.path.dirname(HERE) + "/social/"; sys.path.insert(0, SOC)
 import shots as SH, write as WR   # the script rules and the checker, the same as without an AI
-CF = os.environ.get("TALKING_VIDEO_CONFIG", "C:/Users/anaim/ai-video-work/connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = subprocess.CREATE_NO_WINDOW
+CF = os.environ.get("TALKING_VIDEO_CONFIG", tv_paths.WORK + "connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = subprocess.CREATE_NO_WINDOW
 say = lambda x: print(x, file=sys.stderr, flush=True)   # stdout belongs to the protocol
 ES = """
 This video is in SPANISH FROM SPAIN. Everything above holds, with these changes: say "tú", never "usted" or "ustedes"; words as in Spain (piso, móvil, vale). Turns are "pero", "así que", "entonces", "hasta que", "aunque"; at least three, one of them "pero". Sentences of 10 words on average, never more than 18. No "¡" or "!". Headline, labels and post in Spanish too."""
@@ -92,7 +93,7 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
     if bad := [k for k in photos if not re.fullmatch(r"[a-z0-9_]{1,20}", k)]: wrong.append(f"Photo names must be short, only small letters and digits: {', '.join(bad)}")
     known = " ".join(f.fact for f in facts)
     def build(body): return WR.story(dict(d, body=body), known + " " + topic, {k: (k + ".jpg", v) for k, v in photos.items()}, language, p["samples"][language], own_story, len(d["hooks"]))
-    tries, S = ([d["body"]] if all(b.get("shots") for b in d["body"]) else []) + [SH.plan(spoken[0], spoken[len(d["hooks"]):])], None
+    tries, S = ([d["body"]] if all(b.get("shots") for b in d["body"]) else []) + [SH.plan(spoken[0], spoken[len(d["hooks"]):], language)], None
     for body in tries:   # a picture plan that breaks a rule is not worth a round trip: the tool makes its own; only the words go back to the AI
         if body is None: x = x if len(tries) > 1 else "no place for drawings found: use shorter sentences, 5 to 12 words each, and 12 to 18 words a line"; break
         try: S = build(body); break
@@ -153,8 +154,8 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
         if bad := sorted(q for q in num(new_words) - num(" ".join(q["fact"] for q in facts) + x["say"] + " " + s["topic"]) if int(q) > 10): raise ToolError(f"The number {bad[0]} is not in the facts. Ask the user, then give it in new_fact.")
         x["say"] = new_words.strip(); x.pop("again", None); hooks = set(Y.get("hooks") or [L[0]["id"]]); i = x["id"]
         if i not in hooks:   # its pictures belong to the old words: new ones are planned for this line only
-            body = SH.plan(L[0]["say"], [q["say"] for q in L if q["id"] not in hooks]); mine = []
-            try: mine = [h for h in WR.story(dict(hooks=[dict(say=L[0]["say"], headline="x")], body=body, post=Y["post"]), " ".join(q["fact"] for q in facts) + " " + " ".join(q["say"] for q in L), {}, Y.get("lang", "en"), Y["sample"], True, 1)["shots"] if h["at"][0] == i] if body else []
+            body = SH.plan(L[0]["say"], [q["say"] for q in L if q["id"] not in hooks], Y.get("lang", "en")); mine = []
+            try: N = WR.story(dict(hooks=[dict(say=L[0]["say"], headline="x")], body=body, post=Y["post"]), " ".join(q["fact"] for q in facts) + " " + " ".join(q["say"] for q in L), {}, Y.get("lang", "en"), Y["sample"], True, 1) if body else dict(shots=[], images={}); mine = [h for h in N["shots"] if h["at"][0] == i]; Y["images"].update({h["icon"]: N["images"][h["icon"]] for h in mine if h.get("icon")})
             except (ValueError, KeyError, TypeError, IndexError) as e: say(e)
             k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for h in Y["shots"] if h["at"][0] != i]; Y["shots"][k:k] = mine or [dict(at=[i, 0], show="face", zoom=[1.05, 1.12])]
     else: x["again"] = x.get("again", 0) + 1

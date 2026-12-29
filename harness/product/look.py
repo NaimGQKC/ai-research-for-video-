@@ -1,10 +1,11 @@
 """Another outfit without filming again: recolours the jacket and the top in a finished face clip (doc 80).   latentsync16 python, processor.
 look.py IN.mp4 OUT.mp4 --jacket navy --top white      colours: names below or #rrggbb; "keep" leaves a piece as it was filmed
 Google's free selfie segmenter (MediaPipe, Apache 2.0) finds the clothes; jacket and top are told apart by brightness, with one limit for the whole clip; folds, light and texture stay, colour and base brightness change.  Lips, face and hair are not touched."""
+import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); import tv_paths
 import argparse, os, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
-NAMES = dict(navy="#1c2a54", burgundy="#5c1824", green="#224230", camel="#b08c62", black="#1d1d20", white="#ebe9e4", grey="#8a8a90", sky="#8fb3d9", rust="#9c4a2a"); MODEL = "C:/Users/anaim/ai-video-work/look/model/selfie_multiclass.tflite"
+NAMES = dict(navy="#1c2a54", burgundy="#5c1824", green="#224230", camel="#b08c62", black="#1d1d20", white="#ebe9e4", grey="#8a8a90", sky="#8fb3d9", rust="#9c4a2a"); MODEL = tv_paths.WORK + "look/model/selfie_multiclass.tflite"
 rgb = lambda c: [int(NAMES.get(c, c)[i:i + 2], 16) for i in (1, 3, 5)]
 def guided(g, p, r, e):   # pulls a soft mask onto the edges of the picture
     B = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1)); mg, mp = B(g), B(p); a = (B(g * p) - mg * mp) / (B(g * g) - mg ** 2 + e); return B(a) * g + B(mp - a * mg)

@@ -1,7 +1,8 @@
 """Whisper small as word checker, stored at 8 bits (doc 58, trial 18).  shrink_whisper.py OUT.pt [test]   load(OUT.pt) gives the model at 16 bits.  Test compares with voice/tiny.csv (verdicts at 16 bits)."""
+import os, sys; sys.path.append(os.path.dirname(os.path.abspath(__file__))); import tv_paths
 import csv, glob, os, re, sys, torch
 from transformers import WhisperConfig, WhisperForConditionalGeneration, WhisperProcessor
-SRC = glob.glob("C:/Users/anaim/.cache/huggingface/hub/models--openai--whisper-small/snapshots/*")[0]
+SRC = glob.glob(tv_paths.HF + "models--openai--whisper-small/snapshots/*")[0]
 def pack(out):
     M = WhisperForConditionalGeneration.from_pretrained(SRC, torch_dtype=torch.float32); S = {}
     for k, v in M.state_dict().items():
@@ -15,8 +16,8 @@ def load(out):
 if __name__ == "__main__":
     pack(sys.argv[1]); print(os.path.getsize(sys.argv[1]) // 10 ** 6, "MB")
     if sys.argv[2:]:
-        import librosa; s = open("C:/Users/anaim/ai-research-for-video-/harness/eval/voice_score.py", encoding="utf-8").read(); ns = {"re": re}; exec(s[s.index("TXT = "):s.index("def pitch")], ns)
-        R = list(csv.DictReader(open("C:/Users/anaim/ai-video-work/voice/tiny.csv", encoding="utf-8"))); P = WhisperProcessor.from_pretrained(SRC); M = load(sys.argv[1]).cuda(); H = []
+        import librosa; s = open(tv_paths.REPO + "harness/eval/voice_score.py", encoding="utf-8").read(); ns = {"re": re}; exec(s[s.index("TXT = "):s.index("def pitch")], ns)
+        R = list(csv.DictReader(open(tv_paths.WORK + "voice/tiny.csv", encoding="utf-8"))); P = WhisperProcessor.from_pretrained(SRC); M = load(sys.argv[1]).cuda(); H = []
         for i in range(0, len(R), 12):
             q = P([librosa.load(r["file"], sr=16000)[0] for r in R[i:i + 12]], sampling_rate=16000, return_tensors="pt").input_features.cuda().half()
             with torch.no_grad(): H += P.batch_decode(M.generate(q, task="transcribe", language="en"), skip_special_tokens=True)

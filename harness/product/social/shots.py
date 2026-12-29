@@ -1,6 +1,7 @@
 """Words in, pictures planned: which words are said by the face and which stand under a drawing.  Nobody, person or AI, has to plan shots (owner, 29 December: the tool leads).
 plan(hook, lines) -> body for write.story.  Every clause group of 5 to 13 words is a candidate; the best set of 3 or 4 is taken with the face at about half of all words, back at least three times, and always last."""
 import itertools, re
+import icons
 W = lambda s: re.findall(r"[\w'’$€%.,-]*\w[\w'’%]*", s); TONES = ["paper", "dark", "blue", "green", "red"]
 LEAD = r"^(?:and|but|so|then|that|because|until|who|which|when|while|y|pero|así que|entonces|que|porque|hasta que|cuando|mientras)\s+"
 WEAK = r"\b(the|a|an|of|to|in|on|at|for|and|but|its|his|her|your|el|la|los|las|un|una|de|del|en|y|tu|su|que|con|por)$"
@@ -41,7 +42,7 @@ def lines_of(cl, cap=22):   # the few words that stand on the drawing: one or tw
         else: return None
         out += [((x[0].upper() + x[1:]) if not q else x, at + best[2][q]) for q, x in enumerate(best[1])]
     return out if 1 <= len(out) <= 4 else None
-def candidates(i, say, last):
+def candidates(i, say, last, lang="en"):
     C = clauses(say); t = say.split(); out = []
     for a in range(len(C)):
         for z in range(a, len(C)):
@@ -51,11 +52,12 @@ def candidates(i, say, last):
             full = a == 0 or re.search(r"[.?;:]$", C[a - 1][2]); q = number(t[b:e])
             if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}))))
             L = lines_of(C[a:z + 1])
-            if L: out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1], i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L])))
+            if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))
     return out
-def plan(hook, says):
+def plan(hook, says, lang="en"):
+    money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:])] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
     n = [len(s.split()) for s in says]; first = len(hook.split()); total = first + sum(n); off = [sum(n[:i]) for i in range(len(n))]; best = None
-    K = sorted((c for i, s in enumerate(says) for c in candidates(i, s, i == len(says) - 1)), key=lambda c: -c[0])[:26]
+    K = sorted((c for i, s in enumerate(says) for c in candidates(i, s, i == len(says) - 1, lang)), key=lambda c: -c[0])[:26]
     for r in (3, 4, 2):
         for cs in itertools.combinations(K, r):
             S = sorted((off[c[1]] + c[2], off[c[1]] + c[3], c) for c in cs); g = [S[0][0] + first] + [b[0] - a[1] for a, b in zip(S, S[1:])] + [sum(n) - S[-1][1]]
@@ -68,12 +70,18 @@ def plan(hook, says):
             if not best or v > best[0]: best = (v, S)
         if best: break
     if not best: return None
-    B = [dict(say=s, shots=[]) for s in says]; tone = 0
+    B = [dict(say=s, shots=[]) for s in says]; tone = 0; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] == "words"]; shown = {}
+    if cards and not cards[0]["icons"]: cards[0]["icons"] = [(p, 0) for _, p in icons.find(hook.split(), lang)]   # the first card without a thing of its own shows what the opening was about
+    for h in sorted(cards, key=lambda h: len(h["icons"])):   # the card with the fewest choices chooses first, and no picture comes twice
+        x = next((x for x in h["icons"] if x[0] not in [y[0] for y in shown.values()]), None)
+        if x: shown[id(h)] = x
     for i, s in enumerate(says):
         t = s.split(); p = 0; mine = [(c[2], c[3], c[4]) for _, _, c in best[1] if c[1] == i]
         for b, e, h in mine:
             if b > p: B[i]["shots"].append(dict(show="face", at=p))
-            h = dict(h); h.pop("at", None); B[i]["shots"].append(dict(show="art", at=b, tone=TONES[tone % 5], **h)); tone += 1; p = e
+            x = shown.get(id(h)); h = dict(h); h.pop("at", None); h.pop("icons", None); x and h.update(icon=x[0], iconl=x[1])
+            if h["art"] == "number" and not h.get("pre") and not h.get("post") and h["to"] in money: h.update({k: v for k, v in zip(("pre", "post"), money[h["to"]]) if v})
+            B[i]["shots"].append(dict(show="art", at=b, tone=TONES[tone % 5], **h)); tone += 1; p = e
         if p < len(t): B[i]["shots"].append(dict(show="face", at=p))
         for h in B[i]["shots"]: k = h.pop("at"); h["from"] = " ".join(t[k:k + 3])   # three words, so that a repeated "the" is not mistaken
     return B

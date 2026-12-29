@@ -1,8 +1,9 @@
 """Text to finished social video, one command.  musetalk python.   make.py DIR       (DIR/story.json: the lines and the shots; see example_story.json)
 Graphics card: voice, then lips.  Processor at the same time: sound, captions and graphics (they need the words, not the lips) and pasting each face clip as soon as its lips are drawn; then one last pass that cuts and writes the file.
 story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  The lip program loads while the voice is being made and then waits for its job.  A step whose files exist is skipped, except the edit."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, re, subprocess, sys, threading, time
-R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = "C:/Users/anaim/anaconda3/envs/latentsync16/python.exe"; ME = sys.executable; T0 = time.time(); LOG = []
+R = tv_paths.REPO; W = tv_paths.WORK; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = tv_paths.LIPS_PY; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
 def start(name, cmd, log, **k):
     j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))

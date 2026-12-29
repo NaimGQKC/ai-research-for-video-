@@ -1,8 +1,9 @@
 """Social clip, step 3: the lips of the lines that show the face.  musetalk python.   lips.py plan DIR   |   lips.py paste DIR LINE      (the drawing itself: harness/eval/profile_latentsync.py on DIR/lips.json)
 plan: only the stretches of a line where the face is on screen are drawn (words.json is needed when a cut falls inside a line); clip names: "e" from the start of line e, "e-37" from its frame 37.
 plan: chooses for every face clip the calmest stretch of the person's footage that is not used yet (or story["from"][clip]) and cuts it to a length that wastes no frames: the lip model works in blocks of 16 whose borders move by 8, and adds 2 frames."""
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, subprocess, sys
-R = "C:/Users/anaim/ai-research-for-video-/harness/"; sys.path[:0] = [R + "product/seam", R + "product", R + "eval"]
+R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "product/seam", R + "product", R + "eval"]
 import cv2, numpy as np
 import p32_render as p
 def lag(x, y):   # shift of x against y in ms, from their cross-correlation

@@ -1,0 +1,128 @@
+# picture (folder name in microsoft/fluentui-emoji) | English words | Spanish words.   Only words that nearly always mean this thing.  Words that are also verbs or have a second meaning (book, sign, watch, train, plant, brush, slice, park) stay out: no picture is better than a wrong one.
+House|house|casa
+Derelict house|ruin, ruins|ruina, ruinas
+House with garden|garden, backyard|jardín
+Office building|office, skyscraper|oficina, rascacielos
+Shopping bags|mall, shopping|compras
+Department store|department store|grandes almacenes
+Hotel|hotel|hotel
+Hospital|hospital|hospital
+School|school|colegio, escuela
+Factory|factory|fábrica
+Bank|bank|banco
+Building construction|construction|obras
+Key|key, keys|llave, llaves
+Door|door|puerta
+Bed|bed, bedroom|cama, dormitorio
+Couch and lamp|sofa, couch, living room|sofá, salón
+Bathtub|bathtub, bathroom|bañera, baño
+Shower|shower|ducha
+Toilet|toilet|váter, retrete
+Window|window, windows|ventana, ventanas
+Light bulb|light bulb, idea|bombilla, idea
+Electric plug|electricity, plug|electricidad, enchufe
+Fire|flames|incendio, llamas
+Droplet|leak|gotera, fuga
+Money bag|savings, fortune|ahorros, fortuna
+Money with wings|bills, expenses|facturas, gastos
+Credit card|credit card|tarjeta de crédito
+Receipt|receipt, invoice|recibo, factura
+Chart increasing|growth, profit, profits|crecimiento, beneficios
+Chart decreasing|losses, crash|pérdidas, caída
+Balance scale|court, judge, lawyer, lawyers, lawsuit|juez, abogado, abogada, abogados, juicio, tribunal
+Page facing up|contract, document|contrato, documento
+Pencil|pencil|lápiz
+Clipboard|checklist|lista
+Books|books, library|libros, biblioteca
+Newspaper|newspaper|periódico
+Envelope|letter, email|carta, correo
+Mobile phone|phone, smartphone|móvil, teléfono
+Laptop|laptop, computer, website|portátil, ordenador, web
+Camera|camera, photo, photos|cámara, foto, fotos
+Television|tv, television|tele, televisión
+Alarm clock|alarm clock, deadline|despertador, plazo
+Hourglass not done|patience|paciencia
+Calendar|calendar, appointment|calendario, cita
+Magnifying glass tilted left|clue|pista
+Locked|password, security|contraseña, seguridad
+Wrapped gift|gift|regalo
+Trophy|trophy, award|trofeo, premio
+Graduation cap|degree, university|carrera, universidad
+Briefcase|briefcase|maletín
+Automobile|car, cars|coche, coches
+Delivery truck|truck, delivery|camión, reparto
+Bus|bus|autobús
+Bicycle|bike, bicycle|bici, bicicleta
+Motorcycle|motorcycle|moto
+Airplane|plane, airplane, flight, flights|avión, vuelo, vuelos
+Luggage|luggage, suitcase|maleta, equipaje
+Beach with umbrella|beach|playa
+Snow-capped mountain|mountain, mountains|montaña, montañas
+Fuel pump|petrol, gasoline|gasolina
+Wrench|mechanic, plumber|mecánico, fontanero, fontanera
+Hammer|hammer|martillo
+Toolbox|tools|herramientas
+Broom|broom, cleaning|escoba, limpieza
+Soap|soap|jabón
+Basket|laundry|colada
+Scissors|scissors, haircut, hairdresser|tijeras, peluquería, peluquero, peluquera
+Lipstick|makeup, lipstick|maquillaje, pintalabios
+Dress|dress|vestido
+T-shirt|shirt, clothes|camiseta, ropa
+Running shoe|sneakers, shoes|zapatillas, zapatos
+Glasses|glasses|gafas
+Tooth|tooth, teeth, dentist|diente, dientes, muela, dentista
+Toothbrush|toothbrush|cepillo de dientes
+Pill|pill, pills, medicine|pastilla, pastillas, medicina
+Syringe|vaccine, injection|vacuna, inyección
+Stethoscope|doctor, stethoscope|médico, médica
+Bone|bone, bones|hueso, huesos
+Brain|brain|cerebro
+Bread|bread, bakery, baker|pan, panadería, panadero, panadera
+Croissant|croissant|cruasán
+Birthday cake|cake, birthday|tarta, cumpleaños
+Hot beverage|coffee|café
+Teacup without handle|tea|té
+Wine glass|wine|vino
+Beer mug|beer|cerveza
+Tangerine|orange juice|zumo de naranja
+Red apple|apple|manzana
+Banana|banana|plátano
+Tomato|tomato, tomatoes|tomate, tomates
+Potato|potato, potatoes|patata, patatas
+Carrot|carrot|zanahoria
+Garlic|garlic|ajo
+Onion|onion, onions|cebolla, cebollas
+Egg|egg, eggs|huevo, huevos
+Cheese wedge|cheese|queso
+Pizza|pizza|pizza
+Hamburger|burger|hamburguesa
+Green salad|salad|ensalada
+Spaghetti|pasta|pasta
+Fish|fish|pescado
+Bento box|lunch, lunchbox|almuerzo
+Fork and knife with plate|dinner, restaurant|cena, restaurante
+Ice|fridge, freezer, ice|nevera, congelador, hielo
+Salt|salt|sal
+Dog|dog, puppy|perro, perra, cachorro
+Cat|cat, kitten|gato, gata
+Horse|horse|caballo
+Bird|bird, birds|pájaro, pájaros
+Honeybee|bee, bees|abeja, abejas
+Paw prints|vet, pet, pets|veterinario, veterinaria, mascota, mascotas
+Deciduous tree|tree, trees|árbol, árboles
+Potted plant|houseplant|maceta
+Bouquet|flowers, bouquet, florist|flores, ramo, florista
+Umbrella with rain drops|rain, umbrella|lluvia, paraguas
+Snowflake|snow, winter|nieve, invierno
+Ghost|ghost, ghosts, haunted|fantasma, fantasmas
+Musical notes|music, song|música, canción
+Guitar|guitar|guitarra
+Soccer ball|football, soccer|fútbol
+Tennis|tennis|tenis
+Baby bottle|baby|bebé
+Ring|wedding, engagement ring|boda, anillo
+Artist palette|painter, colours, colors|pintor, pintora, colores
+Rocket|rocket|cohete
+Bomb|bomb|bomba
+Coffin|funeral|funeral, entierro

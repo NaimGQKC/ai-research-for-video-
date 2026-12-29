@@ -1,8 +1,9 @@
 """P69: is it Spanish from Spain?  latentsync16 python, processor.   p69_accent.py OUT.csv NAME=WAV::TEXT.txt ...   or   p69_accent.py OUT.csv DIR (DIR/*.wav named ARM__sNN.wav, texts in DIR/texts.json)
 In Spain z, ce, ci sound like English th, in Latin America like s.  A sound recogniser writes down phonetic letters; its line is laid onto the letters the text should give, and at every z/ce/ci place we look whether it heard th or s."""
-import csv, glob, json, os, re, sys, unicodedata; sys.path[:0] = ["C:/Users/anaim/ai-research-for-video-/harness/eval", "C:/Users/anaim/ai-research-for-video-/harness/product"]
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/product"); import tv_paths
+import csv, glob, json, os, re, sys, unicodedata; sys.path[:0] = [tv_paths.REPO + "harness/eval", tv_paths.REPO + "harness/product"]
 import numpy as np, torch
-W = "C:/Users/anaim/ai-video-work/voice/"
+W = tv_paths.WORK + "voice/"
 def letters(t):   # Spanish text -> rough sounds; T marks a z/ce/ci place
     t = re.sub(r"[^a-zñáéíóúü ]", " ", t.lower()); t = t.replace("ñ", "N").replace("ü", "w"); t = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
     for a, b in (("ch", "C"), ("ll", "Y"), ("qu", "k"), ("gue", "ge"), ("gui", "gi"), ("rr", "r"), ("cc", "kT"), ("ce", "Te"), ("ci", "Ti"), ("z", "T"), ("ge", "xe"), ("gi", "xi"), ("j", "x"), ("c", "k"), ("h", ""), ("v", "b"), ("w", "u")): t = t.replace(a, b)
@@ -32,7 +33,7 @@ class Ear:
 if __name__ == "__main__":
     import voice_cam as V; from transformers import WhisperProcessor; import shrink_whisper as S
     from transformers.models.whisper.english_normalizer import BasicTextNormalizer
-    torch.set_num_threads(4); E = Ear(); P = WhisperProcessor.from_pretrained(S.SRC); M = S.load("C:/Users/anaim/ai-video-work/small/whisper_small_q8.pt").float(); N = BasicTextNormalizer(remove_diacritics=True); me = V.mean(V.parts(V.wav(W + "ref/full24.wav"))); out = sys.argv[1]; d = sys.argv[2]
+    torch.set_num_threads(4); E = Ear(); P = WhisperProcessor.from_pretrained(S.SRC); M = S.load(tv_paths.WORK + "small/whisper_small_q8.pt").float(); N = BasicTextNormalizer(remove_diacritics=True); me = V.mean(V.parts(V.wav(W + "ref/full24.wav"))); out = sys.argv[1]; d = sys.argv[2]
     if os.path.isdir(d): X = json.load(open(d + "/texts.json", encoding="utf-8")); J = [(os.path.basename(f)[:-4], f, X[f[:-4].split("__")[1]]) for f in sorted(glob.glob(d + "/*__*.wav"))]
     else: J = [(a.split("=")[0], *a.split("=", 1)[1].split("::")) for a in sys.argv[2:]]
     done = {r["name"] for r in csv.DictReader(open(out, encoding="utf-8"))} if os.path.exists(out) else set(); fh = open(out, "a", newline="", encoding="utf-8"); w = csv.writer(fh); done or w.writerow(["name", "places", "th", "s", "other", "off", "words_right", "wrong", "like", "seconds", "heard"])
