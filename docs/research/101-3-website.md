@@ -19,7 +19,7 @@ A Microsoft study of over 2 billion page visits found that people leave fastest 
 | "It costs nothing" | The word "free" in the headline |
 | "It could be true" | The reason: your own computer does the work |
 
-**Why the reason matters.** In ten experiments with 4,205 people, offers that looked too good made people imagine hidden costs. A cheap flight became far more attractive once its uncomfortable seats were mentioned ([study author](https://www.rnz.co.nz/news/top/530110/too-good-to-be-true-new-study-shows-why-people-reject-freebies), [BPS](https://www.bps.org.uk/research-digest/overly-good-deals-put-us)). A for the finding, C for us: mostly imagined situations, and I could only open summaries. **So naming our real costs should help "free", not hurt it.**
+**Why the reason matters.** In ten experiments with 4,205 people, offers that looked too good made people imagine hidden costs. A free cookie alone did *not*; being paid to eat it did. A very cheap flight became attractive once its uncomfortable seats were mentioned ([study author](https://www.rnz.co.nz/news/top/530110/too-good-to-be-true-new-study-shows-why-people-reject-freebies), [BPS](https://www.bps.org.uk/research-digest/overly-good-deals-put-us)). A for the finding, C for us: mostly imagined situations, only summaries opened, nothing on free software. **So naming our real costs may help "free"; that is a guess.**
 
 ### Twelve pages, opened today (29 December 2026)
 
@@ -58,14 +58,12 @@ The limit of 20 words leaves out buttons and small print.
 | # | Section, its one job | Pain (101-1) | What is SHOWN | Draft text |
 |---|---|---|---|---|
 | 1 | **Top: make me want it** | time and editing; price | Small: the one plain film. Large: finished videos of the same person, changing. Captions, and a big "tap for sound": the voice is half the product | **Videos of you. Free. As many as you want.** Film yourself once. Type new words. Your computer makes the video. |
-| | *Button and small print* | | | Button: **Check my computer.** Small: Needs Windows and an NVIDIA card. One video took 9 to 15 minutes on our laptop. |
-| 2 | **Proof: it really happens on a laptop** | looks fake; "too good to be true" | One film without cuts, sped up: words typed, a real clock running, the finished video | Sped up, not cut. Typed at 10:02, finished at 10:13. *(use the real times)* |
-| 3 | **Check: can I?** | computer too weak | The visitor's own answer (part 4) | Can your computer do it? One click. Nothing is sent to us. |
-| 4 | **Corrections cost nothing** | paying for mistakes | Old and new version side by side, the changed line lit up | One sentence wrong? Change it. No credits. This one took 4 minutes. |
-| 5 | **Why it is free, and the catch** | price, limits, distrust | Two pictures: "their computers, your bill" and "your computer, no bill". Three signs: strong computer, large download, waiting | Paid tools use their computers. This uses yours. So: no bill, but you wait. |
-| 6 | **Questions** | the doubts in part 5 | Lines that open on a click; the button again | Fair questions. |
+| | *Button and small print* | computer too weak | The answer (part 4) opens right under the button; the videos stay in view | Button: **Check my computer.** Small: Needs Windows and an NVIDIA card. One video took 9 to 15 minutes on our laptop. |
+| 2 | **Proof: it really happens on a laptop** | looks fake | One film without cuts, sped up: words typed, a real clock running, the finished video | Sped up, not cut. Typed at 10:02, finished at 10:13. *(use the real times)* |
+| 3 | **Why it is free, and the catch** | price, paid corrections, distrust | Two pictures: "their computers, your bill" and "your computer, no bill" | Paid tools use their computers. This uses yours. No bill, no credits, also when you change a sentence. But a large download, and you wait. |
+| 4 | **Questions** | the doubts in part 5 | Lines that open on a click; the button again | Fair questions. |
 
-**Where HeyGen appears.** In section 5, as one line that opens: *"Using HeyGen? Its Creator plan is $29 a month with 600 credits. New versions use credits. HeyGen also does things we don't: browser, phone, gestures, many languages."* (Prices: 101-2; check again on the day.) The last sentence keeps it fair.
+**Where HeyGen appears.** In section 3, as one line that opens: *"Using HeyGen? Its Creator plan is $29 a month with 600 credits. New versions use credits. HeyGen also does things we don't: browser, phone, gestures, many languages."* (Prices: 101-2; check again on the day.) The last sentence keeps it fair.
 
 **Cut, because they do not earn a place**
 - Praise, logos, counters: we have none.
@@ -73,44 +71,34 @@ The limit of 20 words leaves out buttons and small print.
 - "For coaches, bakers, agents": it narrows an open tool. **The videos in section 1 say "any subject" by being about different subjects.**
 - "Bring your own script": a caption in section 2 is enough: *Your words, said word for word.*
 
-**What must be made first.** Three good videos on three subjects (doc 100d: since 27 December nearly all were about houses), one uncut film of the making, one changed line, and a person who agrees to be public. Perhaps also one made with the internet switched off (untested).
+**What must be made first.** Three good videos on three subjects (doc 100d: since 27 December nearly all were about houses), one uncut film of the making, and a person who agrees to be public. Perhaps also one made with the internet switched off (untested).
 
-## 3. Five headlines
+## 3. Three headlines
 
 | # | Headline and first line | Why | Risk |
 |---|---|---|---|
 | **1** | **Videos of you. Free. As many as you want.** Film yourself once. Type new words. Your computer makes the video. | **My favourite.** The owner's offer without a brand, so it works for somebody who never heard of HeyGen. The reason for "free" follows at once | True only on few computers, so the small print must stay beside it. "As many" costs time. It does not say "AI"; some may feel tricked |
 | 2 | **What HeyGen charges for. Free, on your own computer.** Your face, your voice, your words. No credits. | Strongest for people who pay now; closest to the owner's words | Empty for others. Promises all of HeyGen; we only redraw the mouth. Law on naming them: not checked |
 | 3 | **Film yourself once. Then just type.** New videos with your face and voice, made on your own computer, free. | Clearest about *how*; answers filming and editing | "Free" comes late. Followers may notice the same jacket (doc 100d) |
-| 4 | **Wrong sentence? Change it. It costs nothing.** Videos of you, made on your own computer. | Hits the anger about paid corrections | Means nothing to a beginner. Changing a line was tried very few times |
-| 5 | **Say it without filming it again.** One film of you, then as many videos as you have ideas. | For people who hate the camera | Whether shyness keeps people silent is a guess. They still film once |
 
 **Use 1 on the page.** Keep 2 for one link that is only given to HeyGen users.
 
-## 4. "Yes", "maybe", "not yet"
+## 4. "Probably yes", "maybe", "no"
 
-**What the check can do.** A web page can usually read the *name* of the graphics card, but not its memory, and privacy settings can hide it ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info)). We need our own list, name to memory. Laptops with two chips may show the weaker one, so **never say a hard "no" to a Windows laptop.** Not built, not tried.
+**What the check can do.** A web page can often read the *name* of the graphics card, but not its memory, and privacy settings can hide it ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WEBGL_debug_renderer_info)). We need our own list, name to memory. Firefox calls every newer NVIDIA card "GTX 980" ([its code](https://raw.githubusercontent.com/mozilla-firefox/firefox/main/dom/canvas/SanitizeRenderer.cpp)), and laptops with two chips may show the weaker one. Both get "maybe": **never say a hard "no" to a Windows laptop.** Not built, not tried.
 
 | Answer | When | Exact text | Button |
 |---|---|---|---|
-| **Yes** | Windows, NVIDIA, 6 GB or more by our list | **"Yes, this should work.** You have a [name of card]. We have tried it on one laptop so far, so you would be one of the first." | Today: *It is not ready to download yet.* Later: **Get it free** |
-| **Maybe** | card hidden, another chip shown, or a card sold with different memory | **"Maybe. Let's look together.** Press Ctrl, Shift and Esc. Open Performance, then GPU. Does it say NVIDIA, with 6 GB or more?" *(with a picture)* | **Yes, it does** / **No** |
-| **Not yet** | Mac, or "No" above | **"Not on this computer yet.** It needs a strong NVIDIA card, the kind in gaming computers. Most computers don't have one. Nothing is wrong with yours." | **Send it to someone with a gaming computer** |
-| **Phone** | any phone | **"You are on a phone.** The tool runs on a Windows computer. Send yourself this page and check there." | **Send to my computer** |
+| **Probably yes** | Windows, NVIDIA, 6 GB or more by our list | **"Probably yes.** You have a [name of card]. We have tried it on one laptop so far, so you would be one of the first." | Today: *Nothing to download today.* Later: **Get it free** |
+| **Maybe** | card hidden, Firefox, another chip shown, or a card sold with different memory | **"Maybe. Let's look together.** Press Ctrl, Shift and Esc. Open Performance, then GPU. Does it say NVIDIA, with 6 GB or more?" *(with a picture)* | **Yes, it does** / **No** |
+| **No** | Mac, or "No" above | **"Not on this computer.** It needs a strong NVIDIA card, the kind in gaming computers. Most computers don't have one. Nothing is wrong with yours." | **Send it to someone with a gaming computer** |
+| **Phone** | any phone; the first button then already says **Send to my computer** | **"This runs on a Windows computer.** Send yourself this page and check there." | the phone's own share window |
 
-6 GB is a guess (101-2), so "should", never "will". The newest NVIDIA cards need a test first: Duix failed on one (voice 18 in 101-1).
+6 GB is a guess (101-2), hence "probably". The newest NVIDIA cards need a test first: Duix failed on one (voice 18 in 101-1).
 
-**Keep the wish alive.** The videos stay visible above the answer. No "coming soon" without a plan.
+**No "yet", no "coming soon"** without a plan.
 
-**What the not-yet visitor can do**
-
-| Action | Possible today? |
-|---|---|
-| Send the page to a friend with a gaming computer, make the first video there | the page yes; the tool after there is an installer |
-| Film the one clip now and keep it | once our guide is a page (content in doc 93f) |
-| Use something else meanwhile: HeyGen's free plan (3 videos a month, with watermark), or YouTube's own avatar where it exists | yes, if the owner wants to send people there |
-| "Tell me when it runs on mine" with an email address | best answer, but we would store addresses. **Owner decides** |
-| A web version | does not exist; costs money for each video. **Owner decides** |
+**What the others can do:** send the page to somebody with a gaming computer; film the one clip and keep it, once our guide is a page (doc 93f). No email list: we ask for nothing and store nothing.
 
 ## 5. The doubts, in the order they come
 
@@ -121,15 +109,14 @@ The order is my judgement (C); "looks fake" was the first fear in HeyGen's surve
 | 1 | **Does it look fake?** | "Look closely, with sound. The film is real; the mouth movements and the voice are made by AI. Judge for yourself." | We, by showing. No strangers were ever asked, so claim nothing |
 | 2 | **What's the catch?** | "A strong computer, a large download, and waiting. Your computer is busy meanwhile. No subscription, no credits, no visible watermark." | We. Download size: not measured |
 | 3 | **Is it a virus?** | *Only if it becomes true:* "Get it from the Microsoft Store. Anybody can read the code." | **Owner decides the way.** Today there is no honest answer |
-| 4 | **Do you keep my face?** | "No. Your film and the copy of your voice stay on your computer. If you use ChatGPT, Claude or ElevenLabs, what you give them goes to them." | We, but check again with the finished installer |
-| 5 | **How do you live from it?** | *Draft:* "We don't. It is a research project. Your videos run on your computer, so they cost us nothing." | **Only the owner** |
-| 6 | **Will it stay free?** | Leave it out, or a sentence the owner will keep. Never "free forever" (101-1) | **Only the owner** |
-| 7 | **Must I say it is AI?** | "Yes, tell people. A line under your post is our advice, and Instagram and TikTok want their AI switch on. The file carries an invisible note." | **Owner and a lawyer** |
-| 8 | **Who helps me if it breaks?** | Today: nobody | **Only the owner** |
+| 4 | **Do you keep my face?** | "No. Your film and the copy of your voice stay on your computer. If you use ChatGPT, Claude or ElevenLabs, what you give them goes to them." | We, but only if the way from phone to computer stores nothing (101-4) |
+| 5 | **Why is it free?** | "Your videos run on your computer, so they cost us nothing." Never "free forever" (101-1) | We |
+| 6 | **Must I say it is AI?** | "Yes, tell people. A line under your post is our advice, and Instagram and TikTok want their AI switch on. The file carries an invisible note." | Decided; the law is open, see below |
+| 7 | **Who helps me if it breaks?** | Today: nobody. Say so | **Only the owner** |
 
-**On 3.** Windows warns about unknown programs; apps from the Microsoft Store never show this warning ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation), August 2026; A). **Fix the delivery, not the text**; never write "ignore the warning". Whether our tool can go into the Store is untested (doc 93a). No licence is chosen, so do not write "open source" yet.
+**On 3.** Windows warns about unknown programs; apps installed from the Microsoft Store do not show this warning ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation), August 2026; A). **Fix the delivery, not the text**; never write "ignore the warning". Whether our tool can go into the Store is untested (doc 93a). No licence is chosen, so do not write "open source" yet.
 
-**On 7.** The owner decided: no label on the video. Doc 93e read the EU rules as asking for a notice *at first sight*, except for private use. Nobody has confirmed that a line in the description is enough, so the page must not say so. Because the file holds a hidden AI note, always write "no **visible** watermark".
+**On 6.** The owner decided: no label on the video. Doc 93e read the EU rules as asking for a notice *at first sight*, except for private use. Nobody has confirmed that a line in the description is enough, so the page must not say so. Because the file holds a hidden AI note, always write "no **visible** watermark".
 
 ## 6. Does it work? A free test
 
@@ -140,7 +127,7 @@ The order is my judgement (C); "looks fake" was the first fear in HeyGen's surve
 **Then the whole page, silently, and three questions**
 1. "Tell a friend what this does and what you need for it."
 2. "What would stop you?" (Suggest nothing.)
-3. "Can your own computer do it? Show me how you would find out."
+3. "Can your own computer do it? Show me how you would find out." Write down what they own.
 
 Do not ask "would you use it?"; people are polite. Note who asks for the link.
 
@@ -156,18 +143,17 @@ These limits are mine (C). NN/g calls five people [enough for finding most fault
 ## 7. What I am least sure of
 
 1. **"Free" first.** Untested with beginners. HeyGen, Captions and Argil do not put it in the headline.
-2. **"Not yet".** Perhaps nine in ten visitors end there or on a phone. No text cures that.
+2. **"No".** About 96 in 100 visitors end there or on a phone (a tenth of the 37.5 % who come by computer, 101-2; a guess). No text cures that.
 3. **The check.** A wrong "yes" is worse than no check: it ends in a large download that fails.
 4. **The proof** is one person, one film, one laptop.
 
 **Not seen:** Upscayl's top, Audacity's picture and Argil's film did not load; there I rely on the page's text.
 
-## Summary
+## Changed after the critique (29 December 2026, doc 101-5)
 
-**Favourite headline:** *Videos of you. Free. As many as you want.* Film yourself once. Type new words. Your computer makes the video.
-
-**Order:** 1 real videos and "Check my computer"; 2 uncut film with a clock; 3 the check; 4 one changed sentence; 5 why it is free, and the catch; 6 questions.
-
-**Weakest points:** nothing to download yet; most visitors will hear "not yet"; the check does not exist; "free" is untested with beginners; the proof needs new videos and a person who agrees to be shown.
-
-**Only the owner can decide:** how it lives, whether it stays free, how it is delivered, who helps, email addresses, and, with a lawyer, the AI notice.
+- Page from six sections to four: the answer opens under the button; corrections became half a sentence.
+- "Yes, this should work" is now "Probably yes"; "not yet" is now "No", because "yet" promises.
+- Firefox hides the real card name: always "maybe". On a phone the first button changes.
+- The "too good" study: free alone did not make people suspicious.
+- 9 in 10 became about 96 in 100 of all visitors.
+- Deleted: headlines 4 and 5, the table for "not yet" visitors, email list, "how do you live from it", "will it stay free" (decided), the summary.
