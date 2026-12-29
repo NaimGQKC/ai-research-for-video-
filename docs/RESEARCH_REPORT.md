@@ -159,6 +159,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - "A 26 s video costs $0.16 to $0.29 on a server" (2026-12-27): it charged the server for the laptop's cooling breaks. Corrected the same evening to 5 to 10 cents, calculated.
 - "A speed add-on may save 40 %" (told to the owner 2026-12-27, before the practice result): the add-on gives nothing; any saving comes from plainly using fewer passes, still to be confirmed on 28 clips.
+- **2026-12-29:** Withdrawn: "one program folder, about 13 GB". The comparison started after the voice step. In a full run the voice step failed in that folder (librosa 0.10.1 there imports pkg_resources, which its setuptools 84 no longer has), so new videos were broken for about an hour until the switch was undone. No video was made for the owner in that time. A slim copy with librosa 0.11 is being tested with a complete run.
 
 ## 9. Log of updates (add a line per test)
 - 2026-12-18: P5, P6, sharpening baseline, P7a done and judged. This report created.
