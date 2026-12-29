@@ -397,6 +397,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **2026-12-29:** Chin fault. Hiding 3 % more of the face bottom before drawing (paste area unchanged, 4 passes, bread line): the blob at frames 80 to 86 is gone and no new neck or collar fault is visible in the frames that differ most (my eye, one line, one face). Hiding 6 % more failed (grey patch on the neck: the hidden area reached the edge of the face picture). Owner's verdict pending (hidden-order pair sent).
 - **2026-12-29:** Chin pair, owner's answer: both look great; a very small chin jump remains, 'slight' in B (the fix) and 'a bit' in A (today). So the fix removes the blob but not the jump the owner still sees: no win by eye on that. It is now the default for the 512 model anyway (no harm seen; a 16-frame run with no settings redraws the strip below the old hidden area; saved per-person pieces are remade, key v2).
 - **2026-12-29:** Remaining small chin jump, not found yet. Ruled out: the filmed chin showing through the soft paste edge (new drawing covers its bottom edge fully in all 350 frames); block borders (jerk there 0.63 against 0.70 elsewhere). By landmarks the drawn chin jerks less than the filmed one (11 one-frame jerks against 33), and stills of the six worst moments show nothing wrong by my eye. Next: the owner names the second.
+- **2026-12-29:** Chin closed by the owner: no longer sees a jump; they think it was their own Adam's apple going far. No open chin fault.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
