@@ -380,6 +380,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - **2026-12-29, size:** One program folder instead of two. Everything outside voice and lips ran in a second folder with its own copy of torch. The same video (23 s, English) made from the lips onward with each folder: face video and sound identical bit for bit, same plan, finished files 56 dB apart (lowest frame 48), so no visible difference; same speed. Programs go from 16.1 to about 8.9 GB (the difference is reckoned from the folders), the whole tool from about 20 to about 13 GB installed. One video, one laptop; Spanish and videos with several openings not compared. The old folder stays on the laptop for research. Another 0.8 GB in the remaining folder are files that only programmers need; not removed or tested yet.
 
+- **2026-12-29, size:** One program folder, second check in Spanish (v21es, 5 lines): face video, sound and plan identical, finished files 55 dB apart (lowest frame 47). Passed; this closes the open point on Spanish.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
