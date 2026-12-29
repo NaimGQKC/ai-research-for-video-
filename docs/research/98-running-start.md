@@ -28,3 +28,11 @@ Rules written before any result.
 **Known price:** one wrong word costs a whole new take. If it wins, single lines can still be changed the present way.
 
 ## Results of trial 48
+| way | right takes | likeness, minus now (95 %) | melody width | last line minus second | pitch jump | passes |
+|---|---|---|---|---|---|---|
+| now | 64 of 78 | 0.840 | 7.48 | +0.014 | 1.7 half tones | |
+| one | 67 of 78 | 0.761: -0.079 (-0.093 to -0.064) | 7.14, no clear change | -0.071 | 1.4 half tones | **no**, likeness and drift |
+
+- Even inside one take the voice walks away from the person, slower than in `ctx`. A fresh start from the real recording for every line is what keeps it them.
+- The joins are a little smoother (1.4 against 1.7 half tones), the melody is not livelier. 18 stories took 307 s, 17 s for one story: speed would have been fine.
+- Not sent to the owner. **Experiment 4 of doc 94 is closed: line by line stays.** Careful: "likeness" here is one program's judgement, and longer files may score differently by themselves; the cut lines had the same length in both ways.

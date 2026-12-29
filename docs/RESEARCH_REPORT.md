@@ -356,6 +356,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: After that verdict every script must name one kind of viewer and their worry, and the tool gives the draft back with advice if "you" is not heard by the first body line. Advice, not a stop: `v15`, which the owner would post "100 %", speaks to the viewer only at the end. One listener's opinion; effect on viewers not tested.
 
+- 2026-12-29: Trial 48, six whole stories spoken in one go and cut into lines: fails. Likeness 0.76 against 0.84 line by line, falling further towards the end (-0.07); joins slightly smoother, melody not wider. With this model a fresh start from the real recording for every line keeps the voice (doc 98).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
