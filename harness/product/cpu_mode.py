@@ -40,6 +40,16 @@ def _unpack(mod, inp): mod.weight.data = (mod._q.to(DT) * mod._s.to(DT)).reshape
 def _drop(mod, inp, out): mod.weight.data = torch.empty(0, dtype=DT)
 
 
+def few_at_a_time(tokens=4096):
+    """The widening layers of the attention blocks (8 times as wide inside) work on every point by itself: give them a few thousand points at a time.  Same numbers out, much less memory."""
+    from diffusers.models.attention import FeedForward
+    whole = FeedForward.forward
+    def part(self, x, *a, **k):
+        y = [whole(self, p, *a, **k) for p in x.reshape(-1, x.shape[-1]).split(tokens)]
+        return torch.cat(y).reshape(*x.shape[:-1], y[0].shape[-1])
+    FeedForward.forward = part
+
+
 def unet(cls, model_config, path):
     """The drawing model from the 8-bit file of harness/product/shrink_unet.py.  Same layers and numbers as load_small in profile_latentsync.py."""
     with torch.device("meta"): net = cls.from_config(model_config)          # shapes only, no memory
@@ -55,4 +65,5 @@ def unet(cls, model_config, path):
     missing, _ = nn.Module.load_state_dict(net, plain, strict=False, assign=True)   # the class has its own, without "assign"
     left = [k for k, t in list(net.named_parameters()) + list(net.named_buffers()) if t.is_meta]
     assert n == 522 and not left, ("small file does not fill the network", n, left[:5])
+    few_at_a_time()
     return net.eval().requires_grad_(False)
