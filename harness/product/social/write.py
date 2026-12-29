@@ -15,28 +15,23 @@ RULES = """You write short vertical videos in which one real person talks to the
  "post": "two sentences for the text under the post, ending in a question"}
 
 Who it is for, decided before anything else: ONE kind of person and what worries them right now ("people about to sell their first home, afraid to ask the wrong price"), not "everybody".
-- Pick the story for that person: somebody in it makes the mistake, or finds the way out, that the viewer is facing. A nice story about a stranger is not enough.
 - By the second sentence of the body at the latest the viewer hears that it is about them: "you" or "your", with their situation in it ("so if you're selling, don't copy him"). The end gives them one thing they can do this week.
 
-Where the story comes from, best first (what people stop for is somebody doing something, not a topic):
-1. A real moment of the speaker, told by themself: somebody said or did something at work, it went wrong, it made them angry, it surprised them.
-2. Something that is happening in the speaker's own streets now: a new rule, works, a shop that closes, what things cost there.
-3. Only if there is nothing else: a famous person or a story from far away.
-Local: if the speaker serves people nearby (estate agent, dentist, bakery, hairdresser, plumber), name the neighbourhood, street or town in the opening or the first line of the body, and in the headline or the post. Not the country, not "your area". Put in one thing that only people from there know. Never a customer's name or exact address, or anything else by which neighbours would know who it was.
+@KIND@
 
 What makes it human and not a neat AI text:
-- Something can be lost: money, time, pride, a person. - The speaker takes a side that somebody in the trade would argue with. - One odd, exact detail that nobody would make up. - Somebody speaks, in their own words. - No tidy moral: it may end a bit unsolved. - Blame a habit, never a named person and never the viewer.
-Such a detail, quote or loss must come from the notes. If it is missing, ask for it; never make it up.
+- One thing in it that only insiders of this subject know (fans, colleagues, neighbours, people with the same hobby). - The speaker takes a side that somebody who knows the subject would argue with. - One odd, exact detail that nobody would make up. - Somebody speaks, in their own words. - No tidy moral: it may end a bit unsolved. - Blame a habit, never a named person and never the viewer.
+If such a detail, quote or loss is missing, ask for it. If you made one up, say so to the user; it is their choice.
 
-Script: ONE true story, told the way you tell it to a friend. Not a list of facts.
-- Hook: 6 to 13 words, one sentence, spoken in under 4 seconds. The odd result at once, with one part missing. No greeting, no "let me tell you", no "did you know", no "in this video", no question that can be answered with no.
+Script
+- Hook: 6 to 13 words, one sentence, spoken in under 4 seconds, straight into it. No greeting, no "let me tell you", no "did you know", no "in this video", no question that can be answered with no.
 - All three hooks must lead into the same body.
-- Body: 50 to 72 words in 4 or 5 lines. First what makes it real, then a turn, then a bigger turn, then the answer to the hook, late. Join the steps with "but", "so", "then", never with "and then"; at least one real turn with "but".
+- Body: 3 to 5 lines, with the number of words that its kind asks for. Join the steps with "but", "so", "then", never with "and then".
 - Short sentences: 9 words on average, never more than 16. At most three numbers in the whole script. No exclamation marks at all.
 - Last line: what it means for the viewer or somebody they know, with exactly one request ("tell your agent first", "send this to somebody who ...").
-- "I" and "my client" only for what the speaker really lived and told themself. In every other story the speaker was not there: no "I sold", no "my client".
+- "I" and "my client" only if the speaker told it or asked for it that way. An opinion must be the speaker's own: take it from them, never make one up.
 - Spoken English: contractions, short words, no lists of adjectives, no "game changer", "unlock", "dive in", "let that sink in", no dashes, no emojis. Numbers up to one hundred as words.
-- Use ONLY facts, numbers and names from the notes. If the notes are thin, make the video about fewer things. Never invent an example, a client or a quote.
+- Use ONLY facts, numbers and names from the notes. If the notes are thin, make the video about fewer things, or ask. Something made up belongs in the notes too, marked as made up, so that the user knows it before they post.
 
 Shots
 - Keep it calm: 3 or 4 drawings or photos in the whole body, each on screen for 7 to 12 spoken words (never under 5, never over 13). Everything else is the face.
@@ -46,6 +41,19 @@ Shots
 - "mark" is a list of words of this line at which something in the drawing happens: for number the word on which it lands; for list one word per item; for versus one per bar; for words one per line of text.
 - tone: blue, red, green, dark, paper or yellow; change it between drawings.
 Kinds of drawing and their fields: """ + "; ".join(f"{k}: {v}" for k, v in ARTS.items())
+KINDS = {   # what somebody can post.  Any subject.  The settings are proposals of doc 100d; only the story has been seen and liked by the owner
+ "story": ("something happened, to them or to somebody else", "What happened, who was there, and what did they say?", "ONE story, told the way you tell it to a friend, not a list of facts. True or made up, as the user wants; what counts is that it is exciting. A real moment of the speaker is often the best one. Open with the odd result, one part missing. First what makes it real, then a turn, then a bigger turn, then the answer to the opening, late; at least one real turn with \"but\". Something can be lost: money, time, pride, a person. Somebody in it makes the mistake, or finds the way out, that the viewer is facing. Body 50 to 72 words."),
+ "hype": ("somebody or something they admire", "Who, and which moment of them?", "ONE moment told as a story, not a list of records; at least one real turn with \"but\". Open with the part that is hardest to believe. Real pictures belong here. Body 50 to 72 words."),
+ "opinion": ("a view, a rant, a verdict", "What do most people get wrong about it, and what would they answer you?", "Open with the claim itself, no run-up. Then why, with one concrete example; one fair line for the other side; end by standing by it, or by asking to be told that you are wrong. Sure, not shouting. Attack a habit or an idea, not a person. Body 35 to 72 words."),
+ "explain": ("teach one thing, a tip, a how-to", "What can people do after this that they can't do now?", "Open with the result, or with the mistake most people make. ONE thing only, in the order in which it is done, one short sentence per step. The drawings show the steps. End with the one step to try today. Body 50 to 72 words."),
+ "news": ("react to something that just came out", "Paste it. What do you think of it?", "Open with what changed. Then what it means for the viewer, then the speaker's own view; without a view of their own it is not worth making. Say what is not known yet. The post names the source. Not for a disaster that is still going on. Body 35 to 72 words."),
+ "answer": ("answer a comment or a question", "Paste the comment. What is your answer?", "Open with the question, in the words it was asked. The answer comes in the very next sentence, then why, then when it is different. Never the name of the person who asked. Body 35 to 72 words."),
+ "area": ("something in their own streets", "What is going on there, and what do people outside not know?", "Name the neighbourhood, street or town in the opening, the headline or the first line. Not the country, not \"your area\". Put in one thing that only people from there know. Never a customer's name or exact address, or anything else by which neighbours would know who it was. Body 50 to 72 words."),
+ "announce": ("something new: a date, a launch, a change", "What does it change for people, and what nearly stopped it?", "Open with what changes for the viewer, never with \"proud to announce\". Then what, when and for whom, with the date on a drawing; one honest detail about how it came about. Body 28 to 55 words."),
+}
+def guide(kind=None):   # one kind for the writer, all of them for an AI that still has to choose
+    if kind: return RULES.replace("@KIND@", f"What it is: {KINDS[kind][0]}.\n{KINDS[kind][2]}")
+    return RULES.replace("@KIND@", "Kinds of post. Any subject is fine. Choose the kind that fits what the user wants to say, without asking them which; ask its question only if they have not answered it already:\n" + "\n".join(f"- {k} ({a}). Ask: \"{q}\" {t}" for k, (a, q, t) in KINDS.items()))
 clean = lambda w: re.sub(r"[^\w']", "", w).lower()
 
 
@@ -67,7 +75,7 @@ def where(line, q, start=0):   # number of the first word of q in the line
     raise ValueError(f'"{" ".join(q)}" is not in the line "{line}"')
 
 
-def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):   # own: the person told the story about themself, so "I sold" is true
+def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, kind="story"):   # own: the person told the story about themself, so "I sold" is true
     err, used = [], {}; no = lambda x: x in err or err.append(x)   # every problem is collected, so that a draft is repaired in one go
     def pic(k):
         if k not in P: no(f"there is no photo called '{k}'"); return k
@@ -76,19 +84,21 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
         try: return where(l, q, start)
         except ValueError: no(f'{name}: "{q}" is not a word of this line' + (" after the shot before it" if start else "") + f'; the line is "{l}"'); return start
     text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes)) | {str(int(q[0])) for t in [notes.split()] for i in range(len(t)) for q in [shots.number(t[i:i + 2])] if q}   # "$29 million" in the facts allows 29,000,000 on a drawing
-    for n in sorted({n for n in num(shown) if n not in have and int(n) > 10}): no(f"the number {n} is not in the facts: add the fact with its source, or leave the number out")
-    for w in ("—", "–", "game changer", "unlock", "dive in", "did you know"): w in text.lower() and no(f'not wanted: "{w}"')
+    free = kind == "own"; few = kind not in ("story", "hype")   # few: fewer pictures and returns of the face are fine
+    for n in [] if free else sorted({n for n in num(shown) if n not in have and int(n) > 10}): no(f"the number {n} is not in the facts: add the fact with its source, or leave the number out")
+    for w in ("—", "–", "game changer", "unlock", "dive in", "did you know"): not free and w in text.lower() and no(f'not wanted: "{w}"')
     if len(d["hooks"]) != openings: no(f"exactly {openings} hook{'s are' if openings > 1 else ' is'} needed")
     n = sum(len(b["say"].split()) for b in d["body"])
-    if not 45 <= n <= 78: no(f"the body has {n} words, 50 to 72 are wanted")
+    lo, hi = TELL.SHORT.get(kind, (45, 78))
+    if not free and not lo <= n <= hi: no(f"the body has {n} words, {lo + 5} to {hi - 6} are wanted")
     for h in d["hooks"]:
-        for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]], lang):   # the guesses (G) are only printed by story.py
+        for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]], lang, kind):   # the guesses (G) are only printed by story.py
             if not r[2] and r[0] in "EO" and not (own and "experience" in r[1]): no("the script needs: " + r[1] + (f" (now {r[3]})" if r[3] != "" else ""))
     S, H = dict(scenes=[], hooks=[], shots=[], post=d["post"]), []
     for k, h in enumerate(d["hooks"]):
         i = "a" + ("" if not k else str(k + 1)); S["hooks"].append(i); S["scenes"].append(dict(id=i, say=h["say"]))
-        if not 5 <= len(h["say"].split()) <= 17: no(f'hook {k + 1} has {len(h["say"].split())} words, 6 to 13 are wanted')
-        S["shots"].append(dict(at=[i, 0], show="face", zoom=[1.0, 1.12], title=[h["headline"]], titlebig=0, titley=350, sfx=["thud"]) if not h.get("photo") else dict(at=[i, 0], show="split", files=[pic(h["photo"])], zoom=[1.0, 1.06], title=[h["headline"]], titlebig=0, titley=800, sfx=["thud"]))
+        if not free and not 5 <= len(h["say"].split()) <= 17: no(f'hook {k + 1} has {len(h["say"].split())} words, 6 to 13 are wanted')
+        S["shots"].append(dict(at=[i, 0], show="face", zoom=[1.0, 1.12], sfx=["thud"], **(dict(title=[h["headline"]], titlebig=0, titley=350) if h["headline"] else {})) if not h.get("photo") else dict(at=[i, 0], show="split", files=[pic(h["photo"])], zoom=[1.0, 1.06], sfx=["thud"], **(dict(title=[h["headline"]], titlebig=0, titley=800) if h["headline"] else {})))
     for k, b in enumerate(d["body"]):
         i = chr(98 + k); S["scenes"].append(dict(id=i, say=b["say"])); last = -1
         for j, s in enumerate(b["shots"]):
@@ -111,32 +121,32 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
             else: no(f'{me}: unknown shot "{s["show"]}"')
             H.append(h)
     if H[-1]["show"] != "face": no("the last shot must be the face")
-    if not 5 <= len(H) <= 11: no(f"{len(H)} shots in the body, 6 to 10 are wanted")
+    if not free and not (3 if few else 5) <= len(H) <= 11: no(f"{len(H)} shots in the body, {4 if few else 6} to 10 are wanted")
     calm = [h for h in H if h["show"] != "face"]; L = {x["id"]: len(x["say"].split()) for x in S["scenes"]}
     long = [L[h["at"][0]] - h["at"][1] if nx["at"][0] != h["at"][0] else nx["at"][1] - h["at"][1] for h, nx in zip(H, H[1:] + [dict(at=[""])])]; first = len(d["hooks"][0]["say"].split()); face = (first + sum(w for h, w in zip(H, long) if h["show"] == "face")) / (first + sum(long))
-    if not .4 <= face <= .58: no(f"the face speaks {face:.0%} of the words, about half is wanted, at most 58%: let a drawing or photo {'start earlier, last longer or be added' if face > .5 else 'be shorter'}")   # owner, 29 December: less face, less computing
+    if not free and not .4 <= face <= .58 and not (few and .58 < face <= .75 and face * (first + sum(long)) <= 42): no(f"the face speaks {face:.0%} of the words, about half is wanted, at most 58%: let a drawing or photo {'start earlier, last longer or be added' if face > .5 else 'be shorter'}")   # owner, 29 December: less face, less computing
     if any(w > 13 and h["show"] != "face" for h, w in zip(H, long)): no("a drawing or photo stands for more than 13 words; let the face take over earlier")
-    if not 2 <= len(calm) <= 4: no(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
+    if not free and not 2 <= len(calm) <= 4: no(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
     for h, nx in zip(H, H[1:]):
         w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
         if h["show"] != "face" and w < 5: no(f"body line {ord(h['at'][0]) - 97}: the drawing or photo that starts at word {h['at'][1] + 1} is over after {w} words; let it start earlier or last longer, at least 5 words")
-    if sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < 3: no("the face must come back at least three separate times in the body, with drawings or photos between")
+    if not free and sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < (2 if few else 3): no(f"the face must come back at least {'two' if few else 'three'} separate times in the body, with drawings or photos between")
     if err: raise ValueError("; ".join(err) if len(err) == 1 else f"{len(err)} problems: " + "; ".join(f"({k}) {x}" for k, x in enumerate(err, 1)))
-    S["shots"] += H; S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {})
+    S["shots"] += H; S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {}); S.update({"kind": kind} if kind != "story" else {})
     if len(S["hooks"]) == 1: del S["hooks"]   # one opening is one video
     return S
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("topic", nargs="?", default=""); a.add_argument("--notes"); a.add_argument("--check", action="store_true"); a = a.parse_args(); os.makedirs(a.dir, exist_ok=True)
-    notes = open(a.notes, encoding="utf-8").read() if a.notes else ""; f = a.dir + "/draft.json"; P = photos(a.dir); say = f"{RULES}{tell(P)}\n\nTopic: {a.topic}\n\nNotes (the only facts you may use):\n{notes or '(none: use no numbers and no claims that need a source)'}"
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("topic", nargs="?", default=""); a.add_argument("--notes"); a.add_argument("--kind", choices=KINDS, default="story"); a.add_argument("--check", action="store_true"); a = a.parse_args(); os.makedirs(a.dir, exist_ok=True)
+    notes = open(a.notes, encoding="utf-8").read() if a.notes else ""; f = a.dir + "/draft.json"; P = photos(a.dir); say = f"{guide(a.kind)}{tell(P)}\n\nTopic: {a.topic}\n\nNotes (the only facts you may use):\n{notes or '(none: use no numbers and no claims that need a source)'}"
     for go in range(1 if a.check else 3):
         if not a.check:
             e = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}; r = subprocess.run([shutil.which("claude"), "-p", "--output-format", "text", "--disallowedTools", "*"], input=say, capture_output=True, text=True, encoding="utf-8", timeout=300, env=e, cwd=a.dir)
             m = re.search(r"\{.*\}", r.stdout, re.S)
             if not m: sys.exit("no answer from the writer: " + (r.stdout + r.stderr)[-500:])
             open(f, "w", encoding="utf-8").write(m[0])
-        try: S = story(json.load(open(f, encoding="utf-8")), notes + " " + a.topic + " " + " ".join(t for _, t in P.values()), P); break
+        try: S = story(json.load(open(f, encoding="utf-8")), notes + " " + a.topic + " " + " ".join(t for _, t in P.values()), P, kind=a.kind); break
         except (ValueError, KeyError, TypeError) as x: print("draft", go + 1, "sent back:", x, flush=True); say += f"\n\nYour last answer was refused: {x}. Send the whole corrected JSON object."
     else: sys.exit("no usable draft")
     json.dump(S, open(a.dir + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)

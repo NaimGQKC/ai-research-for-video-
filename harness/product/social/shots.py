@@ -60,18 +60,18 @@ def candidates(i, say, last, lang="en"):
             L = lines_of(C[a:z + 1])
             if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))
     return out
-def plan(hook, says, lang="en"):
+def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that is not a story; 2: somebody's own script, which is never sent back, so more face if need be
     money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:])] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
     n = [len(s.split()) for s in says]; first = len(hook.split()); total = first + sum(n); off = [sum(n[:i]) for i in range(len(n))]; best = None
     K = sorted((c for i, s in enumerate(says) for c in candidates(i, s, i == len(says) - 1, lang)), key=lambda c: -c[0])[:26]
-    for r in (3, 4, 2):
+    for r in (3, 4, 2) + ((1,) if loose > 1 else ()):
         for cs in itertools.combinations(K, r):
             S = sorted((off[c[1]] + c[2], off[c[1]] + c[3], c) for c in cs); g = [S[0][0] + first] + [b[0] - a[1] for a, b in zip(S, S[1:])] + [sum(n) - S[-1][1]]
-            if min(g[1:]) < 4: continue   # the face needs a sentence, not a flash, between two drawings
+            if min(g[1:]) < (4, 3, 2)[loose]: continue   # the face needs a sentence, not a flash, between two drawings
             face = 1 - sum(b - a for a, b, _ in S) / total
-            if not .42 <= face <= .58: continue
+            if not ((.42, .4, .3)[loose] <= face <= (.58, .58, .8)[loose] or loose == 1 and .4 <= face <= .75 and face * total <= 42): continue   # a short post may show more face: 42 words of it is what a normal video has, so it takes no more computing
             back = sum(x > 0 for x in ([S[0][0]] + g[1:]))
-            if back < 3: continue
+            if back < (3, 2, 1)[loose]: continue
             v = sum(c[0] for _, _, c in S) - 8 * abs(face - .5) - sum(a[2][4]["art"] == b[2][4]["art"] for a, b in zip(S, S[1:])) * .5 - .15 * max(g)
             if not best or v > best[0]: best = (v, S)
         if best: break

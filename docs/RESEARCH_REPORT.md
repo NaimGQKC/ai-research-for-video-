@@ -374,6 +374,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-29: Correction to the line on doc 100c: the 3 % counts only the last step before a contact, so it does not show what video does for being remembered, recommended and trusted. The owner pointed this out; the effect itself is unmeasured.
 - 2026-12-29: Doc 100a (how platforms choose viewers). Our check, rerun with the same result: 247,691 TikTok posts, 1,431 small accounts, posts off the account's usual subject had -1 % views (-3 to 0). Goes together, no proof of cause; TikTok, English, data up to March 2025.
 
+- 2026-12-29: Docs 100b (local content) and 100d (what we missed). Tool widened: eight kinds of post, and own scripts said word for word up to 160 words. Tests 53/53. Not yet judged by eye: any kind other than story and hype, and any video over 30 s.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

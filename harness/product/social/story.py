@@ -16,7 +16,12 @@ def rules_es(t):
             ("E", "a turn with 'pero'", "pero" in w, ""), ("G", "at least 3 turns", len(at) >= 3, " ".join(w[i] for i in at)), ("G", "never more than 30 words without a turn (10 s)", gap <= 30, gap), ("E", "at most 3 numbers", num <= 3, num), ("E", "ends on the viewer or somebody they know (tú)", bool(re.search(r"\b(tú|tu|tus|te|ti|alguien)\b|\w+(selo|telo)\b", end, re.I)), ""), ("G", "asks for one thing at the end", bool(re.search(ASK_ES, end, re.I)), ""), ("O", "Spain, not Latin America: tú and vosotros, no usted or ustedes", not re.search(r"\bustede?s?\b", t, re.I), ""), ("O", "no invented experience of the speaker", not re.search(ME_ES, t, re.I), "")]
 def meant(lines, lang="en"):   # the owner, 29 December: "the audience doesn't feel targeted".  Spanish verbs carry the "you" inside, so only the clear words are seen.  Advice, not a stop: v15, which they would post "100 %", speaks to the viewer only at the end
     r = r"\b(tú|tu|tus|te|ti|contigo)\b" if lang == "es" else r"\b(you|your|yours|you['’](re|ve|ll|d))\b"; return bool(re.search(r, " ".join(lines[:2]), re.I) and re.search(r, " ".join(lines[-2:]), re.I))
-def rules(lines, lang="en"):
+SHORT = dict(opinion=(30, 78), news=(30, 78), answer=(30, 78), announce=(24, 62))   # words in the body that a kind may have; all others 45 to 78
+def rules(lines, lang="en", kind="story"):   # the story rules are for stories: an opinion, a tip or an announcement needs no turn, and a view may end on itself (doc 100d; our guess)
+    if kind == "own": return []   # their own script: the owner, 29 December: "if they wanna write their own script, let's not limit em"
+    drop = () if kind in ("story", "hype") else ("a turn with", "at least 3 turns", "never more than 30 words", "last lines pick up") + (("60 to 90 words", "55 to 90 words") if kind in SHORT else ()) + (("ends on the viewer", "asks for one thing") if kind in ("opinion", "news") else ())
+    return [r for r in all_rules(lines, lang) if not r[1].startswith(drop)] if drop else all_rules(lines, lang)
+def all_rules(lines, lang="en"):
     return some_rules(lines, lang) + [("G", "says early whom it is for: 'you' or 'your' in the opening or the first body line, and again at the end" if lang == "en" else "says early whom it is for: 'tú', 'tu' or 'te' in the opening or the first body line, and again at the end", meant(lines, lang), "")]
 def some_rules(lines, lang="en"):
     if lang == "es": return rules_es(" ".join(lines))
@@ -28,6 +33,6 @@ def some_rules(lines, lang="en"):
             ("G", "last lines pick up a word of the first", bool({stem(x) for x in key} & {stem(x.lower()) for x in W(end)}), ""), ("O", "no invented experience of the speaker", not re.search(ME, t, re.I), "")]
 if __name__ == "__main__":
     for d in sys.argv[1:]:
-        s = json.load(open(d if d.endswith(".json") else d + "/story.json", encoding="utf-8")); no = set(s.get("hooks", [])[1:]); R = rules([x["say"] for x in s["scenes"] if x["id"] not in no and x.get("say")], s.get("lang", "en")); print(f"{os.path.basename(os.path.abspath(d))}: {sum(r[2] for r in R)} of {len(R)}")
+        s = json.load(open(d if d.endswith(".json") else d + "/story.json", encoding="utf-8")); no = set(s.get("hooks", [])[1:]); R = rules([x["say"] for x in s["scenes"] if x["id"] not in no and x.get("say")], s.get("lang", "en"), s.get("kind", "story")); print(f"{os.path.basename(os.path.abspath(d))}: {sum(r[2] for r in R)} of {len(R)}")
         for g, a, ok, v in R:
             if not ok or len(sys.argv) == 2: print(f"  {'ok  ' if ok else 'LOOK'} {g}  {a:62} {v}")
