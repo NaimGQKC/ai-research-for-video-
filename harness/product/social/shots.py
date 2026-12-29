@@ -3,7 +3,7 @@ plan(hook, lines) -> body for write.story.  Every clause group of 5 to 13 words 
 import itertools, re
 import icons
 W = lambda s: re.findall(r"[\w'’$€%.,-]*\w[\w'’%]*", s); TONES = ["paper", "dark", "blue", "green", "red"]
-LEAD = r"^(?:and|but|so|then|that|because|until|who|which|when|while|y|pero|así que|entonces|que|porque|hasta que|cuando|mientras)\s+"
+LEAD = r"^(?:and|but|so|then|that(?! (?:was|is|were|are|had|has|will|would|can|makes?|made)\b)|because|until|who|which|when|while|y|pero|así que|entonces|que|porque|hasta que|cuando|mientras)\s+"
 WEAK = r"\b(the|a|an|of|to|in|on|at|for|and|but|its|his|her|your|el|la|los|las|un|una|de|del|en|y|tu|su|que|con|por)$"
 MULT = {"hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9, "mil": 1000, "millón": 10**6, "millones": 10**6}
 NUM = {w: v for t in ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", "_ dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve") for v, w in enumerate(t.split(), 1)} | {w: v * 10 for t in ("twenty thirty forty fifty sixty seventy eighty ninety", "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa") for v, w in enumerate(t.split(), 2)}

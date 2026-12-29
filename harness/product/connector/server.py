@@ -82,10 +82,10 @@ The user wants one LIKE a post they saw. Borrow how it is built, never what it s
     return g + "\n\nPeople whose clip is stored: " + ", ".join(f"{k} ({'/'.join(v['samples'])}" + "".join(f"; {a}: {about(k)[a]}" for a in ("trade", "place") if about(k).get(a)) + ")" for k, v in C["people"].items()) + ".\nIf the user mentions what they do or where, pass it to check_script; it is remembered. Ask for the place only for the kind 'area'.\nIf the user tells something that happened to them or gives their opinion, set own_story=true; then 'I sold' is allowed."
 
 @mcp.tool(annotations={"readOnlyHint": True, "openWorldHint": True})
-def find_photos(search: Annotated[str, Field(description="the name of a person, place or thing in English, 1 to 4 words: 'Michael Jordan', 'Eiffel Tower', 'granite kitchen'")]) -> list:
-    """Free photos (public domain) from Wikimedia Commons, numbered on one sheet, with their exact file titles. LOOK at the sheet: names mislead (another person with the same name, a painting, somebody else in front). Take 3 to 5 exciting ones that really show what the story is about, and give them to check_script in 'photos'; the tool puts them behind the text cards by itself. If the story is about somebody or something famous, always use this. Nothing good there: leave photos out."""
+def find_photos(search: Annotated[str, Field(description="the name of a person, place or thing in English, 1 to 4 words: 'Michael Jordan', 'Eiffel Tower', 'bread dough'")], everyday: Annotated[bool, Field(description="true for ordinary things (bread, running shoes, a rainy street), false for people, places and things with a name of their own")] = False) -> list:
+    """Free photos (public domain), numbered on one sheet, with their exact file titles. LOOK at the sheet: names mislead (another person with the same name, a painting, somebody else in front). Take 3 to 5 exciting ones that really show what the story is about, and give them to check_script in 'photos'; the tool puts them behind the text cards by itself. If the story is about somebody or something famous, always use this. Nothing good there: leave photos out."""
     with tempfile.TemporaryDirectory() as t:
-        r = tool([SOC + "photos.py", "sheet", search, t + "/sheet.jpg"]); L = r.stdout.strip()
+        r = tool([SOC + "photos.py", "sheet", search, t + "/sheet.jpg", *(["everyday"] if everyday else [])]); L = r.stdout.strip()
         if r.returncode: say(r.stderr); raise ToolError("The photo library is busy. Leave photos out, or try again in a minute.")
         return [L, Image(data=open(t + "/sheet.jpg", "rb").read(), format="jpeg")] if L else ["Nothing free found. Try simpler words, or leave photos out."]
 
