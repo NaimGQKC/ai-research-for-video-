@@ -8,6 +8,8 @@
 
 ---
 
+**How to read the 3 % (added the same day, after the owner's objection).** These surveys record one channel, usually the last step before the contact. Somebody who watched ten videos, remembered the name and then asked a friend is counted as "referral". So the 3 % is not the value of posting. The owner's view: people remember your name, you give them something useful, they recommend you, recognise you in the street and trust you sooner. That fits the 66 % who chose by referral or earlier contact, but no source here measures it, for or against. Do not use the 3 % as an argument that video brings little.
+
 ## a) Ten strongest findings
 
 **1. People choose through people. DATA, strong.**
