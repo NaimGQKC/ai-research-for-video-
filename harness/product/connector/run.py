@@ -1,17 +1,38 @@
-"""Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR
+"""Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
 import json, msvcrt, os, subprocess, sys, time
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
     f = d + "/state.json"; s = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}; s.update(k); json.dump(s, open(f + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(f + ".tmp", f)
+def photos(d, P):
+    """Here and not in the connector: the library can take minutes, and a chat program cuts a call after one."""
+    if not P: json.dump({}, open(d + "/art/sources.json", "w")); return
+    for k in range(3):
+        r = subprocess.run([sys.executable, H + "photos.py", "get", d, *(f"{a}={b}" for a, b in P.items())], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW)
+        if not r.returncode: break
+        time.sleep(30)
+    else: raise RuntimeError("a photo could not be fetched: " + (r.stdout + r.stderr)[-300:])
+    S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: next(f"art/{k}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{k}.{e}")) for k in S["images"]}; json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+def tell(title, text, open_=None):
+    """A message from Windows itself, so nobody has to wait or ask."""
+    e = lambda x: x.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;"); act = f' activationType="protocol" launch="file:///{e(open_)}"' if open_ else ""
+    x = f"<toast{act}><visual><binding template='ToastGeneric'><text>{e(title)}</text><text>{e(text)}</text></binding></visual></toast>"
+    ps = "[void][Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime];[void][Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom,ContentType=WindowsRuntime];$x=New-Object Windows.Data.Xml.Dom.XmlDocument;$x.LoadXml($env:TV_X);[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))"
+    try: subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=dict(os.environ, TV_X=x), stdin=subprocess.DEVNULL, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=30)
+    except Exception: pass   # a missing message must not spoil a finished video
 if __name__ == "__main__":
-    d = os.path.abspath(sys.argv[1]).replace("\\", "/"); lock = open(os.path.dirname(d) + "/card.lock", "a+"); note(d, state="waiting", asked=time.time(), pid=os.getpid(), error=None)
+    d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
+    me = open(d + "/run.lock", "a+"); me.seek(0)
+    try: msvcrt.locking(me.fileno(), msvcrt.LK_NBLCK, 1)   # says "alive"; a second runner for the same video leaves at once
+    except OSError: sys.exit()
+    lock = open(os.path.dirname(d) + "/card.lock", "a+"); note(d, state="waiting", asked=time.time(), pid=os.getpid(), error=None)
     while True:
         try: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
         except OSError: time.sleep(3)
     note(d, state="making", started=time.time())
     try:
+        if os.path.exists(d + "/photos.json") and not os.path.exists(d + "/art/sources.json"): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
         with open(d + "/log_make.txt", "w", encoding="utf-8") as log: rc = subprocess.run([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=subprocess.CREATE_NO_WINDOW).returncode
-        out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); note(d, state="finished" if ok else "failed", ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:])
+        out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); note(d, state="finished" if ok else "failed", ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "Your video stopped", t if ok else "Not your fault. Ask your AI to try once more.", out if ok else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)

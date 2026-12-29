@@ -53,49 +53,53 @@ def where(line, q, start=0):   # number of the first word of q in the line
 
 
 def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):   # own: the person told the story about themself, so "I sold" is true
+    err, used = [], {}; no = lambda x: x in err or err.append(x)   # every problem is collected, so that a draft is repaired in one go
     def pic(k):
-        if k not in P: raise ValueError(f"there is no photo called {k}")
+        if k not in P: no(f"there is no photo called '{k}'"); return k
         used[k] = "art/" + P[k][0]; return k
-    used = {}
-    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); have = set(re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d)", "", notes)))
-    new = sorted({n for n in re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d)", "", shown)) if n not in have and int(n) > 10}); bad = [w for w in ("—", "–", "game changer", "unlock", "dive in", "did you know") if w in text.lower()]
-    if new: raise ValueError(f"numbers that are not in the notes: {', '.join(new)}")
-    if bad: raise ValueError(f"not wanted: {', '.join(bad)}")
-    if len(d["hooks"]) != openings: raise ValueError(f"exactly {openings} hook{'s are' if openings > 1 else ' is'} needed")
+    def word(l, name, q, start):
+        try: return where(l, q, start)
+        except ValueError: no(f'{name}: "{q}" is not a word of this line' + (" after the shot before it" if start else "") + f'; the line is "{l}"'); return start
+    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes))
+    for n in sorted({n for n in num(shown) if n not in have and int(n) > 10}): no(f"the number {n} is not in the facts: add the fact with its source, or leave the number out")
+    for w in ("—", "–", "game changer", "unlock", "dive in", "did you know"): w in text.lower() and no(f'not wanted: "{w}"')
+    if len(d["hooks"]) != openings: no(f"exactly {openings} hook{'s are' if openings > 1 else ' is'} needed")
     n = sum(len(b["say"].split()) for b in d["body"])
-    if not 45 <= n <= 78: raise ValueError(f"the body has {n} words, 50 to 72 are wanted")
-    for k, h in enumerate(d["hooks"]):
-        no = [f"{r[1]} (now {r[3]})" if r[3] != "" else r[1] for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]], lang) if not r[2] and r[0] in "EO" and not (own and "experience" in r[1])]   # the guesses (G) are only printed by story.py
-        if no: raise ValueError(f"with hook {k + 1} the script breaks: " + "; ".join(no))
+    if not 45 <= n <= 78: no(f"the body has {n} words, 50 to 72 are wanted")
+    for h in d["hooks"]:
+        for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]], lang):   # the guesses (G) are only printed by story.py
+            if not r[2] and r[0] in "EO" and not (own and "experience" in r[1]): no("the script needs: " + r[1] + (f" (now {r[3]})" if r[3] != "" else ""))
     S, H = dict(scenes=[], hooks=[], shots=[], post=d["post"]), []
     for k, h in enumerate(d["hooks"]):
         i = "a" + ("" if not k else str(k + 1)); S["hooks"].append(i); S["scenes"].append(dict(id=i, say=h["say"]))
-        if not 5 <= len(h["say"].split()) <= 17: raise ValueError(f'hook {k + 1} has {len(h["say"].split())} words')
+        if not 5 <= len(h["say"].split()) <= 17: no(f'hook {k + 1} has {len(h["say"].split())} words, 6 to 13 are wanted')
         S["shots"].append(dict(at=[i, 0], show="face", zoom=[1.0, 1.12], title=[h["headline"]], titlebig=0, titley=350, sfx=["thud"]) if not h.get("photo") else dict(at=[i, 0], show="split", files=[pic(h["photo"])], zoom=[1.0, 1.06], title=[h["headline"]], titlebig=0, titley=370, sfx=["thud"]))
     for k, b in enumerate(d["body"]):
         i = chr(98 + k); S["scenes"].append(dict(id=i, say=b["say"])); last = -1
         for j, s in enumerate(b["shots"]):
-            p = 0 if not j else where(b["say"], s["from"], last + 1); last = p; h = dict(at=[i, p], show=s["show"])
+            me = f"body line {k + 1}, shot {j + 1}"; p = 0 if not j else word(b["say"], me, s["from"], last + 1); last = p; h = dict(at=[i, p], show=s["show"])
             if s["show"] == "face": z = 1.0 + .1 * (len(H) % 3); h["zoom"] = [round(z, 2), round(z + .07, 2)]
             elif s["show"] == "pic":
-                pic(s["file"]); q = len(H) % 2; h.update(files=[s["file"]], cam=[[.5, .5, 1.0 + .3 * q], [.5, .5, 1.3 - .3 * q]], **({"label": s["label"]} if s.get("label") else {}))
+                pic(s.get("file")); q = len(H) % 2; h.update(files=[s.get("file")], cam=[[.5, .5, 1.0 + .3 * q], [.5, .5, 1.3 - .3 * q]], **({"label": s["label"]} if s.get("label") else {}))
             elif s["show"] == "art":
-                if s.get("art") not in ARTS: raise ValueError(f'unknown drawing {s.get("art")}')
+                if s.get("art") not in ARTS: no(f'{me}: unknown drawing "{s.get("art")}", known are {", ".join(ARTS)}'); H.append(h); continue
                 h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
-                for q in m: c = where(b["say"], q, c); h["mark"].append([i, c])
+                for q in m: c = word(b["say"], me + ", mark", q, c); h["mark"].append([i, c])
                 need = {**NEED, "list": len(s.get("items", [])), "words": len(s.get("lines", [])), "ruling": len(s.get("lines", [])) + 1}.get(s["art"], 0)
-                if len(h["mark"]) != need: raise ValueError(f'{s["art"]} needs {need} marks, not {len(h["mark"])}')
-                if s["art"] in ("number", "versus") and any(isinstance(v, str) for v in ([s["to"]] if s["art"] == "number" else [s["a"][1], s["b"][1]])): raise ValueError("a number must be a number, without quotes")
-            else: raise ValueError(f'unknown shot {s["show"]}')
+                if len(h["mark"]) != need: no(f'{me}: the drawing {s["art"]} needs {need} marks (words of the line at which its parts appear), not {len(h["mark"])}')
+                v = [s.get("to")] if s["art"] == "number" else [(s.get(x) or ["", None])[-1] for x in "ab"] if s["art"] == "versus" else []
+                if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in v): no(f'{me}: {"to" if s["art"] == "number" else "a and b"} must be {"a number" if s["art"] == "number" else "[label, number]"}, without quotes')
+            else: no(f'{me}: unknown shot "{s["show"]}"')
             H.append(h)
-    if H[-1]["show"] != "face": raise ValueError("the last shot must be the face")
-    if not 5 <= len(H) <= 11: raise ValueError(f"{len(H)} shots in the body, 6 to 10 are wanted")
+    if H[-1]["show"] != "face": no("the last shot must be the face")
+    if not 5 <= len(H) <= 11: no(f"{len(H)} shots in the body, 6 to 10 are wanted")
     calm = [h for h in H if h["show"] != "face"]; L = {x["id"]: len(x["say"].split()) for x in S["scenes"]}
-    if not 2 <= len(calm) <= 4: raise ValueError(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
+    if not 2 <= len(calm) <= 4: no(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
     for h, nx in zip(H, H[1:]):
         w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
-        if h["show"] != "face" and w < 5: raise ValueError(f"the drawing or photo in line {h['at'][0]} from word {h['at'][1] + 1} is over after {w} words, at least 5 are wanted")
-    if sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < 3: raise ValueError("the face must come back at least three times in the body")
+        if h["show"] != "face" and w < 5: no(f"body line {ord(h['at'][0]) - 97}: the drawing or photo that starts at word {h['at'][1] + 1} is over after {w} words; let it start earlier or last longer, at least 5 words")
+    if sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < 3: no("the face must come back at least three separate times in the body, with drawings or photos between")
+    if err: raise ValueError("; ".join(err) if len(err) == 1 else f"{len(err)} problems: " + "; ".join(f"({k}) {x}" for k, x in enumerate(err, 1)))
     S["shots"] += H; S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {})
     if len(S["hooks"]) == 1: del S["hooks"]   # one opening is one video
     return S
