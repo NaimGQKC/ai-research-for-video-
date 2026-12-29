@@ -5,7 +5,8 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H) + "/produ
 import p32_render as p, fast_paste, stubble, rest_mouth, face_alignment
 W = "C:/Users/anaim/ai-video-work/"; D = sys.argv[1] + "/"; rows = []
 fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, device="cuda", flip_input=False)
-for job in json.load(open(D + "lips.json")):
+TAG = os.environ.get("TAG", "")   # TAG=app_ with JOBS=exam.json: another drawing of the same clips, written beside the first
+for job in json.load(open(D + os.environ.get("JOBS", "lips.json"))):
     name = job["name"][5:]; c = cv2.VideoCapture(job["video"]); frames = []
     while True:
         ok, im = c.read()
@@ -27,7 +28,7 @@ for job in json.load(open(D + "lips.json")):
     h, w = frames[0].shape[:2]
     for tag, faces in (("plain", F), ("rest" if os.environ.get("REST") else "stub", out)):
         V = fast_paste.paste(frames, faces[..., ::-1], M, lm, p.REGION, p.face_only)
-        e = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "25", "-i", "-", "-i", D + name + ".wav", "-shortest", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", D + f"{name}_{tag}.mp4"], stdin=subprocess.PIPE)
+        e = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "25", "-i", "-", "-i", D + name + ".wav", "-shortest", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", D + f"{name}_{TAG}{tag}.mp4"], stdin=subprocess.PIPE)
         for im in V: e.stdin.write(im.tobytes())
         e.stdin.close(); e.wait()
         if tag == "plain": Vp = V

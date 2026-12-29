@@ -2,6 +2,7 @@
 Reads DIR/NAME.mp4 (the footage), DIR/NAME.wav (the new voice) and DIR/NAME_ARM.mp4.  All numbers are per cent of the eye distance, head movement taken out.
   copy   how closely the new mouth opening follows the filmed one (1 = a copy, 0 = its own; the voice is new, so it should be near 0)
   jitter how much the mouth points jump back and forth from picture to picture; footage itself is the reference
+         (NOT TRUSTED: near-identical videos differ by 0.5, as much as the effects looked for; doc 103)
   quiet  mean mouth opening while the new voice is silent"""
 import os, subprocess, sys, cv2, numpy as np, mediapipe as mp
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import rest_mouth
