@@ -22,3 +22,17 @@ Never measured: any of them on the processor alone, on a 4 GB card, on a Mac or 
 
 Rules: one change at a time; times are from this laptop's processor (i7-10875H, 2020), a modern one differs;
 a time worked out from one piece is an estimate and is marked so.
+
+## Quality ladder (written before running, 29 December)
+Asked by the owner: how low can the lip step go? Script `harness/eval/ladder.py`. Same two lines, footage, voice and seed.
+| Rung | Lip model | Passes | Rough share of today's lip computing |
+|---|---|---|---|
+| big4 (today) | LatentSync 1.6, 512 px | 4 | 1 |
+| big2 | same | 2 | 1/2 |
+| big1 | same | 1 | 1/4 |
+| small4 | LatentSync 1.5, 256 px | 4 | about 1/4 (to be timed) |
+| small2 | same | 2 | about 1/8 (to be timed) |
+| muse | MuseTalk 1.5, tight mouth paste | one call a frame | smallest (to be timed) |
+
+Judged by the owner's eye, names hidden: "which of these would you still post?" The lowest rung that gets a yes sets the light level.
+One footage, one line: enough to drop rungs, not to prove one equal to today's.
