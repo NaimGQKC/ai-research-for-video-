@@ -5,6 +5,7 @@ a take is checked while the next one is being spoken; the liveliest is kept: the
 Opening lines (English, doc 85) come out flat, and luck matters most there: 12 takes instead of 4, every second one spoken after a run-up that is cut off, and the one that stresses its words most is kept (against the person's own recordings, ref/me_move.json).
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
+No graphics card (LS_CPU), English: the light voice (voice print only, 4-bit, doc 103), picked by the owner on one line, 29 December.  Spanish keeps the full one (the light one spoke slowly).  VOICE_LIGHT=1 or 0 forces it.
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import argparse, difflib, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
@@ -18,7 +19,7 @@ class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by Co
         s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); w = wave.open(out + ".raw.wav"); n = w.getnframes() / w.getframerate(); w.close(); k = min(1.2, max(1., 200 / (len(text.split()) / n * 60)))
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out + ".raw.wav", "-af", f"atempo={k:.3f}", "-ar", "24000", "-ac", "1", out], check=True, stdin=subprocess.DEVNULL); os.remove(out + ".raw.wav")
 class Server:
-    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.light = bool(os.environ.get("VOICE_LIGHT")); s.model = model or (own if os.path.exists(own) else D + f"models/qwen3-tts-q{4 if s.light else 6}k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
+    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.light = os.environ.get("VOICE_LIGHT", "1" if lang == "en" and os.environ.get("LS_CPU") else "") == "1"; s.model = model or (own if os.path.exists(own) else D + f"models/qwen3-tts-q{4 if s.light else 6}k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
     def __enter__(s):
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.t = time.time()
         s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cpu" if os.environ.get("LS_CPU") else "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",
