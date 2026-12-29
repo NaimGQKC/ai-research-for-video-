@@ -52,7 +52,7 @@ def where(line, q, start=0):   # number of the first word of q in the line
     raise ValueError(f'"{" ".join(q)}" is not in the line "{line}"')
 
 
-def story(d, notes, P={}):
+def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):   # own: the person told the story about themself, so "I sold" is true
     def pic(k):
         if k not in P: raise ValueError(f"there is no photo called {k}")
         used[k] = "art/" + P[k][0]; return k
@@ -61,11 +61,11 @@ def story(d, notes, P={}):
     new = sorted({n for n in re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d)", "", shown)) if n not in have and int(n) > 10}); bad = [w for w in ("—", "–", "game changer", "unlock", "dive in", "did you know") if w in text.lower()]
     if new: raise ValueError(f"numbers that are not in the notes: {', '.join(new)}")
     if bad: raise ValueError(f"not wanted: {', '.join(bad)}")
-    if len(d["hooks"]) != 3: raise ValueError("three hooks are needed")
+    if len(d["hooks"]) != openings: raise ValueError(f"exactly {openings} hook{'s are' if openings > 1 else ' is'} needed")
     n = sum(len(b["say"].split()) for b in d["body"])
     if not 45 <= n <= 78: raise ValueError(f"the body has {n} words, 50 to 72 are wanted")
     for k, h in enumerate(d["hooks"]):
-        no = [f"{r[1]} (now {r[3]})" if r[3] != "" else r[1] for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]]) if not r[2] and r[0] in "EO"]   # the guesses (G) are only printed by story.py
+        no = [f"{r[1]} (now {r[3]})" if r[3] != "" else r[1] for r in TELL.rules([h["say"]] + [b["say"] for b in d["body"]], lang) if not r[2] and r[0] in "EO" and not (own and "experience" in r[1])]   # the guesses (G) are only printed by story.py
         if no: raise ValueError(f"with hook {k + 1} the script breaks: " + "; ".join(no))
     S, H = dict(scenes=[], hooks=[], shots=[], post=d["post"]), []
     for k, h in enumerate(d["hooks"]):
@@ -96,7 +96,9 @@ def story(d, notes, P={}):
         w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
         if h["show"] != "face" and w < 5: raise ValueError(f"the drawing or photo in line {h['at'][0]} from word {h['at'][1] + 1} is over after {w} words, at least 5 are wanted")
     if sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < 3: raise ValueError("the face must come back at least three times in the body")
-    S["shots"] += H; S["images"] = used; S["sample"] = "me_lively"; return S
+    S["shots"] += H; S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {})
+    if len(S["hooks"]) == 1: del S["hooks"]   # one opening is one video
+    return S
 
 
 if __name__ == "__main__":
