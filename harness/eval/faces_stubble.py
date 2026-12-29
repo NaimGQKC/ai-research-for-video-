@@ -2,7 +2,7 @@
 python faces_stubble.py DIR SHEET.png   DIR holds NAME.mp4, NAME.wav and lips.json (jobs face_NAME, already drawn)."""
 import json, os, subprocess, sys, cv2, numpy as np
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H) + "/product/"; sys.path[:0] = [R, R + "seam"]
-import p32_render as p, fast_paste, stubble, face_alignment
+import p32_render as p, fast_paste, stubble, rest_mouth, face_alignment
 W = "C:/Users/anaim/ai-video-work/"; D = sys.argv[1] + "/"; rows = []
 fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, device="cuda", flip_input=False)
 for job in json.load(open(D + "lips.json")):
@@ -15,7 +15,9 @@ for job in json.load(open(D + "lips.json")):
     lm = []
     for im in frames:
         g = fa.get_landmarks_from_image(im[..., ::-1].copy()); lm.append(max(g, key=lambda q: np.ptp(q[:, 0])) if g else lm[-1])
-    lm = np.stack(lm); out, masks, found = stubble.restore(F, frames, M)
+    lm = np.stack(lm); voice = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", D + name + ".wav", "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout, np.float32)
+    rested, runs = rest_mouth.rest(F, voice, 16000) if os.environ.get("REST") else (F, []); print(f"RESULT {name}: quiet stretches given a resting mouth {[(round(a/25, 1), round(b/25, 1)) for a, b in runs]}")
+    out, masks, found = stubble.restore(rested, frames, M)
     al = [cv2.warpAffine(frames[i], M[i], (F.shape[2], F.shape[1])) for i in range(n)]
     def grain(a, lag=False):
         h = [g - cv2.GaussianBlur(g, (0, 0), 2) for g in (cv2.cvtColor(np.ascontiguousarray(x), cv2.COLOR_BGR2GRAY).astype(np.float32) for x in a)]
@@ -23,7 +25,7 @@ for job in json.load(open(D + "lips.json")):
     print(f"RESULT {name}: {n} frames, face found {found}; grain filmed {grain(al):.2f}, drawn {grain(F):.2f}, with step {grain(out):.2f}; "
           f"change frame to frame filmed {grain(al, True):.2f}, drawn {grain(F, True):.2f}, with step {grain(out, True):.2f}", flush=True)
     h, w = frames[0].shape[:2]
-    for tag, faces in (("plain", F), ("stub", out)):
+    for tag, faces in (("plain", F), ("rest" if os.environ.get("REST") else "stub", out)):
         V = fast_paste.paste(frames, faces[..., ::-1], M, lm, p.REGION, p.face_only)
         e = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", "25", "-i", "-", "-i", D + name + ".wav", "-shortest", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", D + f"{name}_{tag}.mp4"], stdin=subprocess.PIPE)
         for im in V: e.stdin.write(im.tobytes())
