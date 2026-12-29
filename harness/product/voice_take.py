@@ -18,6 +18,13 @@ def same(N, heard, text):
     a, b = N(heard).split(), N(text).split()
     if "".join(a) == "".join(b): return True
     names = {x for w in re.findall(r"(?<![.?!:¿¡] )(?<!^)\b[A-ZÁÉÍÓÚÑ][\w'’-]{3,}", text) for x in N(w).split()}
+    made = {x for w in re.findall(r"\b[A-Z][a-z]+[A-Z]\w+", text) for x in N(w).split()}   # HeyGen, YouTube: a name wherever it stands; it may be heard as two words ("Hey Jen")
+    if made and len(a) >= len(b):
+        for i, y in enumerate(b):
+            if y in made and i < len(a) and a[i] != y:
+                for k in (1, 2, 3):
+                    x = "".join(a[i:i + k])
+                    if x[0] == y[0] and difflib.SequenceMatcher(None, x, y).ratio() >= .8: a[i:i + k] = [y]; break
     return len(a) == len(b) and all(x == y or (y in names and x[0] == y[0] and abs(len(x) - len(y)) < 2 and difflib.SequenceMatcher(None, x, y).ratio() >= .7) for x, y in zip(a, b))
 class Check:
     def __init__(s, lang="en", own=None, dev=os.environ.get("CHECK_DEV", "cpu")):   # own: the recording to compare with, for a person whose sample is in the language of the video (doc 86)

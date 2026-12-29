@@ -7,7 +7,7 @@ Opening lines (English, doc 85) come out flat, and luck matters most there: 12 t
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-import argparse, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
+import argparse, difflib, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = tv_paths.WORK + "voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
 class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by CosyVoice3 (Apache 2.0); it speaks slowly, so each line is sped up to about 200 words a minute, at most 1.2 times, pitch kept (doc 79)
@@ -67,13 +67,13 @@ if __name__ == "__main__":
         if lang == "es" and todo: import p69_accent as A; ear = A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor
-        good, seen, ex = {s["id"]: [] for s in todo}, {s["id"]: 0 for s in todo}, ThreadPoolExecutor(1)
+        near = {}; good, seen, ex = {s["id"]: [] for s in todo}, {s["id"]: 0 for s in todo}, ThreadPoolExecutor(1)
         def look(s, k, f, m):
             t = time.time()
             if s["id"] in first and k % 2 == 0: cut_run(K, f, s["say"])
             V.fade(f); ok, like, h = K(f, s["say"])
             if ear: q = A.places(A.letters(s["say"]), ear(V.C.wav(f)))[0]; TH[f] = sum(z[:1] in ("θ", "ð") for z in q) / len(q) if q else 1.
-            print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); return s["id"], (like, f) if ok and (like >= .6 or by != "ours") else None
+            print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); ok or near.setdefault(s["id"], []).append((difflib.SequenceMatcher(None, K.N(h).split(), K.N(s["say"]).split()).ratio(), like, f, h)); return s["id"], (like, f) if ok and (like >= .6 or by != "ours") else None
         while True:   # rounds: every line that still lacks good takes gets its next ones; the same takes are judged as one after another
             jobs = []
             for s in todo:
@@ -83,6 +83,12 @@ if __name__ == "__main__":
             for j in jobs:
                 i, g = j.result()
                 if g: good[i].append(g)
+        if st.get("kind") == "own":   # their own script is never sent back: the take with the fewest wrong words, and the person is told to listen to that line
+            sure = {}
+            for i, g in good.items():
+                q = sorted((x for x in near.get(i, []) if x[1] >= .6 or by != "ours"), reverse=True)
+                if not g and q and q[0][0] >= .5: g.append((q[0][1], q[0][2])); sure[i] = q[0][3]; print(i, f"not sure, best of {len(q)}: heard '{q[0][3]}'", flush=True)
+            json.dump(sure, open(a.dir + "/unsure.json", "w", encoding="utf-8"), ensure_ascii=False)
         t1 = time.time(); mine = D + f"ref/{ref or LANG[lang][1]}.wav"; Z = lively([mine] + [f for i, g in good.items() for _, f in g if i not in first]) if (a.takes > 1 or first) and any(good.values()) else {}; Z.update(lively([f for i in first if i in good for _, f in good[i]], json.load(open(mv))) if any(good.get(i) for i in first) else {}); slow = lambda q, s: len(s['say'].split()) / sec(q[1]) * 60 <= 240   # faster than this sounds rushed
         for s in todo:
             g = good[s["id"]]

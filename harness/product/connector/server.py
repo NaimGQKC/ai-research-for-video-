@@ -201,7 +201,8 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
         left = max(1, round((s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t) / 60)); return [f"Working: {step}. {t / 60:.0f} minutes so far, about {left} to go."]
     import glob; V = sorted(glob.glob(f"{D}/{id}*.mp4")); post = "\n\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(D + "/post*.txt"))[:1]); f = D + "/pictures.jpg"
     if not os.path.exists(f): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", V[0], "-vf", "fps=1/6,scale=270:-2,tile=4x1", "-frames:v", "1", f], env=ENV, stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
-    return ["Finished:\n" + "\n".join(V) + "\n\nText for the post:\n" + post] + ([Image(path=f)] if os.path.exists(f) else [])
+    un = json.load(open(D + "/unsure.json", encoding="utf-8")) if os.path.exists(D + "/unsure.json") else {}; L = {x["id"]: x["say"] for x in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]}
+    return ["Finished:\n" + "\n".join(V) + ("\n\nAsk the user to listen to this line, the tool is not sure that every word is clear: " + " / ".join(L[i] for i in un if i in L) + "\nIf it is wrong: change_line." if un else "") + "\n\nText for the post:\n" + post] + ([Image(path=f)] if os.path.exists(f) else [])
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
 def change_line(id: Annotated[str, Field(description="the finished video")], line: Annotated[str, Field(description="the sentence as it is now, or its first words")], new_words: Annotated[str | None, Field(description="leave empty to have the same words said again in another way")] = None, new_fact: Annotated[Fact | None, Field(description="needed when the new words contain a new number")] = None) -> str:
