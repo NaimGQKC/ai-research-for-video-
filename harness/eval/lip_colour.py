@@ -6,7 +6,7 @@ import os, sys, shutil
 import numpy as np, cv2, torch
 sys.path[:0] = [os.getcwd(), os.path.dirname(os.path.abspath(__file__))]
 from musetalk.utils.face_parsing import FaceParsing
-W = "C:/Users/anaim/ai-video-work/"; D = W + "ladder/"; LIPS = dict(upper=12, lower=13); fp = FaceParsing()
+W = "C:/Users/anaim/ai-video-work/"; D = os.environ.get("LADDER_D", W + "ladder/"); LIPS = dict(upper=12, lower=13); fp = FaceParsing()
 
 
 def lip_masks(face):   # face: RGB
@@ -54,7 +54,7 @@ def steady(name):
     new = name + "s"; os.makedirs(W + f"runs/soc_{new}_all", exist_ok=True); os.makedirs(D + new, exist_ok=True)
     np.savez(W + f"runs/soc_{new}_all/raw.npz", faces=np.stack(out), mats=M)
     for f in ("all_in.mp4", "all_in.wav"): shutil.copy(D + name + "/" + f, D + new + "/" + f)
-    import ladder; ladder.narrow(new); print("steadied", new, flush=True)
+    import ladder; ladder.SRC = os.environ.get("LADDER_SRC", ladder.SRC); ladder.D = D; ladder.narrow(new); print("steadied", new, flush=True)
 
 
 if __name__ == "__main__":

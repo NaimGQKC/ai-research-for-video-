@@ -15,7 +15,7 @@ def run(cmd, log, **k):
 
 
 def draw(name):
-    model, ts = RUNGS[name]; d = D + name + "/"; os.makedirs(d, exist_ok=True)
+    model, ts = RUNGS[name.split("_")[-1]]; d = D + name + "/"; os.makedirs(d, exist_ok=True)
     for f in ("all_in.mp4", "all_in.wav", "story.json", "plan.json"): shutil.copy(SRC + f, d + f)
     E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE="free")
     if model.startswith("mt"):
