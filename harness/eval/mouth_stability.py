@@ -1,53 +1,36 @@
-"""Does the mouth 'hover' / move erratically relative to the rest of the face?
-For each video: MediaPipe FaceMesh landmarks per frame; express the mouth in a face-fixed frame built from the two outer eye corners
-(origin = eye midpoint, x along the eye line, unit = eye distance), so head movement and zoom cancel.
-Metrics (lower = steadier, compare against REAL speakers):
-  mouth_y_accel   RMS second difference of the mouth-centre vertical position   (jerkiness of up/down motion)
-  mouth_x_accel   same for horizontal position                                    (sideways wobble)
-  width_accel     RMS second difference of mouth width (corner to corner)        (pulsing of mouth size)
-  mouth_width     mean mouth width / eye distance                                 (too narrow = pursed mouth)
-  nose_mouth      mean nose-tip to mouth-centre distance / eye distance, and its accel (mouth floating up/down vs nose)
-Usage: python mouth_stability.py out.csv label=path.mp4 ...
-"""
-import sys, csv, numpy as np, cv2
-import mediapipe as mp
-
-R_EYE, L_EYE, NOSE = 33, 263, 4
-M_UP, M_LO, M_L, M_R = 13, 14, 61, 291
+"""Does the mouth of a finished clip twitch, and does it copy what the person was saying when filmed?   python mouth_stability.py DIR NAME[,NAME] ARM[,ARM]
+Reads DIR/NAME.mp4 (the footage), DIR/NAME.wav (the new voice) and DIR/NAME_ARM.mp4.  All numbers are per cent of the eye distance, head movement taken out.
+  copy   how closely the new mouth opening follows the filmed one (1 = a copy, 0 = its own; the voice is new, so it should be near 0)
+  jitter how much the mouth points jump back and forth from picture to picture; footage itself is the reference
+  quiet  mean mouth opening while the new voice is silent"""
+import os, subprocess, sys, cv2, numpy as np, mediapipe as mp
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import rest_mouth
+STILL = [33, 263, 133, 362, 168, 6, 197]   # eyes and nose bridge: speaking does not move them
+MOUTH = rest_mouth.LIPS + [13, 14, 152, 18, 164]
 
 
-def series(path):
-    fm = mp.solutions.face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, refine_landmarks=False,
-                                         min_detection_confidence=0.5, min_tracking_confidence=0.5)
-    cap = cv2.VideoCapture(path); rows = []
+def read(f):
+    c = cv2.VideoCapture(f); fm = mp.solutions.face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1, min_detection_confidence=.3); P = []
     while True:
-        ok, f = cap.read()
-        if not ok: break
-        r = fm.process(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
-        if not r.multi_face_landmarks: rows.append(None); continue
-        h, w = f.shape[:2]; P = np.array([[l.x * w, l.y * h] for l in r.multi_face_landmarks[0].landmark])
-        o = (P[R_EYE] + P[L_EYE]) / 2; ex = P[L_EYE] - P[R_EYE]; d = np.linalg.norm(ex); ux = ex / d; uy = np.array([-ux[1], ux[0]])
-        loc = lambda p: np.array([np.dot(p - o, ux), np.dot(p - o, uy)]) / d
-        mc = loc((P[M_UP] + P[M_LO]) / 2); ml, mr = loc(P[M_L]), loc(P[M_R]); nz = loc(P[NOSE])
-        rows.append([mc[0], mc[1], np.linalg.norm(mr - ml), np.linalg.norm(mc - nz)])
-    return np.array([r for r in rows if r is not None]), len(rows)
+        ok, im = c.read()
+        if not ok: return np.stack(P)
+        r = fm.process(im[..., ::-1].copy()); P.append(np.array([(q.x * im.shape[1], q.y * im.shape[0]) for q in r.multi_face_landmarks[0].landmark]) if r.multi_face_landmarks else P[-1])
 
 
-def accel(x): return float(np.sqrt(np.mean(np.diff(x, 2) ** 2)))
-
-
-def metrics(path):
-    S, n = series(path)
-    if len(S) < 20: return None
-    return dict(frames=n, tracked=len(S), mouth_y_accel=accel(S[:, 1]), mouth_x_accel=accel(S[:, 0]), width_accel=accel(S[:, 2]),
-                mouth_width=float(S[:, 2].mean()), nose_mouth=float(S[:, 3].mean()), nose_mouth_accel=accel(S[:, 3]))
+def still(P):   # every picture's points in the first picture's frame of reference
+    out = []
+    for p in P:
+        M = cv2.estimateAffinePartial2D(p[STILL].astype(np.float32), P[0][STILL].astype(np.float32), method=cv2.LMEDS)[0]; out.append(p @ M[:, :2].T + M[:, 2])
+    return np.stack(out) / np.linalg.norm(P[0][33] - P[0][263]) * 100
 
 
 if __name__ == "__main__":
-    out = sys.argv[1]; rows = []
-    for a in sys.argv[2:]:
-        label, path = a.split("=", 1); m = metrics(path)
-        if m: rows.append(dict(run=label, **m)); print("OK", label, {k: round(v, 4) for k, v in m.items()}, flush=True)
-        else: print("SKIP", label, flush=True)
-    with open(out, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    D = sys.argv[1] + "/"; arms = sys.argv[3].split(",")
+    for name in sys.argv[2].split(","):
+        x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", D + name + ".wav", "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout, np.float32)
+        ref = still(read(D + name + ".mp4")); gap = lambda Q: np.linalg.norm(Q[:, 13] - Q[:, 14], axis=1); jit = lambda Q: np.linalg.norm(Q[2:, MOUTH] - 2 * Q[1:-1, MOUTH] + Q[:-2, MOUTH], axis=2).mean()
+        for arm in ["filmed"] + arms:
+            Q = ref if arm == "filmed" else still(read(D + f"{name}_{arm}.mp4")); n = min(len(Q), len(ref)); op = gap(Q[:n]); q = np.zeros(n, bool)
+            for a, b in rest_mouth.quiet_stretches(x, 16000, n): q[a + (3 if a else 0):b - (3 if b < n else 0)] = True
+            copy = "  -  " if arm == "filmed" else f"{np.corrcoef(op, gap(ref[:n]))[0, 1]:5.2f}"
+            print(f"RESULT {name:9s} {arm:7s} copy {copy}  jitter {jit(Q[:n]):.2f}  quiet {op[q].mean() if q.any() else float('nan'):5.1f} ({q.sum()} pictures)", flush=True)
