@@ -36,3 +36,13 @@ Asked by the owner: how low can the lip step go? Script `harness/eval/ladder.py`
 
 Judged by the owner's eye, names hidden: "which of these would you still post?" The lowest rung that gets a yes sets the light level.
 One footage, one line: enough to drop rungs, not to prove one equal to today's.
+
+## Result of test 1: processor only (29 December)
+One block of each model with the graphics card hidden (i7-10875H, 8 threads, 32-bit numbers), then worked out for 13 s of face (325 frames). Lip network and picture decoder only: no voice, face finding, pasting or captions.
+| Lip method | One piece of the network | Picture, per frame | 13 s of face | Peak memory |
+|---|---|---|---|---|
+| MuseTalk 1.5 (256 px) | 7.5 s / 8 frames | 2.5 s | about 19 min | 7.4 GB |
+| LatentSync 1.5 (256 px, 4 passes) | 34.5 s / 16 frames a pass | 2.4 s | about 62 min | 10.9 GB |
+| LatentSync 1.6 (512 px, 4 passes, today) | 129.9 s / 16 frames a pass | 9.0 s | about 3.9 h | 13.4 GB |
+Against the marks: none of the two LatentSync versions is under 1 hour; today's is under 8 hours, so an overnight mode is possible on paper.
+Weak points: reckoned from one block, never run end to end; no long-run heat; weights were unpacked to 32-bit all at once, which is why memory is high (unpacking layer by layer would lower it, not done); an 8 GB laptop would not fit as measured.
