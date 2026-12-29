@@ -41,7 +41,7 @@ def measure(arm, i, F_):
 
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        passes = sys.argv[3]; ts = {"1": [999], "2": [999, 500], "3": [999, 500, 24], "4": [999, 645, 343, 24], "20": [999]}[passes]; o = []
+        passes = sys.argv[3]; ts = {"1": [999], "2": [999, 500], "3": [999, 500, 24], "2low": [999, 300], "2high": [999, 700], "4": [999, 645, 343, 24], "20": [999]}[passes]; o = []
         for i in IDS:
             c = C["p38_ls_" + i]; o.append(dict(steps=len(ts), plan={"ts": ts, "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, faces_only=True, ref_once=True, fast_save=True, cut_decode=True, windows="shift", video=c["video"], audio=c["audio"], ref_map=far_map(i), name=f"now{passes}_{i}", skip_done=True))
             if passes == "20": o[-1]["steps"] = 20; del o[-1]["plan"]   # as P40 was drawn
