@@ -5,7 +5,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 _f = REPO + "talking-video.json"; _own = json.load(open(_f, encoding="utf-8")) if os.path.exists(_f) else {}
 def _get(name, default): return os.path.expanduser(os.environ.get(name) or _own.get(name) or default).replace("\\", "/")
 WORK = _get("TV_WORK", "~/ai-video-work").rstrip("/") + "/"   # models, people, videos: nothing in here belongs in the repository
-PY = _get("TV_PY", "~/anaconda3/envs/latentsync16/python.exe")   # script, choice of footage, pasting, edit; the same folder as below since 29 December: same faces, same sound, 7 GB less
+PY = _get("TV_PY", "~/anaconda3/envs/musetalk/python.exe")   # script, choice of footage, pasting, edit, pitch measure.  One folder for both fails: librosa 0.10.1 there needs pkg_resources (doc 103)
 LIPS_PY = _get("TV_LIPS_PY", "~/anaconda3/envs/latentsync16/python.exe")   # voice and lips
 FFMPEG = _get("TV_FFMPEG", "~/anaconda3/envs/musetalk/Library/bin/ffmpeg.exe")
 HF = _get("TV_HF", "~/.cache/huggingface/hub").rstrip("/") + "/"
