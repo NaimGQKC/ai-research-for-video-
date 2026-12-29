@@ -78,7 +78,7 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
     for k, h in enumerate(d["hooks"]):
         i = "a" + ("" if not k else str(k + 1)); S["hooks"].append(i); S["scenes"].append(dict(id=i, say=h["say"]))
         if not 5 <= len(h["say"].split()) <= 17: no(f'hook {k + 1} has {len(h["say"].split())} words, 6 to 13 are wanted')
-        S["shots"].append(dict(at=[i, 0], show="face", zoom=[1.0, 1.12], title=[h["headline"]], titlebig=0, titley=350, sfx=["thud"]) if not h.get("photo") else dict(at=[i, 0], show="split", files=[pic(h["photo"])], zoom=[1.0, 1.06], title=[h["headline"]], titlebig=0, titley=370, sfx=["thud"]))
+        S["shots"].append(dict(at=[i, 0], show="face", zoom=[1.0, 1.12], title=[h["headline"]], titlebig=0, titley=350, sfx=["thud"]) if not h.get("photo") else dict(at=[i, 0], show="split", files=[pic(h["photo"])], zoom=[1.0, 1.06], title=[h["headline"]], titlebig=0, titley=800, sfx=["thud"]))
     for k, b in enumerate(d["body"]):
         i = chr(98 + k); S["scenes"].append(dict(id=i, say=b["say"])); last = -1
         for j, s in enumerate(b["shots"]):

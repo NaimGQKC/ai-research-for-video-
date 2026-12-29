@@ -363,6 +363,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-29: Trial 46, ear test: the owner preferred today's voice over the acted and converted take, blind ("really bad and zesty"). Way closed. It had passed every number, melody +1.6 half tones included: a wider melody does not mean a better voice (one listener, two openings).
 - 2026-12-29: Tried to make each new video's order of shots differ from earlier ones by choosing among nearly equal plans: at or over 85 % alike 13 of 18 scripts instead of 14, five exactly equal both ways. Not kept. The planner only knows two kinds of drawing; variety must come from more kinds, not from the order.
 
+- 2026-12-29: Photos behind the cards without anybody placing them (one story, five photos): the graphics step takes 72 s with photos, 46 to 54 s with plain cards; voice, lips and face share unchanged; order of shots 78 % like the closest earlier video instead of 89 %. The search needs a looking eye: titles alone name the wrong person. Owner's verdict: waiting.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

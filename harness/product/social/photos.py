@@ -1,11 +1,13 @@
 """Free pictures for the cutaways, no account and no key.   photos.py find "words" ["more words" ...]      prints candidates from Wikimedia Commons (public domain / CC0 only), nothing is saved
 photos.py cat "Category name" ...      lists one category of Wikimedia Commons (and names its sub-categories); works also when their search is overloaded
 photos.py nasa "words" ...      the same in NASA's own library (its photos are free to use, but not to suggest that NASA backs you)
+photos.py sheet "Michael Jordan" OUT.jpg      the twelve that would fill an upright screen best, numbered on one page, so that an AI can look and choose (owner, 29 December: real pictures instead of one-colour screens)
 photos.py get DIR name="File title.jpg" | name=nasa:ID ...      saves the named ones to DIR/art/name.jpg, at most 1600 px wide, and writes DIR/art/sources.json (title, licence, page) for the credits"""
 import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 OK = re.compile(r"^(public domain|cc0|pd)", re.I)
+WAIT = (15, 45, 0)
 def ask(u, raw=False):   # a busy server is asked again later, politely; an error is never taken for "nothing found"
-    for wait in (15, 45, 0):
+    for wait in WAIT:
         try:
             r = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "free-photo-search/1.0"}), timeout=40).read(); e = None if raw else json.loads(r)
             if raw or "error" not in e: return r if raw else e
@@ -17,8 +19,31 @@ def query(**k): return ask("https://commons.wikimedia.org/w/api.php?" + urllib.p
 def row(p): i = p["imageinfo"][0]; return dict(title=p["title"][5:], w=i["width"], h=i["height"], mb=round(i["size"] / 1e6, 2), licence=i["extmetadata"].get("LicenseShortName", {}).get("value", "?"), url=i.get("thumburl") or i["url"], page=i["descriptionurl"])
 def nasa(i):
     u = [x["href"].replace("http://", "https://") for x in ask("https://images-api.nasa.gov/asset/" + urllib.parse.quote(i))["collection"]["items"]]; u = next(x for k in ("~large.jpg", "~medium.jpg", "~orig.jpg") for x in u if x.endswith(k)); return dict(title=i, licence="Public domain (NASA)", url=urllib.parse.quote(u, safe=":/~"), page="https://images.nasa.gov/details/" + i)
+NOT = re.compile(r"statue|sculpt|mural|painting|drawing|logo|poster|cover|report|scan|newspaper|document|map\b|coin|stamp|signature|autograph|plaque|grave|diagram|chart|cartoon|wax|shoe|\bcard|screenshot|freeway|street sign", re.I)   # a photo of somebody else's artwork is not free, and papers are not pictures
+plain = lambda t: " ".join(re.findall(r"[^\W_]+", re.sub(r"\.\w+$", "", t).lower()))
+def about(name, most=12):
+    """Free photos for a name or a thing, those that fill an upright screen well first.  A title proves nothing ("Michael Jordan" is also a sailor with a fire hose): somebody has to look, see sheet()."""
+    R = {}; words = plain(name)
+    for q in (f'intitle:"{name}"', f"{name} haswbstatement:P6216=Q19652"):   # the second: marked as public domain; else hundreds of other licences stand in front
+        for p in query(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=50):
+            r = row(p); t = plain(r["title"]); up = max(1080 / r["w"], 1920 / r["h"])   # how much it must be blown up to fill the screen
+            if not OK.match(r["licence"]) or NOT.search(r["title"]) or not r["title"].lower().endswith((".jpg", ".jpeg")) or up > 2.3: continue
+            r["v"] = min(1, r["h"] / r["w"] * 9 / 16) - .25 * max(0, up - 1) - .01 * p["index"] + (f" {words} " in f" {t} ")   # the part of its width that stays on the screen; size; place in the search; the name in the title
+            k = " ".join(re.sub(r"\b(cropped|closeup|crop|edit|\d{1,2})\b", "", t).split()); R[k] = max(R.get(k, r), r, key=lambda x: x["v"])   # crops of one photo count once
+    return sorted(R.values(), key=lambda r: -r["v"])[:most]
+def sheet(name, out):   # numbered small pictures on one page, for the AI (or the person) that chooses
+    import concurrent.futures as cf, io; from PIL import Image, ImageDraw, ImageFont
+    global WAIT; WAIT = (6, 12, 0); L = about(name)   # a chat program is waiting
+    def small(r):
+        try: return Image.open(io.BytesIO(ask(re.sub(r"/\d+px-", "/330px-", r["url"]), True))).convert("RGB")
+        except (OSError, AssertionError): return None
+    with cf.ThreadPoolExecutor(3) as x: P = list(x.map(small, L))
+    G = [(r, p) for r, p in zip(L, P) if p]; F = ImageFont.load_default(34); S = Image.new("RGB", (4 * 250, 300 * ((len(G) + 3) // 4) or 1), "white")
+    for k, (r, p) in enumerate(G): p.thumbnail((240, 290)); x, y = k % 4 * 250 + 5, k // 4 * 300 + 5; S.paste(p, (x, y)); D = ImageDraw.Draw(S); D.rectangle([x, y, x + 40, y + 42], fill="black"); D.text((x + 10, y), str(k + 1), fill="white", font=F)
+    S.save(out, quality=80); [print(f"{k}. {r['title']}") for k, (r, _) in enumerate(G, 1)]
 if __name__ == "__main__":
-    if sys.argv[1] == "find":
+    if sys.argv[1] == "sheet": sheet(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == "find":
         for q in sys.argv[2:]:
             print("##", q); time.sleep(1)
             for r in [row(p) for p in sorted(query(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=30), key=lambda p: p["index"])]:
