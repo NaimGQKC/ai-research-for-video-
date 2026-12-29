@@ -31,6 +31,7 @@ def voice(names):
         c = [D + "bin/slim/audiocpp_cli.exe", "--task", "clon", "--family", "qwen3_tts", "--model", model, "--backend", "cpu", "--threads", "8", "--text", TEXT, "--voice-ref", D + f"ref/{who}.wav", "--reference-text", ref, "--language", "English",
              "--seed", "1", "--mode", "streaming", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", "--out", O + n + ".wav"]
         for k, v in opts.items(): c += ["--session-option", f"{k}={v}"]
+        if "xonly" in parts: c += ["--request-option", "x_vector_only_mode=true"]   # voice print only: the sample is not read as sound codes
         t = time.time(); log = open(O + n + ".log", "w"); p = subprocess.Popen(c, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT); e = p.wait(900); held, asked = peaks(p)
         line = f"{n:14} exit {e}  {time.time() - t:4.0f} s  most held {held:.2f} GB  most asked for {asked:.2f} GB"
         if e == 0 and who == "me_both" and os.path.exists(O + "plain.wav"):
