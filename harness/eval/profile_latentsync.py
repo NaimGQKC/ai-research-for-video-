@@ -290,6 +290,7 @@ UNet3DConditionModel.forward = _fwd_lie
 
 # P41, long clips: with the whole clip handled at once, pictures stay in normal memory (half precision) and visit the graphics card 16 at a time
 from latentsync.utils.image_processor import ImageProcessor
+from einops import rearrange
 _pm, _pil, _dec, _psp, _rst, _prep = LipsyncPipeline.prepare_mask_latents, LipsyncPipeline.prepare_image_latents, LipsyncPipeline.decode_latents, LipsyncPipeline.paste_surrounding_pixels_back, LipsyncPipeline.restore_video, ImageProcessor.prepare_masks_and_masked_images
 _cut = lambda x, n=16: [x[q:q + n] for q in range(0, len(x), n)]
 
@@ -322,13 +323,20 @@ def _pil_cut(self, images, *a, **k):   # _ref_mapped counts frames itself, so ha
 
 
 def _dec_cut(self, latents):
+    if os.environ.get("LS_TINY"):   # a very small picture maker (TAESD, MIT) in place of the VAE's: LS_TINY=its folder.  It takes the drawing's numbers as they are
+        if "tiny" not in CUR:
+            from diffusers import AutoencoderTiny
+            CUR["tiny"] = AutoencoderTiny.from_pretrained(os.environ["LS_TINY"], torch_dtype=self.vae.dtype).to(latents.device).eval(); print("PROFILE tiny picture maker", flush=True)
+        out = [CUR["tiny"].decode(rearrange(latents[:, :, q:q + 16], "b c f h w -> (b f) c h w")).sample for q in range(0, latents.shape[2], 16)]
+        return torch.cat([d.half().cpu() for d in out]) if CUR.get("windows") else torch.cat(out)
     if CUR.get("cut_decode") and CUR.get("windows"):   # P85b: only the pasted rows, with the decoder's averages kept fixed
         if "cutter" not in CUR: import fixed_norm; CUR["cutter"] = fixed_norm.Cut(self.vae.decoder)
         return CUR["cutter"](lambda z: _dec(self, z), latents)
     return _dec(self, latents) if not CUR.get("windows") else torch.cat([_dec(self, latents[:, :, q:q + 16]).half().cpu() for q in range(0, latents.shape[2], 16)])
 
 
-def _psp_cut(dec, pix, masks, device, dt): return _psp(dec, pix, masks, device, dt) if not CUR.get("windows") else torch.cat([_psp(d.to(device), v, m, device, dt).cpu() for d, v, m in zip(_cut(dec), _cut(pix), _cut(masks))])
+def _psp_cut(dec, pix, masks, device, dt):
+    return _psp(dec, pix, masks, device, dt) if not CUR.get("windows") else torch.cat([_psp(d.to(device), v, m, device, dt).cpu() for d, v, m in zip(_cut(dec), _cut(pix), _cut(masks))])
 
 
 class _Faces:   # one face at a time goes back to the graphics card

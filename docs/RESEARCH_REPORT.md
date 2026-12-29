@@ -412,6 +412,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **2026-12-29:** The owner on the sped-up light Spanish line (E): not loved, something "gassy" (their word). Speed-up removed (a likely cause, not shown: it was also a different take from D). Rule now, no graphics card: English light; Spanish light only on a machine with under 12 GB of memory, otherwise the full voice.
 - **2026-12-29:** Owner on the 1 pass clip (19 s, sent alone, not blind): "pretty good", would go with 1 pass; wants to see what 2 adds. No graphics card now draws in 1 pass; with the card nothing changed. One clip, one person: weak. Estimate for a 20 s video with no card at 1 pass: about 2 h.
 - **2026-12-29:** Owner on the 2 pass clip of the same line (not blind): worth it, "it fixes something on the lips that makes it better". No graphics card now draws in 2 passes (999, 500). Estimate for a 20 s video: about 3 h.
+- **2026-12-29:** Tiny picture decoder (TAESD, MIT, 10 MB; LS_TINY) tried on the 1 pass clip, graphics card, one clip: mouth crop differs from the normal decoder by 2.9 of 255 per pixel on average; lips slightly pinker in stills, owner: "digestible". A per-frame colour correction fitted outside the mouth did not help (3.1 of 255) and was removed. Time saved without a graphics card not yet measured; the video has not been judged yet. Three research notes on speed: docs/research/104a, 104b, 104c (no lighter model as good was found).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
