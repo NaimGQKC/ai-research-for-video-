@@ -11,6 +11,9 @@ from omegaconf import OmegaConf
 from diffusers import AutoencoderKL, DDIMScheduler
 from accelerate.utils import set_seed
 if os.environ.get("LS_FACE") == "free": sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import face_free; face_free.install()   # P68: no InsightFace
+CPU = bool(os.environ.get("LS_CPU"))   # no graphics card (doc 103); see harness/product/cpu_mode.py
+DEV = "cpu" if CPU else "cuda"
+if CPU: sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import cpu_mode; cpu_mode.install()
 from latentsync.models.unet import UNet3DConditionModel
 from latentsync.pipelines.lipsync_pipeline import LipsyncPipeline
 from latentsync.whisper.audio2feature import Audio2Feature
@@ -367,17 +370,19 @@ def _restore_masked(self, input_img, face, affine_matrix):
 
 
 AlignRestore.restore_img = _restore_masked
-dtype = torch.float16
+dtype = torch.float32 if CPU else torch.float16
 t0 = time.perf_counter()
 scheduler = DDIMScheduler.from_pretrained("configs")
 whisper_path = "checkpoints/whisper/small.pt" if config.model.cross_attention_dim == 768 else "checkpoints/whisper/tiny.pt"
-audio_encoder = Audio2Feature(model_path=whisper_path, device="cuda", num_frames=config.data.num_frames,
+audio_encoder = Audio2Feature(model_path=whisper_path, device=DEV, num_frames=config.data.num_frames,
                               audio_feat_length=config.data.audio_feat_length)
 vae = AutoencoderKL.from_pretrained(os.environ.get("LS_VAE", "stabilityai/sd-vae-ft-mse"), torch_dtype=dtype)   # LS_VAE: 16-bit copy from harness/product/shrink_vae.py, bit-identical
 vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
 SMALL = os.environ.get("LS_SMALL", "")   # the 8-bit file written by harness/product/shrink_unet.py; then the 5 GB checkpoint is not read at all
-unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "" if SMALL else CKPT, device="cpu")
-unet = unet.to(dtype=dtype)
+if CPU: assert SMALL, "the processor path needs LS_SMALL"; unet = cpu_mode.unet(UNet3DConditionModel, OmegaConf.to_container(config.model), SMALL)
+else:
+    unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "" if SMALL else CKPT, device="cpu")
+    unet = unet.to(dtype=dtype)
 
 
 def _deq_pre(mod, inp):      # expand this layer's compressed weights just before it runs
@@ -425,7 +430,7 @@ def load_small(net, path):
 QB, QG = int(os.environ.get("LS_QUANT", "0")), int(os.environ.get("LS_QGROUP", "0"))
 nparams = sum(p.numel() for p in unet.parameters())
 assert not (QB and SMALL)
-if SMALL: load_small(unet, SMALL)
+if SMALL and not CPU: load_small(unet, SMALL)
 if SMALL and os.environ.get("LS_UNPACK"):   # P61: unpack the 8-bit file once on the graphics card instead of before every layer of every call; same numbers, about 1.1 GB more
     unet.to("cuda")
     for m in unet.modules():
@@ -433,7 +438,7 @@ if SMALL and os.environ.get("LS_UNPACK"):   # P61: unpack the 8-bit file once on
     print("PROFILE small file unpacked once", flush=True)
 if QB: print(f"PROFILE quantized {quantize_unet(unet, QB, QG)} layers to {QB}-bit (group {QG or 'per-channel'})", flush=True)
 _unet_kw = "unet" if "unet" in inspect.signature(LipsyncPipeline.__init__).parameters else "denoising_unet"   # 1.5 code vs 1.6 code
-pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, scheduler=scheduler, **{_unet_kw: unet}).to("cuda")
+pipe = LipsyncPipeline(vae=vae, audio_encoder=audio_encoder, scheduler=scheduler, **{_unet_kw: unet}).to(DEV)
 load_s = time.perf_counter() - t0
 print(f"PROFILE model load {load_s:.1f}s, unet params {nparams/1e6:.0f}M ({nparams*2/2**30:.2f} GiB fp16), after load allocated {torch.cuda.memory_allocated()/2**20:.0f} MiB", flush=True)
 
