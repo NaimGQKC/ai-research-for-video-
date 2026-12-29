@@ -1,5 +1,6 @@
 """The voice recipe of doc 58: text in, checked take out.  latentsync16 python.   voice_take.py OUT.wav "TEXT" [--seed 1] [--tries 6] [--slim]
 6-bit Qwen3-TTS, calm + lively sample, joined pieces (stateful, 12 frames); redone while a word is wrong (Whisper small, 8 bits) or the voice is under 0.60 (CAM++); 10 ms fades."""
+import difflib
 import argparse, os, re, subprocess, sys, time, wave, numpy as np, torch
 R, W = "C:/Users/anaim/ai-research-for-video-/harness/", "C:/Users/anaim/ai-video-work/"; D = W + "voice/"; sys.path[:0] = [R + "eval", R + "product"]
 import number_es, voice_cam as C, shrink_whisper as S; from transformers import WhisperProcessor
@@ -11,6 +12,12 @@ def make(text, out, seed, slim):
 def fade(f, ms=10):
     w = wave.open(f); p = w.getparams(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); w.close(); assert p.nchannels == 1 and p.sampwidth == 2; n = p.framerate * ms // 1000; r = np.linspace(0, 1, n); x[:n] *= r; x[-n:] *= r[::-1]
     w = wave.open(f, "wb"); w.setparams(p); w.writeframes(x.round().astype(np.int16).tobytes()); w.close()
+def same(N, heard, text):
+    """Were the right words said?  Two things only a reader can tell apart count as right: where a word ends ("the mall" / "them all") and how a name is spelled ("Macefield" / "Maysfield")."""
+    a, b = N(heard).split(), N(text).split()
+    if "".join(a) == "".join(b): return True
+    names = {x for w in re.findall(r"(?<![.?!:¿¡] )(?<!^)\b[A-ZÁÉÍÓÚÑ][\w'’-]{3,}", text) for x in N(w).split()}
+    return len(a) == len(b) and all(x == y or (y in names and x[0] == y[0] and abs(len(x) - len(y)) < 2 and difflib.SequenceMatcher(None, x, y).ratio() >= .7) for x, y in zip(a, b))
 class Check:
     def __init__(s, lang="en", own=None, dev=os.environ.get("CHECK_DEV", "cpu")):   # own: the recording to compare with, for a person whose sample is in the language of the video (doc 86)
         s.lang, s.dev = lang, dev
@@ -19,7 +26,7 @@ class Check:
     def __call__(s, f, text):
         y = C.wav(f)
         with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features.to(s.M.device, s.M.dtype), task="transcribe", language=s.lang), skip_special_tokens=True)[0].strip()
-        return s.N(h).split() == s.N(text).split(), float(C.embed(y) @ s.me), h
+        return same(s.N, h, text), float(C.embed(y) @ s.me), h
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("text"); a.add_argument("--seed", type=int, default=1); a.add_argument("--tries", type=int, default=6); a.add_argument("--slim", action="store_true"); a = a.parse_args(); t = time.time(); K = Check(); print(f"checker ready {time.time() - t:.0f} s", flush=True)
     for s in range(a.seed, a.seed + a.tries):

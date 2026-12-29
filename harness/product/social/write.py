@@ -24,8 +24,8 @@ Script: ONE true story, told the way you tell it to a friend. Not a list of fact
 - Use ONLY facts, numbers and names from the notes. If the notes are thin, make the video about fewer things. Never invent an example, a client or a quote.
 
 Shots
-- Keep it calm: 2 to 4 drawings or photos in the whole body, each on screen for at least 5 spoken words. Everything else is the face.
-- The face has 40 to 70 percent of all time, comes back at least three times in the body, says the main turn itself, and always has the last shot.
+- Keep it calm: 3 or 4 drawings or photos in the whole body, each on screen for 7 to 12 spoken words (never under 5, never over 13). Everything else is the face.
+- The face has about half of all spoken words, opening included, never more than 58 percent: every second of face costs half a minute of computing. It comes back at least three times in the body, says the main turn itself, and always has the last shot.
 - Every drawing shows exactly what is being said at that moment. Do not use the same kind of drawing twice in a row.
 - "from" is a word (or two words) of this line, exactly as written there; the first shot of a line starts at its first word.
 - "mark" is a list of words of this line at which something in the drawing happens: for number the word on which it lands; for list one word per item; for versus one per bar; for words one per line of text.
@@ -94,6 +94,9 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
     if H[-1]["show"] != "face": no("the last shot must be the face")
     if not 5 <= len(H) <= 11: no(f"{len(H)} shots in the body, 6 to 10 are wanted")
     calm = [h for h in H if h["show"] != "face"]; L = {x["id"]: len(x["say"].split()) for x in S["scenes"]}
+    long = [L[h["at"][0]] - h["at"][1] if nx["at"][0] != h["at"][0] else nx["at"][1] - h["at"][1] for h, nx in zip(H, H[1:] + [dict(at=[""])])]; first = len(d["hooks"][0]["say"].split()); face = (first + sum(w for h, w in zip(H, long) if h["show"] == "face")) / (first + sum(long))
+    if not .4 <= face <= .58: no(f"the face speaks {face:.0%} of the words, about half is wanted, at most 58%: let a drawing or photo {'start earlier, last longer or be added' if face > .5 else 'be shorter'}")   # owner, 29 December: less face, less computing
+    if any(w > 13 and h["show"] != "face" for h, w in zip(H, long)): no("a drawing or photo stands for more than 13 words; let the face take over earlier")
     if not 2 <= len(calm) <= 4: no(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
     for h, nx in zip(H, H[1:]):
         w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
