@@ -91,6 +91,9 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
     d = draft.model_dump(by_alias=True, exclude_none=True); spoken = [h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]; photos = photos or {}; wrong = []
     if like_this_text and (same := set().union(*(grams(s, 5) for s in spoken)) & grams(like_this_text, 5)): wrong.append(f"Too close to the post it is modelled on. Say it in your own words: \"{sorted(same)[0]}\"")
     if bad := [k for k in photos if not re.fullmatch(r"[a-z0-9_]{1,20}", k)]: wrong.append(f"Photo names must be short, only small letters and digits: {', '.join(bad)}")
+    if language == "en":   # written English becomes spoken English here, not on another round trip; a line with planned pictures stays as it is, because the pictures point at its words
+        for q in d["hooks"] + [b for b in d["body"] if not b.get("shots")]: q["say"] = WR.TELL.spoken(q["say"])
+        spoken = [h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]
     known = " ".join(f.fact for f in facts)
     def build(body): return WR.story(dict(d, body=body), known + " " + topic, {k: (k + ".jpg", v) for k, v in photos.items()}, language, p["samples"][language], own_story, len(d["hooks"]))
     tries, S = ([d["body"]] if all(b.get("shots") for b in d["body"]) else []) + [SH.plan(spoken[0], spoken[len(d["hooks"]):], language)], None
