@@ -3,6 +3,7 @@ Graphics card: voice, then lips.  Processor at the same time: sound, captions an
 story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every one becomes its own finished video, the rest is shared.  Prints what each step took.  The lip program loads while the voice is being made and then waits for its job.  A step whose files exist is skipped, except the edit."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, re, subprocess, sys, threading, time
+import facetime
 R = tv_paths.REPO; W = tv_paths.WORK; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = tv_paths.LIPS_PY; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
 LOW = bool(os.environ.get("LS_CPU"))   # LS_CPU=1: no graphics card, and one step at a time so that only one model is in memory (doc 103)
@@ -19,7 +20,7 @@ def lips_on(): return start("lips", [ME, R + "harness/overnight/guard.py", "--",
 S = json.load(open(D + "/story.json", encoding="utf-8")); ids = [s["id"] for s in S["scenes"]]; lips = None
 if os.path.exists(JOB): os.remove(JOB)
 SAID = D + "/said.json"; now = {s["id"]: s["say"] + (f"#{s['again']}" if s.get("again") else "") for s in S["scenes"] if s.get("say")}; old = json.load(open(SAID, encoding="utf-8")) if os.path.exists(SAID) else {}; how = json.dumps([S.get("voice", {"by": "ours"}), S.get("level", "normal")], sort_keys=True); other = bool(old) and old.pop("_how", json.dumps([{"by": "ours"}, "normal"])) != how; made = {s["id"] for s in S["scenes"] if not s.get("voice")}; stale = [i for i in now if i in old and i in made and (other or old[i] != now[i])]   # another voice or level: all lines again
-FACES = json.dumps([[h["at"], h["show"] in ("face", "split")] for h in S["shots"]]); cut = bool(old) and old.pop("_faces", FACES) != FACES
+FACES = [[h["at"], h["show"] in ("face", "split")] for h in facetime.written(S)]; FACES = json.dumps([FACES, S["face_seconds"]] if S.get("face_seconds") else FACES); cut = bool(old) and old.pop("_faces", FACES) != FACES
 if stale or cut:   # a line has other words, or "again" went up (same words, new takes), or the face is shown at other places: only that is made again; the other lines keep their voice, word times and drawn faces (doc 96)
     import glob; print("another voice or level, all made again" if other else "made again: " + (", ".join(stale) or "where the face is shown")); kill = lambda q: [os.remove(f) for f in q if os.path.exists(f)]
     for i in stale: kill([f"{D}/{i}.wav", f"{D}/{i}_long.wav"] + glob.glob(f"{D}/takes/{i}_*.wav"))
@@ -34,6 +35,7 @@ if not os.path.exists(D + "/plan.json") and not LOW: lips = lips_on()
 if not all(os.path.exists(f"{D}/{i}.wav") for i in ids): end(start("voice", [LP, H + "voice_lines.py", D], D + "/log_voice.txt"))
 if not os.path.exists(D + "/words.json") or set(now) - set(json.load(open(D + "/words.json", encoding="utf-8"))): end(start("word times", [LP, H + "word_times.py", D], D + "/log_words.txt"))
 if not os.path.exists(D + "/plan.json"): end(start("trim line ends", [ME, H + "tails.py", D], D + "/log_tails.txt"))
+if not os.path.exists(D + "/plan.json"): q = facetime.on_disk(D); q and print(q, flush=True)
 if not os.path.exists(D + "/plan.json"): end(start("choose footage", [ME, H + "lips.py", "plan", D], D + "/log_plan.txt"))
 HK = S.get("hooks") or [None]; tag = lambda h: f"_{h}" if h else ""; arg = lambda h: [h] if h else []; early = []
 def edit():   # everything that does not need the lips
@@ -50,7 +52,9 @@ if left:
         time.sleep(.5)
     end(lips); [end(j) for j in paste]
 elif lips: job([])
-ed.join(); [end(j) for j in early]; base = f"{D}/{os.path.basename(D)}"
+ed.join(); [end(j) for j in early]
+if any("into" in v for v in json.load(open(D + "/plan.json")).values()): end(start("patch redrawn face", [ME, H + "lips.py", "splice", D], D + "/log_splice.txt"))   # fix.py
+base = f"{D}/{os.path.basename(D)}"
 for h in HK: end(start("cut and export" + tag(h), [ME, H + "build.py", D, f"{base}{tag(h)}.mp4", *arg(h)], f"{D}/log_build{tag(h)}.txt")); os.remove(f"{D}/ov{tag(h)}.mkv")   # about 1 GB of see-through pictures
 for h in HK: print(subprocess.run([ME, H + "check.py", D, *arg(h)], capture_output=True, text=True, env=E).stdout)
 print(f"{'ALL':28} {time.time() - T0:6.0f} s  -> {base}*.mp4"); open(D + "/times.txt", "w").write("\n".join(f"{n},{a:.0f},{b:.0f}" for n, a, b in LOG) + f"\nall,0,{time.time() - T0:.0f}\n")

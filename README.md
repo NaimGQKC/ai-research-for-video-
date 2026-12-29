@@ -13,6 +13,8 @@ This repository is two things: a **tool** and the **research** behind it, failur
 4. **Lips.** Your real clip, with new lips for the new words.
 5. **Edit.** Captions word by word, drawings, sound, text for the post.
 6. **Change one line.** Only that line is made again.
+7. **Fix one moment.** A face that looks wrong for a second: cover it with a card, or draw only that bit again. The voice is not touched. ([`fix.py`](harness/product/social/fix.py); written, redraw not yet tried end to end)
+8. **You choose how much face.** From 5 seconds up (`face_seconds`). The face is the slow part: with a graphics card about half a minute of computing per second of face, without one about 17 minutes. ([`facetime.py`](harness/product/social/facetime.py))
 
 English and Spanish (Spain).
 

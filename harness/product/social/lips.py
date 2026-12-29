@@ -1,4 +1,4 @@
-"""Social clip, step 3: the lips of the lines that show the face.  musetalk python.   lips.py plan DIR   |   lips.py paste DIR LINE      (the drawing itself: harness/eval/profile_latentsync.py on DIR/lips.json)
+"""Social clip, step 3: the lips of the lines that show the face.  musetalk python.   lips.py plan DIR   |   lips.py paste DIR LINE   |   redo DIR CLIP OFF FRAMES X Y SEED, splice DIR (both for fix.py)      (the drawing itself: harness/eval/profile_latentsync.py on DIR/lips.json)
 plan: only the stretches of a line where the face is on screen are drawn (words.json is needed when a cut falls inside a line); clip names: "e" from the start of line e, "e-37" from its frame 37.
 plan: chooses for every face clip the calmest stretch of the person's footage that is not used yet (or story["from"][clip]) and cuts it to a length that wastes no frames: the lip model works in blocks of 16 whose borders move by 8, and adds 2 frames."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
@@ -57,6 +57,30 @@ elif cmd == "plan":
             fix = examples(a, b); ref = [x if 0 <= x < n else y for x, y in zip(fix, ref)]; keep = keeps(a)
         plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(job(a, n, v, s, ref, f"soc_{os.path.basename(D)}_{l}", **keep)); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
     out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w")); os.path.exists(D + "/plan_old.json") and os.remove(D + "/plan_old.json")
+elif cmd == "redo":   # fix.py: draw FRAMES frames of clip CLIP again, from its frame OFF, with another random start; its frames X..Y are then replaced
+    l = sys.argv[3]; off, m, x, y, seed = map(int, sys.argv[4:9]); PL = json.load(open(D + "/plan.json")); a = PL[l]["a"] + off; name = f"redo{seed - 1247}"; v, s = f"{D}/{name}_in.mp4", f"{D}/{name}_in.wav"
+    subprocess.run([p.FF, "-y", "-v", "error", "-i", str(z["video"]), "-vf", f"select=between(n\\,{a}\\,{a + m - 1}),setpts=N/25/TB", "-an", "-r", "25", "-c:v", "libx264", "-crf", "8", "-pix_fmt", "yuv420p", v], check=True)
+    subprocess.run([p.FF, "-y", "-v", "error", "-i", f"{D}/{l}_in.wav", "-af", f"atrim=start_sample={off * 640}:end_sample={(off + m) * 640},asetpts=N/SR/TB,apad=whole_len={m * 640}", s], check=True)
+    G = OPEN[a:a + m]; ok = np.where(G >= np.quantile(G, .8))[0]; far = lambda k: (lambda f: int(f[np.argmin(abs(f - k))]) if len(f) else int(ok[np.argmax(abs(ok - k))]))(ok[abs(ok - k) >= 15]); ref = [far(k) for k in range(m)]
+    if STORE: ref = [i if 0 <= i < m else j for i, j in zip(examples(a, a + m), ref)]
+    C = [c for c in json.load(open(D + "/lips.json")) if not c["name"].endswith("_" + name)]; C.append(job(a, m, v, s, ref, f"soc_{os.path.basename(D)}_{name}", seed=seed)); json.dump(C, open(D + "/lips.json", "w"))
+    PL[name] = dict(parts=[], a=a, n=m, need=m, into=l, at=off, x=x, y=y); json.dump(PL, open(D + "/plan.json", "w")); os.path.exists(f"{D}/{name}_face.mp4") and os.remove(f"{D}/{name}_face.mp4")
+elif cmd == "splice":   # the redrawn frames go into their clip, eased over 4 frames at both ends; the clip as it was is kept beside it
+    import shutil
+    def frames(f):
+        c = cv2.VideoCapture(f); out = []
+        while True:
+            ok, im = c.read()
+            if not ok: return out
+            out.append(im)
+    PL = json.load(open(D + "/plan.json")); C = json.load(open(D + "/lips.json"))
+    for name, P in [(k, v) for k, v in PL.items() if "into" in v]:
+        l, off, x, y = P["into"], P["at"], P["x"], P["y"]; A, B = frames(f"{D}/{l}_face.mp4"), frames(f"{D}/{name}_face.mp4"); assert len(A) >= y and len(B) >= y - off, (name, len(A), len(B))
+        shutil.copy(f"{D}/{l}_face.mp4", f"{D}/{l}_face_before_{name}.mp4")
+        for i in range(x, y):
+            w = min(1, (i - x + 1) / 4 if x else 1, (y - i) / 4 if y < len(A) else 1); A[i] = cv2.addWeighted(B[i - off], w, A[i], 1 - w, 0)
+        p.write(f"{D}/{l}_face.mp4", A, (A[0].shape[1], A[0].shape[0]), f"{D}/{l}_in.wav", 14); del PL[name]; C = [c for c in C if not c["name"].endswith("_" + name)]; print("patched", l, "frames", x, "to", y)
+    json.dump(PL, open(D + "/plan.json", "w")); json.dump(C, open(D + "/lips.json", "w"))
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
     V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only)

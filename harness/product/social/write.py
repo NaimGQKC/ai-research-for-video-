@@ -138,7 +138,7 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, 
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("topic", nargs="?", default=""); a.add_argument("--notes"); a.add_argument("--kind", choices=KINDS, default="story"); a.add_argument("--check", action="store_true"); a = a.parse_args(); os.makedirs(a.dir, exist_ok=True)
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("topic", nargs="?", default=""); a.add_argument("--notes"); a.add_argument("--kind", choices=KINDS, default="story"); a.add_argument("--check", action="store_true"); a.add_argument("--face", type=float, help="seconds of face, at least 5 (default: about half the video); later: facetime.py"); a = a.parse_args(); os.makedirs(a.dir, exist_ok=True)
     notes = open(a.notes, encoding="utf-8").read() if a.notes else ""; f = a.dir + "/draft.json"; P = photos(a.dir); say = f"{guide(a.kind)}{tell(P)}\n\nTopic: {a.topic}\n\nNotes (the only facts you may use):\n{notes or '(none: use no numbers and no claims that need a source)'}"
     for go in range(1 if a.check else 3):
         if not a.check:
@@ -149,6 +149,7 @@ if __name__ == "__main__":
         try: S = story(json.load(open(f, encoding="utf-8")), notes + " " + a.topic + " " + " ".join(t for _, t in P.values()), P, kind=a.kind); break
         except (ValueError, KeyError, TypeError) as x: print("draft", go + 1, "sent back:", x, flush=True); say += f"\n\nYour last answer was refused: {x}. Send the whole corrected JSON object."
     else: sys.exit("no usable draft")
+    if a.face: S["face_seconds"] = max(5, a.face)
     json.dump(S, open(a.dir + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     for s in S["scenes"]: print(s["id"], "|", s["say"])
     for h in S["shots"]: print("  ", h["at"], h["show"], h.get("art", ""), h.get("title", ""))

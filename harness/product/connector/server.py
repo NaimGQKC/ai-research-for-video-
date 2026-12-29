@@ -9,6 +9,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 HERE = os.path.dirname(os.path.abspath(__file__)); SOC = os.path.dirname(HERE) + "/social/"; sys.path.insert(0, SOC)
 import shots as SH, write as WR   # the script rules and the checker, the same as without an AI
+import facetime
 CF = os.environ.get("TALKING_VIDEO_CONFIG", tv_paths.WORK + "connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = subprocess.CREATE_NO_WINDOW
 say = lambda x: print(x, file=sys.stderr, flush=True)   # stdout belongs to the protocol
 ES = """
@@ -169,10 +170,12 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
     return f"Good. script_id: {k}. About {n / 3.3:.0f} seconds. For: {viewer}. Show the user these words and ask for a yes:\n\n" + "\n".join(spoken) + ("\n\nTell the user in one line that nobody checked this; whether it stays is their choice: " + "; ".join(guess) if guess else "") + aim
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True})
-def make_video(script_id: Annotated[str, Field(description="from my_script or check_script")], quality: Annotated[Literal["light", "normal", "best"], Field(description="light: about 8 minutes, normal: about 11, best: longer")] = "normal") -> str:
+def make_video(script_id: Annotated[str, Field(description="from my_script or check_script")], quality: Annotated[Literal["light", "normal", "best"], Field(description="light: about 8 minutes, normal: about 11, best: longer")] = "normal",
+               face_seconds: Annotated[int | None, Field(ge=5, description="only if the user asks: how many seconds of the video show their face (at least 5); the rest is cards and photos. Less face is made much faster, more face is more personal. Leave out for about half")] = None) -> str:
     """Makes the video from a script that my_script or check_script accepted. Use it after the user agreed to the words. Uses the graphics card of this computer for about ten minutes, but answers at once with an id. Asking twice for the same script does not make a second video. It never posts anything."""
     if not re.fullmatch(r"[a-z0-9-]{3,60}", script_id) or not os.path.isfile(f"{KEEP}/{script_id}.json"): raise ToolError(f"The script '{script_id}' is unknown or older than 7 days. Call check_script with the draft again.")
-    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
+    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else ""); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
+    if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
     if os.path.exists(D + "/state.json"):
         s = state(i)
         if s["state"] != "failed": return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
@@ -211,7 +214,9 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
     if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. A line can be changed when it is finished.")
     hit = [x for x in L if flat(line) and flat(line) in flat(x["say"])]
     if len(hit) != 1: raise ToolError(("More than one line fits" if hit else "No line has these words") + ". The lines are:\n" + "\n".join(x["say"] for x in L))
-    x = hit[0]; facts = json.load(open(D + "/facts.json", encoding="utf-8")) + ([new_fact.model_dump()] if new_fact else [])
+    x = hit[0]; Y["shots"] = facetime.written(Y); Y.pop("shots_full", None); Y.pop("face_made", None)   # the face-time choice is applied again when the video is made
+    if new_words and flat(new_words) != flat(x["say"]) and Y.get("cover"): Y["cover"] = [c for c in Y["cover"] if c[0] != x["id"]]   # its word places are gone
+    facts = json.load(open(D + "/facts.json", encoding="utf-8")) + ([new_fact.model_dump()] if new_fact else [])
     if new_words and flat(new_words) != flat(x["say"]):
         n = len(new_words.split()); old = len(x["say"].split()); num = lambda t: set(re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)))
         if not 4 <= n <= max(22, old + 4): raise ToolError(f"The new line has {n} words; 4 to {max(22, old + 4)} fit here.")
@@ -229,6 +234,23 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=300), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
     return f"Started. Only this line is made again: \"{x['say']}\". id stays {id}. Use video_status."
+
+@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+def fix_moment(id: Annotated[str, Field(description="the finished video")], what: Annotated[Literal["cover", "redraw", "show", "undo"], Field(description="cover: the face leaves that moment, a word card stands there (quickest). redraw: only that bit of face is drawn again, for a mouth or face that looks wrong. show: takes a cover away. undo: takes the last redraw back")],
+               from_second: Annotated[float | None, Field(description="where the fault starts, in seconds of the video")] = None, to_second: Annotated[float | None, Field(description="where it ends")] = None) -> str:
+    """Fixes one moment of a finished video. The voice and everything else stay as they are, so it is much quicker than a new video. The version before is kept."""
+    D = folder(id); s = state(id)
+    if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. It can be fixed when it is finished.")
+    if what != "undo" and (from_second is None or to_second is None or to_second <= from_second): raise ToolError("Ask the user from which second to which second the fault is.")
+    import glob, shutil; v = f"{D}/before/{len(os.listdir(D + '/before')) + 1 if os.path.isdir(D + '/before') else 1}"; os.makedirs(v)
+    for f in [D + "/story.json", D + "/plan.json", D + "/lips.json"]: os.path.exists(f) and shutil.copy(f, v)
+    for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"]: os.path.exists(f) and os.replace(f, v + "/" + os.path.basename(f))
+    r = tool([SOC + "fix.py", D, *([str(from_second), str(to_second), what] if what != "undo" else ["undo"]), "--no-make"])
+    if r.returncode:
+        for f in os.listdir(v): shutil.move(f"{v}/{f}", f"{D}/{f}")
+        os.rmdir(v); say(r.stderr); raise ToolError("Nothing was changed: " + (r.stderr.strip().splitlines() or ["a fault in the tool"])[-1])
+    json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=180), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
+    return f"Started. id stays {id}. Use video_status.\n{r.stdout.strip()}"
 
 @mcp.prompt(title="Make a video of me")
 def video(about: str) -> str: return f"Make a short video of me talking about: {about}. Write the script first and show me only the words."
