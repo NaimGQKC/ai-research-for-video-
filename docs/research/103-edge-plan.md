@@ -161,3 +161,5 @@ Mouth, whole step, 16-frame test with the widening layers 4096 points at a time:
 The owner on the sped-up light Spanish line (E): not loved, something "gassy" (their word). Speed-up removed (a likely cause, not shown: it was also a different take from D). Rule now, no graphics card: English light; Spanish light only on a machine with under 12 GB of memory, otherwise the full voice.
 
 Owner on the 1 pass clip (19 s, sent alone, not blind): "pretty good", would go with 1 pass; wants to see what 2 adds. No graphics card now draws in 1 pass; with the card nothing changed. One clip, one person: weak. Estimate for a 20 s video with no card at 1 pass: about 2 h.
+
+Owner on the 2 pass clip of the same line (not blind): worth it, "it fixes something on the lips that makes it better". No graphics card now draws in 2 passes (999, 500). Estimate for a 20 s video: about 3 h.
