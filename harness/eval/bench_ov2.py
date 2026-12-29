@@ -5,7 +5,7 @@ python bench_ov2.py pack8    make the 8-bit copy (NNCF compresses the matrix wei
 python bench_ov2.py ov8      OpenVINO, 8-bit copy
 python bench_ov2.py igpu     OpenVINO, 16-bit file, on the built-in Intel graphics"""
 import os, sys, time, psutil
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = "C:/Users/anaim/ai-video-work/"; D = W + "speed_env/unet_ov/"; mode = sys.argv[1]
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = "C:/Users/anaim/ai-video-work/"; D = W + "speed_env/" + os.environ.get("OVDIR", "unet_ov") + "/"; mode = sys.argv[1]
 import numpy as np, torch
 torch.set_num_threads(8); torch.manual_seed(1); P = psutil.Process(); gb = lambda: P.memory_info().peak_wset / 1e9
 x, t, a = torch.randn(1, 13, 16, 64, 64), torch.tensor(500), torch.randn(16, 50, 384)
