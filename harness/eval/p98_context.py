@@ -11,14 +11,14 @@ if __name__ == "__main__" and sys.argv[1] == "make":
     os.environ["CHECK_DEV"] = "cuda"; import voice_lines as V, voice_take as K, librosa, soundfile as sf; C = K.Check("en"); J = json.load(open(T + "takes.json", encoding="utf-8")) if os.path.exists(T + "takes.json") else {}; t0 = time.time(); X = {k: said(f) for k, f in ST.items()}; json.dump(X, open(T + "lines.json", "w", encoding="utf-8"), ensure_ascii=False)
     base, sr = sf.read(D + "ref/me_lively.wav", dtype="float32"); base = base if base.ndim == 1 else base.mean(1); text = open(D + "ref/me_lively.txt", encoding="utf-8").read().strip()
     with V.Server("en", "me_lively", D + "models/qwen3-tts-q6k.gguf") as s:
-        me = dict(s.me)
+        me = (s.ref, s.text)
         for st, L in X.items():
             for way in ("now", "ctx"):
                 last = None
                 for i, x in enumerate(L):
-                    w = "now" if i == 0 else way; s.me = dict(me)
+                    w = "now" if i == 0 else way; s.ref, s.text = me
                     if way == "ctx" and i:
-                        y, r = sf.read(last[0], dtype="float32"); y = y if y.ndim == 1 else y.mean(1); y = librosa.resample(y, orig_sr=r, target_sr=sr) if r != sr else y; y = y * (np.sqrt((base ** 2).mean()) / max(1e-6, np.sqrt((y ** 2).mean()))); p = f"{T}ref_{st}_{i}.wav"; sf.write(p, np.concatenate([base, np.zeros(sr // 4, np.float32), y]), sr); s.me.update(voice_ref=p, reference_text=text + " " + L[i - 1])
+                        y, r = sf.read(last[0], dtype="float32"); y = y if y.ndim == 1 else y.mean(1); y = librosa.resample(y, orig_sr=r, target_sr=sr) if r != sr else y; y = y * (np.sqrt((base ** 2).mean()) / max(1e-6, np.sqrt((y ** 2).mean()))); p = f"{T}ref_{st}_{i}.wav"; sf.write(p, np.concatenate([base, np.zeros(sr // 4, np.float32), y]), sr); s.ref, s.text = f"../../t47/ref_{st}_{i}", text + " " + L[i - 1]
                     for k in KS:
                         q = f"{w}_{st}_{i}_{k}"; f = T + q + ".wav"
                         if q not in J: s(x, f, k); ok, like, h = C(f, x); J[q] = dict(ok=ok, like=like, heard=h)
