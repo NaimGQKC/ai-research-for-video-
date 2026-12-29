@@ -59,4 +59,9 @@ elif cmd == "plan":
     out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w")); os.path.exists(D + "/plan_old.json") and os.remove(D + "/plan_old.json")
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
-    V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only); p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)
+    V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only)
+    import occluders   # a microphone, hair or a hand in front of the mouth stays as filmed; the drawing model, shown the mouth from another moment, would rub it out
+    if os.path.exists(occluders.MODEL):
+        q = f"{D}/{l}_keep.npy"; subprocess.run([tv_paths.LIPS_PY, occluders.__file__, f"{D}/{l}_in.mp4", p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz", str(n), q], check=True, env=dict(os.environ, PYTHONPATH=os.path.dirname(occluders.__file__))); V = occluders.put_back(V, src, M[:n], np.load(q), z["real_lm"][P["a"]:P["a"] + n, 48:60])
+    else: print("objects in front of the face are not kept: missing", occluders.MODEL)
+    p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)

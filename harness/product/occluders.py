@@ -1,15 +1,20 @@
 """Whatever is in front of the face (microphone, hair, hand, cup) stays as filmed.  The drawing model is shown the mouth from another moment (ref_map), so it does not know
 about objects in front of this one and rubs them out.  Google's MediaPipe selfie_multiclass model (Apache-2.0) finds hair and "other things"; each found patch then
-grows over neighbouring pixels of the same colour, because the model often marks only part of an object.  Nothing is specific to a person.  Not yet in the app."""
-import cv2, numpy as np, mediapipe as mp
-from mediapipe.tasks import python as T
-from mediapipe.tasks.python import vision
+grows over neighbouring pixels of the same colour, because the model often marks only part of an object.  A patch that lies wholly inside the lips' outline is ignored (teeth or
+tongue mistaken for an object must never bring the filmed mouth back).  Nothing is specific to a person.
 
-MODEL = "C:/Users/anaim/ai-video-work/small/seg/selfie_multiclass_256x256.tflite"
+python occluders.py FILMED.mp4 RAW.npz N OUT.npy    (latentsync16 python: it has mediapipe) writes the masks of the first N pictures, lined up like the drawn faces."""
+import sys, cv2, numpy as np
+import tv_paths
+
+MODEL = tv_paths.WORK + "small/seg/selfie_multiclass_256x256.tflite"
 
 
 def found(faces, reach=.07, alike=16.0):
     """faces: the filmed pictures lined up like the drawn ones (n, H, W, 3), BGR.  Returns one soft mask (0..1) per picture."""
+    import mediapipe as mp
+    from mediapipe.tasks import python as T
+    from mediapipe.tasks.python import vision
     S = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=T.BaseOptions(model_asset_buffer=open(MODEL, "rb").read()), output_category_mask=True))
     raw = []
     for f in faces:
@@ -26,9 +31,25 @@ def found(faces, reach=.07, alike=16.0):
     return [cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.5) for m in both]
 
 
-def keep(made, filmed, mats, size):
-    """made, filmed: whole pictures.  mats: picture to lined-up face.  size: (W, H) of the lined-up face.  Returns `made` with the objects put back."""
-    al = [cv2.warpAffine(f, M, size, flags=cv2.INTER_CUBIC) for f, M in zip(filmed, mats)]; out = []
-    for v, f, M, m in zip(made, filmed, mats, found(np.stack(al))):
-        a = cv2.warpAffine(m, M, (f.shape[1], f.shape[0]), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)[..., None]; out.append((v * (1 - a) + f * a + .5).astype(np.uint8))
+def put_back(made, filmed, mats, masks, mouths=None):
+    """made, filmed: whole pictures.  mats: picture to lined-up face.  masks: from found().  mouths: the filmed lips' outline points per picture (picture coordinates)."""
+    out = []
+    for i, (v, f, M, m) in enumerate(zip(made, filmed, mats, masks)):
+        a = cv2.warpAffine(np.asarray(m, np.float32) / (255 if m.dtype == np.uint8 else 1), M, (f.shape[1], f.shape[0]), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+        if mouths is not None and a.any():
+            lips = np.zeros(a.shape, np.uint8); cv2.fillPoly(lips, [np.round(mouths[i]).astype(np.int32)], 1); n, comp = cv2.connectedComponents((a > .05).astype(np.uint8))
+            for c in range(1, n):
+                if lips[comp == c].all(): a[comp == c] = 0
+        a = a[..., None]; out.append((v * (1 - a) + f * a + .5).astype(np.uint8))
     return out
+
+
+def keep(made, filmed, mats, size, mouths=None):
+    """The two steps in one, where mediapipe is at hand.  size: (W, H) of the lined-up face."""
+    al = np.stack([cv2.warpAffine(f, M, size, flags=cv2.INTER_CUBIC) for f, M in zip(filmed, mats)]); return put_back(made, filmed, mats, found(al), mouths)
+
+
+if __name__ == "__main__":
+    video, raw, n, out = sys.argv[1], np.load(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; H, W = raw["faces"].shape[1:3]; c = cv2.VideoCapture(video)
+    al = np.stack([cv2.warpAffine(c.read()[1], M, (W, H), flags=cv2.INTER_CUBIC) for M in raw["mats"][:n]])
+    np.save(out, np.stack([(m * 255 + .5).astype(np.uint8) for m in found(al)]))
