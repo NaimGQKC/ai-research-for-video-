@@ -367,6 +367,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: Doc 99, what people stop for by type of customer (web research plus 353,589 TikTok posts, each against its own account). Text with "she/he/they said or did": +20 % views (13 to 28); answering a comment +25 % (16 to 35); "when you..." +12 %; tips get saved (+16 %), not watched more. Same-day correction: a first count called the +18 % "customer moments"; posts that name a customer show no gain (-23 %, -43 to +3). Captions only, no cause shown, none proven in our trades. No script rule changed yet: the owner reads two openings first.
 
+- 2026-12-29: Script rules changed after the owner's choice (one listener, "probably b", two openings read as text): own moment first, then the speaker's own streets, famous stories last; the place is named early for local trades. Three turns and the repeated opening word are advice now, no longer a stop. No video made with the new rules yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

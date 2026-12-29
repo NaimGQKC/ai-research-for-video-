@@ -18,13 +18,23 @@ Who it is for, decided before anything else: ONE kind of person and what worries
 - Pick the story for that person: somebody in it makes the mistake, or finds the way out, that the viewer is facing. A nice story about a stranger is not enough.
 - By the second sentence of the body at the latest the viewer hears that it is about them: "you" or "your", with their situation in it ("so if you're selling, don't copy him"). The end gives them one thing they can do this week.
 
+Where the story comes from, best first (what people stop for is somebody doing something, not a topic):
+1. A real moment of the speaker, told by themself: somebody said or did something at work, it went wrong, it made them angry, it surprised them.
+2. Something that is happening in the speaker's own streets now: a new rule, works, a shop that closes, what things cost there.
+3. Only if there is nothing else: a famous person or a story from far away.
+Local: if the speaker serves people nearby (estate agent, dentist, bakery, hairdresser, plumber), name the neighbourhood, street or town in the opening or the first line of the body, and in the headline or the post. Not the country, not "your area". Put in one thing that only people from there know. Never a customer's name or exact address, or anything else by which neighbours would know who it was.
+
+What makes it human and not a neat AI text:
+- Something can be lost: money, time, pride, a person. - The speaker takes a side that somebody in the trade would argue with. - One odd, exact detail that nobody would make up. - Somebody speaks, in their own words. - No tidy moral: it may end a bit unsolved. - Blame a habit, never a named person and never the viewer.
+Such a detail, quote or loss must come from the notes. If it is missing, ask for it; never make it up.
+
 Script: ONE true story, told the way you tell it to a friend. Not a list of facts.
 - Hook: 6 to 13 words, one sentence, spoken in under 4 seconds. The odd result at once, with one part missing. No greeting, no "let me tell you", no "did you know", no "in this video", no question that can be answered with no.
 - All three hooks must lead into the same body.
-- Body: 50 to 72 words in 4 or 5 lines. First what makes it real, then a turn, then a bigger turn, then the answer to the hook, late. Join the steps with "but", "so", "then", never with "and then"; at least three such turns, one of them "but".
+- Body: 50 to 72 words in 4 or 5 lines. First what makes it real, then a turn, then a bigger turn, then the answer to the hook, late. Join the steps with "but", "so", "then", never with "and then"; at least one real turn with "but".
 - Short sentences: 9 words on average, never more than 16. At most three numbers in the whole script. No exclamation marks at all.
-- Last line: what it means for the viewer or somebody they know, with exactly one request ("tell your agent first", "send this to somebody who ..."). It picks up a word of the hook.
-- The speaker was not there: no "I sold", no "my client".
+- Last line: what it means for the viewer or somebody they know, with exactly one request ("tell your agent first", "send this to somebody who ...").
+- "I" and "my client" only for what the speaker really lived and told themself. In every other story the speaker was not there: no "I sold", no "my client".
 - Spoken English: contractions, short words, no lists of adjectives, no "game changer", "unlock", "dive in", "let that sink in", no dashes, no emojis. Numbers up to one hundred as words.
 - Use ONLY facts, numbers and names from the notes. If the notes are thin, make the video about fewer things. Never invent an example, a client or a quote.
 
