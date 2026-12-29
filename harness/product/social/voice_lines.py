@@ -54,6 +54,7 @@ if __name__ == "__main__":
         if s.get("voice") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(s["voice"], f"{a.dir}/{s['id']}.wav")
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
     if not todo: sys.exit(0)
+    new = {s["id"] for s in todo}
     if by == "me":
         os.environ.setdefault("CHECK_DEV", "cpu"); import voice_take as V, voice_other as O; K = V.Check(lang); O.recording(K, voice, [s for s in S if s.get("say")], a.dir, lang); todo = []
     elif by == "elevenlabs": import voice_other as O
@@ -76,7 +77,7 @@ if __name__ == "__main__":
             jobs = []
             for s in todo:
                 i = s["id"]; n = min(a.takes - len(good[i]), max(8, a.takes + 4) - seen[i]) if i not in first else open_takes - seen[i]
-                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k); jobs.append(ex.submit(look, s, k, f, time.time() - t)); seen[i] = k
+                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append(ex.submit(look, s, k, f, time.time() - t)); seen[i] = k
             if not jobs: break
             for j in jobs:
                 i, g = j.result()
@@ -87,5 +88,5 @@ if __name__ == "__main__":
             if g: g = [q for q in g if slow(q, s)] or g; g = [q for q in g if TH[q[1]] >= min(.7, max(TH[x[1]] for x in g))] if ear else g; f = pick(g, Z, -1 if by != "ours" else .6 if ear else .75, None if by != "ours" else Z[mine][0]) if Z else g[0][1]; shutil.copy(f, f"{a.dir}/{s['id']}.wav"); print(s["id"], "kept", os.path.basename(f), *([f"{'push' if s['id'] in first else 'pitch span'} {Z[f][1]:.1f}, first take {Z[g[0][1]][1]:.1f}"] if Z else []))   # good lines stay, also when another one fails
         print(f"picked in {time.time() - t1:.0f} s", flush=True)
         if todo and not all(good.values()): sys.exit("no good take for " + ", ".join(k for k, g in good.items() if not g) + ": the lines above show what was heard; say it in other words")
-    import word_times as T; out = {s["id"]: T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"], lang) for s in S if s.get("say")}; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)
+    import word_times as T; q = a.dir + "/words.json"; was = json.load(open(q, encoding="utf-8")) if os.path.exists(q) else {}; out = {s["id"]: was[s["id"]] if s["id"] in was and s["id"] not in new else T.times(K.P, K.M, f"{a.dir}/{s['id']}.wav", s["say"], lang) for s in S if s.get("say")}   # lines that stay keep their times, or a cut could move by a frame and need a new face; json.dump(out, open(a.dir + "/words.json", "w", encoding="utf-8"), indent=0)
     print(f"all lines {time.time() - t0:.0f} s", flush=True)

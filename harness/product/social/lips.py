@@ -33,12 +33,17 @@ elif cmd == "plan":
         else: run = l if s0 == 0 else f"{l}-{s0}"; SEG[run] = dict(line=l, s0=s0, s1=s1)
     w = np.linalg.norm(LM[:, 0] - LM[:, 16], axis=1); nose = LM[:, 30]; yaw = (nose[:, 0] - LM[:, 0, 0]) / (LM[:, 16, 0] - LM[:, 0, 0])
     mv = np.r_[0, np.linalg.norm(np.diff(nose, axis=0), axis=1)] / w * 100; cost = mv + 12 * np.clip(abs(yaw - .45) - .06, 0, None); used = np.zeros(N, bool); out, plan = [], {}
+    if os.path.exists(D + "/plan_old.json"):   # one line was changed: faces that are already drawn stay, only the rest is drawn, on footage no other part uses
+        for c, v in json.load(open(D + "/plan_old.json")).items():
+            hit = [l for l, g in SEG.items() if any(x["line"] == g["line"] and x["s0"] <= g["s0"] and g["s1"] <= x["s1"] for x in v["parts"])]
+            if hit: plan[c] = v; used[v["a"]:v["a"] + v["n"]] = True; [SEG.pop(l) for l in hit]
+        print("kept", {c: [x["line"] for x in v["parts"]] for c, v in plan.items()}, "to draw", list(SEG))
     need = {l: g["s1"] - g["s0"] for l, g in SEG.items()}
     parts = {l: [dict(line=g["line"], s0=g["s0"], s1=g["s1"], c0=0)] for l, g in SEG.items()}
-    if ST.get("one_take", True) and len(SEG) > 1:   # all face parts behind each other on one unbroken stretch of footage: fewer leftover frames, one start
+    if SEG and (os.path.exists(D + "/plan_old.json") or ST.get("one_take", True) and len(SEG) > 1):   # all face parts behind each other on one unbroken stretch of footage: fewer leftover frames, one start
         ps, c0 = [], 0
         for l, g in SEG.items(): ps.append(dict(line=g["line"], s0=g["s0"], s1=g["s1"], c0=c0)); c0 += g["s1"] - g["s0"]
-        parts = {"all": ps}; need = {"all": c0}
+        k = "all" if not os.path.exists(D + "/plan_old.json") else next(f"fix{i}" for i in range(1, 99) if not os.path.exists(f"{D}/fix{i}_face.mp4")); parts = {k: ps}; need = {k: c0}
     for l in sorted(parts, key=lambda l: -need[l]):   # the longest clip chooses first
         n = -(-(need[l] + 10) // 16) * 16 - 10; q = parts[l][0]; pre = min(q["s0"], n - need[l]); q["s0"] -= pre; need[l] += pre; [x.update(c0=x["c0"] + pre) for x in parts[l][1:]]; c = np.convolve(cost, np.ones(n) / n, "valid"); u = np.convolve(used, np.ones(n), "valid") > .5; a = ST.get("from", {}).get(l); cc = np.where(u | (np.arange(len(u)) % 16 > 0 if STORE else False), 1e9, c); a = calm(cc, n) if a is None else a; b = a + n; assert b <= N and (l in ST.get("from", {}) or not u[a]), "not enough footage"
         used[a:b] = True; v, s = f"{D}/{l}_in.mp4", f"{D}/{l}_in.wav"; buf = np.zeros(n * 640, np.float32)   # 16 kHz, 640 samples a frame
@@ -50,7 +55,7 @@ elif cmd == "plan":
         if STORE:   # only near the ends, where it lies outside this piece, the piece's own choice stays
             fix = examples(a, b); ref = [x if 0 <= x < n else y for x, y in zip(fix, ref)]; keep = keeps(a)
         plan[l] = dict(parts=parts[l], a=a, n=n, need=need[l]); out.append(job(a, n, v, s, ref, f"soc_{os.path.basename(D)}_{l}", **keep)); print(l, "frames", a, "to", b, "needed", need[l], f"calm {cost[a:b].mean():.2f}")
-    out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w"))
+    out.sort(key=lambda c: -len(c["ref_map"])); json.dump(out, open(D + "/lips.json", "w")); json.dump(plan, open(D + "/plan.json", "w")); os.path.exists(D + "/plan_old.json") and os.remove(D + "/plan_old.json")
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
     V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only); p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)
