@@ -586,3 +586,5 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 - The real test found two faults that 35 dry tests had missed. A failed change now gives the old video back.
 - Word cards now show a small picture when a word clearly means a thing (127 words in two languages, a list anybody can extend). A first try with a big dictionary was wrong about a third of the time.
 - Another voice program (dots.tts) was livelier in English but less like the person and made more mistakes. Dropped.
+- An actor's excited take, turned into the owner's voice, passes the numbers just barely. The step our research called the missing one (moving the pitch first) made it worse; the plain way won.
+- Letting each line hear the line before sounded like a good idea and failed: a copy of a copy stops being the person.

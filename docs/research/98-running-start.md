@@ -12,3 +12,19 @@ Rules written before any result.
 **Dropped if** the owner hears no difference: it makes the lines depend on each other, and changing one line gets harder.
 
 ## Results
+| way | right takes | likeness, minus now (95 %) | melody width | last line minus second | pitch jump | passes |
+|---|---|---|---|---|---|---|
+| now | 64 of 78 | 0.840 | 7.48 | +0.014 | 1.7 half tones | |
+| ctx | 67 of 78 | 0.608: -0.232 (-0.265 to -0.200) | 7.48, no change | **-0.164** | 1.7 | **no** |
+
+- The voice drifts away from the person with every line, in all six stories (worst line 0.36), although the real sample stays in front. A copy of a copy loses the person; trials 31 and 32 said the same. Middle pitch falls from 113 to 100 Hz.
+- It also brings nothing we can measure: same melody width, same pitch jumps. Not sent to the owner. Closed.
+
+## Trial 48: the whole story in one go, then cut (rules written before any result)
+**Why:** the third way of doc 94, experiment 4. It gives every line its context without copying a copy.
+**Way:** `one`: opening and all lines as one text, sample as today, starts 1 to 3; cut at the quietest point between the lines with our word times. Compared with `now` of trial 47, line by line, same stories.
+**Goes to the owner's ear if:** right takes at most 2 fewer in 30; likeness at most 0.05 lower; last line against second at most 0.03 worse than `now`.
+**Ear:** as in trial 47.
+**Known price:** one wrong word costs a whole new take. If it wins, single lines can still be changed the present way.
+
+## Results of trial 48
