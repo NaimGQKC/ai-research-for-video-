@@ -376,6 +376,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: Docs 100b (local content) and 100d (what we missed). Tool widened: eight kinds of post, and own scripts said word for word up to 160 words. Tests 53/53. Not yet judged by eye: any kind other than story and hype, and any video over 30 s.
 
+- 2026-12-29: Doc 100e (free sources of topic ideas, any subject). Nothing built. Madrid's register is left out: its rules for automated readers are unclear.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
