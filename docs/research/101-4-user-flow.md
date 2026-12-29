@@ -171,7 +171,7 @@ We do ask, once: "is this you?" and "another language?".
 ## What I trust least
 
 1. **The shares lost.** All mine.
-2. **The download.** Installed on our laptop it is about 20 GB: programs 16.1 (measured today, unslimmed), models 3.8 (26 December). Packed size and unpacking time are unknown; 10 GB may be too low.
+2. **The download.** Installed on our laptop it is about 20 GB: programs 16.1 (measured today, unslimmed), models 3.8 (26 December). Since 29 December one program folder does the work of two: about 13 GB in all. Packed size and unpacking time are unknown; 10 GB may be too low.
 3. **Filming by phone straight to the computer.** Not built or tried.
 4. **Words before filming.** Two reports disagreed; step A tries both.
 
