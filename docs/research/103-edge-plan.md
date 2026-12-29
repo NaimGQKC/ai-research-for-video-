@@ -88,3 +88,5 @@ Pass: 1 pass after repair at typical 1.0 or lower and at most 2 frames over 5, a
 ## Success bars (proposed to the owner, 29 December; not yet chosen)
 Quality for every bar: the owner would post it. 1) NVIDIA 6 GB or more, under 10 min a video. 2) NVIDIA 4 GB, under 20 min. 3) No graphics card, 16 GB memory, under 2 h or overnight (proposed as "success"). 4) No graphics card, 8 GB, overnight. 5) Recent iPhone, under 30 min.
 Processor-only estimate for 13 s of face, from the measured block: 4 passes 3.9 h; 2 passes about 2.3 h; 1 pass about 1.6 h (182 min of network divided by 2 or 4, plus 49 min of picture decoding).
+
+Result: Lip colour repair (each lip held at the middle colour of the 9 frames around it, after drawing) on the 1-pass version: lower lip typical colour distance 1.8 -> 0.3, frames over 5 units 10 -> 0 (today's 4 passes: 0.7 and 1; footage: 0.7 and 11). Passes the number mark written beforehand; not yet judged by eye.
