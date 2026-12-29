@@ -60,3 +60,7 @@ Weak points: reckoned from one block, never run end to end; no long-run heat; we
 | musefull (standard paste, added after seeing the ghost) | - | 253 s | not logged | no ghost, smooth and pale, small mouth movement |
 Fault found and fixed before showing: the partial picture decode is built for 512 px and left grey blocks in the 256 px model; it is off for small4/small2.
 The clip's first 6 s, names hidden: `ai-video-work/ladder/ladder.mp4`, key in `KEY_private.json`.
+
+## Ladder, second round (written before running)
+Owner: give the small models today's tactics, or the judging is unfair. Checked: LatentSync 1.5 rungs already had all of them (same code, mask and paste). MuseTalk did not. It now gets: (a) boxes smoothed over 5 frames, (b) the reference picture from another, open-mouth frame (the old mouth is then fully hidden), (c) the same paste as the others, with today's head tracking and face outline; its colours are matched on the forehead it only copies.
+The two earlier MuseTalk rungs (its own pasting, tight and standard) are replaced by this one. P12 had found (b) made no difference to lip closure; it is included because the owner asked for the same treatment.

@@ -4,8 +4,8 @@ Run with the musetalk python, ffmpeg on the PATH.  One graphics card job at a ti
 import os, sys, json, subprocess, shutil, random, re, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; SRC = W + "videos/free-forever-208c4/"; D = W + "ladder/"
 LP = os.path.expanduser("~/anaconda3/envs/latentsync16/python.exe"); FOUR, TWO, ONE = [999, 645, 343, 24], [999, 500], [999]
-# rung: (lip model, noise steps = passes).  "16" = LatentSync 1.6 at 512 px (today), "15" = LatentSync 1.5 at 256 px, "mt" = MuseTalk 1.5 with the tight mouth paste
-RUNGS = dict(big4=("16", FOUR), big2=("16", TWO), big1=("16", ONE), small4=("15", FOUR), small2=("15", TWO), muse=("mt", None), musefull=("mt-full", None))
+# rung: (lip model, noise steps = passes).  "16" = LatentSync 1.6 at 512 px (today), "15" = LatentSync 1.5 at 256 px, "mt" = MuseTalk 1.5 given today's fixes (steady boxes, reference from another frame, the same paste)
+RUNGS = dict(big4=("16", FOUR), big2=("16", TWO), big1=("16", ONE), small4=("15", FOUR), small2=("15", TWO), muse=("mt", None))
 
 
 def run(cmd, log, **k):
@@ -19,7 +19,10 @@ def draw(name):
     for f in ("all_in.mp4", "all_in.wav", "story.json", "plan.json"): shutil.copy(SRC + f, d + f)
     E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE="free")
     if model.startswith("mt"):
-        code, s = run([sys.executable, "-u", R + "harness/product/tight_fast.py", d + "all_in.mp4", d + "all_in.wav", d + "all_face.mp4", "--nocache", "--work", d + "work", *(["--official"] if model == "mt-full" else [])], d + "log_lips.txt", cwd=W + "MuseTalk", env=dict(E, PYTHONPATH=W + "MuseTalk"))
+        json.dump(json.load(open(SRC + "lips.json"))[0]["ref_map"], open(d + "ref.json", "w"))
+        code, s = run([sys.executable, "-u", R + "harness/product/tight_fast.py", d + "all_in.mp4", d + "all_in.wav", d + "tight.mp4", "--nocache", "--work", d + "work", "--ref", d + "ref.json", "--smooth", "5", "--dump", d + "mt.npz"], d + "log_lips.txt", cwd=W + "MuseTalk", env=dict(E, PYTHONPATH=W + "MuseTalk"))
+        if code == 0:
+            into_our_crop(d, name); code, p = run([sys.executable, "-u", R + "harness/product/social/lips.py", "face", d[:-1], "all"], d + "log_paste.txt", env=E); s += p
     else:
         job = json.load(open(SRC + "lips.json"))[0]; [job.pop(k, None) for k in ("store", "store_at", "store_key")]   # no stored pieces: every rung starts from the same place
         job.update(name=f"soc_{name}_all", steps=len(ts), plan={"ts": ts, "solver": "dpm"}, video=d + "all_in.mp4", audio=d + "all_in.wav"); json.dump([job], open(d + "lips.json", "w"))
@@ -32,6 +35,16 @@ def draw(name):
     log = open(d + "log_lips.txt", errors="replace").read(); m = re.findall(r"'unet': ([\d.]+)", log); peak = re.findall(r"reserved=(\d+)MiB", log)
     res = dict(rung=name, ok=code == 0 and os.path.exists(d + "all_face.mp4"), seconds=round(s), network_s=float(m[-1]) if m else None, peak_mib=int(peak[-1]) if peak else None)
     json.dump(res, open(d + "result.json", "w")); print(res, flush=True)
+
+
+def into_our_crop(d, name):   # MuseTalk's lower half, colours matched on the forehead it only copies, cut out with today's head tracking, so lips.py pastes it exactly like the others
+    import cv2, numpy as np
+    z = np.load(d + "mt.npz"); F, B = z["faces"], z["boxes"]; y = np.load(W + "runs/soc_big4_all/raw.npz"); M = y["mats"]; fh, fw = y["faces"].shape[1:3]; c = cv2.VideoCapture(d + "all_in.mp4"); out = []
+    for i in range(len(F)):
+        ok, ori = c.read(); assert ok; x1, y1, x2, y2 = B[i]; h = y2 - y1; g = cv2.resize(F[i], (int(x2 - x1), int(h)), interpolation=cv2.INTER_LANCZOS4).astype(np.float32); o = ori[y1:y2, x1:x2].astype(np.float32); top = int(h * .4)
+        g += np.clip(o[:top].mean((0, 1)) - g[:top].mean((0, 1)), -25, 25); w = np.clip((np.arange(h) / h - .45) / .1, 0, 1)[:, None, None]; comp = ori.copy(); comp[y1:y2, x1:x2] = np.clip(w * g + (1 - w) * o, 0, 255).astype(np.uint8)
+        out.append(cv2.warpAffine(comp, M[i], (fw, fh), flags=cv2.INTER_LANCZOS4)[:, :, ::-1])
+    os.makedirs(W + f"runs/soc_{name}_all", exist_ok=True); np.savez(W + f"runs/soc_{name}_all/raw.npz", faces=np.stack(out + out[-2:]), mats=np.concatenate([M[:len(out)], M[len(out) - 2:len(out)]]))
 
 
 def sound():   # the clip's voice at 48 kHz, laid out exactly as the 16 kHz track the lips were drawn from (lips.py plan)

@@ -18,7 +18,7 @@ import musetalk.utils.preprocessing as pre
 from musetalk.utils.preprocessing import coord_placeholder
 
 ap = argparse.ArgumentParser(); ap.add_argument("video"); ap.add_argument("audio"); ap.add_argument("out"); ap.add_argument("--official", action="store_true")
-ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work"); ap.add_argument("--nocache", action="store_true"); a = ap.parse_args()
+ap.add_argument("--work", default="C:/Users/anaim/ai-video-work/product_work"); ap.add_argument("--nocache", action="store_true"); ap.add_argument("--ref"); ap.add_argument("--smooth", type=int, default=0); ap.add_argument("--dump"); a = ap.parse_args()   # ladder (doc 103): another frame as the reference (JSON list, frame -> frame), steadier boxes, keep the drawn faces
 T = {}; t0 = time.time()
 def lap(k, t): T[k] = round(time.time() - t, 2)
 dev = torch.device("cuda:0"); torch.cuda.reset_peak_memory_stats()
@@ -50,11 +50,15 @@ else:
         half = lm[29]; dist = np.max(lm[:, 1]) - half[1]; up = max(0, half[1] - dist)
         box = (np.min(lm[:, 0]), int(up), np.max(lm[:, 0]), np.max(lm[:, 1])); coords.append(box if (box[3] - box[1] > 0 and box[2] - box[0] > 0 and box[0] >= 0) else bb); real_lm.append(lm)
     lap("landmarks_boxes", t)
+    if a.smooth and all(b != coord_placeholder for b in coords):
+        B = np.array(coords, float); h = a.smooth // 2; coords = [tuple(int(v) for v in B[max(0, i - h):i + h + 1].mean(0).round()) for i in range(len(B))]
     t = time.time(); lat = []
     for bb, fr in zip(coords, frames):
         if bb == coord_placeholder: continue
         x1, y1, x2, y2 = bb; y2 = min(y2 + 10, fr.shape[0]); lat.append(vae.get_latents_for_unet(cv2.resize(fr[y1:y2, x1:x2], (256, 256), interpolation=cv2.INTER_LANCZOS4)))
     lap("vae_encode", t); torch.save({"coords": coords, "real_lm": real_lm, "lat": lat}, cpath)
+if a.ref:
+    import json; R = json.load(open(a.ref)); assert len(lat) == len(frames); lat = [torch.cat([lat[i][:, :4], lat[min(R[min(i, len(R) - 1)], len(lat) - 1)][:, 4:]], 1) for i in range(len(lat))]
 fcy, ccy, lcy, rcy = frames + frames[::-1], coords + coords[::-1], lat + lat[::-1], real_lm + real_lm[::-1]
 t = time.time(); res_list = []; gen = datagen(whisper_chunks=chunks, vae_encode_latents=lcy, batch_size=8, delay_frame=0, device=dev)
 with torch.no_grad():
@@ -62,6 +66,8 @@ with torch.no_grad():
         pr = unet.model(lb.to(dtype=unet.model.dtype), ts, encoder_hidden_states=pe(wb)).sample
         res_list += list(vae.decode_latents(pr))
 torch.cuda.synchronize(); lap("unet_vae_decode", t)
+if a.dump:
+    np.savez(a.dump, faces=np.stack([r.astype(np.uint8) for r in res_list[:len(frames)]]), boxes=np.array([(b[0], b[1], b[2], min(b[3] + 10, frames[0].shape[0])) for b in ccy[:min(len(res_list), len(frames))]]))
 def hull(lm, shape, grow):
     m = np.zeros(shape[:2], np.float32); cv2.fillConvexPoly(m, cv2.convexHull(lm.astype(np.int32)), 1.0); return cv2.dilate(m, np.ones((grow, grow), np.uint8))
 def tight(ori, res, box, rlm):
