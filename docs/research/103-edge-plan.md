@@ -64,3 +64,9 @@ The clip's first 6 s, names hidden: `ai-video-work/ladder/ladder.mp4`, key in `K
 ## Ladder, second round (written before running)
 Owner: give the small models today's tactics, or the judging is unfair. Checked: LatentSync 1.5 rungs already had all of them (same code, mask and paste). MuseTalk did not. It now gets: (a) boxes smoothed over 5 frames, (b) the reference picture from another, open-mouth frame (the old mouth is then fully hidden), (c) the same paste as the others, with today's head tracking and face outline; its colours are matched on the forehead it only copies.
 The two earlier MuseTalk rungs (its own pasting, tight and standard) are replaced by this one. P12 had found (b) made no difference to lip closure; it is included because the owner asked for the same treatment.
+
+## Ladder, first blind result (29 December)
+First blind result on the quality ladder (owner, one 6 s clip, seven rungs): order F > B > A > E > G, the rest unusable; would post B, F or G. Unsealed: F = big1 (today's model, ONE pass), B = big4 (today), A = small4, E = small2, G = big2, C and D = MuseTalk (its own pasting). F was called surprisingly good on the lips. Complaint: in some too much of the face is softened. One clip, one viewer: it can drop rungs, not prove one pass equals four.
+
+## Third round (written before running)
+Same drawn faces, pasted on the mouth and chin only (cheeks and nose stay filmed), for every rung alike; today's big4 kept as it is as the control. One change: the paste.
