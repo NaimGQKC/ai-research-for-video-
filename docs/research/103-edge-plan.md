@@ -127,3 +127,5 @@ Mouth step run without a graphics card for the first time (one short block, 1 pa
 
 ## Pair test, answers
 Pair test unsealed: A = 1 pass, B = today; owner preferred B all three times, naming a chin fault. Three things differed (passes, paste, colour repair), so it does not show that 1 pass alone is worse. The owner also rejected two of the research points (post kinds: the writer already has eight; measuring posted videos: not needed now).
+
+Result, 6 % lower: **fail**. The blob at frames 80 to 86 went, but the model painted a grey patch on the neck (the hidden area reached the bottom edge of the face picture, so it had nothing below to go by). Pasting back only today's area did not help: the patch is in the drawing. Next, same rule: 3 % lower, drawn that way, pasted back as today.
