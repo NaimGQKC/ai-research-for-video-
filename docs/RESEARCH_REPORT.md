@@ -365,6 +365,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-29: Photos behind the cards without anybody placing them (one story, five photos): the graphics step takes 72 s with photos, 46 to 54 s with plain cards; voice, lips and face share unchanged; order of shots 78 % like the closest earlier video instead of 89 %. The search needs a looking eye: titles alone name the wrong person. Owner's verdict: waiting.
 
+- 2026-12-29: Doc 99, what people stop for by type of customer (web research plus 353,589 TikTok posts, each against its own account). Text with "she/he/they said or did": +20 % views (13 to 28); answering a comment +25 % (16 to 35); "when you..." +12 %; tips get saved (+16 %), not watched more. Same-day correction: a first count called the +18 % "customer moments"; posts that name a customer show no gain (-23 %, -43 to +3). Captions only, no cause shown, none proven in our trades. No script rule changed yet: the owner reads two openings first.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
