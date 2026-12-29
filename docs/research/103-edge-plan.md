@@ -93,3 +93,6 @@ Result: Lip colour repair (each lip held at the middle colour of the 9 frames ar
 
 ## Success bar (chosen)
 Success bar chosen by the owner (29 December): any 8 GB laptop, no graphics card; overnight is fine; quality unchanged (the owner would post it). Gaps as measured: lip step about 13 GB of memory and voice step 6.9 GB on the processor (doc 58), against perhaps 4.5 GB free on an 8 GB Windows laptop (estimate); the program also assumes an NVIDIA card in places. Steps run one after another, so each must fit on its own.
+
+## Correction: the 13 GB memory figure
+Withdrawn: "the lip step needs about 13 GB of memory on the processor" (told to the owner 29 December). The test script built the model and then read a second full copy while loading, both in 32-bit numbers, and did not use the compressed 8-bit file; the peak it printed was that loading moment. What the step needs on the processor is not yet measured.
