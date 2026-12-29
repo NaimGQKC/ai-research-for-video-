@@ -153,3 +153,5 @@ Light voice (`VOICE_LIGHT=1`, off by default: voice print only, 4-bit file, smal
 Mouth memory, no graphics card. Failed: feeding the picture and attention layers 4 of the 16 frames at a time gave the same numbers but no saving (16-frame test 5.40 GB held, 5.19 before); not kept. Traced: one network call rises from 0.55 to 4.18 GB held, top in the widening (feed-forward) layers of the full-size blocks, in both the frame and the time halves. Running those layers 4096 points at a time: 3.49 GB, numbers within 2e-5, same time.
 
 Light voice, unsealed: the owner picked A and C ("probably"): A = English light, C = Spanish today. One line per language, weak. Light voice now on by default for English with no graphics card only; the card path and Spanish are unchanged.
+
+The owner: the light Spanish take (D) was not bad, only slow, and they would accept it to save memory. So the light voice is now on with no graphics card in both languages, and light Spanish is played up to 1.2 times faster, pitch kept: the four takes went from 5.4-5.8 s to 4.5-4.9 s. One faster line sent to the owner to check the speed.

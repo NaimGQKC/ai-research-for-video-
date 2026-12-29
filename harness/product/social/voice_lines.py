@@ -5,21 +5,23 @@ a take is checked while the next one is being spoken; the liveliest is kept: the
 Opening lines (English, doc 85) come out flat, and luck matters most there: 12 takes instead of 4, every second one spoken after a run-up that is cut off, and the one that stresses its words most is kept (against the person's own recordings, ref/me_move.json).
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
-No graphics card (LS_CPU), English: the light voice (voice print only, 4-bit, doc 103), picked by the owner on one line, 29 December.  Spanish keeps the full one (the light one spoke slowly).  VOICE_LIGHT=1 or 0 forces it.
+No graphics card (LS_CPU): the light voice (voice print only, doc 103), picked by the owner on one line per language, 29 December; in Spanish it speaks slowly and is played up to 1.2 times faster.  VOICE_LIGHT=1 or 0 forces it.
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import argparse, difflib, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = tv_paths.WORK + "voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
+def faster(f, out, text, wpm):   # plays a slow take faster, at most 1.2 times, pitch kept
+    w = wave.open(f); n = w.getnframes() / w.getframerate(); w.close(); k = min(1.2, max(1., wpm / (len(text.split()) / n * 60)))
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-af", f"atempo={k:.3f}", "-ar", "24000", "-ac", "1", out], check=True, stdin=subprocess.DEVNULL); os.remove(f)
 class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by CosyVoice3 (Apache 2.0); it speaks slowly, so each line is sped up to about 200 words a minute, at most 1.2 times, pitch kept (doc 79)
     def __init__(s, lang="en"): assert lang == "en", "excited voice: English only so far"; import voice_emote as E; s.S = E.Server(D + "models/cosyvoice3-q8_0.gguf", "cosyvoice3", "tts", "--request-option", "template_name=instruct", "--request-option", "instruct=" + HAPPY); s.me = {"voice_ref": D + "ref/me_both.wav", "reference_text": open(D + "ref/me_both.txt", encoding="utf-8").read().strip()}
     def __enter__(s): s.S.__enter__(); return s
     def __exit__(s, *a): s.S.__exit__(*a)
     def __call__(s, text, out, seed):
-        s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); w = wave.open(out + ".raw.wav"); n = w.getnframes() / w.getframerate(); w.close(); k = min(1.2, max(1., 200 / (len(text.split()) / n * 60)))
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out + ".raw.wav", "-af", f"atempo={k:.3f}", "-ar", "24000", "-ac", "1", out], check=True, stdin=subprocess.DEVNULL); os.remove(out + ".raw.wav")
+        s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); faster(out + ".raw.wav", out, text, 200)
 class Server:
-    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.light = os.environ.get("VOICE_LIGHT", "1" if lang == "en" and os.environ.get("LS_CPU") else "") == "1"; s.model = model or (own if os.path.exists(own) else D + f"models/qwen3-tts-q{4 if s.light else 6}k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
+    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.light = os.environ.get("VOICE_LIGHT", "1" if os.environ.get("LS_CPU") else "") == "1"; s.model = model or (own if os.path.exists(own) else D + f"models/qwen3-tts-q{4 if s.light else 6}k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
     def __enter__(s):
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.t = time.time()
         s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cpu" if os.environ.get("LS_CPU") else "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",
@@ -34,7 +36,8 @@ class Server:
         b = json.dumps({"model": "me", "input": text, "language": s.lang, "voice_ref": D + f"ref/{s.ref}.wav", "reference_text": s.text, "seed": seed, "response_format": "pcm", "stream_format": "audio"}).encode()
         try: r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{s.port}/v1/audio/speech", b, {"Content-Type": "application/json"}), timeout=300)
         except urllib.error.HTTPError as e: sys.exit("voice server: " + e.read().decode()[:600])
-        x = r.read(); w = wave.open(out, "wb"); w.setparams((1, 2, int(r.headers.get("X-Audio-Sample-Rate", 24000)), 0, "NONE", "")); w.writeframes(x); w.close()
+        slow = s.light and s.lang == "Spanish"; f = out + ".raw.wav" if slow else out; x = r.read(); w = wave.open(f, "wb"); w.setparams((1, 2, int(r.headers.get("X-Audio-Sample-Rate", 24000)), 0, "NONE", "")); w.writeframes(x); w.close()
+        if slow: faster(f, out, text, 190)   # the light Spanish voice speaks slowly (about 135 words a minute)
 RUN = "Wait, this is actually crazy. "
 def cut_run(K, f, say):   # takes the run-up off, at the quietest spot before the line
     import numpy as np, word_times as X
