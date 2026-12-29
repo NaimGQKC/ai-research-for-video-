@@ -1,0 +1,24 @@
+# 103. Back to the thesis: quality video on hardware people already own (29 December 2026)
+
+Owner: the point was video on a laptop, computer or iPhone you already own; test for smaller hardware; slow is acceptable.
+Today's product needs an NVIDIA card (about 6 GB, only ever tried on 8 GB). That breaks the thesis for most people.
+
+## What we already measured (16 December, stock face, this laptop)
+| Lip model | Picture size | Card memory, peak | Note |
+|---|---|---|---|
+| LatentSync 1.6 (today) | 512 | about 5 GB | best by the owner's eye |
+| LatentSync 1.5, 8-bit weights | 256 | 2.1 GB | scores as 16-bit on 2 clips; teeth "look strange" to the owner |
+| MuseTalk 1.5 | 256, one call per frame | 7.3 GB as run then (not trimmed) | owner: about 5/10; tighter paste was clearly better later |
+
+Never measured: any of them on the processor alone, on a 4 GB card, on a Mac or on a phone.
+
+## Tests, with the pass marks written now
+1. **Processor only** (one piece of each lip model and one spoken line, then worked out for a video with 13 s of face).
+   Under 1 hour: usable on any laptop. Under 8 hours: an overnight mode. Over 8 hours: dropped.
+2. **Small card:** the lightest model that passes test 3, with card memory capped at 4 GB. Pass: finishes, peak under 3.5 GB.
+3. **Is the lighter picture good enough?** Same line, same footage, today's model against each lighter one, full size, names hidden.
+   Pass: the owner says "I would post this" for the lighter one. Losing the side-by-side is allowed; being unpostable is not.
+4. **Phone:** nothing to run here. The scout (doc 103-scout) says which route could be tested without a phone first.
+
+Rules: one change at a time; times are from this laptop's processor (i7-10875H, 2020), a modern one differs;
+a time worked out from one piece is an estimate and is marked so.
