@@ -3,6 +3,7 @@
 HOOK: story["hooks"] = ["a", "a2", ...] lists opening lines that replace each other; the one named here is used, the others are left out (default: the first).
 DIR/story.json: scenes (spoken lines) and shots: {"at": [line, word number], "show": "face" | "voice" | "lips" | "laptop" | "rows" | "pic" | "art" | "split" (picture above, face below), "zoom": [from, to], "sfx": ["thud", "boom", "pop", "whoosh"] or [], ...}"""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
+import bed
 import json, os, subprocess, sys, wave
 import cv2, numpy as np
 D, MODE = sys.argv[1:3]; DRAW = MODE != "time"; W = tv_paths.WORK; ST = json.load(open(D + "/story.json", encoding="utf-8")); WT = json.load(open(D + "/words.json", encoding="utf-8")); FPS, SR, OW, OH = 25, 48000, 1080, 1920; LEAD, TAIL = .12, ST.get("tail", .10); rng = np.random.default_rng(3); FF = "ffmpeg"
@@ -25,16 +26,14 @@ for a, b in zip(SH, SH[1:] + [dict(f0=N)]): a["f1"] = b["f0"]; assert a["f1"] > 
 for h in SH:   # the lip clip that covers this shot, and where the shot starts in it
     o = h["f0"] - LN[h["line"]]["f0"]; c = [(l, x["c0"] - x["s0"]) for l, v in PLAN.items() for x in v.get("parts", [dict(line=v.get("line", l), s0=v.get("s0", 0), s1=v.get("s0", 0) + v["need"], c0=0)]) if h["show"] in FACE and x["line"] == h["line"] and x["s0"] <= o and o + h["f1"] - h["f0"] <= x["s1"]]
     h.setdefault("clip", c[0][0] if c else h["line"] if h["show"] in FACE and not PLAN else FIRST); assert h["show"] not in FACE or h["clip"] in ST["clips"], ("no lip clip covers", h); h["off"] = o + (c[0][1] if c else 0)
-# --- sound: the lines, the street's own noise in the gaps, a few soft effects
+# --- sound: the lines, their hiss carried through every hole (bed.py), a few soft effects
 for q in ST.get("voice_fx", []):   # a few words in another pitch, or through an ffmpeg filter, as a joke or a quote; only where no face is on screen
     v, a, b = LN[q["line"]]["x"], *(int(WT[q["line"]][q[k]][j] * SR) for k, j in (("from", 1), ("to", 2))); b = min(b, len(v)); r = q.get("pitch", 1); sg = subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", q.get("filter") or f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}", "-f", "f32le", "-"], input=v[a:b].tobytes(), stdout=subprocess.PIPE, check=True).stdout
     y = np.zeros(b - a, np.float32); z = np.frombuffer(sg, np.float32)[:b - a]; y[:len(z)] = z; m = SR // 100; w = np.ones(b - a, np.float32); w[:m] = np.linspace(0, 1, m); w[-m:] = w[:m][::-1]; v[a:b] = v[a:b] * (1 - w) + y * w
     f = LN[q["line"]]["f0"] + LEAD * FPS; assert not any(h["show"] in FACE and h["f0"] < f + b / SR * FPS and h["f1"] > f + a / SR * FPS for h in SH), "voice_fx over a face"
-mix = np.zeros(N * SR // FPS, np.float32); gap = np.ones_like(mix)
-for v in LN.values(): a = int((v["f0"] / FPS + LEAD) * SR); b = min(a + len(v["x"]), len(mix)); mix[a:b] += v["x"][:b - a]; gap[a:b] = 0
-r = sound(ST["room"]); n = 2048; F = r[:len(r) // n * n].reshape(-1, n) * np.hanning(n); e = (F ** 2).mean(1); A = np.abs(np.fft.rfft(F[e < np.quantile(e, .06)], axis=1)).mean(0); z = rng.standard_normal(len(mix) + n).astype(np.float32); tone = np.zeros(len(mix) + 2 * n, np.float32)
-for i in range(0, len(mix), n // 2): tone[i:i + n] += np.fft.irfft(np.fft.rfft(z[i:i + n] if len(z[i:i + n]) == n else rng.standard_normal(n)) * A).astype(np.float32) * np.hanning(n).astype(np.float32)
-ln = np.median([lev(v["x"], .04) for v in LN.values()]); tone = tone[:len(mix)] * (ln / (tone[:len(mix)].std() + 1e-9)); k = int(.03 * SR); gap = np.convolve(gap, np.ones(k) / k, "same"); mix += tone * gap
+mix = np.zeros(N * SR // FPS, np.float32)
+for v in LN.values(): a = int((v["f0"] / FPS + LEAD) * SR); b = min(a + len(v["x"]), len(mix)); mix[a:b] += v["x"][:b - a]
+mix, _ = bed.bed(mix, [v["x"] for v in LN.values()], SR, rng)   # one unbroken background: the voice's own hiss, also in the fades at a sentence's edges
 def put(x, at, db): i = max(0, int(at * SR)); x = x[:len(mix) - i]; mix[i:i + len(x)] += (x / np.abs(x).max() * 10 ** (db / 20)).astype(np.float32)
 def whoosh(d=.34):
     m = int(d * SR); u = np.linspace(0, 1, m); x = rng.standard_normal(m); y = np.zeros(m); s1 = s2 = 0.
