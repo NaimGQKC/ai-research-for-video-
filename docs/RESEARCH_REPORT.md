@@ -339,6 +339,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-29: Trial 39: short questions go up in only 17 % (English) and 36 % (Spanish) of the cases, and choosing among 4 takes gives a fully right take for 7 of 14 texts (rule: 95 %), so it is not used. P88: the head of the real clip follows the voice no more clearly than chance allows (0.236, 95 % limit of the control 0.242), closed. Doc 88.
 - 2026-12-29: The voice is now a part that can be swapped (own model, ElevenLabs account, own recording) and there are levels light, normal, best. ElevenLabs was only tested against a stand-in server. Doc 89.
 
+- **2026-12-29, voice sample and training (docs 90, 91):** widening the melody of a calm Spanish sample 1.6 times gives livelier speech (+1.33 semitones, 95 % +0.79 to +1.77) with words and accent unchanged (32 takes a way). Training the voice model once on 82 s of the person: no gain in English with a good sample (likeness -0.001, 27 against 30 of 30 takes right); in Spanish +0.043 (+0.024 to +0.061), partly circular. An earlier gain in English (+0.119) disappeared in the confirmation test. Noise and echo in the sample cost 0.05 to 0.18 likeness; ffmpeg's noise filter does not repair them and makes echo worse. One person, by measurement only; the owner's ear is open.
+- **2026-12-29, MoneyPrinterTurbo (doc 92):** its users complain most clearly that the pictures do not fit the words. No numbers found on how its videos perform.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

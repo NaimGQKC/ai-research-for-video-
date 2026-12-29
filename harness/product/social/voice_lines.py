@@ -17,7 +17,7 @@ class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by Co
         s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); w = wave.open(out + ".raw.wav"); n = w.getnframes() / w.getframerate(); w.close(); k = min(1.2, max(1., 200 / (len(text.split()) / n * 60)))
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", out + ".raw.wav", "-af", f"atempo={k:.3f}", "-ar", "24000", "-ac", "1", out], check=True, stdin=subprocess.DEVNULL); os.remove(out + ".raw.wav")
 class Server:
-    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; s.model = model or D + "models/qwen3-tts-q6k.gguf"
+    def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.model = model or (own if os.path.exists(own) else D + "models/qwen3-tts-q6k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
     def __enter__(s):
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.t = time.time()
         s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",

@@ -568,3 +568,9 @@ The owner would post the Spanish video: "it feels like my voice". But 5 minutes 
 ## 29 December 2026: what is missing from 80 to 100
 The owner puts the videos at 80 %. Two suspicions were measured. The voice often gets the melody of a short question wrong, and picking from four tries does not cure it. The head not moving with the voice turned out not to be a provable fault. A third thing showed up on the way: the Spanish recording the voice is copied from is very calm, about half the melody of the English ones or less, and the copy takes over that manner. The owner now says the voice is "not even close" to theirs, a day after saying the same sound felt like their voice; it is open whether the Spanish note is them at all.
 The owner also asked for parts that can be swapped. The voice can now come from our own model, from an ElevenLabs account or from a recording the person reads themselves, and there is a light, a normal and a best level.
+
+## 2026-12-29 - Voice training, bad recordings, MoneyPrinterTurbo
+- The calm Spanish voice note made a calm voice. Stretching only its melody cures that for free. It goes into the next Spanish video for the owner's ear.
+- Training the voice once per person looked great in the first test in English and vanished in the second, with a better sample. Kept for Spanish only, where it helps a little. The first test had an unfairly weak sample: our mistake, found by repeating it.
+- Bad recordings: noise and echo clearly hurt the copy. The free filter does not help. The app should ask for a better recording instead.
+- The owner asked how we differ from MoneyPrinterTurbo and confirmed the focus: the person's own face and brand. Its users mostly complain that pictures do not fit the words. YouTube stops paying for videos that look stamped from a template, so our checker now warns when a video is built like an earlier one.

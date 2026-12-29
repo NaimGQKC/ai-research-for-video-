@@ -60,3 +60,15 @@ Training helps in English and does little in Spanish, where there are only 13 s 
 
 ## Trial 43, written before any take: does it hold with the app's own samples?
 Ten new English and ten new Spanish sentences, 3 starts, 30 takes a language. Samples: `me_lively` and the widened Spanish note. Two ways only: base against "main part only, half". **Passes, per language, if** words right in at most 2 takes fewer, likeness higher with the whole 95 % interval above zero, melody not lower by more than 0.5 semitones. The English sample may overlap the held-out pieces; it is the same for both ways.
+
+## Trial 43, result: Spanish passes, English fails
+| | words right | likeness | minus base (95 %) | melody, minus base (95 %) |
+|---|---|---|---|---|
+| English, base | 30/30 | 0.794 | | |
+| English, trained | 27/30 | 0.793 | -0.001 (-0.019 to +0.015) | +0.2 (-1.6 to +1.6) |
+| Spanish, base | 21/30 | 0.636 | | |
+| **Spanish, trained** | **25/30** | **0.679** | **+0.043 (+0.024 to +0.061)** | -0.2 (-0.8 to +0.5) |
+
+- **English: dropped.** The gain of trial 41 (+0.119) came from testing with a weak sample. With the good sample of the app nothing is left, and 3 more takes have a wrong word. A good sample does the same job as training.
+- **Spanish: used** (`tuned-SAMPLE.gguf`, picked up by itself). Limits: the likeness is measured against the same 13 s note that is the sample and part of the training, so it is partly circular; there is no other Spanish recording of the owner. The words are not circular, but 25 against 21 of 30 can be chance.
+- So "training per person is the big difference" is **not** confirmed. It is a small help where the sample is poor or short.
