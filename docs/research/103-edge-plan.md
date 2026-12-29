@@ -46,3 +46,17 @@ One block of each model with the graphics card hidden (i7-10875H, 8 threads, 32-
 | LatentSync 1.6 (512 px, 4 passes, today) | 129.9 s / 16 frames a pass | 9.0 s | about 3.9 h | 13.4 GB |
 Against the marks: none of the two LatentSync versions is under 1 hour; today's is under 8 hours, so an overnight mode is possible on paper.
 Weak points: reckoned from one block, never run end to end; no long-run heat; weights were unpacked to 32-bit all at once, which is why memory is high (unpacking layer by layer would lower it, not done); an 8 GB laptop would not fit as measured.
+
+## Ladder run (29 December), awaiting the owner's eye
+326 frames of face drawn per rung on the RTX 2080 Super; "network" is the lip network alone, "all" includes loading and pasting (guard pauses possible).
+| Rung | Network | All | Card memory | What I saw in mouth stills |
+|---|---|---|---|---|
+| big4 (today) | 289 s | 446 s | 3.5 GB | the reference |
+| big2 | 148 s | 314 s | 3.5 GB | close to big4 |
+| big1 | 77 s | 233 s | 3.4 GB | shiny, speckled lower lip |
+| small4 | 47 s | 149 s | 3.3 GB | softer, few teeth, hair on the upper lip stronger |
+| small2 | 20 s | 114 s | 3.3 GB | like small4 |
+| muse (tight paste) | - | 243 s | not logged | ghost of the old lower lip when the filmed mouth was open |
+| musefull (standard paste, added after seeing the ghost) | - | 253 s | not logged | no ghost, smooth and pale, small mouth movement |
+Fault found and fixed before showing: the partial picture decode is built for 512 px and left grey blocks in the 256 px model; it is off for small4/small2.
+The clip's first 6 s, names hidden: `ai-video-work/ladder/ladder.mp4`, key in `KEY_private.json`.

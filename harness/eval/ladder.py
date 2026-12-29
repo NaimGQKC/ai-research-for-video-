@@ -5,7 +5,7 @@ import os, sys, json, subprocess, shutil, random, re, time
 R = "C:/Users/anaim/ai-research-for-video-/"; W = "C:/Users/anaim/ai-video-work/"; SRC = W + "videos/free-forever-208c4/"; D = W + "ladder/"
 LP = os.path.expanduser("~/anaconda3/envs/latentsync16/python.exe"); FOUR, TWO, ONE = [999, 645, 343, 24], [999, 500], [999]
 # rung: (lip model, noise steps = passes).  "16" = LatentSync 1.6 at 512 px (today), "15" = LatentSync 1.5 at 256 px, "mt" = MuseTalk 1.5 with the tight mouth paste
-RUNGS = dict(big4=("16", FOUR), big2=("16", TWO), big1=("16", ONE), small4=("15", FOUR), small2=("15", TWO), muse=("mt", None))
+RUNGS = dict(big4=("16", FOUR), big2=("16", TWO), big1=("16", ONE), small4=("15", FOUR), small2=("15", TWO), muse=("mt", None), musefull=("mt-full", None))
 
 
 def run(cmd, log, **k):
@@ -18,14 +18,14 @@ def draw(name):
     model, ts = RUNGS[name]; d = D + name + "/"; os.makedirs(d, exist_ok=True)
     for f in ("all_in.mp4", "all_in.wav", "story.json", "plan.json"): shutil.copy(SRC + f, d + f)
     E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE="free")
-    if model == "mt":
-        code, s = run([sys.executable, "-u", R + "harness/product/tight_fast.py", d + "all_in.mp4", d + "all_in.wav", d + "all_face.mp4", "--nocache", "--work", d + "work"], d + "log_lips.txt", cwd=W + "MuseTalk", env=dict(E, PYTHONPATH=W + "MuseTalk"))
+    if model.startswith("mt"):
+        code, s = run([sys.executable, "-u", R + "harness/product/tight_fast.py", d + "all_in.mp4", d + "all_in.wav", d + "all_face.mp4", "--nocache", "--work", d + "work", *(["--official"] if model == "mt-full" else [])], d + "log_lips.txt", cwd=W + "MuseTalk", env=dict(E, PYTHONPATH=W + "MuseTalk"))
     else:
         job = json.load(open(SRC + "lips.json"))[0]; [job.pop(k, None) for k in ("store", "store_at", "store_key")]   # no stored pieces: every rung starts from the same place
         job.update(name=f"soc_{name}_all", steps=len(ts), plan={"ts": ts, "solver": "dpm"}, video=d + "all_in.mp4", audio=d + "all_in.wav"); json.dump([job], open(d + "lips.json", "w"))
         L = dict(E, PYTHONPATH=W + "LatentSync16", LS_VAE=W + "small/vae16")
         if model == "16": L.update(LS_CONFIG="configs/unet/stage2_512.yaml", LS_CKPT="checkpoints/latentsync_unet.pt", LS_SMALL=W + "small/unet_q8.pt")
-        else: L.update(LS_CONFIG=W + "LatentSync/configs/unet/stage2.yaml", LS_CKPT=W + "LatentSync/checkpoints/latentsync_unet.pt")
+        else: L.update(LS_CONFIG=W + "LatentSync/configs/unet/stage2.yaml", LS_CKPT=W + "LatentSync/checkpoints/latentsync_unet.pt"); job.pop("cut_decode", None); json.dump([job], open(d + "lips.json", "w"))   # the partial picture decode is built for 512 px: at 256 it leaves grey blocks
         code, s = run([LP, "-u", R + "harness/eval/profile_latentsync.py", d + "lips.json"], d + "log_lips.txt", cwd=W + "LatentSync16", env=L)
         if code == 0 and os.path.exists(W + f"runs/soc_{name}_all/raw.npz"):
             code, p = run([sys.executable, "-u", R + "harness/product/social/lips.py", "face", d[:-1], "all"], d + "log_paste.txt", env=E); s += p
@@ -44,7 +44,7 @@ def sound():   # the clip's voice at 48 kHz, laid out exactly as the 16 kHz trac
     w = wave.open(D + "voice48.wav", "wb"); w.setparams((1, 2, 48000, 0, "NONE", "")); w.writeframes((np.clip(buf, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 
 
-def show(frames=172):   # the first two lines, one rung after another, names hidden behind letters
+def show(frames=150):   # the first 6 s of the two first lines, one rung after another, names hidden behind letters
     sound(); names = [n for n in RUNGS if os.path.exists(D + n + "/all_face.mp4")]; random.shuffle(names); parts = []
     for L, n in zip("ABCDEFGH", names):
         out = D + f"seg_{L}.mp4"; parts.append(out)
