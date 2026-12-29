@@ -574,3 +574,11 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 - Training the voice once per person looked great in the first test in English and vanished in the second, with a better sample. Kept for Spanish only, where it helps a little. The first test had an unfairly weak sample: our mistake, found by repeating it.
 - Bad recordings: noise and echo clearly hurt the copy. The free filter does not help. The app should ask for a better recording instead.
 - The owner asked how we differ from MoneyPrinterTurbo and confirmed the focus: the person's own face and brand. Its users mostly complain that pictures do not fit the words. YouTube stops paying for videos that look stamped from a template, so our checker now warns when a video is built like an earlier one.
+
+## 2026-12-29, night - From research towards something people can use
+- The Spanish video with the livelier sample (`v21es`): the owner heard no crazy emotion but found the way of speaking "way more interesting". They noticed the face was there longer (77 % of the video against 58 %). New rule from them: about half the video shows the face, 58 % of the words at most. That also saves computing.
+- Any AI program can now use the tool: it finds facts and writes the words, our program checks them and makes the video. The tool also plans by itself where the face and where a drawing goes. Plain words are enough.
+- A link can open ChatGPT with our instructions already typed in. Tried once, not logged in: it searched the web and wrote a script with sources in seconds.
+- The whole path from hearing about it to posting was drawn as a phone you can tap through. Filming and posting lose more people than the choice of AI (estimates, nobody was watched yet).
+- The owner wants the tool, the repository and the research to stay general, not only for estate agents. Tried with a baker, a dentist, a coach and a Spanish baker: works unchanged. There is now a README with the parts that can be swapped.
+- Why do people want this? Time, and films they made but never posted. Why would somebody leave HeyGen? In the bad reviews we read, mostly paying for mistakes. So changing one line without making everything again moved to the top (doc 95, 96).

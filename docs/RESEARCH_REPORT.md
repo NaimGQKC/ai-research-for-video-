@@ -342,6 +342,10 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **2026-12-29, voice sample and training (docs 90, 91):** widening the melody of a calm Spanish sample 1.6 times gives livelier speech (+1.33 semitones, 95 % +0.79 to +1.77) with words and accent unchanged (32 takes a way). Training the voice model once on 82 s of the person: no gain in English with a good sample (likeness -0.001, 27 against 30 of 30 takes right); in Spanish +0.043 (+0.024 to +0.061), partly circular. An earlier gain in English (+0.119) disappeared in the confirmation test. Noise and echo in the sample cost 0.05 to 0.18 likeness; ffmpeg's noise filter does not repair them and makes echo worse. One person, by measurement only; the owner's ear is open.
 - **2026-12-29, MoneyPrinterTurbo (doc 92):** its users complain most clearly that the pictures do not fit the words. No numbers found on how its videos perform.
 
+- 2026-12-29: Owner's verdict on the Spanish video `v21es` (livelier sample, voice trained once on the person): "way more interesting" way of speaking, no strong emotion. 27.3 s, 891 s to make, 77 % face. One listener.
+- 2026-12-29: New limit: the face speaks 40 to 58 % of the words. Shots are planned by plain rules without an AI; 13 of 19 older scripts got a plan at the first try, later four new trades did too. Whether viewers prefer half face is not tested.
+- 2026-12-29: Desk research: why people want AI video of themselves (doc 95) and how others make voices (doc 94). The largest survey comes from HeyGen and asked its own users only.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
