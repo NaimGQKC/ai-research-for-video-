@@ -15,7 +15,7 @@ z = np.load(f"{p.DUMP}/{ST.get('person', 'me45f')}.npz"); LM = z["real_lm"].asty
 OPEN = (lambda G: np.linalg.norm(G[:, 13:16] - G[:, [19, 18, 17]], axis=2).mean(1) / np.linalg.norm(G[:, 0] - G[:, 6], axis=1))(LM[:, 48:68])
 def examples(a, b): al = np.where(OPEN >= np.quantile(OPEN, .8))[0]; return [(lambda f: int(f[np.argmin(abs(f - k))]) - a)(al[abs(al - k) >= 15]) for k in range(a, b)]   # the example frame of a frame is chosen from the whole footage, so it is the same in every video
 def job(a, n, v, s, ref, name, **k): return dict(steps=len(TS), plan={"ts": TS, "solver": "dpm"}, guidance=1.5, seq_cfg=True, vae_slicing=True, frames=16, cache_face=True, mask_paste=True, faces_only=True, ref_once=True, fast_save=True, cut_decode=True, video=v, audio=s, ref_map=ref, windows="shift", name=name, **k)
-def keeps(a): return dict(store=f"{p.W}store/{ST.get('person', 'me45f')}.pt", store_at=a, store_key=f"v1 512 seed1247 {z['video']} {os.path.getsize(str(z['video']))}")
+def keeps(a): return dict(store=f"{p.W}store/{ST.get('person', 'me45f')}.pt", store_at=a, store_key=f"v2 512 seed1247 low3 {z['video']} {os.path.getsize(str(z['video']))}")
 def calm(c, n, room=1.15):   # start of the calmest stretch; a stretch that earlier videos already stored wins if it is at most 15 % more restless (doc 87)
     f = f"{p.W}store/{ST.get('person', 'me45f')}.pt"
     if not STORE or not os.path.exists(f): return int(np.argmin(c))

@@ -344,10 +344,18 @@ LipsyncPipeline.restore_video = lambda self, faces, *a: _rst(self, _Faces(faces)
 import inspect, gc
 CFG_PATH = os.environ.get("LS_CONFIG", "configs/unet/stage2.yaml"); CKPT = os.environ.get("LS_CKPT", "checkpoints/latentsync_unet.pt")
 config = OmegaConf.load(CFG_PATH)
-if os.environ.get("LS_MASK"): config.data.mask_image_path = os.environ["LS_MASK"]   # which part of the face is hidden and redrawn (doc 103, the chin)
 from latentsync.utils.affine_transform import AlignRestore
 from latentsync.utils.image_processor import load_fixed_mask
 REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates
+def lower_mask(orig, drop=.03):   # doc 103, the chin: hide 3 % more of the face bottom before drawing, so a wide-open filmed mouth does not leave a second chin edge.  What is pasted back stays `orig`.
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
+    out = tv_paths.WORK + "small/mask_low3.png"
+    if not os.path.exists(out):
+        M = cv2.imread(orig, cv2.IMREAD_UNCHANGED); H = M.shape[0]; k = round(drop * H); low = np.roll(M, k, axis=0); low[:k] = M[:k]; y = (np.arange(H) > .6 * H).reshape((H,) + (1,) * (M.ndim - 1))
+        os.makedirs(os.path.dirname(out), exist_ok=True); cv2.imwrite(out, np.where(y, np.minimum(M, low), M).astype(M.dtype))
+    return out
+if os.environ.get("LS_MASK") or config.data.resolution == 512: config.data.mask_image_path = os.environ.get("LS_MASK") or lower_mask(config.data.mask_image_path)   # only tested on the 512 model
+print("PROFILE hidden area:", config.data.mask_image_path)
 _orig_restore = AlignRestore.restore_img; RAW = []   # generated faces before pasting, saved per run
 
 
