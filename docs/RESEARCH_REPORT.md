@@ -349,10 +349,12 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-29: Trial 45, dots.tts as a livelier reader: failed its rules. English 24 of 30 takes right against 30 of 30, likeness 0.68 against 0.79; Spanish 6 of 30 right. Only our 8-bit way of running it was tested (doc 96).
 
 - 2026-12-29: P96, one line of a finished video changed: 240 s against 745 s for the whole video, all other voice files and drawn faces identical byte for byte, sync of the new part 7.66 against 7.83. The first run put two cards next to each other; repaired and run again without a new finding. One video, one line (doc 96).
-- 2026-12-29: First video planned and made only through the connector (`the-house-in-the-mall`): 28.9 s, 745 s to make, 58 % face. Owner's verdict: waiting.
+- 2026-12-29: First video planned and made only through the connector (`the-house-in-the-mall`): 28.9 s, 745 s to make, 58 % face. Owner's verdict: "i'd probably post that house video", looks good; the story could be much better and the audience does not feel targeted.
 
 - 2026-12-29: Trial 46, an acted take converted to the person's voice (CosyVoice3): 26 of 30 right against 23, likeness 0.76 against 0.80, melody 1.6 half tones wider (0.4 to 2.7), pitch 124.85 Hz (limit 125): passes, ear test waiting. Moving pitch and pace first, as our own desk research advised, fails on words, 17 of 30 (doc 97).
 - 2026-12-29: Trial 47, the take of the line before as extra sample: fails. Likeness falls line by line in all six stories, 0.84 to 0.61 on average, without a wider melody (doc 98).
+
+- 2026-12-29: After that verdict every script must name one kind of viewer and their worry, and the tool gives the draft back with advice if "you" is not heard by the first body line. Advice, not a stop: `v15`, which the owner would post "100 %", speaks to the viewer only at the end. One listener's opinion; effect on viewers not tested.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

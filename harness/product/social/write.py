@@ -4,7 +4,7 @@ Every number and claim must come from the notes: the prompt says so, and any num
 Photos: put them into DIR/art first (photos.py); the writer then sees their names and titles from DIR/art/sources.json and uses them as full pictures, behind drawings and above the face in the opening.
 Word positions are given as words, not as numbers, because models count badly; they are looked up here."""
 import argparse, json, os, re, shutil, subprocess, sys
-import sys as _s; _s.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import icons, tv_paths
+import sys as _s; _s.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import icons, shots, tv_paths
 import story as TELL   # the story rules of doc 81; the first script written to them is the one the owner would post (v15)
 ARTS = dict(date="month, day, note", number="to (a number), pre, post, note", list="title, items (2 to 4 texts of at most 26 letters), bad (true for mistakes)", versus="a [label, number], b [label, number], pre, post", words="lines (2 to 4 very short texts)", alarm="items (4 to 8 names of at most 12 letters that light up as warnings), note", page="head (2 very short lines of a headline), note (at most 20 letters)", ruling="top (who decides), lines (2 or 3 short lines), stamp (one word)", switch="name, from, to (a switch that is thrown)", tower="share (0 to 1: part of the windows that is lit), all (true: all lights go on), big (text such as 23%), note")
 NEED = dict(number=1, page=1, versus=2, alarm=1, switch=1, tower=1)
@@ -13,6 +13,10 @@ RULES = """You write short vertical videos in which one real person talks to the
 {"hooks": [{"say": "...", "headline": "at most 4 words", "kind": "claim|question|confession|challenge"}, two more, each of another kind],
  "body": [{"say": "one or two short sentences", "shots": [{"from": "first word of the shot", "show": "face"} or {"from": "...", "show": "art", "art": "number", ...}]}],
  "post": "two sentences for the text under the post, ending in a question"}
+
+Who it is for, decided before anything else: ONE kind of person and what worries them right now ("people about to sell their first home, afraid to ask the wrong price"), not "everybody".
+- Pick the story for that person: somebody in it makes the mistake, or finds the way out, that the viewer is facing. A nice story about a stranger is not enough.
+- By the second sentence of the body at the latest the viewer hears that it is about them: "you" or "your", with their situation in it ("so if you're selling, don't copy him"). The end gives them one thing they can do this week.
 
 Script: ONE true story, told the way you tell it to a friend. Not a list of facts.
 - Hook: 6 to 13 words, one sentence, spoken in under 4 seconds. The odd result at once, with one part missing. No greeting, no "let me tell you", no "did you know", no "in this video", no question that can be answered with no.
@@ -61,7 +65,7 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3):
     def word(l, name, q, start):
         try: return where(l, q, start)
         except ValueError: no(f'{name}: "{q}" is not a word of this line' + (" after the shot before it" if start else "") + f'; the line is "{l}"'); return start
-    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes))
+    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes)) | {str(int(q[0])) for t in [notes.split()] for i in range(len(t)) for q in [shots.number(t[i:i + 2])] if q}   # "$29 million" in the facts allows 29,000,000 on a drawing
     for n in sorted({n for n in num(shown) if n not in have and int(n) > 10}): no(f"the number {n} is not in the facts: add the fact with its source, or leave the number out")
     for w in ("—", "–", "game changer", "unlock", "dive in", "did you know"): w in text.lower() and no(f'not wanted: "{w}"')
     if len(d["hooks"]) != openings: no(f"exactly {openings} hook{'s are' if openings > 1 else ' is'} needed")

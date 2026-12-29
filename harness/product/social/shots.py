@@ -15,7 +15,7 @@ def clauses(say):   # (first word, number of words, text) of every piece between
         if re.search(r"[,.;:?!]$", w) or i == len(t) - 1: out.append((b, i + 1 - b, " ".join(t[b:i + 1]))); b = i + 1
     return out
 def number(words):   # the largest amount of money, percentage or count in these words, and at which word it lands
-    best = None
+    best = None; low = [x.strip(".,;:?!¡¿").lower() for x in words]
     for i, w in enumerate(words):
         m = re.fullmatch(r"([$€£]?)(\d[\d.,]*?)([%€]?)[.,;:?!]*", w); nx = words[i + 1].strip(".,;:?!¡¿").lower() if i + 1 < len(words) else ""
         if m:
@@ -23,6 +23,8 @@ def number(words):   # the largest amount of money, percentage or count in these
             if nx in MULT: v *= MULT[nx]; at = i + 1
             if 1900 <= v <= 2100 and not m[1] and not m[3]: continue   # a year
             pre, post = m[1], m[3]
+        elif spelled(w) and low[i + 1:i + 4] == ["and", "a", "half"] and i + 4 < len(low) and low[i + 4] in MULT: v, at, pre, post = (spelled(w) + .5) * MULT[low[i + 4]], i + 4, "", ""   # "nine and a half million"
+        elif spelled(w) and nx in MULT and low[i + 2:i + 4] == ["y", "medio"]: v, at, pre, post = (spelled(w) + .5) * MULT[nx], i + 3, "", ""   # "nueve millones y medio"
         elif w.lower() in ("a", "one", "un") and nx in MULT: v, at, pre, post = MULT[nx], i + 1, "", ""
         elif spelled(w) and (nx in MULT or spelled(w) >= 10): v = spelled(w); at = i + (nx in MULT); v *= MULT.get(nx, 1); pre = post = ""
         else: continue

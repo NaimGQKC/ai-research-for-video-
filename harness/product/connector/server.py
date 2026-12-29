@@ -82,7 +82,7 @@ def find_photos(search: Annotated[str, Field(description="2 to 4 plain English w
     return "\n".join(L[:15]) or "Nothing free found. Try simpler words, or use drawings."
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
-def check_script(topic: Annotated[str, Field(description="a few words, used as the name")], facts: Annotated[list[Fact], Field(min_length=1, description="every fact, number and name the script uses. Numbers that are not here are refused")], draft: Draft,
+def check_script(topic: Annotated[str, Field(description="a few words, used as the name")], facts: Annotated[list[Fact], Field(min_length=1, description="every fact, number and name the script uses. Numbers that are not here are refused")], draft: Draft, viewer: Annotated[str, Field(min_length=12, description="ONE kind of person this video is for and what worries them, for example: people about to sell their first home, afraid to ask the wrong price. If the user did not say it, propose one and ask")],
                  photos: Annotated[dict[str, str] | None, Field(description="short name used in the draft -> exact file title from find_photos")] = None, language: Literal["en", "es"] = "en",
                  own_story: Annotated[bool, Field(description="true only if the user told this as their own experience")] = False, like_this_text: Annotated[str | None, Field(description="the words of the post whose structure was borrowed")] = None, who: Annotated[str | None, Field(description="only when several people are stored")] = None) -> str:
     """Checks a script draft and keeps it. Makes no video and takes a second. If something is wrong it lists every problem with its place; repair them and send the whole draft again. If all is well it returns a script_id for make_video and the spoken words, to show to the user. Scripts are kept for 7 days."""
@@ -105,9 +105,10 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
     if wrong: raise ToolError("The draft needs a repair. " + "; ".join(wrong))
     S.update(person=p["clip"]); os.makedirs(KEEP, exist_ok=True); [os.remove(f"{KEEP}/{f}") for f in os.listdir(KEEP) if time.time() - os.path.getmtime(f"{KEEP}/{f}") > 7 * 86400]
     k = (re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")[:30].strip("-") or "video") + "-" + hashlib.sha1(json.dumps([S, photos], sort_keys=True).encode()).hexdigest()[:5]   # the same script always has the same id
-    json.dump(dict(story=S, photos={q: v for q, v in photos.items() if q in S["images"]}, topic=topic, facts=[f.model_dump() for f in facts]), open(f"{KEEP}/{k}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    json.dump(dict(viewer=viewer, story=S, photos={q: v for q, v in photos.items() if q in S["images"]}, topic=topic, facts=[f.model_dump() for f in facts]), open(f"{KEEP}/{k}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     n = len(" ".join([spoken[0]] + [b["say"] for b in d["body"]]).split()); guess = [f.fact for f in facts if f.source.strip().lower() in ("", "none", "unknown", "general knowledge", "i know it")]
-    return f"Good. script_id: {k}. About {n / 3.3:.0f} seconds. Show the user these words and ask for a yes:\n\n" + "\n".join(spoken) + ("\n\nTell the user that nobody checked this, and ask if it is true: " + "; ".join(guess) if guess else "")
+    aim = "" if WR.TELL.meant([spoken[0]] + [b["say"] for b in d["body"]], language) else f"\n\nBefore you show it: {viewer} do not hear early on that this is about them. Say it in the opening or the first line, and send the draft again."
+    return f"Good. script_id: {k}. About {n / 3.3:.0f} seconds. For: {viewer}. Show the user these words and ask for a yes:\n\n" + "\n".join(spoken) + ("\n\nTell the user that nobody checked this, and ask if it is true: " + "; ".join(guess) if guess else "") + aim
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True})
 def make_video(script_id: Annotated[str, Field(description="from check_script")], quality: Annotated[Literal["light", "normal", "best"], Field(description="light: about 8 minutes, normal: about 11, best: longer")] = "normal") -> str:
