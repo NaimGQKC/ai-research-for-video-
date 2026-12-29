@@ -2,7 +2,8 @@
 Every arm then gets the stubble step, the app's paste and the objects in front of the face put back.  Writes DIR/NAME_ARM.mp4; prints the clean-up's seconds per picture."""
 import os, subprocess, sys, time, cv2, numpy as np
 H_ = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H_) + "/product/"; sys.path[:0] = [R, R + "seam"]
-import p32_render as p, fast_paste, stubble, steady, lip_clean, occluders, face_alignment
+import p32_render as p, fast_paste, stubble, lip_clean, occluders, face_alignment
+import importlib.util; q = importlib.util.spec_from_file_location("steady_pictures", R + "steady.py"); steady = importlib.util.module_from_spec(q); q.loader.exec_module(steady)   # product/seam has another steady.py
 W = "C:/Users/anaim/ai-video-work/"; D, names, arms = sys.argv[1] + "/", sys.argv[2].split(","), sys.argv[3:]
 fa = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, device="cuda", flip_input=False)
 for name in names:

@@ -67,19 +67,18 @@ elif cmd == "redo":   # fix.py: draw FRAMES frames of clip CLIP again, from its 
     PL[name] = dict(parts=[], a=a, n=m, need=m, into=l, at=off, x=x, y=y); json.dump(PL, open(D + "/plan.json", "w")); os.path.exists(f"{D}/{name}_face.mp4") and os.remove(f"{D}/{name}_face.mp4")
 elif cmd == "splice":   # the redrawn frames go into their clip, eased over 4 frames at both ends; the clip as it was is kept beside it
     import shutil
-    def frames(f):
-        c = cv2.VideoCapture(f); out = []
-        while True:
-            ok, im = c.read()
-            if not ok: return out
-            out.append(im)
+    def frames(f):   # the stored pixels as they are (brightness and colour planes): going through screen colours and back darkens the whole clip a little each time
+        c = cv2.VideoCapture(f); w, h = int(c.get(3)), int(c.get(4)); c.release()
+        x = subprocess.run([p.FF, "-v", "error", "-i", f, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-"], check=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE).stdout
+        return np.frombuffer(x, np.uint8).reshape(-1, w * h * 3 // 2).copy(), w, h
     PL = json.load(open(D + "/plan.json")); C = json.load(open(D + "/lips.json"))
     for name, P in [(k, v) for k, v in PL.items() if "into" in v]:
-        l, off, x, y = P["into"], P["at"], P["x"], P["y"]; A, B = frames(f"{D}/{l}_face.mp4"), frames(f"{D}/{name}_face.mp4"); assert len(A) >= y and len(B) >= y - off, (name, len(A), len(B))
+        l, off, x, y = P["into"], P["at"], P["x"], P["y"]; (A, w0, H), (B, _, _) = frames(f"{D}/{l}_face.mp4"), frames(f"{D}/{name}_face.mp4"); assert len(A) >= y and len(B) >= y - off, (name, len(A), len(B))
         shutil.copy(f"{D}/{l}_face.mp4", f"{D}/{l}_face_before_{name}.mp4")
         for i in range(x, y):
-            w = min(1, (i - x + 1) / 4 if x else 1, (y - i) / 4 if y < len(A) else 1); A[i] = cv2.addWeighted(B[i - off], w, A[i], 1 - w, 0)
-        p.write(f"{D}/{l}_face.mp4", A, (A[0].shape[1], A[0].shape[0]), f"{D}/{l}_in.wav", 14); del PL[name]; C = [c for c in C if not c["name"].endswith("_" + name)]; print("patched", l, "frames", x, "to", y)
+            w = min(1, (i - x + 1) / 4 if x else 1, (y - i) / 4 if y < len(A) else 1); A[i] = np.round(B[i - off] * w + A[i] * (1 - w)).astype(np.uint8)
+        subprocess.run([p.FF, "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s", f"{w0}x{H}", "-r", "25", "-i", "-", "-i", f"{D}/{l}_in.wav", "-c:v", "libx264", "-crf", "12", "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-shortest", f"{D}/{l}_face.mp4"], input=A.tobytes(), check=True)
+        del PL[name]; C = [c for c in C if not c["name"].endswith("_" + name)]; print("patched", l, "frames", x, "to", y)
     json.dump(PL, open(D + "/plan.json", "w")); json.dump(C, open(D + "/lips.json", "w"))
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
