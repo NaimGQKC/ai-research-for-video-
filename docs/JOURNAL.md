@@ -589,3 +589,4 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 - An actor's excited take, turned into the owner's voice, passes the numbers just barely. The step our research called the missing one (moving the pitch first) made it worse; the plain way won.
 - Letting each line hear the line before sounded like a good idea and failed: a copy of a copy stops being the person.
 - The owner on the mall video: would probably post it, it looks good, but the story could be much better and the audience does not feel targeted. The looks are no longer the weak part, the words are. The tool now asks first who a video is for. Next video: a seller's mistake, told to people who are about to sell.
+- Trial 48 (whole story spoken in one go) failed: the voice drifts away from the person. The seller's video is made (Michael Jordan's house, 722 s, sync 7.81) and sent; the question is whether a seller would feel meant. A price that falls is now drawn falling.

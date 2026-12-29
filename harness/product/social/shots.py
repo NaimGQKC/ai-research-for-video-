@@ -76,7 +76,7 @@ def plan(hook, says, lang="en"):
             if not best or v > best[0]: best = (v, S)
         if best: break
     if not best: return None
-    B = [dict(say=s, shots=[]) for s in says]; tone = 0; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] == "words"]; shown = {}
+    B = [dict(say=s, shots=[]) for s in says]; tone = 0; before = {}; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] == "words"]; shown = {}
     if cards and not cards[0]["icons"]: cards[0]["icons"] = [(p, 0) for _, p in icons.find(hook.split(), lang)]   # the first card without a thing of its own shows what the opening was about
     for h in sorted(cards, key=lambda h: len(h["icons"])):   # the card with the fewest choices chooses first, and no picture comes twice
         x = next((x for x in h["icons"] if x[0] not in [y[0] for y in shown.values()]), None)
@@ -86,6 +86,8 @@ def plan(hook, says, lang="en"):
         for b, e, h in mine:
             if b > p: B[i]["shots"].append(dict(show="face", at=p))
             x = shown.get(id(h)); h = dict(h); h.pop("at", None); h.pop("icons", None); x and h.update(icon=x[0], iconl=x[1])
+            if h["art"] == "number" and .1 * before.get((h.get("pre"), h.get("post")), 0) < h["to"] < before.get((h.get("pre"), h.get("post")), 0): h["was"] = before[h.get("pre"), h.get("post")]   # a price that falls must be seen falling, not counting up from nothing (Jordan's house); far smaller amounts are most likely about something else
+            if h["art"] == "number" and (h.get("pre") or h.get("post")): before[h.get("pre"), h.get("post")] = h["to"]
             if h["art"] == "number" and not h.get("pre") and not h.get("post") and h["to"] in money: h.update({k: v for k, v in zip(("pre", "post"), money[h["to"]]) if v})
             B[i]["shots"].append(dict(show="art", at=b, tone=TONES[tone % 5], **h)); tone += 1; p = e
         if p < len(t): B[i]["shots"].append(dict(show="face", at=p))

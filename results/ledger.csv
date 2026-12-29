@@ -436,3 +436,4 @@ p85_v18p3cut,"same, decoder without forehead and fixed averages",lip program onl
 p86b_cf,"forehead cut in the network with fixed averages, 4 passes",practice 4 clips,en,91,2654,,7.31,,,,,,,77
 v19es,"finished Spanish video from text, 3 passes, store full, fixed-average decoder",text to file,es,668,2954,8.038,6.611,,,,,,,456
 v20l,"same Spanish story, level light: 1 take a line, 3 passes; stopped once for missing pictures",voice and lips only,es,427,2949,7.751,6.910,,,,,,,456
+video_jordan_house,first script for one named viewer,connector normal 4 passes 54% face,en,722,,7.322,7.813,,,,,,,
