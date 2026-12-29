@@ -108,6 +108,6 @@ for h in SH:
             ex["rows"] = [dict(t=r["t"], v=r["v"], good=r.get("good", 0), a=at(r["at"]), b=at(r["say"]), p=pkk(sound(r["wave"]) if r.get("wave") else LN[r["at"][0]]["x"], 46)) for r in ST["rows"]]
     info.append({**{x: h[x] for x in h if x != "at"}, **ex})
 if DRAW:
-    enc.stdin.close(); assert enc.wait() == 0; got = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", MODE], capture_output=True, text=True).stdout.strip().strip(",")); assert got == N, (got, N); print("finished", N, "frames", MODE); sys.exit(0)
+    enc.stdin.close(); assert enc.wait() == 0; got = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", MODE], capture_output=True, text=True).stdout.strip().strip(",")); assert got == N, (got, N); import mark; mark.mark(MODE); print("finished", N, "frames", MODE); sys.exit(0)
 env = np.sqrt((mix[:N * (SR // FPS)].reshape(N, -1) ** 2).mean(1)); env = np.clip(env / np.quantile(env, .97), 0, 1).round(3).tolist()
 json.dump(dict(n=N, fps=FPS, amp=env, images=ST.get("images", {}), words=WS, shots=info, facts=ST.get("facts", []), lang=ST.get("lang", "en")), open(D + f"/tl{TAG}.json", "w")); print("timeline", N, "frames;", [(h["show"], h["f0"], h["f1"]) for h in SH])
