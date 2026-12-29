@@ -110,7 +110,7 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, 
                 if s.get("art") not in ARTS: no(f'{me}: unknown drawing "{s.get("art")}", known are {", ".join(ARTS)}'); H.append(h); continue
                 h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
                 for q in m: c = word(b["say"], me + ", mark", q, c); h["mark"].append([i, c])
-                if s.get("icon") and s["art"] == "words":   # an illustration above the words; without internet the card stays as it is
+                if s.get("icon") and s["art"] in ("words", "number"):   # an illustration above the words; without internet the card stays as it is
                     f = icons.fetch(str(s["icon"]), tv_paths.WORK + "emoji/svg") if re.fullmatch(r"assets/[A-Za-z0-9 -]+/Color/[a-z0-9_-]+_color\.svg", str(s["icon"])) else None
                     if f: h["icon"] = "icon_" + os.path.basename(f)[:-10]; used[h["icon"]] = f
                     else: h.pop("icon")

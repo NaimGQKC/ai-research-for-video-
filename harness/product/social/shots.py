@@ -34,6 +34,15 @@ def number(words):   # the largest amount of money, percentage or count in these
         if after == "percent" or after == "por": post = "%"
         if v >= 10 and (not best or v > best[0]): best = (v, at, pre, post)
     return best
+def unit(words, at):   # what the number counts, to stand below it: "45 / seconds", "$29 / a month"
+    w = [x.strip(".,;:?!¡¿") for x in words[at + 1:at + 4]]; money = bool(w) and w[0].lower() in ("dollars", "dollar", "euros", "euro", "dólares", "percent"); w = w[money:]
+    if len(w) > 1 and w[0].lower() in ("a", "per", "al", "por") and w[1].lower() in ("day", "week", "month", "year", "hour", "minute", "día", "mes", "año"): return dict(note=" ".join(w[:2]))
+    return dict(note=w[0]) if w and not money and re.fullmatch(r"[a-záéíóúñ]{3,14}", w[0]) and not re.fullmatch(WEAK_UNIT, w[0]) else {}
+def counted(words, sign):   # money and time have a picture of their own, whatever the subject
+    w = " ".join(x.strip(".,;:?!").lower() for x in words[1:3])
+    if sign and sign != "%": return ["Money with wings", "Coin"]
+    return ["Stopwatch", "Hourglass not done"] if re.match(r"(second|minute|hour|segundo|minuto|hora)s?\b", w) else ["Calendar"] if re.match(r"(day|week|month|year|día|semana|mes|mese|año)s?\b", w) else []
+WEAK_UNIT = r"and|for|but|that|this|the|of|to|in|on|at|from|with|when|than|more|less|or|so|then|para|por|que|con|más|menos|pero|del|los|las|una"
 def lines_of(cl, cap=22):   # the few words that stand on the drawing: one or two short lines per clause, each with the word at which it appears
     out = []
     for b, n, t in cl:
@@ -56,7 +65,7 @@ def candidates(i, say, last, lang="en"):
             if not 5 <= n <= 13 or (last and e == len(t)): continue
             if not (re.search(r"[.?!;:]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
             full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e])
-            if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}))))
+            if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}), **unit(t[b:e], at), icons=[(p, 0) for _, p in icons.find(t[b:e], lang)] + [(icons.path(x), 0) for x in counted(t[b:e][at:], pre + post)])))
             L = lines_of(C[a:z + 1])
             if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))
     return out
@@ -76,7 +85,7 @@ def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that 
             if not best or v > best[0]: best = (v, S)
         if best: break
     if not best: return None
-    B = [dict(say=s, shots=[]) for s in says]; tone = 0; before = {}; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] == "words"]; shown = {}
+    B = [dict(say=s, shots=[]) for s in says]; tone = 0; before = {}; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] in ("words", "number")]; shown = {}
     if cards and not cards[0]["icons"]: cards[0]["icons"] = [(p, 0) for _, p in icons.find(hook.split(), lang)]   # the first card without a thing of its own shows what the opening was about
     for h in sorted(cards, key=lambda h: len(h["icons"])):   # the card with the fewest choices chooses first, and no picture comes twice
         x = next((x for x in h["icons"] if x[0] not in [y[0] for y in shown.values()]), None)

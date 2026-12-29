@@ -110,4 +110,9 @@ for h in SH:
 if DRAW:
     enc.stdin.close(); assert enc.wait() == 0; got = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", MODE], capture_output=True, text=True).stdout.strip().strip(",")); assert got == N, (got, N); import mark; mark.mark(MODE); print("finished", N, "frames", MODE); sys.exit(0)
 env = np.sqrt((mix[:N * (SR // FPS)].reshape(N, -1) ** 2).mean(1)); env = np.clip(env / np.quantile(env, .97), 0, 1).round(3).tolist()
-json.dump(dict(n=N, fps=FPS, amp=env, images=ST.get("images", {}), words=WS, shots=info, facts=ST.get("facts", []), lang=ST.get("lang", "en")), open(D + f"/tl{TAG}.json", "w")); print("timeline", N, "frames;", [(h["show"], h["f0"], h["f1"]) for h in SH])
+def own_bg():   # one frame of the person's own clip, far out of focus: stands behind every card that has no photo; made once per person
+    who = ST.get("person", "me45f"); f = W + f"store/{who}_bg.jpg"
+    if not os.path.exists(f):
+        os.makedirs(W + "store", exist_ok=True); x = cv2.VideoCapture(str(np.load(ST["marks"])["video"])).read()[1]; h, w = x.shape[:2]; k = min(w, h * 9 // 16); x = cv2.resize(x[:, (w - k) // 2:(w + k) // 2], (270, 480), interpolation=cv2.INTER_AREA); cv2.imwrite(f, cv2.GaussianBlur(x, (0, 0), 11))
+    return {"own_bg": f}
+json.dump(dict(n=N, fps=FPS, amp=env, images=own_bg() | ST.get("images", {}), words=WS, shots=info, facts=ST.get("facts", []), lang=ST.get("lang", "en")), open(D + f"/tl{TAG}.json", "w")); print("timeline", N, "frames;", [(h["show"], h["f0"], h["f1"]) for h in SH])
