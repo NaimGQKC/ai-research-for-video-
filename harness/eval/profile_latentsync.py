@@ -252,7 +252,7 @@ def _keep_or_measure(outs, timestep, m, how):
         k = float(a @ b / (a @ a)); print(f"PROFILE reuse t {int(timestep)} match {float(a @ b / (a.norm() * b.norm())):.3f} size {float(b.norm() / a.norm()):.2f} best_scale {k:.2f} rule_scale {_scale(timestep):.2f} left_over {float((b - k * a).norm() / b.norm()):.2f}", flush=True)
 
 
-def _u_key(S, s, m, timestep): fr = range(s, s + m); rm = CUR["ref_map"]; return f"n:{S.ids(fr, len(CUR['mats']))}|{[S.at + rm[min(x, len(rm) - 1)] for x in fr]}|{int(timestep)}"
+def _u_key(S, s, m, timestep): fr = range(s, s + m); rm = CUR["ref_map"]; return f"{'nc' if CPU else 'n'}:{S.ids(fr, len(CUR['mats']))}|{[S.at + rm[min(x, len(rm) - 1)] for x in fr]}|{int(timestep)}"   # the same seed gives other starting noise on the processor than on the card: an answer from one, used on the other, draws rubbish over the mouth (30 December)
 
 
 def _norm_key(i):   # P86: which averages belong to this run
@@ -533,7 +533,7 @@ for c in cfgs:
                    video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
                    weight_dtype=dtype, width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
     ok_args = inspect.signature(pipe.__call__).parameters
-    import progress; CUR["progress"] = progress.Progress(out_dir, {k: v for k, v in c.items() if k != "skip_done"}, config.data.mask_image_path) if progress.wanted() and c.get("windows") and not c.get("first_dump") and not c.get("reuse") else None
+    import progress; CUR["progress"] = progress.Progress(out_dir, {k: v for k, v in c.items() if k != "skip_done"}, f"{config.data.mask_image_path}{' processor' if CPU else ''}") if progress.wanted() and c.get("windows") and not c.get("first_dump") and not c.get("reuse") else None
     try:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()

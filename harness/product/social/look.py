@@ -1,0 +1,31 @@
+"""Looks at the found photos and puts them in order: which one shows what was searched, and is a real, modern colour photo.  A title proves nothing (30 December: "sit down at the table" got a pencil sketch).
+Model: SigLIP base (Google, Apache 2.0), on the processor.  Input on stdin: [{"q": search words, "say": the sentence, "files": [small pictures]}]; output: one JSON line, for each the numbers of the usable pictures, best first."""
+import json, os, sys
+import torch
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
+DIR = tv_paths.WORK + "small/look"
+OLD = ["a drawing, sketch or engraving", "a painting", "an old black and white photograph", "an object in a museum", "a scan of an old printed page", "a map or a diagram", "a statue"]
+NICE, DULL = "a beautiful, bright, professional photograph", "a dull, blurry snapshot"
+MATCH, ART = float(os.environ.get("LOOK_MATCH", .06)), float(os.environ.get("LOOK_ART", .05))   # see harness/eval/p95_look.py
+
+
+class Look:
+    def __init__(s):
+        from tokenizers import Tokenizer; from transformers import SiglipImageProcessor, SiglipModel
+        torch.set_num_threads(4); s.m = SiglipModel.from_pretrained(DIR, torch_dtype=torch.float32).eval(); s.p = SiglipImageProcessor.from_pretrained(DIR); s.t = Tokenizer.from_file(DIR + "/tokenizer.json"); s.old, s.new, s.taste = s.words(OLD), s.words(["a modern colour photograph"]), s.words([NICE, DULL])
+    def words(s, L):
+        I = [[*(i for i in s.t.encode(x.lower().strip(" .")).ids if i != 1)][:63] + [1] for x in L]
+        with torch.no_grad(): v = s.m.get_text_features(input_ids=torch.tensor([i + [1] * (64 - len(i)) for i in I]))
+        return v / v.norm(dim=-1, keepdim=True)
+    def pictures(s, F):
+        with torch.no_grad(): v = torch.cat([s.m.get_image_features(**s.p(images=[Image.open(f).convert("RGB") for f in F[i:i + 4]], return_tensors="pt")) for i in range(0, len(F), 4)])
+        return v / v.norm(dim=-1, keepdim=True)
+    def scores(s, q, say, F):   # for each picture: shows the searched thing, fits the sentence, looks like art or an old photo, looks good
+        I = s.pictures(F); return (I @ s.words([f"a photo of {q}"]).T)[:, 0], (I @ s.words([say or q]).T)[:, 0], (I @ s.old.T).max(1)[0] - (I @ s.new.T)[:, 0], (I @ s.taste.T) @ torch.tensor([1., -1.])
+    def order(s, q, say, F):
+        if not F: return []
+        a, b, c, d = s.scores(q, say, F); v = a + .5 * b - .5 * c.clamp(min=0) + .4 * d; return [i for i in v.argsort(descending=True).tolist() if a[i] >= MATCH and c[i] <= ART]
+
+
+if __name__ == "__main__": J = json.load(sys.stdin); L = Look(); print(json.dumps([L.order(x["q"], x.get("say"), x["files"]) for x in J]))

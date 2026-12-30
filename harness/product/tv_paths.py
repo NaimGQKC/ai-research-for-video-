@@ -12,7 +12,7 @@ FFMPEG = _get("TV_FFMPEG", "~/anaconda3/envs/musetalk/Library/bin/ffmpeg.exe")
 HF = _get("TV_HF", "~/.cache/huggingface/hub").rstrip("/") + "/"
 def card_gb():
     """Memory of the best NVIDIA graphics card in GB, 0 = none.  TV_CARD_GB=0 pretends there is none."""
-    if os.environ.get("TV_CARD_GB"): return float(os.environ["TV_CARD_GB"])
+    if _get("TV_CARD_GB", ""): return float(_get("TV_CARD_GB", ""))   # also in talking-video.json, for somebody who wants to keep the card free
     try: r = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=20, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)); return max([float(x) / 1024 for x in r.stdout.split() if x.replace(".", "").isdigit()] or [0]) if not r.returncode else 0.
     except (OSError, subprocess.TimeoutExpired): return 0.
 def no_card():

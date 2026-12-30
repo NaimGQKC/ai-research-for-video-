@@ -122,18 +122,47 @@ def words(text, who="", title="", like=""):
     t = S.my_script(text=text, headline=" ".join(title.split()[:5]) or None, language=lang, who=who); k = re.search(r"script_id: ([a-z0-9-]+)", t)[1]; return plan(carry(k, like) if like and os.path.isfile(f"{S.KEEP}/{os.path.basename(like)}.json") else k)
 ES = set("el la los las un una que de y en es por con para se lo le te me mi tu su no si sí más pero como esto esta este ya muy hay al del".split()); EN = set("the a an that of and in is for with to it i you my your his her not if but this be are was have has on at so they we he she".split())
 def guess_language(t): w = re.findall(r"\w+", t.lower()); return "es" if 3 * bool(re.search("[¿¡]", t)) + ("ñ" in t.lower()) + sum(x in ES for x in w) > sum(x in EN for x in w) else "en"   # a name such as Señor Peña does not make a text Spanish
-def offline():   # said at once, or the person waits half a minute for an empty list
+def door(host):
+    try: socket.create_connection((host, 443), 3).close(); return True
+    except OSError: return False
+def offline(F):   # said at once, or the person waits half a minute for an empty list.  One library out of reach is not "no internet": the other one is asked
     import urllib.request
-    try: return not urllib.request.getproxies() and not socket.create_connection(("commons.wikimedia.org", 443), 3).close() and False
-    except OSError: return True
-def pictures(q, named=True):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
+    if urllib.request.getproxies(): return False
+    a, b = "commons.wikimedia.org", "api.openverse.org"
+    if F.DOWN.get(a, 0) < time.time() and door(a): return False
+    F.DOWN[a] = max(F.DOWN.get(a, 0), time.time() + 60); return not door(b)
+class Finder:
+    """The helper that searches our own list of photos and looks at them (social/pack.py).  Started when first needed, leaves by itself after four quiet minutes."""
+    p, lock = None, threading.Lock()
+    def ask(s, A, wait=60, n=18):   # [{"q", "say"}] -> a list of photos for each, best first; None: not there, or no answer
+        import queue
+        f = S.SOC + "/pack.py"
+        if not all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors")): return None
+        if not s.lock.acquire(timeout=wait): return None
+        try:
+            if not s.p or s.p.poll() is not None:
+                if writer.free_gb() < 1.6: return None
+                os.makedirs(PICS, exist_ok=True); s.p = subprocess.Popen([tv_paths.LIPS_PY, "-W", "ignore", f, PICS], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(PICS + "/finder.log", "w", encoding="utf-8"), text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", CUDA_VISIBLE_DEVICES="-1"), creationflags=S.HIDE); s.q = queue.Queue(); threading.Thread(target=lambda p, q: [q.put(l) for l in p.stdout], args=(s.p, s.q), daemon=True).start()
+                if s.q.get(timeout=wait).strip() != "ready": raise ValueError("photo helper")
+            s.p.stdin.write(json.dumps(dict(ask=A, n=n)) + "\n"); s.p.stdin.flush(); L = json.loads(s.q.get(timeout=wait))
+            if isinstance(L, dict): raise ValueError(L)
+            return [right(l["q"], [dict(title=x["title"], small="/m/own/" + x["file"], words=x["words"]) for x in l["list"]]) for l in L]
+        except (OSError, ValueError, queue.Empty) as e: S.say(f"photo helper: {e!r}"); s.p and s.p.kill(); s.p = None; return None
+        finally: s.lock.release()
+FINDER = Finder()
+def names(q): W = [w for w in re.findall(r"\w+", q) if w[0].isupper()]; return [w.lower() for w in W] if len(W) > 1 else []   # one capital letter alone is only the start of the line
+def right(q, L):   # a photo for a name must be of that name: the description says it
+    N = names(q); return [x for x in L or [] if all(n in x["words"].lower() for n in N)]
+def pictures(q, named=True, lang="en"):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
     sys.path.insert(0, S.SOC); import photos as F; F.WAIT = (4, 0); q = " ".join(q.split())[:60]
     if not q: return dict(list=[])
-    if offline(): raise Stop("no_internet")
+    own = (FINDER.ask([dict(q=q, es="q" if lang == "es" else "")], 45, 24) or [[]])[0]
+    if len(own) >= 4: return dict(list=own[:12])
+    if offline(F): raise Stop("no_internet")
     try: L = F.about(q) if named else None
     except (SystemExit, AssertionError, OSError): L = None
     if not L or len(L) < 4: L = (L or []) + F.everyday(q)
-    return dict(list=[dict(title=r["title"], small=r.get("small") or re.sub(r"/\d+px-", "/330px-", r["url"])) for r in L[:12]])
+    return dict(list=(own + [dict(title=r["title"], small=r.get("small") or re.sub(r"/\d+px-", "/330px-", r["url"])) for r in L])[:12])
 def own_picture(q, body, n):
     if not 0 < n < 4e7: raise Stop("picture_size")
     b = body.read(n); f = f"{PICS}/{hashlib.sha1(b).hexdigest()[:16]}"; os.makedirs(PICS, exist_ok=True); open(f + ".in", "wb").write(b); ok = ffmpeg("-i", f + ".in", "-vf", "scale='min(1600,iw)':-2", "-frames:v", "1", f + ".jpg"); os.remove(f + ".in")
@@ -145,10 +174,12 @@ def picture(k, shot, title, small=""):   # title empty: back to the plain card
     if title.startswith("own:"):
         if not re.fullmatch(r"own:[0-9a-f]{16}", title) or not os.path.exists(f := f"{PICS}/{title[4:]}.jpg"): raise Stop("picture_kind")
         title = "file:" + f
-    elif title.startswith("file:"): raise Stop("picture_kind")
+    elif title.startswith("file:") or title.startswith("pd:") and not re.fullmatch(r"pd:[0-9a-f-]{36}(\.jpg)?", title): raise Stop("picture_kind")
     h = H[shot]; old = h.pop("back", None)
     if old and not any(old == x.get("back") or old in (x.get("files") or []) for x in H): K["photos"].pop(old, None); K["story"]["images"].pop(old, None)
     if title: n = "a" + hashlib.sha1(title.encode()).hexdigest()[:8]; K["photos"][n] = title; K["story"]["images"][n] = n + ".jpg"; K.setdefault("small", {})[n] = small if re.match(r"(https://|/m/own/)", small) else ""; h["back"] = n; h.pop("icon", None); h.pop("iconl", None)
+    if title.startswith("pd:"):   # the whole photo comes in the background; until then its small picture is shown
+        sys.path.insert(0, S.SOC); import pack; threading.Thread(target=pack.fetch, args=(title[3:], PICS), daemon=True).start()
     return plan(save_script(K))
 
 # ---- videos
@@ -263,17 +294,25 @@ def still(k, n):   # no photo found, or no internet: a soft, dark picture out of
     if not os.path.exists(o) and not ffmpeg("-ss", str(2 + 5 * (n % 4)), "-i", p["film"], "-vf", "scale=108:192:force_original_aspect_ratio=increase,crop=108:192,boxblur=9:2,lutyuv=y=val*0.72,scale=1080:1920:flags=bicubic,format=yuv420p", "-frames:v", "1", o): return k
     return picture(k, n, "own:" + g, "/m/own/" + g)["script"] if os.path.exists(o) else k
 def dress(k):   # every card without a picture gets one by itself; the person can change each of them
-    L = plan(k)["shots"]; C = [n for n, x in enumerate(L) if x["can"] and not x["picture"]]; used = set(); Q = []
+    L = plan(k)["shots"]; C = [n for n, x in enumerate(L) if x["can"] and not x["picture"]]; used = set(); Q = []; H = script(k)["story"]; free = [n for n, (x, h) in enumerate(zip(L, H["shots"])) if n and x["show"] == "face" and len(x["say"].split()) > 3] if "spare" not in H else []; C += free   # with less face, some of these moments become cards: they get a photo now
     if C and writer.there() and writer.free_gb() >= 3.6 and WRITING.acquire(blocking=False):
         try: Q = writer.look_for(" ".join(x["say"] for x in L), [L[n]["say"] for n in C])
         except (OSError, RuntimeError, ValueError, KeyError) as e: S.say(f"dress: {e!r}")
         finally: WRITING.release()
-    T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q) for q in Q]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
-    F = [x.result() if x.done() and not x.cancelled() and not x.exception() else [] for x in J] + [[]] * len(C)
+    say = [L[n]["say"] for n in C]; es = guess_language(" ".join(x["say"] for x in L)) == "es"; Q = Q or [None] * len(C)   # without the writer the sentence itself is searched
+    O = C and FINDER.ask([dict(q=q or x, say=x, es=("" if q else "q ") + "say" if es else "") for q, x in zip(Q, say)], 75) or [[]] * len(C)
+    T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o else "") for q, o in zip(Q, O)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
+    F = [x.result() if x.done() and not x.cancelled() and not x.exception() else [] for x in J] + [[]] * len(C); F = [o or f for o, f in zip(O, F)]
+    extra = []
     for n, f in zip(C, F):
         r = next((x for x in f if x["title"] not in used), None); S.say(f"{L[n]['say'][:50]} -> {r and r['title']}")
-        if r: used.add(r["title"]); k = picture(k, n, r["title"], r["small"])["script"]
+        if n in free: r and (used.add(r["title"]), extra.append((H["shots"][n]["at"], r)))
+        elif r: used.add(r["title"]); k = picture(k, n, r["title"], r["small"])["script"]
         else: k = still(k, n)
+    if free:
+        K = script(k); K["story"]["spare"] = []
+        for at, r in extra: n = "s" + hashlib.sha1(r["title"].encode()).hexdigest()[:8]; K["photos"][n] = r["title"]; K["story"]["images"][n] = n + ".jpg"; K["story"]["spare"].append(dict(at=at, back=n))
+        k = save_script(K)
     return plan(k)
 def cloud(): d = os.environ.get("OneDriveConsumer") or os.environ.get("OneDrive"); return d if d and os.path.isdir(d) else None
 def phone(on):   # finished videos also go to the person's own OneDrive folder, so they open on their phone; run.py does the copying
@@ -305,7 +344,7 @@ def media(p):   # address -> file
     if k == "person": P = S.fresh(); return poster(i, P[i]) if i in P else None
     if k == "draft": return person_dir(i) + "/still.jpg"
     if k == "try": return person_dir(i) + "/try/a.wav"
-    if k == "own" and re.fullmatch(r"[0-9a-f]{16}", i): return f"{PICS}/{i}.jpg"
+    if k == "own" and re.fullmatch(r"[0-9a-f]{16}", i): return next((f for f in (f"{PICS}/{i}.jpg", f"{PICS}/{i}_s.jpg") if os.path.exists(f)), f"{PICS}/{i}.jpg")
 class Page(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(s, *a): pass

@@ -81,8 +81,10 @@ elif cmd == "splice":   # the redrawn frames go into their clip, eased over 4 fr
         del PL[name]; C = [c for c in C if not c["name"].endswith("_" + name)]; print("patched", l, "frames", x, "to", y)
     json.dump(PL, open(D + "/plan.json", "w")); json.dump(C, open(D + "/lips.json", "w"))
 else:
-    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; n = P["need"]; assert len(F) >= n; F = F[:n]; import fast_paste, few_frames, itertools; H, w0 = next(few_frames.film_bgr(f"{D}/{l}_in.mp4", 1)).shape[:2]
+    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; n = P["need"]; assert len(F) >= n; F = F[:n]; import fast_paste, few_frames, itertools, ruined; H, w0 = next(few_frames.film_bgr(f"{D}/{l}_in.mp4", 1)).shape[:2]
     J = [c for c in json.load(open(D + "/lips.json")) if c["name"] == f"soc_{os.path.basename(D)}_{l}"]
+    bad = ruined.pictures(F)   # rubbish instead of a mouth is never shown: what was saved for this person is worked out again, and the second try of run.py draws the clip anew
+    if bad: J and J[0].get("store") and ruined.forget(J[0]["store"]); sys.exit(f"the mouth came out ruined in {len(bad)} of {n} pictures, first {bad[0]}")
     if os.environ.get("LS_STEADY", "1") == "1" and J and ST.get("smooth", J[0]["steps"] <= 2):   # 2 passes twitch more than 4 (30 clips); with this smoothing the owner saw no difference to 4 on 6 people, order hidden (30 Dec, doc 103)
         import importlib.util; q = importlib.util.spec_from_file_location("steady_pictures", R + "product/steady.py"); S = importlib.util.module_from_spec(q); q.loader.exec_module(S); F = S.steady(F[:n]); print("smoothed", l, n)   # product/seam has another steady.py
     helper = lambda f, *x: subprocess.run([tv_paths.LIPS_PY, R + "product/" + f, *x], check=True, env=dict(os.environ, PYTHONPATH=R + "product")); RAW = p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"

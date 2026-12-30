@@ -15,12 +15,22 @@ def note(d, **k):
 def photos(d, P):
     """Here and not in the connector: the library can take minutes, and a chat program cuts a call after one."""
     if not P: json.dump({}, open(d + "/art/sources.json", "w")); return
-    for k in range(3):
-        r = subprocess.run([sys.executable, H + "photos.py", "get", d, *(f"{a}={b}" for a, b in P.items())], stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=subprocess.CREATE_NO_WINDOW)
-        if not r.returncode: break
-        time.sleep(30)
-    else: raise RuntimeError("a photo could not be fetched: " + (r.stdout + r.stderr)[-300:])
-    S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: S["images"][k] if k.startswith("icon_") else next(f"art/{k}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{k}.{e}")) for k in S["images"]}; json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    here = lambda n: next((f"art/{n}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{n}.{e}")), None); left = list(P)
+    for wait in (0, 10):   # one at a time, so that one missing photo does not cost the others
+        time.sleep(wait if left else 0)
+        for n in list(left):
+            try: subprocess.run([sys.executable, H + "photos.py", "get", d, f"{n}={P[n]}"], stdin=subprocess.DEVNULL, capture_output=True, timeout=150, creationflags=subprocess.CREATE_NO_WINDOW)
+            except subprocess.TimeoutExpired: pass
+            here(n) and left.remove(n)
+    S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: v if k.startswith("icon_") else here(k) for k, v in S["images"].items() if k.startswith("icon_") or here(k)}
+    if left: print("without these photos:", left, flush=True); without(S, set(left))   # their cards stay plain; a video is never lost over a photo (30 December)
+    if not os.path.exists(d + "/art/sources.json"): json.dump({}, open(d + "/art/sources.json", "w"))
+    json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+def without(S, gone):
+    S["spare"] = [x for x in S.get("spare", []) if x["back"] not in gone]
+    for h in [h for k in ("shots", "shots_full", "face_made") for h in S.get(k) or []]:
+        if h.get("back") in gone: del h["back"]
+        if set(h.get("files") or []) & gone: h["files"] = [f for f in h["files"] if f not in gone]
 def tell(title, text, open_=None):
     """A message from Windows itself, so nobody has to wait or ask."""
     e = lambda x: x.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;"); act = f' activationType="protocol" launch="file:///{e(open_)}"' if open_ else ""

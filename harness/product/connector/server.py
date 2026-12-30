@@ -129,12 +129,12 @@ NOCARD = tv_paths.no_card()
 def when(m): return f"about {m} minutes" if m < 90 else f"about {m / 60:.0f} hours (this computer has no strong graphics card, so it draws slowly; leave it on and plugged in, for example overnight. Fewer face seconds make it much faster)"
 def minutes(S, level):   # most of the time goes into the face: 11 minutes were measured for about 42 words of it
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; f = sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split"))
-    if NOCARD: return round(15 + f / 3.3 * facetime.SECOND["processor"] / 60)   # measured: 17 minutes per second of face, 15 for the voice
+    if NOCARD: return round(12 + f / 3.3 * facetime.SLOW())   # 12: voice, word cards and cutting
     return max(4, round({"light": 8, "normal": 11, "best": 16}[level] * (.4 + .6 * f / 42)))
 def estimate(S, quality="normal", face_seconds=None, passes=None):   # minutes for this video on this computer
     m = minutes(S, quality)
-    if face_seconds: m = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(m * min(1.5, .4 + .6 * face_seconds / 13)))
-    if passes: usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * passes / usual; m = round(15 + (m - 15) * k) if NOCARD else max(4, round(m * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
+    if face_seconds: m = round(12 + face_seconds * facetime.SLOW()) if NOCARD else max(4, round(m * min(1.5, .4 + .6 * face_seconds / 13)))
+    if passes: usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * passes / usual; m = round(12 + (m - 12) * facetime.SLOW(passes) / facetime.SLOW()) if NOCARD else max(4, round(m * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
     return m
 def face_time(S):   # seconds of face in the script as planned, by its words
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; return sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split")) / 3.3
@@ -226,6 +226,8 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
     film = next((p.get("seconds") for p in fresh().values() if p["clip"] == K["story"].get("person")), None)   # a short film cannot fill a long video with face
     if film and (face_seconds or face_time(K["story"])) > film - 3: face_seconds = max(5, int(film - 3)); mins = estimate(K["story"], quality, face_seconds, mouth_passes)
     if face_seconds: K["story"]["face_seconds"] = face_seconds
+    else:   # no face moment becomes a card: their photos need not be fetched
+        for x in K["story"].pop("spare", []): K["photos"].pop(x["back"], None); K["story"]["images"].pop(x["back"], None)
     if mouth_passes: K["story"]["passes"] = mouth_passes
     if smoothing is not None: K["story"]["smooth"] = smoothing
     hot = next((p.get("opening", {}).get(K["story"].get("lang", "en")) for p in C["people"].values() if K["story"].get("sample") in p["samples"].values()), None)   # their excited recording, for the opening line (owner, 30 December)
@@ -304,7 +306,7 @@ def fix_moment(id: Annotated[str, Field(description="the finished video")], what
     if r.returncode:
         for f in os.listdir(v): shutil.move(f"{v}/{f}", f"{D}/{f}")
         os.rmdir(v); say(r.stderr); raise ToolError("Nothing was changed: " + (r.stderr.strip().splitlines() or ["a fault in the tool"])[-1])
-    mins = round(3 + (max(1.3, to_second - from_second) + .7) * facetime.SECOND["processor"] / 60) if NOCARD and what == "redraw" else 3
+    mins = round(3 + (max(1.3, to_second - from_second) + .7) * facetime.SLOW()) if NOCARD and what == "redraw" else 3
     json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
     return f"Started. id stays {id}. Ready in {when(mins)}. Use video_status.\n{r.stdout.strip()}"
 

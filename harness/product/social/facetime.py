@@ -5,7 +5,8 @@ facetime.py DIR SECONDS        (0: as written)    sets the number; make.py appli
 import json, math, os, sys, wave
 
 FPS, LEAST, FACE, TONES, ENDS = 25, 5, ("face", "split"), ("blue", "red", "green", "dark"), ".,;:?!"
-SECOND = dict(card=30, processor=17 * 60)   # computing seconds per second of face, lips only: RTX 2080 Super, 4 passes; processor only (i7-10875H), 2 passes.  Measured, doc 103
+SLOW = lambda passes=2: 2.5 + 4.2 * passes   # minutes per second of face without a graphics card, i7-10875H, 30 December: 145 s for 16 pictures and one pass, 6 s a picture for the rest. Checked on two videos: 3.6 s drawn in 1 pass gives 34 minutes, was 26; 6.2 s in 2 passes gives 80, was 80
+SECOND = dict(card=30, processor=SLOW() * 60)   # computing seconds per second of face, lips only: RTX 2080 Super, 4 passes; processor only (i7-10875H), 2 passes.  Measured, doc 103
 
 
 def frame(WT, l, k):   # the same frame as in build.py and lips.py
@@ -72,7 +73,11 @@ def apply(S, WT, N):
             ws = [(l, k) for k in range(len(WT[l])) if (l, k) in lab and isface((l, k))]
             if ws and 0 in share: gone |= set(ws) - keep(ws, share[0], from_end=False)
     gone |= {w for w in hidden if w in lab and isface(w)}
-    out, turn = [], 0
+    out, turn = [], 0; spare = [x for x in S.get("spare", []) if x["back"] in S.get("images", {})]   # photos chosen for the face moments, for when one becomes a card (app.py dress)
+    def behind(h):   # the unused photo whose moment is nearest, of the same line only
+        L = [x for x in spare if x["at"][0] == h["at"][0]]
+        if L: x = min(L, key=lambda x: abs(x["at"][1] - h["at"][1])); spare.remove(x); h["back"] = x["back"]
+        return h
     for l in lines:
         name = [("gone", None) if (l, k) in gone else ("shot", lab[l, k]) for k in range(len(WT[l]))]
         k = 0
@@ -93,7 +98,7 @@ def apply(S, WT, N):
                 ws = list(range(k, e))
                 while ws:   # at most about 12 words on one card
                     cut = len(ws) if len(ws) <= 12 else next((n for n in range(11, 4, -1) if WT[l][ws[n - 1]][0][-1:] in ENDS), 8)
-                    out.append(card(WT, l, ws[:cut], turn)); turn += 1; ws = ws[cut:]
+                    out.append(behind(card(WT, l, ws[:cut], turn))); turn += 1; ws = ws[cut:]
             else:
                 h = dict(shots[i], at=[l, k])
                 if i in more: h = dict(at=h["at"], show="face", zoom=[1.0 + .1 * (turn % 3), 1.07 + .1 * (turn % 3)])

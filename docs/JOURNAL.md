@@ -703,4 +703,11 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 
 ## 30 December 2026, evening: trying to break the app
 We attacked the app like a clumsy or nasty user would: 156 checks, about ten faults, all repaired. The best find was hidden: for half a minute per video, small helper programs reserved 7.4 GB of memory they never used, and Windows took it from the disk. On a small or full laptop that would have killed the video. One line repaired it: 0.5 GB, same result.
-We also stopped making clips of strangers, even for our own tests. Their films are free to use, but they never agreed to talk with our words. From now on: only people who said yes.
+We also stopped making clips of strangers, even for our own tests. Their films are free to use, but they never agreed to talk with our words. From now on: only people who said yes. (Changed the same evening: the owner wants examples with different faces, real ones if possible, invented ones if they look and sound good.)
+
+## 30 December 2026, night: a video called finished with rubbish over the mouth
+- We made a full video through the app with the graphics card switched off, on a laptop that has one. The app said "finished". The mouth was covered with noise. Nothing had noticed, because no check looked at the drawn mouth.
+- Cause: to save time, answers that do not depend on the words are kept per person. They had been worked out on the card. The same seed gives completely different starting noise on the processor (likeness -0.005), so the kept answers did not fit. A computer that never had a card would not have met this; one whose card comes and goes would.
+- Repair: kept answers are now marked with where they were made. A new check looks at every drawn picture: fine detail around the mouth was 41 in the ruined run and at most 4.5 in 69 others; the limit is 12. A ruined clip is refused, the kept answers are thrown away and the clip is drawn again.
+- The time of that run (19 minutes) does not count: part of the work came from the wrong kept answers.
+- Photo search: during our tests Wikimedia stopped answering us and the other library's ten searches a day were used up. The app hung for minutes; now it gives up after seconds and uses the other library. Photos stay the weakest part.
