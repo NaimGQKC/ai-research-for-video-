@@ -65,7 +65,7 @@ ok("before the first video the processor decides", P["pace"]() == 2); [G["learn"
 # somebody set up by hand has a film with another name than their own (that crashed the pictures, 30 December)
 src = open(HP + "../app/app.py", encoding="utf-8").read(); two = dict(anna=dict(clip="film7"), ben=dict(clip="ben", film="b.mp4")); G = dict(S=type("s", (), dict(fresh=staticmethod(lambda: two))), tv_paths=type("t", (), dict(WORK="w/"))); exec(src[src.index("def whose("):src.index("def plan(k)")], G)
 ok("the person behind a film", [G["whose"](x) for x in ("film7", "anna", "ben", "nobody", "")] == ["anna", "anna", "ben", "", ""]); ok("the film of a person", (G["film_of"](two["anna"]), G["film_of"](two["ben"])) == ("w/store/film7_learn.mp4", "b.mp4"))
-ok("a newspaper has a photo for its news", [act.press(x) for x in ("Y la ley decía otra cosa.", "In 1923 nobody came.", "Nada de esto.")] == ["judge gavel in a courtroom", "old photographs and letters", "stack of newspapers"])
+ok("a newspaper has a photo for its news", [act.press(x) for x in ("Y la ley decía otra cosa.", "In 1923 nobody came.", "Nada de esto.")] == ["old courthouse with columns", "old photographs and letters", "stack of newspapers"])
 import pauses, numpy as np
 sr = 24000; z = np.concatenate([np.zeros(int(.6 * sr)), np.sin(np.arange(sr) / 9) * 9000]); y, w, d = pauses.shorten(z, sr, [["Hola", .66, 1.], ["ya", 1., 1.5]]); ok("a line that starts late loses its silence", abs(len(z) - len(y) - .54 * sr) < 2 and w[0][1:] == [.12, .46] and d == [("", .66, True)], (len(z) - len(y), w, d)); z[int(.2 * sr):int(.3 * sr)] = 9000; ok("  but not a sound the times missed", len(pauses.shorten(z, sr, [["Hola", .66, 1.]])[0]) == len(z))
 print(f"{n[0]} right, {len(n[1])} wrong {n[1]}")

@@ -62,7 +62,7 @@ def letters(h, M, end):   # the time of every letter of a typed text: a word is 
     return T[:-1]
 for h in SH:   # what an acted scene does, and the sounds of it (scenes.js draws it)
     M = [at(q) for q in h.get("mark", [])]; a, b = h["f0"] / FPS, h["f1"] / FPS; k = h.get("art")
-    if k in ("search", "note"): h["ch"] = letters(h, M, b - (.1 if k == "search" else -.35)); h["sent"] = max(h["ch"][-1] + .15, b - .35); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; k == "search" and put(click(), h["sent"], -21)
+    if k in ("search", "note"): h["ch"] = letters(h, M, b - (.5 if k == "search" else -.35)); h["sent"] = max(h["ch"][-1] + .15, b - .35); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; k == "search" and put(click(), h["sent"], -21)
     if k == "chat":
         q = 0
         for x in h["lines"]: put(pop() if x["me"] else bell(), M[q] - .06, -23 if x["me"] else -22); x["me"] and [put(key(), y + .03, -31) for y in M[q + 1:q + x["n"]]]; q += x["n"]

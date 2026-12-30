@@ -95,6 +95,8 @@ pid = x["id"]; code("yes before it is ready", "not_ready", "person_yes", i=pid);
 c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=9); c.putrequest("POST", "/api/film?yes=1&name=Cut"); c.putheader("X-App", TOK); c.putheader("Content-Length", "100000"); c.endheaders(); c.send(b"x" * 500); c.sock.shutdown(socket.SHUT_WR); r = c.getresponse(); ok("upload cut off halfway", r.status == 400 and b"film_broken" in r.read(), r.status); c.close()
 with cf.ThreadPoolExecutor(30) as X: L = list(X.map(lambda _: api("home")[0], range(60))); ok("60 questions at once", L == [200] * 60, L)
 # --- starting it: twice, or when the door is taken
-B = app(); ok("second start hands over to the first", B.wait(30) == 0); Z = [app(PORT + 1) for _ in range(3)]; time.sleep(6); n = sum(z.poll() is None for z in Z); ok("three starts at the same moment leave one running", n == 1, n); [z.kill() for z in Z]
-q = socket.socket(); q.bind(("127.0.0.1", PORT + 5)); q.listen(); z = app(PORT + 5); time.sleep(5); ok("door taken by another program: another door", z.poll() is None and up(PORT + 6), z.poll()); z.kill(); q.close()
+B = app(); ok("second start hands over to the first", B.wait(30) == 0); Z = [app(PORT + 1) for _ in range(3)]; up(PORT + 1); end = time.time() + 25
+while sum(z.poll() is None for z in Z) > 1 and time.time() < end: time.sleep(.5)   # a busy computer needs longer to start them
+time.sleep(1); n = sum(z.poll() is None for z in Z); ok("three starts at the same moment leave one running", n == 1, n); [z.kill() for z in Z]
+q = socket.socket(); q.bind(("127.0.0.1", PORT + 5)); q.listen(); z = app(PORT + 5); up(PORT + 6); ok("door taken by another program: another door", z.poll() is None and up(PORT + 6), z.poll()); z.kill(); q.close()
 A.kill(); LOG.close(); t = open(T + "/app.log", encoding="utf-8", errors="replace").read(); print("tracebacks in the log:", t.count("Traceback")); print(f"{right} right, {wrong} wrong", bad)

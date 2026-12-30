@@ -111,7 +111,7 @@ def plan(k):
     K = script(k); Y = K["story"]; say = {x["id"]: x["say"].split() for x in Y["scenes"]}; L = []
     for a, b in zip(Y["shots"], Y["shots"][1:] + [None]):
         l, w = a["at"]; end = b["at"][1] if b and b["at"][0] == l else len(say[l]); pic = a.get("back") or (a.get("files") or [None])[0]; pic = pic if pic in K["photos"] else None
-        L.append(dict(show="face" if a["show"] == "face" else "card", say=" ".join(say[l][w:end]), text=S.ACT.label(a), picture=K.get("small", {}).get(pic) if pic else None, can=a["show"] == "art" and a["art"] not in S.ACT.PLAIN, acted=a.get("art") in S.ACT.PLAIN))
+        L.append(dict(show="face" if a["show"] == "face" else "card", say=" ".join(say[l][w:end]), text=S.ACT.label(a), picture=K.get("small", {}).get(pic) if pic else None, can=a["show"] == "art" and a["art"] not in S.ACT.PLAIN, acted=a.get("art") if a["show"] == "art" and a.get("art") in S.ACT.KINDS - {"photo"} else ""))
     n = sum(map(len, say.values())); return dict(script=k, who=whose(Y.get("person", "")), seconds=round(n / 3.3), title=next((h["title"] if isinstance(h["title"], str) else " ".join(h["title"]) for h in Y["shots"] if h.get("title")), ""), shots=L, face=round(S.face_time(Y)), minutes={w: S.estimate(Y, a["quality"], a.get("face_seconds"), a.get("mouth_passes")) for w, a in WEIGHTS.items()})
 def save_script(K):   # a script that was changed gets a name of its own, so its video is a new one too
     k = re.sub(r"-[0-9a-f]{5}$", "", re.sub(r"[^a-z0-9]+", "-", K["topic"].lower()).strip("-")[:30].strip("-") or "video") + "-" + hashlib.sha1(json.dumps([K["story"], K["photos"]], sort_keys=True).encode()).hexdigest()[:5]; write(f"{S.KEEP}/{k}.json", K); return k
