@@ -10,6 +10,10 @@ NICE, DULL = "a beautiful, bright, professional photograph", "a dull, blurry sna
 MATCH, ART = float(os.environ.get("LOOK_MATCH", .06)), float(os.environ.get("LOOK_ART", .05))   # see harness/eval/p95_look.py
 
 
+def light(f):   # how bright, 0 to 255, and how much there is to see: the words on it need a dimmed photo, so a dark one ends up black
+    x = Image.open(f).convert("L").resize((48, 48)); v = sorted(x.tobytes()); return sum(v) / len(v), v[len(v) * 95 // 100] - v[len(v) * 5 // 100]
+
+
 class Look:
     def __init__(s):
         from tokenizers import Tokenizer; from transformers import SiglipImageProcessor, SiglipModel
@@ -25,7 +29,7 @@ class Look:
         I = s.kept = s.pictures(F); return (I @ s.words([f"a photo of {q}"]).T)[:, 0], (I @ s.words([say or q]).T)[:, 0], (I @ s.old.T).max(1)[0] - (I @ s.new.T)[:, 0], (I @ s.taste.T) @ torch.tensor([1., -1.])
     def order(s, q, say, F, about=None):   # about: what the whole video is about, so that a bar in a coffee story is a coffee bar
         if not F: return []
-        a, b, c, d = s.scores(q, say, F); v = a + .5 * b - .5 * c.clamp(min=0) + .4 * d + (.4 * (s.kept @ s.words([about]).T)[:, 0] if about else 0); return [i for i in v.argsort(descending=True).tolist() if a[i] >= MATCH and c[i] <= ART]
+        a, b, c, d = s.scores(q, say, F); B = [light(f) for f in F]; v = a - .03 * torch.tensor([max(0., 90 - x) / 50 for x, _ in B]) + .5 * b - .5 * c.clamp(min=0) + .4 * d + (.4 * (s.kept @ s.words([about]).T)[:, 0] if about else 0); return [i for i in v.argsort(descending=True).tolist() if a[i] >= MATCH and c[i] <= ART and B[i][0] >= 45 and B[i][1] >= 40]
 
 
 if __name__ == "__main__": J = json.load(sys.stdin); L = Look(); print(json.dumps([L.order(x["q"], x.get("say"), x["files"], x.get("about")) for x in J]))

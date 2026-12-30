@@ -21,3 +21,5 @@ Why: photos were the weakest part of the app. The free libraries it asked are fr
 - The descriptions were written by a machine. Many photos are from the Philippines and Germany, some are plain snapshots.
 - CC0 clears the photographer's rights, not those of people or brands in the picture. A person in a photo must not look like somebody who recommends the video.
 - If the server of PD12M disappears, the app falls back to the old libraries, then to plain cards.
+
+Also refused: photos that are nearly black (mean below 45 of 255) or nearly empty; of 1,124 fetched photos these were 80.
