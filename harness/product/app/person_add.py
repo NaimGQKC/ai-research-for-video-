@@ -45,7 +45,7 @@ def picture(film, V):
     with LandmarksMP(static=True) as det:
         for x in F: im = cv2.imread(f"{D}/{x}"); P.append((im, det(im)))
     [os.remove(f"{D}/{x}") for x in F]; ok = [(im, p) for im, p in P if p is not None]; print("face in", len(ok), "of", len(P), "looks")
-    if len(ok) < max(10, .6 * len(P)): raise No("no_face")
+    if len(ok) < max(10, .3 * len(P)): raise No("no_face")
     h, w = ok[0][0].shape[:2]; wide = np.median([np.linalg.norm(p[0] - p[16]) for _, p in ok]); cx, cy = np.median([p[:, 0].mean() for _, p in ok]), np.median([p[:, 1].mean() for _, p in ok])
     light = np.median([im[max(0, int(p[:, 1].min())):int(p[:, 1].max()), max(0, int(p[:, 0].min())):int(p[:, 0].max())].mean() for im, p in ok]); cw, ch = (h * 9 / 16, h) if w / h > 9 / 16 else (w, w * 16 / 9)
     if light < 45: raise No("dark")

@@ -695,8 +695,12 @@ The owner also asked for parts that can be swapped. The voice can now come from 
 ## 30 December 2026, evening: the app, clicked from start to end
 - The app (`harness/product/app`) was used only by pressing its buttons, with a pretend camera and with films from a phone and from a stranger speaking Spanish (kept private).
 - Three videos came out: two in English at the middle weight (582 s and 610 s of work; the app had promised 9 and 10 minutes) and one in Spanish at the lightest weight (271 s; promised 4 minutes).
-- What broke and was repaired: the graphics driver crashed once because the card was full, and the voice engine it left behind kept 2.5 GB, so the next try had no room. Now everything a run has started is closed with it, and a crash gets one more try, one step at a time. The retry itself has not yet been seen working on a real crash.
+- What broke and was repaired: the graphics driver crashed once because the card was full, and the voice engine it left behind kept 2.5 GB, so the next try had no room. Now everything a run has started is closed with it, and a crash gets one more try, one step at a time. The retry was seen working on a forced crash the same evening.
 - The voice check for English compared every new person with the owner's voice instead of with their own. Repaired.
 - Openverse allows 10 photo searches a day without an account, and the search of Wikimedia Commons is often "too busy". Without photos the lightest video is mostly word cards. This is the weakest part of the app now.
 - The small local writer (Qwen3.5-4B) makes a usable rough draft but invents things and makes grammar slips, more so in Spanish.
 - One person, one stranger, one laptop: this shows that the flow works, not how good it looks for others.
+
+## 30 December 2026, evening: trying to break the app
+We attacked the app like a clumsy or nasty user would: 156 checks, about ten faults, all repaired. The best find was hidden: for half a minute per video, small helper programs reserved 7.4 GB of memory they never used, and Windows took it from the disk. On a small or full laptop that would have killed the video. One line repaired it: 0.5 GB, same result.
+We also stopped making clips of strangers, even for our own tests. Their films are free to use, but they never agreed to talk with our words. From now on: only people who said yes.
