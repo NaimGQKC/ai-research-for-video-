@@ -14,8 +14,10 @@ for name in names:
         frames.append(im)
     lm = []
     for im in frames:
-        g = fa.get_landmarks_from_image(im[..., ::-1].copy()); lm.append(max(g, key=lambda q: np.ptp(q[:, 0])) if g else lm[-1])
-    lm = np.stack(lm)
+        lm.append(fa.get_landmarks_from_image(im[..., ::-1].copy()) or [])
+    mid = np.median([max(g, key=lambda q: np.ptp(q[:, 0])) for g in lm if g], 0); size = np.linalg.norm(mid[36] - mid[45]); far = lambda q: np.linalg.norm(q - mid, axis=1).mean()   # the finder now and then reports a face that is not there: keep the one near the clip's usual place
+    lm = [min(g, key=far) if g and min(map(far, g)) < size else None for g in lm]; good = [k for k, q in enumerate(lm) if q is not None]; print(f"RESULT {name}: {len(lm) - len(good)} frames without a believable face, nearest one used", flush=True)
+    lm = np.stack([lm[min(good, key=lambda j: abs(j - k))] for k in range(len(lm))])
     for arm in arms:
         tag, spec = arm.split("="); prefix, *steps = spec.split("+"); z = np.load(W + f"runs/{prefix}{name}/raw.npz"); n = min(len(frames), len(z["faces"])); F, M = np.ascontiguousarray(z["faces"][:n][..., ::-1]), z["mats"][:n]
         t = time.perf_counter()

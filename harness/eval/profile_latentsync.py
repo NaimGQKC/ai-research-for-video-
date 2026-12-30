@@ -378,10 +378,12 @@ from latentsync.utils.image_processor import load_fixed_mask
 REGION = (1 - load_fixed_mask(config.data.resolution, config.data.mask_image_path)[0].numpy()).astype(np.float32)   # 1 = region the model regenerates
 def lower_mask(orig, drop=.03):   # doc 103, the chin: hide 3 % more of the face bottom before drawing, so a wide-open filmed mouth does not leave a second chin edge.  What is pasted back stays `orig`.
     sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-    out = tv_paths.WORK + "small/mask_low3.png"
+    out = tv_paths.WORK + "small/mask_low3b.png"   # mask_low3.png (29 to 30 Dec) had a notch on each side at 60 % height, which left a white dot on each cheek
     if not os.path.exists(out):
         M = cv2.imread(orig, cv2.IMREAD_UNCHANGED); H = M.shape[0]; k = round(drop * H); low = np.roll(M, k, axis=0); low[:k] = M[:k]; y = (np.arange(H) > .6 * H).reshape((H,) + (1,) * (M.ndim - 1))
-        os.makedirs(os.path.dirname(out), exist_ok=True); cv2.imwrite(out, np.where(y, np.minimum(M, low), M).astype(M.dtype))
+        os.makedirs(os.path.dirname(out), exist_ok=True); new = np.where(y, np.minimum(M, low), M)
+        for r in range(int(.6 * H), H): new[r] = np.maximum(new[r], new[r - 1])   # going down, the hidden area may only get narrower: no notch where the shifted part begins
+        cv2.imwrite(out, new.astype(M.dtype))
     return out
 if os.environ.get("LS_MASK") or config.data.resolution == 512: config.data.mask_image_path = os.environ.get("LS_MASK") or lower_mask(config.data.mask_image_path)   # only tested on the 512 model
 print("PROFILE hidden area:", config.data.mask_image_path)
