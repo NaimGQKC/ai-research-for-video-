@@ -197,11 +197,15 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True})
 def make_video(script_id: Annotated[str, Field(description="from my_script or check_script")], quality: Annotated[Literal["light", "normal", "best"], Field(description="light: quickest, normal: the usual, best: slowest")] = "normal",
-               face_seconds: Annotated[int | None, Field(ge=5, description="only if the user asks: how many seconds of the video show their face (at least 5); the rest is cards and photos. Less face is made much faster, more face is more personal. Leave out for about half")] = None) -> str:
+               face_seconds: Annotated[int | None, Field(ge=5, description="only if the user asks: how many seconds of the video show their face (at least 5); the rest is cards and photos. Less face is made much faster, more face is more personal. Leave out for about half")] = None,
+               mouth_passes: Annotated[Literal[1, 2, 3, 4] | None, Field(description="only if the user asks to set it: how often the mouth is drawn over; more takes longer and is steadier. Leave out: 2, or 4 for best with a strong graphics card")] = None,
+               smoothing: Annotated[bool | None, Field(description="only if the user asks to set it: calms small twitches of the mouth, a little softer. Leave out: on up to 2 passes, off above")] = None) -> str:
     """Makes the video from a script that my_script or check_script accepted. Use it after the user agreed to the words. It takes about ten minutes with a strong graphics card and hours without one; the answer comes at once, with an id and the time it needs on this computer. Asking twice for the same script does not make a second video. It never posts anything."""
     if not re.fullmatch(r"[a-z0-9-]{3,60}", script_id) or not os.path.isfile(f"{KEEP}/{script_id}.json"): raise ToolError(f"The script '{script_id}' is unknown or older than 7 days. Call check_script with the draft again.")
-    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else ""); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
+    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else "") + (f"-p{mouth_passes}" if mouth_passes else "") + ("" if smoothing is None else "-smooth" if smoothing else "-raw"); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
     if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
+    if mouth_passes: K["story"]["passes"] = mouth_passes; usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * mouth_passes / usual; mins = round(15 + (mins - 15) * k) if NOCARD else max(4, round(mins * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
+    if smoothing is not None: K["story"]["smooth"] = smoothing
     if os.path.exists(D + "/state.json"):
         s = state(i)
         if s["state"] != "failed": return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."

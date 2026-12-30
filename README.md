@@ -29,7 +29,7 @@ Measured on one laptop only: Windows 11, NVIDIA RTX 2080 Super with 8 GB, 32 GB 
 | Voice | Qwen3-TTS 1.7B (Apache 2.0) | [`voice_lines.py`](harness/product/social/voice_lines.py) | `"voice"` in `story.json`: `elevenlabs` (your own account; written, not yet tried with a real one) or `me` (your own recording) |
 | Another voice model | | class `Server` in the same file | give it `__enter__`, `__exit__` and `__call__(text, out_file, seed)`; checks and choice of takes stay the same |
 | Speed or quality | `normal` | `"level"` in `story.json` | `light` (fewer takes), `normal`, `best` (more takes; 4 lip passes with a graphics card, otherwise 2 and smoothing) |
-| Lips | LatentSync 1.6 (code Apache 2.0, weights OpenRAIL++), made smaller | [`lips.py`](harness/product/social/lips.py) | number of passes: `LS_PASSES` |
+| Lips | LatentSync 1.6 (code Apache 2.0, weights OpenRAIL++), made smaller | [`lips.py`](harness/product/social/lips.py) | `"passes"` (1 to 4) and `"smooth"` (true or false) in `story.json`; left out, the app picks what suits the computer |
 | Script rules | | [`story.py`](harness/product/social/story.py), [`write.py`](harness/product/social/write.py) | every rule says whether it rests on evidence, on a guess or on taste |
 | Face or picture | half and half | [`shots.py`](harness/product/social/shots.py) | plain rules, no AI |
 | Drawings, captions, colours | | [`overlay.html`](harness/product/social/overlay.html) | plain HTML and JavaScript, one function a drawing |
