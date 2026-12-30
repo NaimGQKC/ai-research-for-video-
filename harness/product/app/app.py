@@ -101,17 +101,23 @@ def plan(k):
     for a, b in zip(Y["shots"], Y["shots"][1:] + [None]):
         l, w = a["at"]; end = b["at"][1] if b and b["at"][0] == l else len(say[l]); pic = a.get("back") or (a.get("files") or [None])[0]; pic = pic if pic in K["photos"] else None
         L.append(dict(show="face" if a["show"] == "face" else "card", say=" ".join(say[l][w:end]), text=a.get("lines") or ([str(a["to"])] if a.get("to") else []), picture=K.get("small", {}).get(pic) if pic else None, can=a["show"] == "art"))
-    n = sum(map(len, say.values())); return dict(script=k, who=Y.get("person", ""), seconds=round(n / 3.3), title=next((h["title"] for h in Y["shots"] if isinstance(h.get("title"), str)), ""), shots=L, face=round(S.face_time(Y)), minutes={w: S.estimate(Y, a["quality"], a.get("face_seconds"), a.get("mouth_passes")) for w, a in WEIGHTS.items()})
+    n = sum(map(len, say.values())); return dict(script=k, who=Y.get("person", ""), seconds=round(n / 3.3), title=next((h["title"] if isinstance(h["title"], str) else " ".join(h["title"]) for h in Y["shots"] if h.get("title")), ""), shots=L, face=round(S.face_time(Y)), minutes={w: S.estimate(Y, a["quality"], a.get("face_seconds"), a.get("mouth_passes")) for w, a in WEIGHTS.items()})
 def save_script(K):   # a script that was changed gets a name of its own, so its video is a new one too
     k = re.sub(r"-[0-9a-f]{5}$", "", re.sub(r"[^a-z0-9]+", "-", K["topic"].lower()).strip("-")[:30].strip("-") or "video") + "-" + hashlib.sha1(json.dumps([K["story"], K["photos"]], sort_keys=True).encode()).hexdigest()[:5]; write(f"{S.KEEP}/{k}.json", K); return k
-def words(text, who="", title=""):
+def carry(k, like):   # other words or a headline: a sentence that stayed the same keeps its picture
+    O = script(like); old = {p["say"]: h["back"] for p, h in zip(plan(like)["shots"], O["story"]["shots"]) if h.get("back") in O["photos"]}; K = script(k)
+    for p, h in zip(plan(k)["shots"], K["story"]["shots"]):
+        n = old.get(p["say"])
+        if n and h["show"] == "art": h["back"] = n; h.pop("icon", None); h.pop("iconl", None); K["photos"][n] = O["photos"][n]; K["story"]["images"][n] = n + ".jpg"; K.setdefault("small", {})[n] = O.get("small", {}).get(n, "")
+    return save_script(K)
+def words(text, who="", title="", like=""):
     P = S.fresh(); text = text.strip(); n = len(text.split())
     if not P: raise Stop("no_person")
     if n < 8: raise Stop("short")
     if n > 160: raise Stop("long")
     who = who if who in P else next(iter(P)); lang = guess_language(text)
     if lang not in P[who]["samples"]: raise Stop("no_voice_" + lang)
-    t = S.my_script(text=text, headline=" ".join(title.split()[:5]) or None, language=lang, who=who); return plan(re.search(r"script_id: ([a-z0-9-]+)", t)[1])
+    t = S.my_script(text=text, headline=" ".join(title.split()[:5]) or None, language=lang, who=who); k = re.search(r"script_id: ([a-z0-9-]+)", t)[1]; return plan(carry(k, like) if like and os.path.isfile(f"{S.KEEP}/{os.path.basename(like)}.json") else k)
 ES = set("el la los las un una que de y en es por con para se lo le te me mi tu su no si sí más pero como esto esta este ya muy hay al del".split()); EN = set("the a an that of and in is for with to it i you my your his her not if but this be are was have has on at so they we he she".split())
 def guess_language(t): w = re.findall(r"\w+", t.lower()); return "es" if re.search(r"[ñ¿¡]", t) or sum(x in ES for x in w) > sum(x in EN for x in w) else "en"
 def pictures(q, named=True):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
@@ -190,7 +196,10 @@ def line(i, say, new=""): folder(i); S.change_line(id=i, line=say, new_words=new
 def moment(i, what, at):
     D = folder(i)
     if what not in ("cover", "redraw"): raise Stop("fault")
-    at = float(at); S.fix_moment(id=i, what=what, from_second=max(0, at - .7), to_second=at + .7); return video(i)
+    at = float(at)
+    try: S.fix_moment(id=i, what=what, from_second=max(0, at - .7), to_second=at + .7)
+    except ToolError as e: raise Stop("no_face_there" if re.search("no face|nothing is on screen", str(e)) else "fault")
+    return video(i)
 def away(i):
     D = folder(i)
     if S.alive(D) or read(D + "/state.json", {}).get("state") in ("waiting", "making"): raise Stop("in_use")

@@ -87,6 +87,8 @@ def alive(D):
         return False
     except OSError: return True
 
+def keep_before(D):   # a new folder for the version that is replaced.  Counted from the highest number: going back takes a folder away
+    B = D + "/before"; v = f"{B}/{max([int(x) for x in os.listdir(B) if x.isdigit()] if os.path.isdir(B) else [], default=0) + 1}"; os.makedirs(v); return v
 @mcp.tool(annotations={"readOnlyHint": True})
 def script_guide(language: Literal["en", "es"] = "en", like_this: bool = False) -> str:
     """Read this once before writing a script: the rules the script must pass, the draft format and the kinds of pictures. like_this=true adds how to borrow the structure of a post the user liked."""
@@ -281,7 +283,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
         elif i not in hooks: k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for q, h in enumerate(Y["shots"]) if h["at"][0] != i or q == k]   # one face shot; later ones point at old word places
     else: x["again"] = x.get("again", 0) + 1
     mins = max(5, minutes(dict(scenes=[x], shots=[h for h in Y["shots"] if h["at"][0] == x["id"]]), "normal") - 10) if NOCARD else 5   # only this line's voice and face
-    import glob; v = f"{D}/before/{len(os.listdir(D + '/before')) + 1 if os.path.isdir(D + '/before') else 1}"; os.makedirs(v); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
+    import glob; v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     import shutil; shutil.copy(D + "/story.json", v + "/story.json")
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
@@ -294,7 +296,7 @@ def fix_moment(id: Annotated[str, Field(description="the finished video")], what
     D = folder(id); s = state(id)
     if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. It can be fixed when it is finished.")
     if what != "undo" and (from_second is None or to_second is None or to_second <= from_second): raise ToolError("Ask the user from which second to which second the fault is.")
-    import glob, shutil; v = f"{D}/before/{len(os.listdir(D + '/before')) + 1 if os.path.isdir(D + '/before') else 1}"; os.makedirs(v)
+    import glob, shutil; v = keep_before(D)
     for f in [D + "/story.json", D + "/plan.json", D + "/lips.json"]: os.path.exists(f) and shutil.copy(f, v)
     for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"]: os.path.exists(f) and os.replace(f, v + "/" + os.path.basename(f))
     r = tool([SOC + "fix.py", D, *([str(from_second), str(to_second), what] if what != "undo" else ["undo"]), "--no-make"])
