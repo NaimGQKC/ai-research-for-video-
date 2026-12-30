@@ -42,12 +42,29 @@ def whoosh(d=.34):
 def tick(): u = np.arange(int(.05 * SR)) / SR; return np.sin(2 * np.pi * (1500 * u - 9000 * u * u)) * np.exp(-u * 90)
 def thud(): u = np.arange(int(.28 * SR)) / SR; return np.sin(2 * np.pi * (50 * u + 40 / 18 * (1 - np.exp(-18 * u)))) * np.exp(-u * 13) * np.minimum(1, u / .004)
 def boom(): u = np.arange(int(1.3 * SR)) / SR; x = np.cumsum(rng.standard_normal(len(u))); x -= np.convolve(x, np.ones(900) / 900, "same"); return (x / np.abs(x).max() + 1.1 * np.sin(2 * np.pi * (34 * u + 6 * (1 - np.exp(-9 * u))))) * np.exp(-u * 3.6) * np.minimum(1, u / .003)
+def key(): m = int(.022 * SR); return rng.standard_normal(m) * np.exp(-np.arange(m) / SR * rng.uniform(260, 420))
+def click(): return np.concatenate([key(), np.zeros(int(.05 * SR), np.float32), key() * .6])
+def bell(): u = np.arange(int(.7 * SR)) / SR; return sum(np.sin(2 * np.pi * f * u) * np.exp(-u * d) * k for f, d, k in ((880, 7, 1), (1318.5, 9, .7), (2637, 16, .25))) * np.minimum(1, u / .003)
+def buzz(): u = np.arange(int(.40 * SR)) / SR; return np.sign(np.sin(2 * np.pi * 88 * u)) * (np.sin(2 * np.pi * 176 * u) * .5 + .5) * np.minimum(1, u / .02) * np.minimum(1, (.40 - u) / .05)
+def ring(): u = np.arange(int(.62 * SR)) / SR; return (np.sin(2 * np.pi * 440 * u) + np.sin(2 * np.pi * 554.4 * u) + .5 * np.sin(2 * np.pi * 1108.7 * u)) * (.6 + .4 * np.sin(2 * np.pi * 17 * u)) * np.minimum(1, u / .01) * np.minimum(1, (.62 - u) / .08)
 def pop(): u = np.arange(int(.09 * SR)) / SR; return np.sin(2 * np.pi * (420 * u + 2600 * u * u)) * np.exp(-u * 45) * np.minimum(1, u / .002)
 FX = dict(thud=(thud, -17), boom=(boom, -9), pop=(pop, -19)); turn = 0   # the same whoosh at every cut is the best known mark of a template: three lengths in turn, at every second change of picture kind only, or what the shot asks for
 for p, h in zip([None] + SH, SH):
     fx = h.get("sfx"); auto = fx is None and p and h["show"] != p["show"]; turn += bool(auto)
     if (auto and turn % 2) or "whoosh" in (fx or []): d = (.24, .46, .34)[turn // 2 % 3]; put(whoosh(d), h["f0"] / FPS - d / 2, -22)
     [put(FX[x][0](), h["f0"] / FPS + .04, FX[x][1]) for x in fx or [] if x in FX]
+def letters(h, M, end):   # the time of every letter of a typed text: a word is written while it is said, with a hand that is not quite even
+    T, k = [], 0; r = np.random.default_rng(5); W_ = h["text"].replace("\n", " \n ").split(" "); W_ = [w for w in W_ if w]; n = sum(w != "\n" for w in W_); assert len(M) == n, ("one spoken word for each written word", n, len(M))
+    for w in W_:
+        if w == "\n": T.pop(); T.append(T[-1] + .05); continue
+        a = max(M[k] - .08, T[-1] + .03 if T else 0); b = min(M[k] + .10 + .045 * len(w), (M[k + 1] - .1) if k + 1 < n else end - .68); k += 1; c = np.linspace(a, max(b, a + .028 * len(w)), len(w) + 1) + r.uniform(-.010, .010, len(w) + 1); T += sorted(float(x) for x in c)
+    return T[:-1]
+for h in SH:   # what an acted scene does, and the sounds of it (scenes.js draws it)
+    M = [at(q) for q in h.get("mark", [])]; a, b = h["f0"] / FPS, h["f1"] / FPS; k = h.get("art")
+    if k == "email": h["ch"] = letters(h, M, b); h["sent"] = max(h["ch"][-1] + .20, b - .40); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; put(click(), h["sent"], -21); put(whoosh(.40), h["sent"] + .08, -22)
+    if k == "notice": put(buzz(), M[-2], -23); put(bell(), M[-2], -21); [put(tick(), x, -27) for x in M[:-2]]
+    if k == "listing": [put(tick(), x, -28) for x in np.arange(M[1], M[2], .055)]; put(thud(), M[2], -15)
+    if k == "call": yes = M[1] if len(M) > 1 else b; [put(ring(), x, -25) for x in np.arange(a - .15, yes - .4, 1.0)]; yes < b and put(click(), yes, -20)
 WS = [dict(line=l, i=i, w=w, a=LN[l]["f0"] / FPS + LEAD + a, b=LN[l]["f0"] / FPS + LEAD + b) for l in LN for i, (w, a, b) in enumerate(WT[l])]
 ck = {tuple(x) for x in ST.get("strike", [])}; hot = {tuple(x) for x in ST.get("hot", [])}
 for w in WS:
@@ -88,6 +105,7 @@ for h in SH:
     elif k == "split":
         F, L, _ = clip(h["clip"]); C = smooth(L[:len(F), 30]); z0, z1 = h.get("zoom", [1, 1.05]); top = np.zeros((OH // 2, OW, 3), np.uint8)
         for i in range(n if DRAW else 0): j = min(off + i, len(F) - 1); z = z0 + (z1 - z0) * i / max(1, n - 1); out(np.vstack([top, crop(F[j], *C[j], 720 / z, OW, OH // 2, ay=.52)[0]]))
+        ex["m"] = [at(q) for q in h.get("mark", [])]
     elif k == "lips":
         F, L, S = clip(h["clip"]); a, st = h.get("start", 10), h.get("hold", 2); m = smooth(L[:len(F), 48:68].mean(1), 9); ex["box"], ex["num"] = [], []
         for i in range(n):

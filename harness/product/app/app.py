@@ -144,7 +144,8 @@ class Finder:
         if s.lock.acquire(timeout=20): s.p and s.p.kill(); s.p = None; s.lock.release()
     def there(s): return all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors"))
     def ask(s, A, wait=60, n=18):   # a helper that died is started once more
-        t = time.time(); r = s.once(A, wait, n); return s.once(A, wait - (time.time() - t), n) if r is None and s.died and time.time() - t < wait / 2 else r
+        t = time.time(); r = s.once(A, wait, n); r is None and s.died and time.sleep(6)   # a video that is just starting takes much memory for a moment
+        return s.once(A, wait - (time.time() - t), n) if r is None and s.died and time.time() - t < wait / 2 else r
     died = False
     def once(s, A, wait, n):   # [{"q", "say"}] -> a list of photos for each, best first; None: not there, or no answer
         import queue

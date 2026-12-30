@@ -155,11 +155,13 @@ def pieces(text):   # their words in the parts in which they are spoken; not one
         w = s.split()
         while len(w) > 24: k = next((i for i in range(22, 7, -1) if w[i - 1][-1] in ",;:"), min(20, len(w) // 2 + 1)); out.append(" ".join(w[:k])); w = w[k:]
         w and out.append(" ".join(w))
+    while len(out) > 1 and len(out[0].split()) < 4: out[:2] = [out[0] + " " + out[1]]   # "Stop." alone is too short to tell whose voice it is: every take was refused and the video failed (30 December)
     if len(out) == 1: w = out[0].split(); k = next((i for i in range(len(w) - 3, 2, -1) if w[i - 1][-1] in ",;:"), len(w) // 2); out = [" ".join(w[:k]), " ".join(w[k:])]
     lines = []
     for x in out[1:]:
         if lines and len((lines[-1] + " " + x).split()) <= 20: lines[-1] += " " + x
         else: lines.append(x)
+    if len(lines) > 1 and len(lines[-1].split()) < 5: lines[-2:] = [" ".join(lines[-2:])]
     return out[0], lines
 def pictures(hook, lines, lang):   # for somebody's own script: planned in parts of about 60 words; where nothing fits the face stays, nothing is sent back
     G = []

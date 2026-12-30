@@ -479,6 +479,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - 2026-12-30, night: first whole video through the app without a graphics card and with a clean mouth: 16.8 s of video, 6 s of face, 1 pass, about 26 minutes on an i7-10875H (voice reused from the run before; one video, weak).
 - 2026-12-30, night: the app finds its own photos in a list of 540,199 free ones on the computer (doc 107); by our own eye, not tested on people.
 
+- 2026-12-30: acted scenes in the edit (doc 108): first pair made, same voice and mouth, only the edit differs; n = 1, not judged yet, no claim.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

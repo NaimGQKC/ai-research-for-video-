@@ -128,7 +128,7 @@ function wave(p,x,y,w,h,col,done,back){const n=p.length,s=w/n;for(let i=0;i<n;i+
 function draw(i){NOW=i;const t=i/T.fps,s=T.shots.find(s=>i>=s.f0&&i<s.f1),j=i-s.f0,u=j/T.fps+(s.show=='face'?0:.12);cx.clearRect(0,0,1080,1920);let H='';let cy=1290;
  if(s.show=='face')cy=s.capy||1300;
  if(s.show=='art'){cy=s.capy||1335;ART[s.art](s,j/T.fps,t,T.amp[i]||0,j)}
- if(s.show=='split'){cy=s.capy||900;half(s,j/T.fps,(s.f1-s.f0)/T.fps)}
+ if(s.show=='split'&&s.art){cy=s.capy||915;cx.save();cx.beginPath();cx.rect(0,0,1080,960);cx.clip();ART[s.art](s,j/T.fps,t,T.amp[i]||0,j);cx.restore()}else if(s.show=='split'){cy=s.capy||900;half(s,j/T.fps,(s.f1-s.f0)/T.fps)}
  if(s.show=='pic'){cy=s.capy||1335;pic(s,j/T.fps,(s.f1-s.f0)/T.fps)}
  if(s.show=='voice'){cy=1290;const r=E(u/.7);cx.globalAlpha=E(u/.25);wave(s.real,90,560,900,300,'#f4f1ea',r,'rgba(244,241,234,.13)');wave(s.copy,90,985,900,300,'#ffd43b',Math.max(0,(j/T.fps-s.t0)/(s.t1-s.t0)),'rgba(255,212,59,.18)');cx.globalAlpha=1;
   H+=`<div class="abs lab" style="left:90px;top:318px;opacity:${E(u/.25)}">Me, talking for 30 seconds</div><div class="abs lab" style="left:90px;top:748px;color:var(--hot);opacity:${E((u-.12)/.25)}">The copy, saying this</div>`}

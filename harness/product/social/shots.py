@@ -42,7 +42,7 @@ def counted(words, sign):   # money and time have a picture of their own, whatev
     w = " ".join(x.strip(".,;:?!").lower() for x in words[1:3])
     if sign and sign != "%": return ["Money with wings", "Coin"]
     return ["Stopwatch", "Hourglass not done"] if re.match(r"(second|minute|hour|segundo|minuto|hora)s?\b", w) else ["Calendar"] if re.match(r"(day|week|month|year|día|semana|mes|mese|año)s?\b", w) else []
-WEAK_UNIT = r"and|for|but|that|this|the|of|to|in|on|at|from|with|when|than|more|less|or|so|then|para|por|que|con|más|menos|pero|del|los|las|una"
+WEAK_UNIT = r"too|muy|demasiado|and|for|but|that|this|the|of|to|in|on|at|from|with|when|than|more|less|or|so|then|para|por|que|con|más|menos|pero|del|los|las|una"
 def lines_of(cl, cap=22):   # the few words that stand on the drawing: one or two short lines per clause, each with the word at which it appears
     out = []
     for b, n, t in cl:
