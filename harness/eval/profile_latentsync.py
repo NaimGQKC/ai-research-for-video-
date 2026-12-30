@@ -285,8 +285,9 @@ def windows(n, step, mode, size=16):
 def _fwd(self, sample, timestep, encoder_hidden_states=None, **k):
     if not CUR.get("windows"): return _fwd_block(self, sample, timestep, encoder_hidden_states, **k)
     n = sample.shape[2]; j = CUR["pass"]; CUR["pass"] += 1; CUR["n"] = n; out = torch.zeros_like(sample[:, :4], dtype=torch.float32); wsum = torch.zeros(n, device=sample.device); nh = sample.shape[0]; e = encoder_hidden_states; e = e.reshape(nh, n, *e.shape[1:]); L = windows(n, j, CUR["windows"]); W_ = {len(L) // 2} if len(L) < 12 else {len(L) // 4, 3 * len(L) // 4}   # P86: these blocks are run whole and first
+    if j == 0 and CUR.get("progress") and CUR.get("store"): CUR["store"].save()   # the footage is encoded by now: a restart need not do it again
     for i_, (s, a, b) in sorted(enumerate(L), key=lambda q: q[0] not in W_):
-        m = min(16, n); CUR["whole"] = i_ in W_ or bool(j == 0 and CUR.get("store") and _u_key(CUR["store"], s, m, timestep) not in CUR["store"].d); CUR["block"] = (j, s); r = _fwd_block(self, sample[:, :, s:s + m], timestep, e[:, s:s + m].reshape(nh * m, *e.shape[2:]), **k).sample.float(); w = torch.zeros(m, device=sample.device)
+        m = min(16, n); CUR["whole"] = i_ in W_ or bool(j == 0 and CUR.get("store") and _u_key(CUR["store"], s, m, timestep) not in CUR["store"].d); CUR["block"] = (j, s); go = lambda: _fwd_block(self, sample[:, :, s:s + m], timestep, e[:, s:s + m].reshape(nh * m, *e.shape[2:]), **k).sample.float(); r = CUR["progress"].do(f"pass{j}_at{s}", go).to(sample.device) if CUR.get("progress") else go(); w = torch.zeros(m, device=sample.device)
         w[a - s:b - s] = 1 if CUR["windows"] != "over" else torch.minimum(torch.arange(1, m + 1), torch.arange(m, 0, -1)).to(w); out[:, :, s:s + m] += r * w[None, None, :, None, None]; wsum[s:s + m] += w
     if j < 4: print("PROFILE pass", j, "blocks", L, flush=True)
     if CUR.get("first_dump"):   # P83: only the first pass is wanted: what the sound changes in the network's answer, and the sound itself
@@ -352,7 +353,11 @@ def _dec_cut(self, latents):
         return torch.cat([d.half().cpu() for d in out]) if CUR.get("windows") else torch.cat(out)
     if CUR.get("cut_decode") and CUR.get("windows"):   # P85b: only the pasted rows, with the decoder's averages kept fixed
         if "cutter" not in CUR: import fixed_norm; CUR["cutter"] = fixed_norm.Cut(self.vae.decoder)
-        return CUR["cutter"](lambda z: _dec(self, z), latents)
+        G = CUR.get("progress"); K = CUR["cutter"]
+        def one(z):
+            if not G or K.mode == "learn": return _dec(self, z)   # the averages are measured again, 8 frames
+            G.n += 1; return G.do(f"picture{G.n}", lambda: _dec(self, z).half()).to(z.device)
+        return K(one, latents)
     return _dec(self, latents) if not CUR.get("windows") else torch.cat([_dec(self, latents[:, :, q:q + 16]).half().cpu() for q in range(0, latents.shape[2], 16)])
 
 
@@ -505,11 +510,13 @@ for c in cfgs:
                    video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
                    weight_dtype=dtype, width=config.data.resolution, height=config.data.resolution, mask_image_path=config.data.mask_image_path)
     ok_args = inspect.signature(pipe.__call__).parameters
+    import progress; CUR["progress"] = progress.Progress(out_dir, {k: v for k, v in c.items() if k != "skip_done"}, config.data.mask_image_path) if progress.wanted() and c.get("windows") and not c.get("first_dump") and not c.get("reuse") else None
     try:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()
         if CUR["store"]: CUR["store"].save()
         if RAW: (np.savez if c.get("fast_save") else np.savez_compressed)(out_dir / "raw.npz", faces=np.stack([r[0] if r[0].shape[:2] == RAW[0][0].shape[:2] else cv2.resize(r[0], RAW[0][0].shape[1::-1]) for r in RAW]), mats=np.stack([r[1] for r in RAW]), sizes=np.array([r[0].shape[:2] for r in RAW]))
+        if CUR["progress"]: print("PROFILE saved parts used", CUR["progress"].used, "made", CUR["progress"].made, flush=True); CUR["progress"].clear()
     except _First:
         if CUR["store"]: CUR["store"].save()
         print(f"PROFILE {name} first pass kept, {time.perf_counter() - t:.0f} s", flush=True); gc.collect(); torch.cuda.empty_cache(); continue

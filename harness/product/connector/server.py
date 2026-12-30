@@ -94,8 +94,11 @@ def keep(S, p, topic, photos, facts, viewer=""):
     S.update(person=p["clip"]); os.makedirs(KEEP, exist_ok=True); [os.remove(f"{KEEP}/{f}") for f in os.listdir(KEEP) if time.time() - os.path.getmtime(f"{KEEP}/{f}") > 7 * 86400]
     k = (re.sub(r"[^a-z0-9]+", "-", topic.lower()).strip("-")[:30].strip("-") or "video") + "-" + hashlib.sha1(json.dumps([S, photos], sort_keys=True).encode()).hexdigest()[:5]   # the same script always has the same id
     json.dump(dict(viewer=viewer, story=S, photos={q: v for q, v in photos.items() if q in S["images"]}, topic=topic, facts=[f.model_dump() for f in facts]), open(f"{KEEP}/{k}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); return k
+NOCARD = tv_paths.no_card()
+def when(m): return f"about {m} minutes" if m < 90 else f"about {m / 60:.0f} hours (this computer has no strong graphics card, so it draws slowly; leave it on and plugged in, for example overnight. Fewer face seconds make it much faster)"
 def minutes(S, level):   # most of the time goes into the face: 11 minutes were measured for about 42 words of it
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; f = sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split"))
+    if NOCARD: return round(15 + f / 3.3 * facetime.SECOND["processor"] / 60)   # measured: 17 minutes per second of face, 15 for the voice
     return max(4, round({"light": 8, "normal": 11, "best": 16}[level] * (.4 + .6 * f / 42)))
 def pieces(text):   # their words in the parts in which they are spoken; not one word is changed.  A sentence that is too long for one breath is parted at a comma, or else in the middle
     out = []
@@ -132,7 +135,7 @@ def my_script(text: Annotated[str, Field(description="the user's own words, comp
     try: S = WR.story(dict(hooks=[h], body=B, post=post or hook), "", {k: (k + ".jpg", v) for k, v in photos.items()}, language, p["samples"][language], True, 1, "own")
     except (ValueError, KeyError, TypeError, IndexError) as e: say(repr(e)); raise ToolError("The pictures could not be planned: a fault in the tool, not in the text. Tell the user.")
     k = keep(S, p, " ".join(re.findall(r"\w+", headline or hook)[:5]), photos, [])
-    return f"Good, their words are kept exactly. script_id: {k}. About {n / 3.3:.0f} seconds, ready about {minutes(S, 'normal')} minutes after the start. If they said to make it, call make_video now."
+    return f"Good, their words are kept exactly. script_id: {k}. About {n / 3.3:.0f} seconds, ready {when(minutes(S, 'normal'))} after the start. If they said to make it, call make_video now."
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
 def check_script(topic: Annotated[str, Field(description="a few words, used as the name")], facts: Annotated[list[Fact], Field(min_length=1, description="every fact, number and name the script uses. Numbers that are not here are refused")], draft: Draft, kind: Annotated[Literal["story", "hype", "opinion", "explain", "news", "answer", "area", "announce"], Field(description="the kind of post, see script_guide")], viewer: Annotated[str, Field(min_length=12, description="ONE kind of person this video is for and what worries them, for example: people about to sell their first home, afraid to ask the wrong price. If the user did not say it, propose one and ask")],
@@ -175,14 +178,14 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
     """Makes the video from a script that my_script or check_script accepted. Use it after the user agreed to the words. Uses the graphics card of this computer for about ten minutes, but answers at once with an id. Asking twice for the same script does not make a second video. It never posts anything."""
     if not re.fullmatch(r"[a-z0-9-]{3,60}", script_id) or not os.path.isfile(f"{KEEP}/{script_id}.json"): raise ToolError(f"The script '{script_id}' is unknown or older than 7 days. Call check_script with the draft again.")
     K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else ""); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
-    if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
+    if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
     if os.path.exists(D + "/state.json"):
         s = state(i)
         if s["state"] != "failed": return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
     os.makedirs(D + "/art", exist_ok=True); n = sum(state(x)["state"] in ("waiting", "making") for x in os.listdir(OUT) if x != i and os.path.exists(f"{OUT}/{x}/state.json"))
     json.dump(dict(K["story"], level=quality), open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["facts"], open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["photos"], open(D + "/photos.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
-    return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in about {mins} minutes. The user can close this program; Windows tells them when it is finished."
+    return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in {when(mins)}. The user can close this program; Windows tells them when it is finished."
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def video_status(id: Annotated[str | None, Field(description="empty: list the latest videos")] = None) -> list:

@@ -4,9 +4,9 @@ story["hooks"] = ["a", "a2", ...]: opening lines that replace each other; every 
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import json, os, re, subprocess, sys, threading, time
 import facetime
+LOW = tv_paths.no_card()   # no graphics card (found by itself; LS_CPU=1 or 0 decides): one step at a time, so that only one model is in memory (doc 103)
 R = tv_paths.REPO; W = tv_paths.WORK; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = tv_paths.LIPS_PY; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
-LOW = bool(os.environ.get("LS_CPU"))   # LS_CPU=1: no graphics card, and one step at a time so that only one model is in memory (doc 103)
 if LOW: E["CUDA_VISIBLE_DEVICES"] = "-1"
 def start(name, cmd, log, **k):
     j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))

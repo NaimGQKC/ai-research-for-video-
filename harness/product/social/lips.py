@@ -85,9 +85,12 @@ else:
     J = [c for c in json.load(open(D + "/lips.json")) if c["name"] == f"soc_{os.path.basename(D)}_{l}"]
     if os.environ.get("LS_STEADY", "1") == "1" and J and J[0]["steps"] <= 2:   # 2 passes twitch more than 4 (30 clips); with this smoothing the owner saw no difference to 4 on 6 people, order hidden (30 Dec, doc 103)
         import importlib.util; q = importlib.util.spec_from_file_location("steady_pictures", R + "product/steady.py"); S = importlib.util.module_from_spec(q); q.loader.exec_module(S); F = S.steady(F[:n]); print("smoothed", l, n)   # product/seam has another steady.py
+    helper = lambda f, *x: subprocess.run([tv_paths.LIPS_PY, R + "product/" + f, *x], check=True, env=dict(os.environ, PYTHONPATH=R + "product")); RAW = p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"
+    if os.environ.get("LS_GRAIN", "1") == "1":   # the drawing wipes stubble and pores smooth; the filmed grain below the lip goes back on (doc 103)
+        q = f"{D}/{l}_grain"; np.save(q + "_in.npy", F[:n]); helper("stubble.py", f"{D}/{l}_in.mp4", q + "_in.npy", RAW, str(n), q + ".npy"); F = np.load(q + ".npy"); os.remove(q + "_in.npy"); os.remove(q + ".npy")
     V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only)
     import occluders   # a microphone, hair or a hand in front of the mouth stays as filmed; the drawing model, shown the mouth from another moment, would rub it out
     if os.path.exists(occluders.MODEL):
-        q = f"{D}/{l}_keep.npy"; subprocess.run([tv_paths.LIPS_PY, occluders.__file__, f"{D}/{l}_in.mp4", p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz", str(n), q], check=True, env=dict(os.environ, PYTHONPATH=os.path.dirname(occluders.__file__))); V = occluders.put_back(V, src, M[:n], np.load(q), z["real_lm"][P["a"]:P["a"] + n, 48:60])
+        q = f"{D}/{l}_keep.npy"; helper("occluders.py", f"{D}/{l}_in.mp4", RAW, str(n), q); V = occluders.put_back(V, src, M[:n], np.load(q), z["real_lm"][P["a"]:P["a"] + n, 48:60])
     else: print("objects in front of the face are not kept: missing", occluders.MODEL)
     p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)

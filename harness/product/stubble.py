@@ -1,6 +1,7 @@
 """Put the fine grain of the filmed skin (stubble, pores, freckles) back onto the drawn chin.  The drawing keeps its own colours and shapes; only the finest layer below the
-lower lip is taken from the footage, warped smoothly onto the drawn shape.  Nothing is specific to a person: it uses whatever grain that footage has.  Not yet in the app."""
-import cv2, numpy as np, mediapipe as mp
+lower lip is taken from the footage, warped smoothly onto the drawn shape.  Nothing is specific to a person: it uses whatever grain that footage has.
+python stubble.py FILMED.mp4 FACES.npy RAW.npz N OUT.npy    (latentsync16 python: it has mediapipe) for lips.py paste; faces RGB, as in RAW.npz."""
+import sys, cv2, numpy as np, mediapipe as mp
 
 LIP_LOW = [61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291]; JAW = [288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58]
 
@@ -20,6 +21,13 @@ def restore(F, frames, M, gain=1.1):
         gd, go = cv2.cvtColor(d, cv2.COLOR_BGR2GRAY), cv2.cvtColor(o, cv2.COLOR_BGR2GRAY)
         fl = cv2.GaussianBlur(dis.calc(cv2.GaussianBlur(gd, (0, 0), 2), cv2.GaussianBlur(go, (0, 0), 2), None), (0, 0), 9)
         w = cv2.remap(go, gx + fl[..., 0], gy + fl[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-        add = np.clip(gain * fine(w), -24, 16) - fine(gd.astype(np.float32))   # clipped: a mismatched edge must not print a second outline
+        f = gain * fine(w); lim = 3 * np.median(np.abs(f[m > .5])) if (m > .5).any() else 0   # a crease of the filmed frown stands out far above this skin's usual grain, stubble does not: only the usual grain goes back on
+        edge = np.abs(cv2.GaussianBlur(f, (0, 0), 1.2)) > .8 * lim; keep = 1 - cv2.GaussianBlur(cv2.dilate(edge.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.5) if lim else 0   # and nothing at all where a line runs
+        add = np.clip(f, -min(24, lim), min(16, lim)) * keep - fine(gd.astype(np.float32)) * keep   # clipped: a mismatched edge must not print a second outline
         out[i] = np.clip(d + (m * add)[..., None], 0, 255).astype(np.uint8)
     return out, masks, found
+
+
+if __name__ == "__main__":
+    video, faces, raw, n, to = sys.argv[1:]; n = int(n); c = cv2.VideoCapture(video); filmed = [c.read()[1] for _ in range(n)]
+    out, _, found = restore(np.ascontiguousarray(np.load(faces)[:n][..., ::-1]), filmed, np.load(raw)["mats"][:n]); np.save(to, out[..., ::-1]); print("grain put back, face found in", found, "of", n)
