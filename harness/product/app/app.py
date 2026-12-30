@@ -17,7 +17,7 @@ def read(f, other=None):
     except (OSError, ValueError): return other
 def write(f, x):
     os.makedirs(os.path.dirname(f), exist_ok=True)
-    with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(x, o, indent=1, ensure_ascii=False)
+    with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(x, o, indent=1, ensure_ascii=False); o.flush(); os.fsync(o.fileno())
     for _ in range(20):
         try: return os.replace(f + ".tmp", f)
         except PermissionError: time.sleep(.1)
@@ -134,13 +134,14 @@ def offline(F):   # said at once, or the person waits half a minute for an empty
 class Finder:
     """The helper that searches our own list of photos and looks at them (social/pack.py).  Started when first needed, leaves by itself after four quiet minutes."""
     p, lock = None, threading.Lock()
+    def there(s): return all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors"))
     def ask(s, A, wait=60, n=18):   # a helper that died is started once more
         t = time.time(); r = s.once(A, wait, n); return s.once(A, wait - (time.time() - t), n) if r is None and s.died and time.time() - t < wait / 2 else r
     died = False
     def once(s, A, wait, n):   # [{"q", "say"}] -> a list of photos for each, best first; None: not there, or no answer
         import queue
         f = S.SOC + "/pack.py"
-        if not all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors")): return None
+        if not s.there(): return None
         s.died = False
         if not A: return []
         if not s.lock.acquire(timeout=wait): return None
@@ -203,8 +204,8 @@ def before_me(i, s):   # a video that waits: the time of those that come first i
     L = [(x, read(f"{OUT}/{x}/state.json", {})) for x in os.listdir(OUT) if x != i]; L = [(x, y) for x, y in L if y.get("state") == "making" or y.get("state") == "waiting" and (y.get("asked", 0), x) < (s.get("asked", 0), i)]
     return dict(step="waiting", worked=0, ahead=len(L), left=s.get("guess", 0) + sum(max(0, S.progress(f"{OUT}/{x}", y)["left"]) if y["state"] == "making" else y.get("guess", 0) for x, y in L))
 def video(i, full=True):
-    D = folder(i); s = read(D + "/state.json", {}); f = file_of(i); st = s.get("state")
-    if S.cut_off(D, s): S.wake(D); s = read(D + "/state.json", {}); st = s.get("state")
+    D = folder(i); s = S.state(i); f = file_of(i); st = s.get("state")
+    if S.cut_off(D, s): S.wake(D); s = S.state(i); st = s.get("state")
     r = dict(id=i, topic=s.get("topic", ""), state=st, asked=s.get("asked", 0), url=f"/m/video/{i}?{os.path.getmtime(f):.0f}" if f else None, poster=f"/m/poster/{i}?{os.path.getmtime(f):.0f}" if f else None)
     if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else before_me(i, s))
     if not full: return r
@@ -213,26 +214,26 @@ def video(i, full=True):
         m = re.search(r"no good take for ([\w, ]+):", s.get("error") or ""); say = {x["id"]: x.get("say") for x in Y["scenes"]}; r.update(why="voice" if m else "disk" if re.search("disk is full|No space left", s.get("error") or "") else "fault", bad=[say.get(x) for x in m[1].split(", ")] if m else [])
     return r
 def stop(i):
-    D = folder(i); s = read(D + "/state.json", {})
+    D = folder(i); s = S.state(i)
     if s.get("state") not in ("waiting", "making"): raise Stop("not_running")
     if S.alive(D):   # the lock says that our runner lives, so the number in the file is its own
         for _ in range(20):
             if s.get("pid"): break
-            time.sleep(.25); s = read(D + "/state.json", {})
+            time.sleep(.25); s = S.state(i)
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(int(s["pid"]))], capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=30)
         for _ in range(40):
             if not S.alive(D): break
             time.sleep(.25)
         else: raise Stop("fault")
     for f in glob.glob(D + "/state.json.tmp"): os.remove(f)
-    s = read(D + "/state.json", {}); back = not file_of(i) and versions(D)
+    s = S.state(i); back = not file_of(i) and versions(D)
     if back: restore(D, i, back[-1]); write(D + "/state.json", dict(s, state="finished", undone=False, error=None))   # a change was stopped: the video as it was before comes back
     else: write(D + "/state.json", dict(s, state="stopped"))
     return video(i)
 def known(D):   # the video of somebody who was forgotten can be watched, not changed
     if read(D + "/story.json", {}).get("person") not in [p["clip"] for p in S.fresh().values()]: raise Stop("person_gone")
 def go_on(i):
-    D = folder(i); s = read(D + "/state.json", {}); known(D)
+    D = folder(i); s = S.state(i); known(D)
     if s.get("state") not in ("stopped", "failed"): raise Stop("not_stopped")
     write(D + "/state.json", dict(s, state="waiting", asked=time.time(), error=None, again=0, worked_then=0)); S.launch(D); return video(i)
 def restore(D, i, n):
@@ -240,11 +241,11 @@ def restore(D, i, n):
     for f in os.listdir(f"{D}/before/{n}"): shutil.copy2(f"{D}/before/{n}/{f}", f"{D}/{f}")
 def back(i):   # the version before; pressed again, it changes back
     D = folder(i); V = versions(D)
-    if read(D + "/state.json", {}).get("state") != "finished" or not V: raise Stop("no_before")
+    if S.state(i).get("state") != "finished" or not V: raise Stop("no_before")
     new = S.keep_before(D)
     for f in glob.glob(f"{D}/{i}*.mp4") + [D + "/pictures.jpg"]: os.path.exists(f) and shutil.copy2(f, new)
     restore(D, i, V[-1]); shutil.rmtree(f"{D}/before/{V[-1]}")   # it is in use again now, and the other one was kept above
-    s = read(D + "/state.json"); s.pop("undone", None); write(D + "/state.json", s); return video(i)
+    s = S.state(i); s.pop("undone", None); write(D + "/state.json", s); return video(i)
 def line(i, say, new=""):
     known(folder(i)); n = len(new.split())
     if new.strip() and n < 4: raise Stop("line_short")
@@ -262,7 +263,7 @@ def moment(i, what, at):
     return video(i)
 def away(i):
     D = folder(i)
-    if S.alive(D) or read(D + "/state.json", {}).get("state") in ("waiting", "making"): raise Stop("in_use")
+    if S.alive(D) or S.state(i).get("state") in ("waiting", "making"): raise Stop("in_use")
     bin_(D, *glob.glob(f"{tv_paths.WORK}runs/soc_{i}_*")); return {}
 def downloads():
     import winreg
@@ -336,7 +337,7 @@ def home():
         try: L.append(video(x, False))
         except (Stop, OSError, ValueError, KeyError) as e: S.say(f"{x}: {e!r}")   # one broken folder must not empty the list
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
-    return dict(writer=writer.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
+    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
 API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 

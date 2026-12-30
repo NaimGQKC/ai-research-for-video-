@@ -7,8 +7,11 @@ ONE = threading.Lock()
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
     with ONE:
-        f = d + "/state.json"; s = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}; s.update(k)
-        with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(s, o, ensure_ascii=False)
+        f = d + "/state.json"; s = {}
+        try: s = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError): pass
+        s.update(k)
+        with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(s, o, ensure_ascii=False); o.flush(); os.fsync(o.fileno())   # on the disk before it takes the old one's place: a power cut leaves the old or the new, not half
         for i in range(20):   # somebody may be reading it at this moment
             try: os.replace(f + ".tmp", f); return
             except PermissionError: time.sleep(.1)

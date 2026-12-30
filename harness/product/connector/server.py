@@ -59,7 +59,13 @@ def grams(t, n): w = re.findall(r"\w+", t.lower()); return {" ".join(w[i:i + n])
 def folder(i):
     if not re.fullmatch(r"[a-z0-9-]{3,60}", i or "") or not os.path.isfile(f"{OUT}/{i}/state.json"): raise ToolError(f"There is no video '{i}'. Call video_status without an id to see them all.")
     return f"{OUT}/{i}"
-state = lambda i: json.load(open(f"{OUT}/{i}/state.json", encoding="utf-8"))
+def state(i):   # a file that a power cut damaged must not hide a finished video, nor stop new ones
+    f = f"{OUT}/{i}/state.json"; s = {}
+    with open(f, encoding="utf-8") as x:
+        try: s = json.load(x)
+        except ValueError: pass
+    if isinstance(s, dict) and "state" in s and "asked" in s: return s
+    return dict(dict(state="finished" if os.path.exists(f"{OUT}/{i}/{i}.mp4") else "failed", asked=os.path.getmtime(f), topic=i.replace("-", " "), error="damaged"), **(s if isinstance(s, dict) else {}))
 def launch(D): return C.get("dry") or start(C["python"], HERE + "/run.py", D, CF)
 def start(*cmd):
     """Start a program as a child of Windows itself.  A plain Popen dies with the AI program: the MCP package puts this server and all its children in a group that is killed when the chat closes (seen on 29 December)."""
