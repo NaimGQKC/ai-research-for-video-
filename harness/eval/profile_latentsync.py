@@ -54,6 +54,10 @@ for cls, meth, label in [(LipsyncPipeline, "affine_transform_video", "face_align
 import latentsync.pipelines.lipsync_pipeline as LP
 import subprocess
 _read_video, _write_video = LP.read_video, LP.write_video
+import few_frames, latentsync.utils.util as LU
+_cv2_whole, _loop_whole, LEAN = LU.read_video_cv2, LipsyncPipeline.loop_video, lambda: bool(few_frames.on() and CUR.get("windows") and CUR.get("faces_only") and not CUR["half"] and not CUR.get("init"))
+LU.read_video_cv2 = lambda p: few_frames.Film(p) if LEAN() else _cv2_whole(p)
+LipsyncPipeline.loop_video = lambda self, chunks, fr: (few_frames.loop if isinstance(fr, few_frames.Film) else _loop_whole)(self, chunks, fr)
 LP.read_video = lambda *a, **k: (lambda fr: fr[::2] if CUR["half"] else fr)(_read_video(*a, **k))        # half-rate idea: every 2nd source frame
 _sub_run = subprocess.run
 
@@ -77,11 +81,16 @@ def _write_video_hq(path, frames, fps):   # stock writer uses OpenCV mp4v (lossy
 
 
 LP.write_video = lambda path, frames, fps: None if CUR.get("faces_only") else (_write_video_hq if CUR["hq"] else _write_video)(path, frames, 12.5 if CUR["half"] else fps)
-_aff_timed = LipsyncPipeline.affine_transform_video
+_aff_timed, _aff_lean = LipsyncPipeline.affine_transform_video, timed("face_align", few_frames.faces)
 FACE_CACHE = {}
 
 
 def _aff_cached(self, video_frames):     # reuse idea: face detection/alignment depends only on the source video, not on the audio
+    if isinstance(video_frames, few_frames.Film):
+        key = (CUR["film"], video_frames.most)
+        if not CUR["cache_face"]: return _aff_lean(self, video_frames)
+        if key not in FACE_CACHE: FACE_CACHE[key] = _aff_lean(self, video_frames)
+        return FACE_CACHE[key]
     if not CUR["cache_face"]: return _aff_timed(self, video_frames)
     key = (len(video_frames), hash(video_frames[0].tobytes()[:20000]), hash(video_frames[-1].tobytes()[:20000]))
     if key not in FACE_CACHE: FACE_CACHE[key] = _aff_timed(self, video_frames)
@@ -319,6 +328,7 @@ _cut = lambda x, n=16: [x[q:q + n] for q in range(0, len(x), n)]
 
 def _prep_half(self, images, *a, **k):
     if not CUR.get("windows"): return _prep(self, images, *a, **k)
+    if LEAN() and len(images) > 16: return tuple(few_frames.Part(lambda q: _prep(self, q, *a, **k), images, w) for w in range(3))
     r = [[t.half().cpu() for t in _prep(self, c, *a, **k)] for c in _cut(images)]; return tuple(torch.cat(t) for t in zip(*r))
 
 
@@ -353,6 +363,7 @@ def _dec_cut(self, latents):
         pick = sorted({round(i * (n - 1) / 7) for i in range(8)}); box = (slice(None), slice(None), slice(230, 475), slice(86, 426))   # on its own it makes lips pinker (lip colour 6.5 off): 8 pictures are made both ways and the colour difference of this person in this light is taken out of all (1.2 off; doc 103)
         flat = lambda x: x[box].permute(0, 2, 3, 1).reshape(-1, 3).float().cpu()[::7]; X = torch.cat([flat(tiny([i])) for i in pick]); Y = torch.cat([flat(_dec(self, latents[:, :, i:i + 1])) for i in pick]); C = torch.linalg.lstsq(torch.cat([X, torch.ones(len(X), 1)], 1), Y).solution; print("PROFILE tiny picture maker, colour off before", round(float((X - Y).abs().mean() * 127.5), 2), "after", round(float((torch.cat([X, torch.ones(len(X), 1)], 1) @ C - Y).abs().mean() * 127.5), 2), flush=True)
         def one(i): x = tiny(i); k = C.to(x.device); return (torch.einsum("bchw,cd->bdhw", x, k[:3]) + k[3].view(1, 3, 1, 1)).clamp(-1, 1)
+        if LEAN(): return few_frames.Pictures((one(list(range(q, min(q + 4, n)))).half().cpu() for q in range(0, n, 4)), n)
         out = [one(list(range(q, min(q + 4, n)))) for q in range(0, n, 4)]
         return torch.cat([d.half().cpu() for d in out]) if CUR.get("windows") else torch.cat(out).to(latents.dtype)
     if CUR.get("cut_decode") and CUR.get("windows"):   # P85b: only the pasted rows, with the decoder's averages kept fixed
@@ -361,11 +372,12 @@ def _dec_cut(self, latents):
         def one(z):
             if not G or K.mode == "learn": return _dec(self, z)   # the averages are measured again, 8 frames
             G.n += 1; return G.do(f"picture{G.n}", lambda: _dec(self, z).half()).to(z.device)
-        return K(one, latents)
+        return few_frames.Pictures(K.pieces(one, latents), latents.shape[2]) if LEAN() else K(one, latents)
     return _dec(self, latents) if not CUR.get("windows") else torch.cat([_dec(self, latents[:, :, q:q + 16]).half().cpu() for q in range(0, latents.shape[2], 16)])
 
 
 def _psp_cut(dec, pix, masks, device, dt):
+    if isinstance(dec, few_frames.Pictures): return few_frames.blended(_psp, dec, pix, masks, device, dt)
     return _psp(dec, pix, masks, device, dt) if not CUR.get("windows") else torch.cat([_psp(d.to(device), v, m, device, dt).cpu() for d, v, m in zip(_cut(dec), _cut(pix), _cut(masks))])
 
 
@@ -430,6 +442,9 @@ vae = AutoencoderKL.from_pretrained(os.environ.get("LS_VAE", "stabilityai/sd-vae
 vae.config.scaling_factor = 0.18215; vae.config.shift_factor = 0
 SMALL = os.environ.get("LS_SMALL", "")   # the 8-bit file written by harness/product/shrink_unet.py; then the 5 GB checkpoint is not read at all
 if CPU: assert SMALL, "the processor path needs LS_SMALL"; unet = cpu_mode.unet(UNet3DConditionModel, OmegaConf.to_container(config.model), SMALL)
+elif SMALL and few_frames.on():
+    with torch.device("meta"): unet = UNet3DConditionModel.from_config(OmegaConf.to_container(config.model))   # shapes only: building it full size first took 6.4 GB of ordinary memory
+    unet = unet.to(dtype=dtype).eval().requires_grad_(False)
 else:
     unet, _ = UNet3DConditionModel.from_pretrained(OmegaConf.to_container(config.model), "" if SMALL else CKPT, device="cpu")
     unet = unet.to(dtype=dtype)
@@ -465,14 +480,18 @@ def quantize_unet(net, bits, group):
 
 def load_small(net, path):
     """Fill the network from the 8-bit file: same buffers and hooks as quantize_unet(net, 8, 0), so the pictures must be identical."""
-    d = torch.load(path, map_location="cpu", weights_only=True); mods = dict(net.named_modules()); own = net.state_dict(); n = 0; used = set()
+    d = torch.load(path, map_location="cpu", weights_only=True, mmap=few_frames.on()); mods = dict(net.named_modules()); own = net.state_dict(); n = 0; used = set(); empty = next(net.parameters()).is_meta; plain = {}
     for k, v in d.items():
         if k not in own: continue            # the official loader skips these as well (strict=False)
         used.add(k)
-        if not isinstance(v, dict): own[k].copy_(v); continue
+        if not isinstance(v, dict):
+            if empty: plain[k] = v.to(own[k].dtype).clone()
+            else: own[k].copy_(v)
+            continue
         m = mods[k[:-len(".weight")]]; assert isinstance(m, (torch.nn.Linear, torch.nn.Conv2d, torch.nn.Conv3d)) and v["q"].shape == m.weight.shape, k
         o = v["q"].shape[0]; m.register_buffer("_q", v["q"].reshape(o, 1, -1)); m.register_buffer("_s", v["s"].reshape(o, 1, 1)); m._wshape, m._pad = v["q"].shape, 0
-        m.weight.data = torch.empty(0, dtype=torch.float16); m.register_forward_pre_hook(_deq_pre); m.register_forward_hook(_deq_post); n += 1
+        m.weight = torch.nn.Parameter(torch.empty(0, dtype=torch.float16), requires_grad=False); m.register_forward_pre_hook(_deq_pre); m.register_forward_hook(_deq_post); n += 1
+    if empty: torch.nn.Module.load_state_dict(net, plain, strict=False, assign=True); left = [k for k, t in list(net.named_parameters()) + list(net.named_buffers()) if t.is_meta]; assert not left, left[:5]
     assert set(own) == used and n == 522, ("small file does not fill the network", sorted(set(own) - used)[:5], n)
     print(f"PROFILE small file: {n} layers in 8-bit, {len(used)} of {len(own)} tensors filled, missing {sorted(set(own) - used)[:5]}", flush=True)
 
@@ -508,7 +527,7 @@ for c in cfgs:
     (pipe.enable_vae_slicing if c.get("vae_slicing") else pipe.disable_vae_slicing)()
     gc.collect(); torch.cuda.synchronize(); torch.cuda.empty_cache()   # drop the previous run's leftovers before measuring peak
     T.clear(); PK.clear(); RAW.clear(); RUN["peak"] = 0.0; set_seed(c.get("seed", 1247)); torch.cuda.reset_peak_memory_stats(); start_alloc = torch.cuda.memory_allocated() / 2 ** 20
-    t = time.perf_counter()
+    t = time.perf_counter(); CUR["film"] = c.get("video") or name
     call_kw = dict(video_path=c.get("video") or str(W / "testset" / "face.mp4"), audio_path=c.get("audio") or str(W / "testset" / "audio" / (m.group(1) + ".wav")),
                    video_out_path=str(out_dir / "out.mp4"), video_mask_path=str(out_dir / "mask.mp4"), num_frames=10 ** 6 if c.get("windows") else c.get("frames", 16),   # P41: whole clip at once, _fwd cuts the blocks
                    video_fps=12.5 if c.get("half") else 25, num_inference_steps=c.get("steps", 20), guidance_scale=c.get("guidance", 1.5),
@@ -519,7 +538,7 @@ for c in cfgs:
         pipe(**{k: v for k, v in call_kw.items() if k in ok_args})
         torch.cuda.synchronize()
         if CUR["store"]: CUR["store"].save()
-        if RAW: (np.savez if c.get("fast_save") else np.savez_compressed)(out_dir / "raw.npz", faces=np.stack([r[0] if r[0].shape[:2] == RAW[0][0].shape[:2] else cv2.resize(r[0], RAW[0][0].shape[1::-1]) for r in RAW]), mats=np.stack([r[1] for r in RAW]), sizes=np.array([r[0].shape[:2] for r in RAW]))
+        if RAW: sizes = np.array([r[0].shape[:2] for r in RAW]); (np.savez if c.get("fast_save") else np.savez_compressed)(out_dir / "raw.npz", faces=few_frames.stacked(RAW), mats=np.stack([r[1] for r in RAW]), sizes=sizes)
         if CUR["progress"]: print("PROFILE saved parts used", CUR["progress"].used, "made", CUR["progress"].made, flush=True); CUR["progress"].clear()
     except _First:
         if CUR["store"]: CUR["store"].save()

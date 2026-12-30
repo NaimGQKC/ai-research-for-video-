@@ -81,16 +81,20 @@ elif cmd == "splice":   # the redrawn frames go into their clip, eased over 4 fr
         del PL[name]; C = [c for c in C if not c["name"].endswith("_" + name)]; print("patched", l, "frames", x, "to", y)
     json.dump(PL, open(D + "/plan.json", "w")); json.dump(C, open(D + "/lips.json", "w"))
 else:
-    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
+    l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; n = P["need"]; assert len(F) >= n; F = F[:n]; import fast_paste, few_frames, itertools; H, w0 = next(few_frames.film_bgr(f"{D}/{l}_in.mp4", 1)).shape[:2]
     J = [c for c in json.load(open(D + "/lips.json")) if c["name"] == f"soc_{os.path.basename(D)}_{l}"]
     if os.environ.get("LS_STEADY", "1") == "1" and J and J[0]["steps"] <= 2:   # 2 passes twitch more than 4 (30 clips); with this smoothing the owner saw no difference to 4 on 6 people, order hidden (30 Dec, doc 103)
         import importlib.util; q = importlib.util.spec_from_file_location("steady_pictures", R + "product/steady.py"); S = importlib.util.module_from_spec(q); q.loader.exec_module(S); F = S.steady(F[:n]); print("smoothed", l, n)   # product/seam has another steady.py
     helper = lambda f, *x: subprocess.run([tv_paths.LIPS_PY, R + "product/" + f, *x], check=True, env=dict(os.environ, PYTHONPATH=R + "product")); RAW = p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"
     if os.environ.get("LS_GRAIN", "1") == "1":   # the drawing wipes stubble and pores smooth; the filmed grain below the lip goes back on (doc 103)
-        q = f"{D}/{l}_grain"; np.save(q + "_in.npy", F[:n]); helper("stubble.py", f"{D}/{l}_in.mp4", q + "_in.npy", RAW, str(n), q + ".npy"); F = np.load(q + ".npy"); os.remove(q + "_in.npy"); os.remove(q + ".npy")
-    V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only)
-    import occluders   # a microphone, hair or a hand in front of the mouth stays as filmed; the drawing model, shown the mouth from another moment, would rub it out
+        q = f"{D}/{l}_grain"; np.save(q + "_in.npy", F); F = None; helper("stubble.py", f"{D}/{l}_in.mp4", q + "_in.npy", RAW, str(n), q + ".npy"); F = np.load(q + ".npy"); os.remove(q + "_in.npy"); os.remove(q + ".npy")
+    import occluders; keep = None   # a microphone, hair or a hand in front of the mouth stays as filmed; the drawing model, shown the mouth from another moment, would rub it out
     if os.path.exists(occluders.MODEL):
-        q = f"{D}/{l}_keep.npy"; helper("occluders.py", f"{D}/{l}_in.mp4", RAW, str(n), q); V = occluders.put_back(V, src, M[:n], np.load(q), z["real_lm"][P["a"]:P["a"] + n, 48:60])
+        q = f"{D}/{l}_keep.npy"; helper("occluders.py", f"{D}/{l}_in.mp4", RAW, str(n), q); keep = np.load(q)
     else: print("objects in front of the face are not kept: missing", occluders.MODEL)
-    p.write(f"{D}/{l}_face.mp4", V, (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)
+    def pasted(size=12, lm=z["real_lm"][P["a"]:P["a"] + n]):   # a few pictures at a time: a whole clip of them takes 2.8 MB a picture, several times over (30 December)
+        film = few_frames.film_bgr(f"{D}/{l}_in.mp4", n)
+        for a in range(0, n, size):
+            s = slice(a, a + size); src = list(itertools.islice(film, len(F[s]))); V = fast_paste.paste(src, F[s], M[s], lm[s], p.REGION, p.face_only)
+            yield from V if keep is None else occluders.put_back(V, src, M[s], keep[s], lm[s, 48:60])
+    p.write(f"{D}/{l}_face.mp4", pasted(), (w0, H), f"{D}/{l}_in.wav", 14); print("face clip", l, n)

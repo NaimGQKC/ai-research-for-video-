@@ -10,8 +10,8 @@ import tv_paths
 MODEL = tv_paths.WORK + "small/seg/selfie_multiclass_256x256.tflite"
 
 
-def found(faces, reach=.07, alike=16.0):
-    """faces: the filmed pictures lined up like the drawn ones (n, H, W, 3), BGR.  Returns one soft mask (0..1) per picture."""
+def found(faces, reach=.07, alike=16.0, last=lambda m: m):
+    """faces: the filmed pictures lined up like the drawn ones (n, H, W, 3), BGR.  They may come one by one.  Returns one soft mask (0..1) per picture, each passed through `last`."""
     import mediapipe as mp
     from mediapipe.tasks import python as T
     from mediapipe.tasks.python import vision
@@ -27,8 +27,8 @@ def found(faces, reach=.07, alike=16.0):
             like = (np.linalg.norm(lab - np.median(lab[me > 0], axis=0), axis=2) < alike) & near
             _, grown = cv2.connectedComponents((like | (me > 0)).astype(np.uint8)); out[np.isin(grown, np.unique(grown[me > 0]))] = 1
         raw.append(out)
-    n = len(raw); both = [np.max(raw[max(i - 1, 0):i + 2], axis=0) for i in range(n)]   # one picture each way, so the edge does not blink
-    return [cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.5) for m in both]
+    n = len(raw); soft = lambda m: cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.5)
+    return [last(soft(np.max(raw[max(i - 1, 0):i + 2], axis=0))) for i in range(n)]   # one picture each way, so the edge does not blink
 
 
 def put_back(made, filmed, mats, masks, mouths=None):
@@ -50,6 +50,5 @@ def keep(made, filmed, mats, size, mouths=None):
 
 
 if __name__ == "__main__":
-    video, raw, n, out = sys.argv[1], np.load(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; H, W = raw["faces"].shape[1:3]; c = cv2.VideoCapture(video)
-    al = np.stack([cv2.warpAffine(c.read()[1], M, (W, H), flags=cv2.INTER_CUBIC) for M in raw["mats"][:n]])
-    np.save(out, np.stack([(m * 255 + .5).astype(np.uint8) for m in found(al)]))
+    video, raw, n, out = sys.argv[1], np.load(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; H, W = raw["faces"].shape[1:3]; import few_frames
+    np.save(out, np.stack(found((cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC) for f, M in zip(few_frames.film_bgr(video, n), raw["mats"][:n])), last=lambda m: (m * 255 + .5).astype(np.uint8))))

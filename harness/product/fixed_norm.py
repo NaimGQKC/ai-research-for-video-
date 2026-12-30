@@ -14,14 +14,25 @@ class Cut:
         a, k = s.st[m]; w = [1, -1] + [1] * (x.dim() - 2); return (x - a.view(w)) * k.view(w) * m.weight.view(w) + m.bias.view(w)
 
     def __call__(s, decode, z):   # z: 1 x 4 x frames x 64 x 64; decode gives frames x 3 x 512 x 512; the rows left out stay 0 and are replaced by the real picture afterwards
-        n = z.shape[2]; pick = sorted({round(i * (n - 1) / (s.learn - 1)) for i in range(s.learn)}); out = torch.zeros(n, 3, z.shape[3] * 8, z.shape[4] * 8, dtype=torch.float16)
-        if n < 4 * s.learn: s.mode = "plain"; return torch.cat([decode(z[:, :, q:q + 16]).half().cpu() for q in range(0, n, 16)])
-        s.st = {m: [] for m in s.st}; s.mode = "learn"; out[pick] = torch.cat([decode(z[:, :, i:i + 1]) for i in pick]).half().cpu()
+        return torch.cat(list(s.pieces(decode, z)))
+
+    def pieces(s, decode, z):   # the same in order, a few pictures at a time
+        n = z.shape[2]; pick = sorted({round(i * (n - 1) / (s.learn - 1)) for i in range(s.learn)}); done = 0
+        if n < 4 * s.learn:
+            s.mode = "plain"
+            for q in range(0, n, 16): yield decode(z[:, :, q:q + 16]).half().cpu()
+            return
+        s.st = {m: [] for m in s.st}; s.mode = "learn"; out = {i: decode(z[:, :, i:i + 1]).half().cpu()[0] for i in pick}
         for m, v in s.st.items():
             a = torch.cat([q[0] for q in v]).mean(0); b = torch.cat([q[1] for q in v]).mean(0); k = m.num_channels // m.num_groups; s.st[m] = (a.repeat_interleave(k).half(), (1 / (b - a ** 2 + m.eps).sqrt()).repeat_interleave(k).half())
         s.mode = "fixed"; rest = [i for i in range(n) if i not in pick]
-        for q in range(0, len(rest), 16): i = rest[q:q + 16]; out[i, :, s.top * 8:] = decode(z[:, :, i, s.top:]).half().cpu()
-        s.mode = "plain"; return out
+        for q in range(0, len(rest), 16):
+            i = rest[q:q + 16]; s.mode = "fixed"; d = decode(z[:, :, i, s.top:]).half().cpu(); s.mode = "plain"
+            for k, p in zip(i, d): out[k] = torch.cat([torch.zeros(3, s.top * 8, z.shape[4] * 8, dtype=p.dtype), p], dim=1)
+            a = done
+            while done in out: done += 1
+            if done > a: yield torch.stack([out.pop(k) for k in range(a, done)])
+        s.mode = "plain"
 
 
 class Net:
