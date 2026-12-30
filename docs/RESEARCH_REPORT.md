@@ -481,6 +481,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: acted scenes in the edit (doc 108): first pair made, same voice and mouth, only the edit differs; n = 1, not judged yet, no claim.
 
+- 2026-12-30: Owner, one pair with known labels: four passes look slightly better than two. Weak evidence, heavyweight stays as a choice. Acted scenes: edit 50 s against 65 s, face seconds 10.7 against 8.3 (doc 109).
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
