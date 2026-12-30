@@ -464,6 +464,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: Why the excited takes scored low on likeness: the yardstick, not the voice. 10 takes per arm against four recordings of the person: excited takes 0.79 against the excited recording and 0.59 to 0.63 against the calm ones; lively takes 0.77 to 0.80 against the calm ones and 0.57 against the excited one. So each copy is as close to its own recording as the other is. Found after the run, so it explains the failed number rule but does not turn it into a pass. The app now compares an excited line with the excited recording.
 
+- 2026-12-30: First finished video with the excited recording for the opening line only (the mall story, 29.1 s, 17 s of face, 2 passes and smoothing, graphics card): 654 s although only one line was spoken anew (voice 89 s, lips 401, pasting 224 partly beside it, graphics 79, export 29; page screenshots ran beside it for a minute or two). Two old pauses in other lines were shortened too, so it differs from the earlier version in more than the opening. The owner has not heard it yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
