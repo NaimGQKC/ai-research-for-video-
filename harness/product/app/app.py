@@ -350,8 +350,9 @@ def still(k, n):   # no photo found, or no internet: a soft, dark picture out of
     return picture(k, n, "own:" + g, "/m/own/" + g)["script"] if os.path.exists(o) else k
 def dress(k):   # every card without a picture gets one by itself; the person can change each of them
     L = plan(k)["shots"]; C = [n for n, x in enumerate(L) if x["can"] and not x["picture"]]; used = set(); Q = []; H = script(k)["story"]; free = [n for n, (x, h) in enumerate(zip(L, H["shots"])) if n and x["show"] == "face" and len(x["say"].split()) > 3] if "spare" not in H else []; C += free   # with less face, some of these moments become cards: they get a photo now
-    if C and writer.there() and writer.free_gb() >= 3.6 and WRITING.acquire(blocking=False):
-        try: Q = writer.look_for(" ".join(x["say"] for x in L), [L[n]["say"] for n in C])
+    N = [n for n in C if n not in free]   # the writer thinks of a search for the cards only: the spare pictures are looked for by their sentence
+    if N and writer.there() and writer.free_gb() >= 3.6 and WRITING.acquire(blocking=False):
+        try: Q = writer.look_for(" ".join(x["say"] for x in L), [L[n]["say"] for n in N]) + [None] * (len(C) - len(N))
         except (OSError, RuntimeError, ValueError, KeyError) as e: S.say(f"dress: {e!r}")
         finally: WRITING.release()
     say = [L[n]["say"] for n in C]; es = guess_language(" ".join(x["say"] for x in L)) == "es"; Q = Q or [None] * len(C)   # without the writer the sentence itself is searched

@@ -21,6 +21,7 @@ en: {
   lookTitle: "This is your video", lookText: "Tap a picture to change it.", plain: "No picture", pictureTitle: "Which picture?", pictureHint: "Search: Eiffel Tower, bread, football", search: "Search", mine: "Use my own", nothing: "Nothing found. Try simpler words.", freePics: "Free to use.",
   bigWords: "Big words at the start", bigHint: "at most 5 words", weights: { feather: ["Featherweight", "Less of your face, one pass"], middle: ["Middleweight", "Looks right for most videos"], heavy: ["Heavyweight", "Four passes, steadiest mouth"] },
   acts: { email: "Email", chat: "Chat", notice: "Message", call: "Call", search: "Search", note: "Note", paper: "Newspaper", tag: "Price tag", listing: "Advert", calendar: "Calendar", clock: "Clock", todo: "List" },
+  startsSoon: "Got it. It starts by itself as soon as the pictures are found.",
   overnight: "Best left overnight", littleMemory: "This computer has little memory ({n} GB). Close other programs while it works.",
   make: "Make my video", changeWords: "Change the words", about: "about {t}", min: "{n} min", hour: "{n} h", plugIn: "Plug in the charger first. This takes a while.",
   // 4 making
@@ -56,6 +57,7 @@ es: {
   lookTitle: "Este es tu vídeo", lookText: "Toca una imagen para cambiarla.", plain: "Sin imagen", pictureTitle: "¿Qué imagen?", pictureHint: "Busca: Torre Eiffel, pan, fútbol", search: "Buscar", mine: "Usar una mía", nothing: "No hay nada. Prueba con palabras más sencillas.", freePics: "De uso libre.",
   bigWords: "Texto grande al principio", bigHint: "5 palabras como mucho", weights: { feather: ["Peso pluma", "Menos cara, una pasada"], middle: ["Peso medio", "Va bien para casi todo"], heavy: ["Peso pesado", "Cuatro pasadas, la boca más estable"] },
   acts: { email: "Correo", chat: "Chat", notice: "Mensaje", call: "Llamada", search: "Búsqueda", note: "Nota", paper: "Periódico", tag: "Precio", listing: "Anuncio", calendar: "Calendario", clock: "Reloj", todo: "Lista" },
+  startsSoon: "Vale. Empieza solo en cuanto estén las fotos.",
   overnight: "Mejor de noche", littleMemory: "Este ordenador tiene poca memoria ({n} GB). Cierra los demás programas mientras trabaja.",
   make: "Hacer mi vídeo", changeWords: "Cambiar el texto", about: "unos {t}", min: "{n} min", hour: "{n} h", plugIn: "Enchufa antes el cargador. Esto tarda un rato.",
   makeTitle: "Haciendo tu vídeo", makeText: "Puedes cerrar esta ventana. Windows te avisa cuando esté.", makeNight: "Deja el ordenador encendido, enchufado y abierto.", doing: { waiting: "Esperando al vídeo anterior", voice: "Diciendo tus palabras", face: "Dibujando tu boca", finish: "Juntándolo todo" }, left: "quedan unos {t}", soon: "Ya casi está. Tarda un poco más de lo normal.", hear: "Escúchalo ya", stop: "Parar", stopped: "Parado", stoppedText: "Lo que está hecho se guarda.", goOn: "Seguir",
