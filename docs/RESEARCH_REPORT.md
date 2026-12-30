@@ -487,6 +487,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: Owner on the first two videos planned by the app (two passes): would post both, finds them more engaging than word cards. n = 2, one viewer, labels known.
 
+- 2026-12-31: One 20 s video through the real app, two passes, on the graphics card: 404 s (estimate 480 s); changing two pictures afterwards 62 s. n = 1.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
