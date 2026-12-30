@@ -470,6 +470,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: Five clips of 6.6 s of other people with the app's recipe of today (2 passes, smoothing, grain; harness/eval/people_clips.py), each with their own voice from another moment of their own film, for a private page preview. FAILED: a microphone on a bar in front of the cheek (one woman) disappears and comes back from picture to picture, so that clip was dropped. The other four look right to me on stills; the owner has not judged them. Open fault for the app: a thing close to the mouth must be noticed when the film is handed in. These people have not been asked, so the clips stay private.
 
+- 2026-12-30: the app was clicked through from filming to a saved video, three times (two English at 582 and 610 s, one Spanish, lightest weight, at 271 s; the promised times were 9, 10 and 4 minutes). The English voice check had compared new people with the owner's voice; repaired, so earlier English likeness checks for other people are not valid. Weak: one laptop, two people.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

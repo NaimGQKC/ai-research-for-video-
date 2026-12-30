@@ -20,6 +20,14 @@ def no_card():
     if v is None: v = "0" if card_gb() >= 5.5 else "1"
     if v in ("", "0"): os.environ.pop("LS_CPU", None); return False
     os.environ["LS_CPU"] = "1"; return True
+class Family:
+    """with Family() as f: f.add(process).  Whatever that process has started is gone at the end, also when it crashed (30 December: a voice engine whose owner had crashed kept 2.5 GB of the graphics card, and the next try had no room)."""
+    def __enter__(s):
+        import ctypes as c; s.k = k = c.WinDLL("kernel32"); k.CreateJobObjectW.restype = c.c_void_p; s.j = k.CreateJobObjectW(None, None)
+        b = (c.c_ubyte * 144)(); c.c_uint32.from_buffer(b, 16).value = 0x2000; k.SetInformationJobObject(c.c_void_p(s.j), 9, b, 144); return s   # 0x2000: closing the group ends its members
+    def add(s, p):
+        import ctypes as c; s.k.AssignProcessToJobObject(c.c_void_p(s.j), c.c_void_p(int(p._handle))); return p
+    def __exit__(s, *_): import ctypes as c; s.k.TerminateJobObject(c.c_void_p(s.j), 1); s.k.CloseHandle(c.c_void_p(s.j))
 if __name__ == "__main__":
     for k in ("REPO", "WORK", "PY", "LIPS_PY", "FFMPEG", "HF"): v = globals()[k]; print(f"{k:8} {'ok     ' if os.path.exists(v) else 'MISSING'} {v}")
     print(f"{'node':8} {'ok     ' if shutil.which('node') else 'MISSING'} {shutil.which('node') or 'needed for the drawings and captions'}"); g = card_gb(); print(f"{'card':8} {g:.0f} GB, " + ("makes videos on the processor alone: slow, best overnight" if no_card() else "makes videos on the graphics card"))

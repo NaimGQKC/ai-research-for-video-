@@ -2,6 +2,7 @@
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
 import ctypes, json, msvcrt, os, shutil, subprocess, sys, threading, time
 sys.path.append(os.path.dirname(os.path.abspath(__file__))); import night
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 ONE = threading.Lock()
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
@@ -36,6 +37,12 @@ def undo(d):
 def awake(on):
     """Asks Windows not to fall asleep while a video is made, as a film player does; the screen may go dark. Ends by itself with this program; no setting is changed."""
     return ctypes.windll.kernel32.SetThreadExecutionState(ctypes.c_uint(0x80000001 if on else 0x80000000))
+def to_phone(d, out):
+    """When the person asked for it: a copy in their own OneDrive folder, which their phone shows.  Read now, because they may have changed it while the video was made."""
+    try:
+        p = json.load(open(sys.argv[2], encoding="utf-8")).get("phone")
+        if p: os.makedirs(p, exist_ok=True); shutil.copy2(out, p)
+    except (OSError, ValueError): pass   # the video itself is fine
 if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
@@ -49,8 +56,11 @@ if __name__ == "__main__":
     beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell("Please plug in the charger", f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()
     try:
         if os.path.exists(d + "/photos.json") and not os.path.exists(d + "/art/sources.json"): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
-        with open(d + "/log_make.txt", "w", encoding="utf-8") as log: rc = subprocess.run([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=subprocess.CREATE_NO_WINDOW).returncode
+        for low in ("", "1"):   # a crash (the card was full, a driver fault) gets one more try, one step at a time; what is done is kept
+            with open(d + "/log_make.txt", "w", encoding="utf-8") as log, tv_paths.Family() as f: rc = f.add(subprocess.Popen([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", **({"TV_LOW": low} if low else {})), creationflags=subprocess.CREATE_NO_WINDOW)).wait()
+            if not rc or "no good take" in open(d + "/log_make.txt", encoding="utf-8", errors="replace").read(): break
+            shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
-        note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "The change did not work" if back else "Your video stopped", t if ok else "Your video is still there, as it was before." if back else "Not your fault. Ask your AI to try once more.", out if ok or back else None)
+        ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "The change did not work" if back else "Your video stopped", t if ok else "Your video is still there, as it was before." if back else "Not your fault. Ask your AI to try once more.", out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)

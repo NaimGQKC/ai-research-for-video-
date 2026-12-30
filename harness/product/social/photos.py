@@ -22,10 +22,24 @@ def nasa(i):
     u = [x["href"].replace("http://", "https://") for x in ask("https://images-api.nasa.gov/asset/" + urllib.parse.quote(i))["collection"]["items"]]; u = next(x for k in ("~large.jpg", "~medium.jpg", "~orig.jpg") for x in u if x.endswith(k)); return dict(title=i, licence="Public domain (NASA)", url=urllib.parse.quote(u, safe=":/~"), page="https://images.nasa.gov/details/" + i)
 OV = "https://api.openverse.org/v1/images/"
 def ov_row(x): return dict(title=f"ov:{x['id']}", name=re.sub(r"<[^>]+>|^File:", "", x.get("title") or "").strip()[:70], w=x.get("width") or 0, h=x.get("height") or 0, licence="CC0" if x["license"] == "cc0" else x["license"], url=x["url"], small=x.get("thumbnail") or x["url"], page=x["foreign_landing_url"])
-def everyday(words, most=12):
+def given(words, most=12):
+    L = given_from(words, most, "unsplash"); return (L + [r for r in given_from(words, most, "-museum -painting -drawing -engraving -sculpture -unsplash") if r["title"] not in {x["title"] for x in L}])[:most] if len(L) < 3 else L
+def given_from(words, most, more):
+    """Photos given away by their makers (CC0) on Commons, among them the old Unsplash collection.  No daily limit, unlike Openverse (10 searches a day without an account, 30 December)."""
+    for go in range(3):   # the search there is often "too busy" for a moment
+        try: P = query(generator="search", gsrsearch=words + f" haswbstatement:P275=Q6938433 filetype:bitmap {more}", gsrnamespace=6, gsrlimit=40); break
+        except (SystemExit, AssertionError, OSError):
+            if go == 2: return []
+            time.sleep(2)
+    L = [r for r in map(row, sorted(P, key=lambda p: p["index"])) if OK.match(r["licence"]) and min(r["w"], r["h"]) >= 680 and not NOT.search(r["title"]) and r["title"].lower().endswith((".jpg", ".jpeg"))]
+    for i, r in enumerate(L): r["v"] = min(1, r["h"] / r["w"] * 9 / 16) - .25 * max(0, max(1080 / r["w"], 1920 / r["h"]) - 1) - .03 * i + .3 * bool(re.search("unsplash", r["title"], re.I))
+    return sorted(L, key=lambda r: -r["v"])[:most]
+SPENT = [0]
+def everyday(words, most=12): return time.time() > SPENT[0] and openverse(words, most) or given(words, most)
+def openverse(words, most=12):
     """Free photos of ordinary things.  CC0 only: "public domain" is often set by mistake on Flickr.  Best first: what fills an upright screen."""
     try: L = ask(OV + "?" + urllib.parse.urlencode(dict(q=words, license="cc0", category="photograph", page_size=20, mature="false")))["results"]
-    except (SystemExit, AssertionError, OSError): return []   # the day's searches are used up, or no internet
+    except (SystemExit, AssertionError, OSError): SPENT[0] = time.time() + 3600; return []   # the day's searches are used up, or no internet: not asked again for an hour
     L = [r for r in map(ov_row, L) if min(r["w"], r["h"]) >= 680 and not NOT.search(r["name"])]
     for i, r in enumerate(L): r["v"] = min(1, r["h"] / r["w"] * 9 / 16) - .25 * max(0, max(1080 / r["w"], 1920 / r["h"]) - 1) - .03 * i
     return sorted(L, key=lambda r: -r["v"])[:most]
@@ -77,6 +91,9 @@ if __name__ == "__main__":
     else:
         d = sys.argv[2] + "/art"; os.makedirs(d, exist_ok=True); f = d + "/sources.json"; S = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
         for a in sys.argv[3:]:
-            n, t = a.split("=", 1); r = nasa(t[5:]) if t.startswith("nasa:") else ov_row(ask(OV + urllib.parse.quote(t[3:].split()[0]) + "/")) if t.startswith("ov:") else row(next(iter(query(titles="File:" + t)))); assert OK.match(r["licence"]), (t, r["licence"]); b = jpeg(ask(r["url"], True)); assert b[:2] == b"\xff\xd8" or b[:4] == b"\x89PNG", "not a picture"
+            n, t = a.split("=", 1)
+            if t.startswith("file:"):   # the person's own photo
+                from PIL import Image, ImageOps; o = f"{d}/{n}.jpg"; x = ImageOps.exif_transpose(Image.open(t[5:])).convert("RGB"); x.thumbnail((1920, 1920)); x.save(o, quality=92); S[n + ".jpg"] = dict(title="own photo", licence="own", page="own photo"); print(o); continue
+            r = nasa(t[5:]) if t.startswith("nasa:") else ov_row(ask(OV + urllib.parse.quote(t[3:].split()[0]) + "/")) if t.startswith("ov:") else row(next(iter(query(titles="File:" + t)))); assert OK.match(r["licence"]), (t, r["licence"]); b = jpeg(ask(r["url"], True)); assert b[:2] == b"\xff\xd8" or b[:4] == b"\x89PNG", "not a picture"
             o = f"{d}/{n}." + ("jpg" if b[:2] == b"\xff\xd8" else "png"); open(o, "wb").write(b); fit(o); S[os.path.basename(o)] = {k: r[k] for k in ("title", "licence", "page")}; print(o, len(b) // 1000, "KB"); time.sleep(1)
         json.dump(S, open(f, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

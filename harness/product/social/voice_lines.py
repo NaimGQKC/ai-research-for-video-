@@ -5,6 +5,7 @@ a take is checked while the next one is being spoken; the liveliest is kept: the
 Opening lines (English, doc 85) come out flat, and luck matters most there: 12 takes instead of 4, every second one spoken after a run-up that is cut off, and the one that stresses its words most is kept (against the person's own recordings, ref/me_move.json).
 "sample": "me_hype" in the story: another sample of ref/, the excited one (doc 79).
 "opening_sample": NAME: another recording of the same person, spoken excited, for the opening lines only (trial 49, doc 106); those takes are compared with that recording, in likeness and in pitch.
+Every take is compared with the person whose sample is used: ref/NAME_full.wav, all their speech, if there is one.  (Until 30 December English takes were always compared with the first person of this project, so nobody else could finish a video.)
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
 No graphics card (LS_CPU): the light voice (voice print only, doc 103) in English (the owner picked it, one line, 29 December); in Spanish only on a laptop with under 12 GB of memory (the owner: slow, fine as the low-memory option; played faster it sounded wrong).  VOICE_LIGHT=1 or 0 forces it.
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
@@ -86,7 +87,7 @@ if __name__ == "__main__":
             import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
         if low: V = Later("voice_take")
         else: import voice_take as V
-        check = lambda: V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); K = K if by == "me" else Turns(check) if low else check(); TH = {}; ear = None
+        whole = D + f"ref/{ref}_full.wav"; check = lambda: V.Check(lang, whole if ref and os.path.exists(whole) else D + f"ref/{ref}.wav" if ref and (lang == "es" or not ref.startswith("me_")) else None); K = K if by == "me" else Turns(check) if low else check(); TH = {}; ear = None
         if lang == "es" and todo: A = Later("p69_accent") if low else __import__("p69_accent"); ear = Turns(lambda: A.Ear()) if low else A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor

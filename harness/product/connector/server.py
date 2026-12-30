@@ -38,8 +38,12 @@ class Draft(BaseModel):
     body: Annotated[list[Line], Field(min_length=3, max_length=6)]
     post: Annotated[str, Field(description="two sentences for under the post, ending in a question")]
 
+def fresh():   # somebody may have been added in the app since this program was opened
+    t = os.path.getmtime(CF)
+    if t != C.get("_read"): C["people"] = json.load(open(CF, encoding="utf-8"))["people"]; C["_read"] = t
+    return C["people"]
 def person(k):
-    P = C["people"]
+    P = fresh()
     if not P: raise ToolError("Nobody's clip is stored yet. The user has to add their own clip first.")
     if k and k not in P: raise ToolError(f"No clip of '{k}' is stored. Known: {', '.join(P)}.")
     return P[k or next(iter(P))]
@@ -56,11 +60,11 @@ def folder(i):
     if not re.fullmatch(r"[a-z0-9-]{3,60}", i or "") or not os.path.isfile(f"{OUT}/{i}/state.json"): raise ToolError(f"There is no video '{i}'. Call video_status without an id to see them all.")
     return f"{OUT}/{i}"
 state = lambda i: json.load(open(f"{OUT}/{i}/state.json", encoding="utf-8"))
-def launch(D):
-    """Start run.py as a child of Windows itself.  A plain Popen dies with the AI program: the MCP package puts this server and all its children in a group that is killed when the chat closes (seen on 29 December)."""
-    if C.get("dry"): return
+def launch(D): return C.get("dry") or start(C["python"], HERE + "/run.py", D, CF)
+def start(*cmd):
+    """Start a program as a child of Windows itself.  A plain Popen dies with the AI program: the MCP package puts this server and all its children in a group that is killed when the chat closes (seen on 29 December)."""
     ps = "$s=New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}; (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$env:TV_CMD;ProcessStartupInformation=$s}).ReturnValue"
-    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True, env=dict(ENV, TV_CMD=subprocess.list2cmdline([C["python"], HERE + "/run.py", D, CF])), stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True, env=dict(ENV, TV_CMD=subprocess.list2cmdline(cmd)), stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
     if r.stdout.strip() != "0": say(r.stdout + r.stderr); raise ToolError("The video could not be started: a fault in the tool, not in the script. Tell the user.")
 def wake(D):
     """Goes on with a video that was cut off.  False: it stops at the same place again and again, that is a fault."""
@@ -86,7 +90,7 @@ def alive(D):
 @mcp.tool(annotations={"readOnlyHint": True})
 def script_guide(language: Literal["en", "es"] = "en", like_this: bool = False) -> str:
     """Read this once before writing a script: the rules the script must pass, the draft format and the kinds of pictures. like_this=true adds how to borrow the structure of a post the user liked."""
-    g = WR.guide().replace("two more, each of another kind", "a second and third are optional").replace("- All three hooks must", "- All hooks must").replace("Return ONE JSON object and nothing else.", "The draft of check_script has this form.") + (ES if language == "es" else "")
+    fresh(); g = WR.guide().replace("two more, each of another kind", "a second and third are optional").replace("- All three hooks must", "- All hooks must").replace("Return ONE JSON object and nothing else.", "The draft of check_script has this form.") + (ES if language == "es" else "")
     if like_this: g += """
 
 The user wants one LIKE a post they saw. Borrow how it is built, never what it says.
@@ -123,6 +127,18 @@ def minutes(S, level):   # most of the time goes into the face: 11 minutes were 
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; f = sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split"))
     if NOCARD: return round(15 + f / 3.3 * facetime.SECOND["processor"] / 60)   # measured: 17 minutes per second of face, 15 for the voice
     return max(4, round({"light": 8, "normal": 11, "best": 16}[level] * (.4 + .6 * f / 42)))
+def estimate(S, quality="normal", face_seconds=None, passes=None):   # minutes for this video on this computer
+    m = minutes(S, quality)
+    if face_seconds: m = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(m * min(1.5, .4 + .6 * face_seconds / 13)))
+    if passes: usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * passes / usual; m = round(15 + (m - 15) * k) if NOCARD else max(4, round(m * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
+    return m
+def face_time(S):   # seconds of face in the script as planned, by its words
+    W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; return sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split")) / 3.3
+def progress(D, s):
+    """How far a video is: step, part, parts, seconds worked, seconds left (0 or less: longer than expected)."""
+    t = night.worked(s); J = json.load(open(D + "/lips.json")) if os.path.exists(D + "/lips.json") else []; n = len(J); done = sum(os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4") for c in J)
+    rest = night.left(D, tv_paths.WORK + "runs") if NOCARD and n else None; rest = rest if rest is not None else s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t
+    return dict(step="finish" if n and done == n else "face" if n else "voice", part=min(done + 1, n), parts=n, worked=t, left=rest)
 def pieces(text):   # their words in the parts in which they are spoken; not one word is changed.  A sentence that is too long for one breath is parted at a comma, or else in the middle
     out = []
     for s in re.split(r"(?<=[.?!…])\s+", " ".join(text.split())):
@@ -202,15 +218,17 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
                smoothing: Annotated[bool | None, Field(description="only if the user asks to set it: calms small twitches of the mouth, a little softer. Leave out: on up to 2 passes, off above")] = None) -> str:
     """Makes the video from a script that my_script or check_script accepted. Use it after the user agreed to the words. It takes about ten minutes with a strong graphics card and hours without one; the answer comes at once, with an id and the time it needs on this computer. Asking twice for the same script does not make a second video. It never posts anything."""
     if not re.fullmatch(r"[a-z0-9-]{3,60}", script_id) or not os.path.isfile(f"{KEEP}/{script_id}.json"): raise ToolError(f"The script '{script_id}' is unknown or older than 7 days. Call check_script with the draft again.")
-    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else "") + (f"-p{mouth_passes}" if mouth_passes else "") + ("" if smoothing is None else "-smooth" if smoothing else "-raw"); D = f"{OUT}/{i}"; mins = minutes(K["story"], quality)
-    if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
-    if mouth_passes: K["story"]["passes"] = mouth_passes; usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * mouth_passes / usual; mins = round(15 + (mins - 15) * k) if NOCARD else max(4, round(mins * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
+    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else "") + (f"-p{mouth_passes}" if mouth_passes else "") + ("" if smoothing is None else "-smooth" if smoothing else "-raw"); D = f"{OUT}/{i}"; mins = estimate(K["story"], quality, face_seconds, mouth_passes)
+    film = next((p.get("seconds") for p in fresh().values() if p["clip"] == K["story"].get("person")), None)   # a short film cannot fill a long video with face
+    if film and (face_seconds or face_time(K["story"])) > film - 3: face_seconds = max(5, int(film - 3)); mins = estimate(K["story"], quality, face_seconds, mouth_passes)
+    if face_seconds: K["story"]["face_seconds"] = face_seconds
+    if mouth_passes: K["story"]["passes"] = mouth_passes
     if smoothing is not None: K["story"]["smooth"] = smoothing
     hot = next((p.get("opening", {}).get(K["story"].get("lang", "en")) for p in C["people"].values() if K["story"].get("sample") in p["samples"].values()), None)   # their excited recording, for the opening line (owner, 30 December)
     if hot: K["story"]["opening_sample"] = hot
     if os.path.exists(D + "/state.json"):
         s = state(i)
-        if s["state"] != "failed": return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
+        if s["state"] not in ("failed", "stopped"): return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
     os.makedirs(D + "/art", exist_ok=True); n = sum(state(x)["state"] in ("waiting", "making") for x in os.listdir(OUT) if x != i and os.path.exists(f"{OUT}/{x}/state.json"))
     json.dump(dict(K["story"], level=quality), open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["facts"], open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["photos"], open(D + "/photos.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
@@ -225,6 +243,7 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
     if cut_off(D, s):   # killed, or the computer was switched off: go on where it stopped
         if not wake(D): s = state(id)
         else: return ["It had been interrupted, for example by a restart of the computer. It goes on now from where it stopped; ask again in a few minutes."]
+    if s["state"] == "stopped": return ["The user stopped it. What is done is kept: call make_video with the same script_id and it goes on from there."]
     if s["state"] == "waiting": return ["Waiting for its turn, another video is being made."]
     if s["state"] == "failed" or s.get("undone"):
         say(s.get("error")); m = re.search(r"no good take for ([\w, ]+):", s.get("error") or "")
@@ -232,8 +251,7 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
         if s.get("undone"): return ["The change did not work, because of a fault in the tool. The video is still there, as it was before the change. Call change_line once more; if it stops again, tell the user."]
         return ["It stopped because of a fault in the tool, not in the script. Call make_video again with the same draft once; if it stops again, tell the user."]
     if s["state"] == "making":
-        t = night.worked(s); log = open(D + "/log_make.txt", encoding="utf-8", errors="replace").read() if os.path.exists(D + "/log_make.txt") else ""; n = len(json.load(open(D + "/lips.json"))) if os.path.exists(D + "/lips.json") else 0; done = sum(os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4") for c in json.load(open(D + "/lips.json"))) if n else 0; step = "finishing" if n and done == n else f"drawing the lips, part {min(done + 1, n)} of {n}" if n else "speaking the words"
-        rest = night.left(D, tv_paths.WORK + "runs") if NOCARD and n else None; rest = rest if rest is not None else s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t
+        q = progress(D, s); t, rest = q["worked"], q["left"]; step = {"finish": "finishing", "voice": "speaking the words"}.get(q["step"], f"drawing the lips, part {q['part']} of {q['parts']}")
         say_ = lambda q: f"{q / 60:.0f} minutes" if q < 5400 else f"{q / 3600:.1f} hours"; b = night.battery(); return [f"Working: {step}. {say_(t)} so far, " + (f"about {say_(rest)} to go." if rest > 60 else "it should be done soon, it takes longer than expected.") + (f" The computer runs on battery ({b} %): ask the user to plug it in." if b is not None else "")]
     import glob; V = sorted(glob.glob(f"{D}/{id}*.mp4")); post = "\n\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(D + "/post*.txt"))[:1]); f = D + "/pictures.jpg"
     if not os.path.exists(f): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", V[0], "-vf", "fps=1/6,scale=270:-2,tile=4x1", "-frames:v", "1", f], env=ENV, stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
