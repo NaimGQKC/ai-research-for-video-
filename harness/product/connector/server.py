@@ -2,7 +2,7 @@
 The person types one sentence.  Their AI finds the facts and writes the script; this program checks it, sends it back with the reason when it is not good enough, and makes the video.  No key, no file, no second language model.
 Python 3.10+ with the package "mcp" (MIT).  Settings: ai-video-work/connector.json (python, folders, the people whose clip is stored).   Doc 93."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-import hashlib, json, os, re, subprocess, sys, tempfile, threading, time; import night
+import glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time; import night
 from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
@@ -88,7 +88,9 @@ def alive(D):
     except OSError: return True
 
 def keep_before(D):   # a new folder for the version that is replaced.  Counted from the highest number: going back takes a folder away
-    B = D + "/before"; v = f"{B}/{max([int(x) for x in os.listdir(B) if x.isdigit()] if os.path.isdir(B) else [], default=0) + 1}"; os.makedirs(v); return v
+    B = D + "/before"; v = f"{B}/{max([int(x) for x in os.listdir(B) if x.isdigit()] if os.path.isdir(B) else [], default=0) + 1}"; os.makedirs(v)
+    for f in [f"{D}/{n}.json" for n in ("story", "facts", "photos", "plan", "lips", "words", "said", "tl")] + [f for f in glob.glob(D + "/*.wav") if not re.search(r"(_in|mix_raw)\.wav$", f)] + glob.glob(D + "/*_face.mp4"): os.path.exists(f) and shutil.copy2(f, v)   # all that belongs to this version, about 15 MB: with only the video back, the next change had no word times (30 December)
+    return v
 @mcp.tool(annotations={"readOnlyHint": True})
 def script_guide(language: Literal["en", "es"] = "en", like_this: bool = False) -> str:
     """Read this once before writing a script: the rules the script must pass, the draft format and the kinds of pictures. like_this=true adds how to borrow the structure of a post the user liked."""
@@ -266,6 +268,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
     D = folder(id); s = state(id); Y = json.load(open(D + "/story.json", encoding="utf-8")); L = [x for x in Y["scenes"] if x.get("say")]; flat = lambda t: " ".join(re.findall(r"\w+", t.lower()))
     if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. A line can be changed when it is finished.")
     hit = [x for x in L if flat(line) and flat(line) in flat(x["say"])]
+    hit = ([x for x in hit if flat(x["say"]) == flat(line)] or hit)[:1] if any(flat(x["say"]) == flat(line) for x in hit) else hit   # the whole line was given: no doubt
     if len(hit) != 1: raise ToolError(("More than one line fits" if hit else "No line has these words") + ". The lines are:\n" + "\n".join(x["say"] for x in L))
     x = hit[0]; Y["shots"] = facetime.written(Y); Y.pop("shots_full", None); Y.pop("face_made", None)   # the face-time choice is applied again when the video is made
     if new_words and flat(new_words) != flat(x["say"]) and Y.get("cover"): Y["cover"] = [c for c in Y["cover"] if c[0] != x["id"]]   # its word places are gone
@@ -283,8 +286,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
         elif i not in hooks: k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for q, h in enumerate(Y["shots"]) if h["at"][0] != i or q == k]   # one face shot; later ones point at old word places
     else: x["again"] = x.get("again", 0) + 1
     mins = max(5, minutes(dict(scenes=[x], shots=[h for h in Y["shots"] if h["at"][0] == x["id"]]), "normal") - 10) if NOCARD else 5   # only this line's voice and face
-    import glob; v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
-    import shutil; shutil.copy(D + "/story.json", v + "/story.json")
+    v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
     return f"Started. Only this line is made again: \"{x['say']}\". id stays {id}. Ready in {when(mins)}. Use video_status."
@@ -296,8 +298,7 @@ def fix_moment(id: Annotated[str, Field(description="the finished video")], what
     D = folder(id); s = state(id)
     if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. It can be fixed when it is finished.")
     if what != "undo" and (from_second is None or to_second is None or to_second <= from_second): raise ToolError("Ask the user from which second to which second the fault is.")
-    import glob, shutil; v = keep_before(D)
-    for f in [D + "/story.json", D + "/plan.json", D + "/lips.json"]: os.path.exists(f) and shutil.copy(f, v)
+    v = keep_before(D)
     for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"]: os.path.exists(f) and os.replace(f, v + "/" + os.path.basename(f))
     r = tool([SOC + "fix.py", D, *([str(from_second), str(to_second), what] if what != "undo" else ["undo"]), "--no-make"])
     if r.returncode:

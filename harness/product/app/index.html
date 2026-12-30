@@ -169,7 +169,7 @@ PG.fix = async id => {
   const open = (l, b) => { [...lines.children].forEach(x => x.classList.toggle("on", x == b)); lines.querySelector(".edit")?.remove(); const t = h("textarea", { value: l.say, style: "height:96px;font-size:17px" }); b.after(h(".edit", {}, h(".row", {}, act(T.sayAgain, "go", () => run("line", { say: l.say })), act(T.newWords, "no", x => { x.hidden = true; t.hidden = ok.hidden = false; t.focus() })), t, ok)); t.hidden = true };
   const ok = act(T.saveWords, "go", b => run("line", { say: lines.now.say, new: b.previousSibling.value })); ok.hidden = true;
   lines.append(...v.lines.map(l => { const b = h("button", { type: "button" }, l.say); b.onclick = () => { lines.now = l; ok.hidden = true; open(l, b) }; return b }));
-  const spot = async what => { f.pause(); try { await run("moment", { what, at: f.currentTime }) } catch (e) { if (e.code == "no_face_there") { e.code = "x"; T.err.x = T.notFace } throw e } };
+  const spot = async what => { f.pause(); await run("moment", { what, at: f.currentTime }) };
   show([f], [h("h1", {}, T.fixTitle), h("b", {}, T.fixWords), h("p.soft.small", {}, T.fixWordsText), lines, h("b", {}, T.fixFace, " ", sec), h("p.soft.small", {}, T.fixFaceText), h(".row", {}, act(T.cover, "no", () => spot("cover")), act(T.redraw, "no", () => spot("redraw"))), h(".row", {}, v.before > 0 && act(T.back, "link", async () => { await api("back", { i: id }); go("watch", id) }), act(T.cancel, "link", () => go("watch", id)))]);
 };
 

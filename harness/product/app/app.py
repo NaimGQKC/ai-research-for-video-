@@ -3,7 +3,7 @@ It is a small web page served to this computer only (127.0.0.1).  All the work i
 People: SETTINGS.json (the same file as the connector's).  A film being checked: VIDEOS/people/ID/state.json."""
 import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H), os.path.dirname(H) + "/connector"]; import tv_paths
 from concurrent import futures
-import glob, hashlib, json, mimetypes, re, secrets, shutil, subprocess, threading, time, urllib.parse, webbrowser
+import glob, hashlib, json, mimetypes, re, secrets, shutil, socket, subprocess, threading, time, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import night, server as S, writer
 os.environ["PATH"] = S.ENV["PATH"]   # Windows looks for ffmpeg on our own path, not on the one handed to the child
@@ -77,6 +77,7 @@ def person_state(i):
 def person_yes(i):
     D = person_dir(i); s = read(D + "/state.json", {}); a = read(D + "/ask.json")
     if s.get("state") not in ("ready", "stored"): raise Stop("not_ready")
+    if a["of"] and a["of"] not in S.fresh(): raise Stop("no_person")
     def put(P):
         if a["of"]: P[a["of"]]["samples"][s["lang"]] = s["sample"]
         else: P[i] = dict(clip=i, samples={s["lang"]: s["sample"]}, name=a["name"], seconds=s["seconds"], film=s["film"])
@@ -87,9 +88,10 @@ def person_again(i):   # "that's not me": the voice from another part of the fil
     write(D + "/state.json", dict(s, state="working", step="voice", t=time.time())); go_person(D, "again"); return {}
 def person_away(i):   # forget somebody: film, face points, voice
     if i in S.fresh() and not i.startswith("p-"): raise Stop("by_hand")   # set up by hand before this app existed
-    D = person_dir(i); W = tv_paths.WORK
+    D = person_dir(i); W = tv_paths.WORK; more = [x for x in os.listdir(PEOPLE) if x.startswith("p-") and read(f"{PEOPLE}/{x}/ask.json", {}).get("of") == i]   # the films for another language have a folder and a voice of their own
+    if any(read(f"{PEOPLE}/{x}/{e}state.json", {}).get("state") == "working" and time.time() - read(f"{PEOPLE}/{x}/{e}state.json", {}).get("t", 0) < 90 for x in [i, *more] for e in ("", "energy/")): raise Stop("in_use_person")
     if any(read(f"{OUT}/{v}/state.json", {}).get("state") in ("waiting", "making") and read(f"{OUT}/{v}/story.json", {}).get("person") == i for v in os.listdir(OUT)): raise Stop("in_use")
-    settings(lambda P: P.pop(i, None)); bin_(D, f"{PEOPLE}/{i}.jpg", *glob.glob(f"{W}seam/dump/{i}.npz"), *glob.glob(f"{W}store/{i}[._]*"), *glob.glob(f"{W}voice/ref/{i}_*")); return {}
+    settings(lambda P: P.pop(i, None)); bin_(*[f"{PEOPLE}/{x}" for x in [i, *more]], f"{PEOPLE}/{i}.jpg", *glob.glob(f"{W}seam/dump/{i}.npz"), *glob.glob(f"{W}store/{i}[._]*"), *[f for x in [i, *more] for f in glob.glob(f"{W}voice/ref/{x}_*")]); return {}
 
 # ---- words and pictures
 def script(k):
@@ -119,7 +121,7 @@ def words(text, who="", title="", like=""):
     if lang not in P[who]["samples"]: raise Stop("no_voice_" + lang)
     t = S.my_script(text=text, headline=" ".join(title.split()[:5]) or None, language=lang, who=who); k = re.search(r"script_id: ([a-z0-9-]+)", t)[1]; return plan(carry(k, like) if like and os.path.isfile(f"{S.KEEP}/{os.path.basename(like)}.json") else k)
 ES = set("el la los las un una que de y en es por con para se lo le te me mi tu su no si sí más pero como esto esta este ya muy hay al del".split()); EN = set("the a an that of and in is for with to it i you my your his her not if but this be are was have has on at so they we he she".split())
-def guess_language(t): w = re.findall(r"\w+", t.lower()); return "es" if re.search(r"[ñ¿¡]", t) or sum(x in ES for x in w) > sum(x in EN for x in w) else "en"
+def guess_language(t): w = re.findall(r"\w+", t.lower()); return "es" if 3 * bool(re.search("[¿¡]", t)) + ("ñ" in t.lower()) + sum(x in ES for x in w) > sum(x in EN for x in w) else "en"   # a name such as Señor Peña does not make a text Spanish
 def pictures(q, named=True):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
     sys.path.insert(0, S.SOC); import photos as F; F.WAIT = (4, 0); q = " ".join(q.split())[:60]
     if not q: return dict(list=[])
@@ -147,7 +149,9 @@ def picture(k, shot, title, small=""):   # title empty: back to the plain card
 # ---- videos
 def make(k, weight="middle", face=None):
     a = dict(WEIGHTS.get(weight) or WEIGHTS["middle"]); script(k)
-    if face: a["face_seconds"] = max(5, min(60, int(face)))
+    try: face = int(float(face)) if face else 0
+    except ValueError: face = 0
+    if face: a["face_seconds"] = max(5, min(60, face))
     if shutil.disk_usage(tv_paths.WORK).free < 4e9: raise Stop("disk")
     t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
 def file_of(i): V = sorted(glob.glob(f"{OUT}/{i}/{i}*.mp4")); return V[0] if V else None
@@ -179,26 +183,36 @@ def stop(i):
     if back: restore(D, i, back[-1]); write(D + "/state.json", dict(s, state="finished", undone=False, error=None))   # a change was stopped: the video as it was before comes back
     else: write(D + "/state.json", dict(s, state="stopped"))
     return video(i)
+def known(D):   # the video of somebody who was forgotten can be watched, not changed
+    if read(D + "/story.json", {}).get("person") not in [p["clip"] for p in S.fresh().values()]: raise Stop("person_gone")
 def go_on(i):
-    D = folder(i); s = read(D + "/state.json", {})
+    D = folder(i); s = read(D + "/state.json", {}); known(D)
     if s.get("state") not in ("stopped", "failed"): raise Stop("not_stopped")
     write(D + "/state.json", dict(s, state="waiting", asked=time.time(), error=None, again=0, worked_then=0)); S.launch(D); return video(i)
 def restore(D, i, n):
+    if os.path.exists(D + "/plan_old.json"): os.remove(D + "/plan_old.json")   # of the change that is given up
     for f in os.listdir(f"{D}/before/{n}"): shutil.copy2(f"{D}/before/{n}/{f}", f"{D}/{f}")
 def back(i):   # the version before; pressed again, it changes back
     D = folder(i); V = versions(D)
     if read(D + "/state.json", {}).get("state") != "finished" or not V: raise Stop("no_before")
-    n = max(int(x) for x in os.listdir(D + "/before") if x.isdigit()) + 1; new = f"{D}/before/{n}"; os.makedirs(new)
-    for f in glob.glob(f"{D}/{i}*.mp4") + [D + "/story.json", D + "/plan.json", D + "/lips.json", D + "/pictures.jpg"]: os.path.exists(f) and shutil.copy2(f, new)
+    new = S.keep_before(D)
+    for f in glob.glob(f"{D}/{i}*.mp4") + [D + "/pictures.jpg"]: os.path.exists(f) and shutil.copy2(f, new)
     restore(D, i, V[-1]); shutil.rmtree(f"{D}/before/{V[-1]}")   # it is in use again now, and the other one was kept above
     s = read(D + "/state.json"); s.pop("undone", None); write(D + "/state.json", s); return video(i)
-def line(i, say, new=""): folder(i); S.change_line(id=i, line=say, new_words=new.strip() or None); return video(i)
+def line(i, say, new=""):
+    known(folder(i)); n = len(new.split())
+    if new.strip() and n < 4: raise Stop("line_short")
+    try: S.change_line(id=i, line=say, new_words=new.strip() or None)
+    except ToolError as e: S.say(e); raise Stop("line_long" if "words; 4 to" in str(e) else "no_line" if "No line has" in str(e) else "in_use" if "This video is" in str(e) else "fault")
+    return video(i)
 def moment(i, what, at):
     D = folder(i)
     if what not in ("cover", "redraw"): raise Stop("fault")
-    at = float(at)
+    known(D)
+    try: at = float(at)
+    except (TypeError, ValueError): raise Stop("no_face_there")
     try: S.fix_moment(id=i, what=what, from_second=max(0, at - .7), to_second=at + .7)
-    except ToolError as e: raise Stop("no_face_there" if re.search("no face|nothing is on screen", str(e)) else "fault")
+    except ToolError as e: S.say(e); raise Stop("in_use" if "This video is" in str(e) else "no_face_there" if re.search("no face|nothing is on screen", str(e)) else "fault")
     return video(i)
 def away(i):
     D = folder(i)
@@ -295,7 +309,7 @@ class Page(BaseHTTPRequestHandler):
         p = urllib.parse.urlparse(s.path).path
         try:
             if p == "/": return s.out(200, open(H + "/index.html", encoding="utf-8").read().replace("@TOKEN@", TOKEN).encode(), "text/html; charset=utf-8", X_Frame_Options="DENY")
-            if p == "/alive": return s.out(200, dict(app="talking-video"))
+            if p == "/alive": return s.out(200, dict(app="talking-video", of=OUT))
             if p == "/words.js": return s.out(200, open(H + "/words.js", "rb").read(), "text/javascript; charset=utf-8")
             if p == "/font.ttf": return s.out(200, open(S.SOC + "fonts/Figtree.ttf", "rb").read(), "font/ttf", Cache_Control="max-age=86400")
             f = media(p) if p.startswith("/m/") else None
@@ -321,12 +335,16 @@ class Page(BaseHTTPRequestHandler):
             k = u.path[5:] if u.path.startswith("/api/") else ""
             if k == "film": r = film_in(q, s.rfile, n)
             elif k == "own_picture": r = own_picture(q, s.rfile, n)
-            elif k in API: r = API[k](**(json.loads(s.rfile.read(n)) if n else {}))
+            elif k in API:
+                a = json.loads(s.rfile.read(n)) if 0 < n < 1e6 else {}
+                if not isinstance(a, dict): raise ValueError("not a list of names and values")
+                r = API[k](**a)
             else: return s.out(404, dict(error="fault"))
             s.out(200, r)
         except Stop as e: s.out(400, dict(error=str(e)))
         except ToolError as e: S.say(e); s.out(400, dict(error="fault", text=str(e)))
         except (ConnectionError, TimeoutError): pass
+        except (TypeError, json.JSONDecodeError) as e: S.say(repr(e)); s.out(400, dict(error="fault"))
         except Exception as e: import traceback; traceback.print_exc(); s.out(500, dict(error="fault", text=repr(e)[:200]))
 def window(u):
     for f in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
@@ -334,8 +352,19 @@ def window(u):
     webbrowser.open(u)
 if __name__ == "__main__":
     if sys.stdout is None: sys.stdout = sys.stderr = open(OUT + "/app_log.txt", "a", encoding="utf-8", buffering=1) if os.path.isdir(OUT) else open(os.devnull, "w")   # double-clicked: there is no black window to write to
-    import urllib.request; port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8717; u = f"http://127.0.0.1:{port}/"; quiet = "--no-window" in sys.argv
-    try: open_ = json.load(urllib.request.urlopen(u + "alive", timeout=2)).get("app") == "talking-video"
-    except (OSError, ValueError): open_ = False
-    if open_: quiet or window(u); sys.exit()   # it runs already: only its window is shown
-    X = ThreadingHTTPServer(("127.0.0.1", port), Page); X.daemon_threads = True; threading.Thread(target=S.wake_all, daemon=True).start(); print("open", u, "| missing:", missing() or "nothing", flush=True); quiet or window(u); X.serve_forever()
+    import urllib.request; quiet = "--no-window" in sys.argv; first = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8717
+    class Door(ThreadingHTTPServer):
+        allow_reuse_address = False; daemon_threads = True   # Windows would let two programs share one door
+        def server_bind(s): s.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1); super().server_bind()
+    def ours(u):
+        try: x = json.load(urllib.request.urlopen(u + "alive", timeout=2)); return x.get("app") == "talking-video" and x.get("of", OUT) == OUT
+        except (OSError, ValueError, AttributeError): return False
+    with night.once(OUT + "/app.lock"):   # two double-clicks: the second waits here until the first has its door
+        X = None
+        for port in range(first, first + 10):
+            u = f"http://127.0.0.1:{port}/"
+            try: X = Door(("127.0.0.1", port), Page); threading.Thread(target=X.serve_forever, daemon=True).start(); break
+            except OSError:   # taken: by us, then only the window is shown; by another program, then the next door
+                if ours(u): quiet or window(u); sys.exit()
+    if not X: sys.exit("no free door")
+    threading.Thread(target=S.wake_all, daemon=True).start(); print("open", u, "| missing:", missing() or "nothing", flush=True); quiet or window(u); threading.Event().wait()

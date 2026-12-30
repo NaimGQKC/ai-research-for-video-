@@ -45,3 +45,13 @@ class Beat(threading.Thread):
             if b is None: s.told = False
             if s.end.wait(60): return
     def stop(s): s.end.set(); s.join(); s.write()
+import contextlib
+@contextlib.contextmanager
+def once(f):   # one program at a time in here; the lock goes with the program, also when it crashes
+    import msvcrt, os, time
+    os.makedirs(os.path.dirname(f), exist_ok=True); o = open(f, "a+"); o.seek(0)
+    for _ in range(300):
+        try: msvcrt.locking(o.fileno(), msvcrt.LK_NBLCK, 1); break
+        except OSError: time.sleep(.1)
+    try: yield
+    finally: o.close()

@@ -1,0 +1,72 @@
+"""Attacks the app's server (harness/product/app/app.py) with everything a person, a broken file or another website could send.  Nothing is rendered ("dry").   p94_app.py FINISHED_VIDEO_DIR SETTINGS.json EMPTY_DIR     about a minute
+Every line is one check: ok or WRONG, with what came back."""
+import atexit, concurrent.futures as cf, http.client, json, os, re, shutil, socket, subprocess, sys, time
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + "/"; VID, CFG, T = sys.argv[1:4]; PORT = 8741; right = wrong = 0; bad = []
+J = json.load(open(CFG, encoding="utf-8")); J = {k: J[k] for k in ("python", "path", "people")}; J.update(videos=T + "/videos", downloads=T + "/saved", phone_test=T + "/phone", dry=True); os.makedirs(J["videos"], exist_ok=True); C = T + "/c.json"; json.dump(J, open(C, "w", encoding="utf-8"))
+E = dict(os.environ, TALKING_VIDEO_CONFIG=C, PYTHONUTF8="1"); LOG = open(T + "/app.log", "w", encoding="utf-8")
+def app(port=PORT): return subprocess.Popen([sys.executable, "-u", R + "harness/product/app/app.py", "--no-window", "--port", str(port)], env=E, stdin=subprocess.DEVNULL, stdout=LOG, stderr=LOG)
+def req(m, p, body=None, port=PORT, **h):
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=60); c.request(m, p, body, {k.replace("_", "-"): v for k, v in h.items()}); r = c.getresponse(); b = r.read(); c.close(); return r.status, b, dict(r.getheaders())
+def up(port=PORT):
+    for _ in range(60):
+        try: return req("GET", "/alive", port=port)[0] == 200
+        except OSError: time.sleep(.25)
+def ok(name, good, got=""):
+    global right, wrong
+    if good: right += 1
+    else: wrong += 1; bad.append(name)
+    print("ok   " if good else "WRONG", name, "" if good else "| " + str(got)[:300], flush=True)
+def api(k, /, **a): s, b, _ = req("POST", "/api/" + k, json.dumps(a), X_App=TOK); return s, json.loads(b)
+def code(name, want, k, /, **a): s, r = api(k, **a); ok(name, s == 400 and r.get("error") == want, (s, r))
+def fine(name, k, /, **a): s, r = api(k, **a); ok(name, s == 200, (s, r)); return r
+A = app(); atexit.register(A.kill); up(); TOK = re.search(r'["\']([\w-]{20,})["\']', req("GET", "/")[1].decode())[1]
+who = next(k for k, p in J["people"].items() if "en" in p["samples"] and "es" not in p["samples"])
+# --- other websites and strange addresses
+ok("no token is refused", req("POST", "/api/home", "{}")[0] == 403); ok("wrong token is refused", req("POST", "/api/home", "{}", X_App="x" * 22)[0] == 403)
+ok("a foreign name for this address is refused", req("GET", "/", Host="evil.example")[0] == 403); ok("page cannot be framed", req("GET", "/")[2].get("X-Frame-Options") == "DENY")
+for p in ("/../../CLAUDE.md", "/m/video/../../x", "/m/video/..%2f..%2fc.json", "/m/own/../../c", "/m/person/../../x", "/m/try/..", "/m/", "/m/video/", "/c.json", "/app.py"): ok("nothing at " + p, req("GET", p)[0] in (403, 404), p)
+for b in ("", "[]", "{", '{"x":1}', '"a"'): s = req("POST", "/api/plan", b, X_App=TOK)[0]; ok(f"nonsense body {b!r} does not hurt", s in (400, 500), s)
+ok("still alive after nonsense", up()); ok("unknown action", req("POST", "/api/__init__", "{}", X_App=TOK)[0] == 404)
+# --- words
+W = "The bakery on my street closes in March and nobody in the neighbourhood knows why."
+code("no words", "short", "words", text="", who=who); code("only spaces", "short", "words", text=" \n\t ", who=who); code("7 words", "short", "words", text="one two three four five six seven", who=who)
+P = fine("8 words", "words", text="My bakery on the corner closes in March.", who=who); code("161 words", "long", "words", text=" ".join(["word"] * 161), who=who)
+code("Spanish text, English voice", "no_voice_es", "words", text="Mi panadería de la esquina cierra en marzo y nadie sabe por qué.", who=who)
+for n, t in {"160 words": " ".join(["This bakery closes in March and nobody knows why."] * 17 + ["Do", "you", "know", "why", "it", "is?", "Tell"]), "no full stops": W[:-1] + " and so we all went there one last time to buy bread and say thank you to the man who gets up at four every day", "one word a line": W.replace(" ", "\n"), "emoji": "I love this bakery 🥐🥐 so much 😭 and it closes in March forever 💔.", "only emoji and 8 words": "🥐 my my my my my my my bakery closes.", "markup": '<script>alert(1)</script> My <b>bakery</b> closes in March & "nobody" knows \'why\' at all.', "numbers": "It cost €1,250.50 in 2024, then 3% more, at 14:30 on 1/2 for 1.000.000 people.", "capitals": W.upper(), "a link": "Go to https://example.com/a?b=c&d=e to see why my bakery closes in March this year.", "very long word": "My bakery closes and " + "a" * 200 + " nobody in the street knows why.", "dots": "Wait... what?! My bakery... closes?! In March!!! And nobody -- nobody -- knows (really) why.", "curly quotes": "“My bakery closes”, said the man, ‘in March’ — and nobody… knows why it closes.", "other letters": "My bakery Żółć in Łódź closes in March, says señor Müller from 東京 today.", "null and control": "My bakery\x00 closes\x07 in March and nobody in the street knows why."}.items():
+    r = fine("words: " + n, "words", text=t, who=who)
+    if r.get("script"): fine("  and it can be planned again", "plan", k=r["script"]); s = " ".join(x["say"] for x in r["shots"]); ok("  nothing left out", n in ("null and control",) or re.findall(r"\w+", s) == re.findall(r"\w+", t), s)
+ok("unknown person falls back", api("words", text=W, who="p-nobody")[0] == 200); k = P["script"]
+r = fine("headline of 9 words is cut", "words", text=W, who=who, title="one two three four five six seven eight nine"); ok("  to five", r.get("title") == "one two three four five", r.get("title")); fine("headline with markup and emoji", "words", text=W, who=who, title="<b>Why?</b> 🥐")
+fine("headline of one huge word", "words", text=W, who=who, title="A" * 80)
+# --- pictures
+P = api("words", text=open(VID + "/said.json", encoding="utf-8").read() and " ".join(x["say"] for x in json.load(open(VID + "/story.json", encoding="utf-8"))["scenes"]), who=who)[1]; k = P["script"]; art = next(i for i, s in enumerate(P["shots"]) if s["can"]); face = next(i for i, s in enumerate(P["shots"]) if not s["can"])
+code("picture on a face", "no_script", "picture", k=k, shot=face, title="x.jpg"); code("picture 99", "no_script", "picture", k=k, shot=99, title="x"); code("picture -1", "no_script", "picture", k=k, shot=-1, title="x"); code("a file of the computer as picture", "picture_kind", "picture", k=k, shot=art, title="file:C:/Windows/win.ini"); code("own picture with a path", "picture_kind", "picture", k=k, shot=art, title="own:../../x")
+for n, b, w in (("empty file", b"", 400), ("text as picture", b"hello" * 99, 400), ("cut off jpeg", open(VID + "/poster.jpg", "rb").read()[:300], 400), ("real jpeg", open(VID + "/poster.jpg", "rb").read(), 200)):
+    s, b, _ = req("POST", "/api/own_picture", b, X_App=TOK); ok("upload: " + n, s == w, (s, b))
+own = json.loads(b); r = fine("own picture is used", "picture", k=k, shot=art, title=own["title"], small=own["small"]); r2 = fine("  and taken away", "picture", k=r["script"], shot=art, title=""); ok("  really", not r2["shots"][art]["picture"])
+r3 = api("words", text=" ".join(s["say"] for s in P["shots"]), who=who, title="New headline", like=r["script"])[1]; ok("a headline keeps the picture", any(s["picture"] for s in r3["shots"]), r3); ok("odd 'like' is ignored", api("words", text=W, who=who, like="../../x")[0] == 200)
+# --- make, twice, together
+code("make an unknown script", "no_script", "make", k="nope-nope"); code("make with a path", "no_script", "make", k="../x")
+with cf.ThreadPoolExecutor(6) as X: L = list(X.map(lambda _: api("make", k=k, weight="feather"), range(6)))
+ok("six clicks on Make at once: one video", all(s == 200 for s, _ in L) and len({r["id"] for _, r in L}) == 1, L); i = L[0][1].get("id")
+for f in ("0", "5", "9999", "-3", "abc", "7.5", "", None): s, r = api("make", k=r3["script"], weight="middle", face=f); ok(f"seconds of face = {f!r}", s == 200, (s, r))
+s, r = api("make", k=k, weight="giant"); ok("unknown weight becomes the middle one", s == 200, r)
+if i: code("waiting video cannot be deleted", "in_use", "away", i=i); r = fine("stop it", "stop", i=i); ok("  stopped", r.get("state") == "stopped", r); code("stop twice", "not_running", "stop", i=i); r = fine("go on", "go_on", i=i); code("go on twice", "not_stopped", "go_on", i=i); api("stop", i=i); fine("delete it", "away", i=i); code("delete twice", "no_video", "away", i=i)
+# --- a finished video
+F = os.path.basename(VID.rstrip("/")); D = f"{T}/videos/{F}"; shutil.copytree(VID, D, dirs_exist_ok=True); r = fine("finished video opens", "video", i=F); n = os.path.getsize(f"{D}/{F}.mp4"); u = f"/m/video/{F}"
+s, b, h = req("GET", u, Range="bytes=0-99"); ok("winding: first 100 bytes", s == 206 and len(b) == 100, (s, len(b))); s, b, h = req("GET", u, Range="bytes=-50"); ok("winding: last 50", s == 206 and len(b) == 50); ok("winding: past the end", req("GET", u, Range=f"bytes={n + 5}-")[0] == 416); ok("whole file", len(req("GET", u)[1]) == n); ok("nonsense range gives all", req("GET", u, Range="bytes=abc")[0] == 200)
+a = fine("save", "save", i=F); b_ = fine("save again", "save", i=F); ok("  no second copy of the same file", len(os.listdir(T + "/saved")) == 1, os.listdir(T + "/saved")); L = [x["say"] for x in r["lines"]]
+code("change nothing that exists", "no_line", "line", i=F, say="these words are not in it"); code("new words: too few", "line_short", "line", i=F, say=L[1], new="No."); code("new words: too many", "line_long", "line", i=F, say=L[1], new=" ".join(["word"] * 60))
+s, r = api("moment", i=F, what="cover", at="abc"); ok("moment 'abc'", s == 400, (s, r)); code("unknown moment action", "fault", "moment", i=F, what="explode", at=1)
+fine("change a line", "line", i=F, say=L[1], new="Writers in Paris signed a very angry letter."); r = api("video", i=F)[1]; ok("  it is waiting now", r["state"] == "waiting", r); s, r = api("line", i=F, say=L[2]); ok("  a second change must wait", s == 400, (s, r)); r = fine("  stop the change", "stop", i=F); ok("  the finished video is back", r["state"] == "finished" and r["url"], r); ok("  with the old words", [x["say"] for x in r["lines"]] == L, r["lines"]); ok("  and its word times", os.path.exists(D + "/words.json")); r = fine("hide the face after that", "moment", i=F, what="cover", at=1); r = fine("  stop it", "stop", i=F); code("  and the wrong moment is told apart", "no_face_there", "moment", i=F, what="cover", at=999)
+# --- broken folders, people
+os.makedirs(T + "/videos/broken-one", exist_ok=True); open(T + "/videos/broken-one/state.json", "w").write("{half"); os.makedirs(T + "/videos/empty-one", exist_ok=True); r = fine("home with a broken folder", "home"); ok("  the others are there", any(v["id"] == F for v in r.get("videos", [])))
+for n, q, b, w in (("no consent", "name=A", b"x" * 99, "no_consent"), ("empty film", "yes=1&name=A", b"", "film_size"), ("for an unknown person", "yes=1&of=p-nobody", b"x" * 99, "no_person"), ("energy for an unknown person", "yes=1&energy=p-nobody", b"x" * 99, "no_person"), ("energy with a path", "yes=1&energy=../..", b"x" * 99, "no_person")): s, x, _ = req("POST", "/api/film?" + q, b, X_App=TOK); ok("film: " + n, s == 400 and json.loads(x)["error"] == w, (s, x))
+for n in ("", "%20%20", "%3Cb%3EX%3C%2Fb%3E", "%F0%9F%A5%90", "a" * 300, "Jos%C3%A9%20Mar%C3%ADa", "..%2F..%2Fx", "CON"): s, x, _ = req("POST", f"/api/film?yes=1&name={n}", b"x" * 99, X_App=TOK); x = json.loads(x); ok(f"name {n[:20]!r}", s == 200 and re.fullmatch(r"p-[a-z0-9-]{1,40}", x.get("id", "")), (s, x))
+pid = x["id"]; code("yes before it is ready", "not_ready", "person_yes", i=pid); code("again before it is ready", "no_more", "person_again", i=pid); code("forget nobody", "no_person", "person_away", i="p-zz"); ok("forget 'me' is refused", api("person_away", i="me")[0] == 400)
+c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=9); c.putrequest("POST", "/api/film?yes=1&name=Cut"); c.putheader("X-App", TOK); c.putheader("Content-Length", "100000"); c.endheaders(); c.send(b"x" * 500); c.sock.shutdown(socket.SHUT_WR); r = c.getresponse(); ok("upload cut off halfway", r.status == 400 and b"film_broken" in r.read(), r.status); c.close()
+with cf.ThreadPoolExecutor(30) as X: L = list(X.map(lambda _: api("home")[0], range(60))); ok("60 questions at once", L == [200] * 60, L)
+# --- starting it: twice, or when the door is taken
+B = app(); ok("second start hands over to the first", B.wait(30) == 0); Z = [app(PORT + 1) for _ in range(3)]; time.sleep(6); n = sum(z.poll() is None for z in Z); ok("three starts at the same moment leave one running", n == 1, n); [z.kill() for z in Z]
+q = socket.socket(); q.bind(("127.0.0.1", PORT + 5)); q.listen(); z = app(PORT + 5); time.sleep(5); ok("door taken by another program: another door", z.poll() is None and up(PORT + 6), z.poll()); z.kill(); q.close()
+A.kill(); LOG.close(); t = open(T + "/app.log", encoding="utf-8", errors="replace").read(); print("tracebacks in the log:", t.count("Traceback")); print(f"{right} right, {wrong} wrong", bad)

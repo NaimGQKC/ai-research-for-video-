@@ -32,6 +32,7 @@ def undo(d):
     """A change that failed must not leave the person without the video they had: the version before comes back."""
     b = d + "/before"; n = sorted(map(int, os.listdir(b))) if os.path.isdir(b) else []; name = os.path.basename(d)
     if not n or not os.path.exists(f"{b}/{n[-1]}/{name}.mp4") or os.path.exists(f"{d}/{name}.mp4"): return False
+    if os.path.exists(d + "/plan_old.json"): os.remove(d + "/plan_old.json")
     for f in os.listdir(f"{b}/{n[-1]}"): shutil.copy(f"{b}/{n[-1]}/{f}", f"{d}/{f}")
     return True
 def awake(on):
