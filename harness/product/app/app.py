@@ -134,23 +134,29 @@ def offline(F):   # said at once, or the person waits half a minute for an empty
 class Finder:
     """The helper that searches our own list of photos and looks at them (social/pack.py).  Started when first needed, leaves by itself after four quiet minutes."""
     p, lock = None, threading.Lock()
-    def ask(s, A, wait=60, n=18):   # [{"q", "say"}] -> a list of photos for each, best first; None: not there, or no answer
+    def ask(s, A, wait=60, n=18):   # a helper that died is started once more
+        t = time.time(); r = s.once(A, wait, n); return s.once(A, wait - (time.time() - t), n) if r is None and s.died and time.time() - t < wait / 2 else r
+    died = False
+    def once(s, A, wait, n):   # [{"q", "say"}] -> a list of photos for each, best first; None: not there, or no answer
         import queue
         f = S.SOC + "/pack.py"
         if not all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors")): return None
+        s.died = False
+        if not A: return []
         if not s.lock.acquire(timeout=wait): return None
         try:
             if not s.p or s.p.poll() is not None:
                 if writer.free_gb() < 1.6: return None
-                os.makedirs(PICS, exist_ok=True); s.p = subprocess.Popen([tv_paths.LIPS_PY, "-W", "ignore", f, PICS], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(PICS + "/finder.log", "w", encoding="utf-8"), text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", CUDA_VISIBLE_DEVICES="-1"), creationflags=S.HIDE); s.q = queue.Queue(); threading.Thread(target=lambda p, q: [q.put(l) for l in p.stdout], args=(s.p, s.q), daemon=True).start()
+                os.makedirs(PICS, exist_ok=True); s.p = subprocess.Popen([tv_paths.LIPS_PY, "-W", "ignore", f, PICS], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(PICS + "/finder.log", "w", encoding="utf-8"), text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", CUDA_VISIBLE_DEVICES="-1"), creationflags=S.HIDE); s.q = queue.Queue(); threading.Thread(target=lambda p, q: [*map(q.put, p.stdout), q.put("")], args=(s.p, s.q), daemon=True).start()
                 if s.q.get(timeout=wait).strip() != "ready": raise ValueError("photo helper")
             s.p.stdin.write(json.dumps(dict(ask=A, n=n)) + "\n"); s.p.stdin.flush(); L = json.loads(s.q.get(timeout=wait))
             if isinstance(L, dict): raise ValueError(L)
             return [right(l["q"], [dict(title=x["title"], small="/m/own/" + x["file"], words=x["words"]) for x in l["list"]]) for l in L]
-        except (OSError, ValueError, queue.Empty) as e: S.say(f"photo helper: {e!r}"); s.p and s.p.kill(); s.p = None; return None
+        except (OSError, ValueError, queue.Empty) as e: S.say(f"photo helper: {e!r}"); s.died = bool(s.p) and not isinstance(e, queue.Empty); s.p and s.p.kill(); s.p = None; return None
         finally: s.lock.release()
 FINDER = Finder()
-def names(q): W = [w for w in re.findall(r"\w+", q) if w[0].isupper()]; return [w.lower() for w in W] if len(W) > 1 else []   # one capital letter alone is only the start of the line
+def names(q):   # words of a name in the search.  A capital letter at the start counts only if the next word has one too
+    W = re.findall(r"\w+", q); N = [w.lower() for i, w in enumerate(W) if w[0].isupper() and (i or len(W) > 1 and W[1][0].isupper())]; return N if len(N) > 1 else []
 def right(q, L):   # a photo for a name must be of that name: the description says it
     N = names(q); return [x for x in L or [] if all(n in x["words"].lower() for n in N)]
 def pictures(q, named=True, lang="en"):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
@@ -188,7 +194,8 @@ def make(k, weight="middle", face=None):
     try: face = int(float(face)) if face else 0
     except ValueError: face = 0
     if face: a["face_seconds"] = max(5, min(60, face))
-    if shutil.disk_usage(tv_paths.WORK).free < 4e9: raise Stop("disk")
+    busy = any(read(f, {}).get("state") == "making" for f in glob.glob(OUT + "/*/state.json"))   # Windows borrows about 3 GB of disk while a video is made and gives them back
+    if shutil.disk_usage(tv_paths.WORK).free < (1.5e9 if busy else 4e9): raise Stop("disk")
     t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
 def file_of(i): V = sorted(glob.glob(f"{OUT}/{i}/{i}*.mp4")); return V[0] if V else None
 def versions(D): return sorted((int(x) for x in os.listdir(D + "/before") if x.isdigit() and glob.glob(f"{D}/before/{x}/*.mp4")) if os.path.isdir(D + "/before") else [])
@@ -203,7 +210,7 @@ def video(i, full=True):
     if not full: return r
     Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
     if st == "failed" or s.get("undone"):
-        m = re.search(r"no good take for ([\w, ]+):", s.get("error") or ""); say = {x["id"]: x.get("say") for x in Y["scenes"]}; r.update(why="voice" if m else "fault", bad=[say.get(x) for x in m[1].split(", ")] if m else [])
+        m = re.search(r"no good take for ([\w, ]+):", s.get("error") or ""); say = {x["id"]: x.get("say") for x in Y["scenes"]}; r.update(why="voice" if m else "disk" if re.search("disk is full|No space left", s.get("error") or "") else "fault", bad=[say.get(x) for x in m[1].split(", ")] if m else [])
     return r
 def stop(i):
     D = folder(i); s = read(D + "/state.json", {})
@@ -300,7 +307,7 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
         except (OSError, RuntimeError, ValueError, KeyError) as e: S.say(f"dress: {e!r}")
         finally: WRITING.release()
     say = [L[n]["say"] for n in C]; es = guess_language(" ".join(x["say"] for x in L)) == "es"; Q = Q or [None] * len(C)   # without the writer the sentence itself is searched
-    O = C and FINDER.ask([dict(q=q or x, say=x, es=("" if q else "q ") + "say" if es else "") for q, x in zip(Q, say)], 75) or [[]] * len(C)
+    O = C and FINDER.ask([dict(q=q or x, say=x, about=L[0]["say"], es=("" if q else "q ") + "say about" if es else "") for q, x in zip(Q, say)], 75, 14) or [[]] * len(C)
     T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o else "") for q, o in zip(Q, O)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
     F = [x.result() if x.done() and not x.cancelled() and not x.exception() else [] for x in J] + [[]] * len(C); F = [o or f for o, f in zip(O, F)]
     extra = []

@@ -5,7 +5,7 @@ import torch
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 DIR = tv_paths.WORK + "small/look"
-OLD = ["a drawing, sketch or engraving", "a painting", "an old black and white photograph", "an object in a museum", "a scan of an old printed page", "a map or a diagram", "a statue"]
+OLD = ["a drawing, sketch or engraving", "a painting", "an old black and white photograph", "an object in a museum", "a scan of an old printed page", "a map or a diagram", "a statue", "an official portrait of a politician with a flag", "a group of people posing for a photo", "an advertising sign with a name and a phone number"]
 NICE, DULL = "a beautiful, bright, professional photograph", "a dull, blurry snapshot"
 MATCH, ART = float(os.environ.get("LOOK_MATCH", .06)), float(os.environ.get("LOOK_ART", .05))   # see harness/eval/p95_look.py
 
@@ -13,7 +13,7 @@ MATCH, ART = float(os.environ.get("LOOK_MATCH", .06)), float(os.environ.get("LOO
 class Look:
     def __init__(s):
         from tokenizers import Tokenizer; from transformers import SiglipImageProcessor, SiglipModel
-        torch.set_num_threads(4); s.m = SiglipModel.from_pretrained(DIR, torch_dtype=torch.float32).eval(); s.p = SiglipImageProcessor.from_pretrained(DIR); s.t = Tokenizer.from_file(DIR + "/tokenizer.json"); s.old, s.new, s.taste = s.words(OLD), s.words(["a modern colour photograph"]), s.words([NICE, DULL])
+        torch.set_num_threads(max(2, (os.cpu_count() or 4) // 2)); s.m = SiglipModel.from_pretrained(DIR, torch_dtype=torch.float32).eval(); s.p = SiglipImageProcessor.from_pretrained(DIR); s.t = Tokenizer.from_file(DIR + "/tokenizer.json"); s.old, s.new, s.taste = s.words(OLD), s.words(["a modern colour photograph"]), s.words([NICE, DULL])
     def words(s, L):
         I = [[*(i for i in s.t.encode(x.lower().strip(" .")).ids if i != 1)][:63] + [1] for x in L]
         with torch.no_grad(): v = s.m.get_text_features(input_ids=torch.tensor([i + [1] * (64 - len(i)) for i in I]))
@@ -22,10 +22,10 @@ class Look:
         with torch.no_grad(): v = torch.cat([s.m.get_image_features(**s.p(images=[Image.open(f).convert("RGB") for f in F[i:i + 4]], return_tensors="pt")) for i in range(0, len(F), 4)])
         return v / v.norm(dim=-1, keepdim=True)
     def scores(s, q, say, F):   # for each picture: shows the searched thing, fits the sentence, looks like art or an old photo, looks good
-        I = s.pictures(F); return (I @ s.words([f"a photo of {q}"]).T)[:, 0], (I @ s.words([say or q]).T)[:, 0], (I @ s.old.T).max(1)[0] - (I @ s.new.T)[:, 0], (I @ s.taste.T) @ torch.tensor([1., -1.])
-    def order(s, q, say, F):
+        I = s.kept = s.pictures(F); return (I @ s.words([f"a photo of {q}"]).T)[:, 0], (I @ s.words([say or q]).T)[:, 0], (I @ s.old.T).max(1)[0] - (I @ s.new.T)[:, 0], (I @ s.taste.T) @ torch.tensor([1., -1.])
+    def order(s, q, say, F, about=None):   # about: what the whole video is about, so that a bar in a coffee story is a coffee bar
         if not F: return []
-        a, b, c, d = s.scores(q, say, F); v = a + .5 * b - .5 * c.clamp(min=0) + .4 * d; return [i for i in v.argsort(descending=True).tolist() if a[i] >= MATCH and c[i] <= ART]
+        a, b, c, d = s.scores(q, say, F); v = a + .5 * b - .5 * c.clamp(min=0) + .4 * d + (.4 * (s.kept @ s.words([about]).T)[:, 0] if about else 0); return [i for i in v.argsort(descending=True).tolist() if a[i] >= MATCH and c[i] <= ART]
 
 
-if __name__ == "__main__": J = json.load(sys.stdin); L = Look(); print(json.dumps([L.order(x["q"], x.get("say"), x["files"]) for x in J]))
+if __name__ == "__main__": J = json.load(sys.stdin); L = Look(); print(json.dumps([L.order(x["q"], x.get("say"), x["files"], x.get("about")) for x in J]))

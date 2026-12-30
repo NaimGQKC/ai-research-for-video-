@@ -26,6 +26,8 @@ def photos(d, P):
     if left: print("without these photos:", left, flush=True); without(S, set(left))   # their cards stay plain; a video is never lost over a photo (30 December)
     if not os.path.exists(d + "/art/sources.json"): json.dump({}, open(d + "/art/sources.json", "w"))
     json.dump(S, open(d + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+def unfetched(d):   # also true when the computer stopped halfway through them
+    return not os.path.exists(d + "/art/sources.json") or any(not k.startswith("icon_") and not v.startswith("art/") for k, v in json.load(open(d + "/story.json", encoding="utf-8")).get("images", {}).items())
 def without(S, gone):
     S["spare"] = [x for x in S.get("spare", []) if x["back"] not in gone]
     for h in [h for k in ("shots", "shots_full", "face_made") for h in S.get(k) or []]:
@@ -81,7 +83,8 @@ if __name__ == "__main__":
     old = json.load(open(d + "/state.json", encoding="utf-8")); note(d, state="making", started=time.time()); awake(True)
     beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell("Please plug in the charger", f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()
     try:
-        if os.path.exists(d + "/photos.json") and not os.path.exists(d + "/art/sources.json"): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
+        if shutil.disk_usage(d).free < 1.2e9: raise OSError("the disk is full")
+        if os.path.exists(d + "/photos.json") and unfetched(d): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
         for low in ("", "1"):   # a crash (the card was full, a driver fault) gets one more try, one step at a time; what is done is kept
             with open(d + "/log_make.txt", "w", encoding="utf-8") as log, tv_paths.Family() as f: rc = f.add(subprocess.Popen([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", **({"TV_LOW": low} if low else {})), creationflags=subprocess.CREATE_NO_WINDOW)).wait()
             if not rc or "no good take" in open(d + "/log_make.txt", encoding="utf-8", errors="replace").read(): break

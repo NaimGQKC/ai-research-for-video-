@@ -711,3 +711,7 @@ We also stopped making clips of strangers, even for our own tests. Their films a
 - Repair: kept answers are now marked with where they were made. A new check looks at every drawn picture: fine detail around the mouth was 41 in the ruined run and at most 4.5 in 69 others; the limit is 12. A ruined clip is refused, the kept answers are thrown away and the clip is drawn again.
 - The time of that run (19 minutes) does not count: part of the work came from the wrong kept answers.
 - Photo search: during our tests Wikimedia stopped answering us and the other library's ten searches a day were used up. The app hung for minutes; now it gives up after seconds and uses the other library. Photos stay the weakest part.
+
+## 30 December 2026, late: photos that fit
+
+The app now has its own list of 540,000 free photos and looks at them before it chooses. It knows what the video is about, understands Spanish, and gives a photo to every card, also to those that stand in for the face. Found on the way: another agent's phone number on a "sold" sign (such signs are out of the list), 45 seconds of waiting when the search helper had died, a second video refused because Windows borrows 3 GB of disk while the first is made, and a video that would have failed after a power cut during the photos. All repaired and kept as tests (p95). A video made without a graphics card came out clean: about 26 minutes for 17 seconds.

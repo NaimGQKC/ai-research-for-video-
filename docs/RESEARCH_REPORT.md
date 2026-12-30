@@ -476,6 +476,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30 (no graphics card, through the app): the first try gave noise over the mouth in 80 of 104 drawn pictures and was still called finished. Cause: answers kept per person had been worked out on the card; the same seed gives other starting noise on the processor (likeness -0.005). Kept answers are now marked by where they were made, and `harness/product/ruined.py` refuses such a clip (fine detail around the mouth 41 against at most 4.5 in the middle of 69 other runs, limit 12; on 55 runs with 4675 pictures it flagged only the ruined one). One ruined run only, so how well it finds other kinds of damage is not known. That run's 19 minutes are not a valid time.
 
+- 2026-12-30, night: first whole video through the app without a graphics card and with a clean mouth: 16.8 s of video, 6 s of face, 1 pass, about 26 minutes on an i7-10875H (voice reused from the run before; one video, weak).
+- 2026-12-30, night: the app finds its own photos in a list of 540,199 free ones on the computer (doc 107); by our own eye, not tested on people.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

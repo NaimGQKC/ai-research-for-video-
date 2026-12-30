@@ -52,12 +52,12 @@ class Pack:
             with s.t.no_grad(): h = s.m(**b).last_hidden_state
             m = b["attention_mask"][..., None]; v = (h * m).sum(1) / m.sum(1); out.append(v / v.norm(dim=-1, keepdim=True))
         return s.t.cat(out)
-    def by_words(s, q, say, n):   # the n best descriptions
+    def by_words(s, q, say, n, about=None):   # the n best descriptions
         w = [x for x in dict.fromkeys(re.findall(r"[a-z0-9]+", q.lower())) if x not in SKIP and len(x) > 1][:12]
         if not w: return []
         R = s.db.execute("select words, id, w, h from p where p match ? order by rank limit 300", (" OR ".join(f'"{x}"' for x in w),)).fetchall()
         if not R: return []
-        T = [re.split(r"\. ", r[0])[0][:150] for r in R]; e = s.meaning(T); v = (e @ s.meaning([q]).T)[:, 0] + (.25 * (e @ s.meaning([say]).T)[:, 0] if say else 0)
+        T = [re.split(r"\. ", r[0])[0][:150] for r in R]; e = s.meaning(T); v = (e @ s.meaning([q]).T)[:, 0] + (.25 * (e @ s.meaning([say]).T)[:, 0] if say else 0) + (.25 * (e @ s.meaning([about]).T)[:, 0] if about else 0)
         big = s.t.tensor([max(0, r[2] * r[3] / 1e6 - 12) * .004 for r in R]); wide = s.t.tensor([.03 * min(1, r[3] / r[2] * 9 / 16) for r in R])   # a huge file takes long to fetch; an upright photo fills the screen without being cut
         out, seen = [], []
         for i in (v - big + wide).argsort(descending=True).tolist():
@@ -74,11 +74,15 @@ class Pack:
         T = [(a, k) for a in A for k in a.get("es", "").split() if a.get(k)]
         if T:
             for (a, k), x in zip(T, s.english([a[k] for a, k in T])): a[k] = x
-        L = [s.by_words(a["q"], a.get("say"), n) for a in A]
-        with cf.ThreadPoolExecutor(12) as x: F = [[(i, w, x.submit(peek, i, s.folder)) for i, w in l] for l in L]; F = [[(i, w, f.result()) for i, w, f in l] for l in F]
+        out = s.found(A, n); no = [i for i, o in enumerate(out) if not o["list"] and A[i].get("about")]   # nothing for these words: a photo of what the video is about is better than none
+        for i, o in zip(no, s.found([dict(A[i], q=A[i]["about"]) for i in no], n)): out[i] = o
+        return out
+    def found(s, A, n):
+        L = [s.by_words(a["q"], a.get("say"), n, a.get("about")) for a in A]
+        with cf.ThreadPoolExecutor(24) as x: F = [[(i, w, x.submit(peek, i, s.folder)) for i, w in l] for l in L]; F = [[(i, w, f.result()) for i, w, f in l] for l in F]
         out = []
         for a, l in zip(A, F):
-            l = [z for z in l if z[2]]; o = s.eye.order(a["q"], a.get("say"), [z[2] for z in l])
+            l = [z for z in l if z[2]]; o = s.eye.order(a["q"], a.get("say"), [z[2] for z in l], a.get("about"))
             out.append(dict(q=a["q"], list=[dict(title="pd:" + l[k][0], words=l[k][1], file=name(l[k][0])) for k in o]))
         return out
 

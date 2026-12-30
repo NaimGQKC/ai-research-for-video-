@@ -62,7 +62,7 @@ def write(idea, lang, tries=2):
             if best and 28 <= len(best.split()) <= 90: break
     return best
 LOOK = """Somebody talks in a short video. For each numbered part, a photo is shown. Say what to type into a photo library to find a good one.
-Answer with one line per part: the number, a colon, 1 to 4 plain English words. Name things a camera can see: an object, a place, a famous building or person by name. If the part speaks of "it" or "they", name what is meant. Every line different. No ideas or feelings, no other text."""
+Answer with one line per part: the number, a colon, 2 to 4 plain English words. First find the subject and the place of the whole text; every photo must belong to that world (a text about surfing in Portugal: "surfboard on beach", not "board"). Name things a camera can see: an object, a room, a place, a famous building or person by name. Rather things and places than people; if people, then a crowd or somebody from behind. If the part speaks of "it" or "they", name what is meant. Every line different. No ideas or feelings, no other text."""
 def look_for(text, parts):
     """What to search a photo for, one per part; None where nothing sensible came back."""
     with talk() as ask: a = ask(LOOK, "The whole text: " + text + "\n\n" + "\n".join(f"{n}: {x}" for n, x in enumerate(parts, 1)), .2, 30 * len(parts) + 20)
