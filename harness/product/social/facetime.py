@@ -73,10 +73,10 @@ def apply(S, WT, N):
             ws = [(l, k) for k in range(len(WT[l])) if (l, k) in lab and isface((l, k))]
             if ws and 0 in share: gone |= set(ws) - keep(ws, share[0], from_end=False)
     gone |= {w for w in hidden if w in lab and isface(w)}
-    out, turn = [], 0; spare = [x for x in S.get("spare", []) if x["back"] in S.get("images", {})]   # photos chosen for the face moments, for when one becomes a card (app.py dress)
+    out, turn = [], 0; spare = [x for x in S.get("spare", []) if not x["back"] or x["back"] in S.get("images", {})]   # photos chosen for the face moments, for when one becomes a card (app.py dress)
     def behind(h):   # the unused photo whose moment is nearest, of the same line only
         L = [x for x in spare if x["at"][0] == h["at"][0]]
-        if L: x = min(L, key=lambda x: abs(x["at"][1] - h["at"][1])); spare.remove(x); h["back"] = x["back"]
+        if L: x = min(L, key=lambda x: abs(x["at"][1] - h["at"][1])); spare.remove(x); h.update(dict(back=x["back"]) if x["back"] else {})   # an empty one: the person wants this card plain
         return h
     for l in lines:
         name = [("gone", None) if (l, k) in gone else ("shot", lab[l, k]) for k in range(len(WT[l]))]

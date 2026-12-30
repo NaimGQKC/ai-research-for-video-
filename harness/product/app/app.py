@@ -183,14 +183,16 @@ def own_picture(q, body, n):
     b = body.read(n); f = f"{PICS}/{hashlib.sha1(b).hexdigest()[:16]}"; os.makedirs(PICS, exist_ok=True); open(f + ".in", "wb").write(b); ok = ffmpeg("-i", f + ".in", "-vf", "scale='min(1600,iw)':-2", "-frames:v", "1", f + ".jpg"); os.remove(f + ".in")
     if not ok: raise Stop("picture_kind")
     return dict(title="own:" + os.path.basename(f), small="/m/own/" + os.path.basename(f))
+def photo_title(title):   # only what our own search or their own file gave
+    if title.startswith("own:"):
+        if not re.fullmatch(r"own:[0-9a-f]{16}", title) or not os.path.exists(f := f"{PICS}/{title[4:]}.jpg"): raise Stop("picture_kind")
+        return "file:" + f
+    if title.startswith("file:") or title.startswith("pd:") and not re.fullmatch(r"pd:[0-9a-f-]{36}(\.jpg)?", title): raise Stop("picture_kind")
+    return title
 def picture(k, shot, title, small=""):   # title empty: back to the plain card
     K = script(k); H = K["story"]["shots"]
     if not isinstance(shot, int) or not 0 <= shot < len(H) or H[shot]["show"] != "art": raise Stop("no_script")
-    if title.startswith("own:"):
-        if not re.fullmatch(r"own:[0-9a-f]{16}", title) or not os.path.exists(f := f"{PICS}/{title[4:]}.jpg"): raise Stop("picture_kind")
-        title = "file:" + f
-    elif title.startswith("file:") or title.startswith("pd:") and not re.fullmatch(r"pd:[0-9a-f-]{36}(\.jpg)?", title): raise Stop("picture_kind")
-    h = H[shot]; old = h.pop("back", None)
+    title = photo_title(title); h = H[shot]; old = h.pop("back", None)
     if old and not any(old == x.get("back") or old in (x.get("files") or []) for x in H): K["photos"].pop(old, None); K["story"]["images"].pop(old, None)
     if title: n = "a" + hashlib.sha1(title.encode()).hexdigest()[:8]; K["photos"][n] = title; K["story"]["images"][n] = n + ".jpg"; K.setdefault("small", {})[n] = small if re.match(r"(https://|/m/own/)", small) else ""; h["back"] = n; h.pop("icon", None); h.pop("iconl", None)
     if title.startswith("pd:"):   # the whole photo comes in the background; until then its small picture is shown
@@ -217,7 +219,7 @@ def video(i, full=True):
     r = dict(id=i, topic=s.get("topic", ""), state=st, asked=s.get("asked", 0), url=f"/m/video/{i}?{os.path.getmtime(f):.0f}" if f else None, poster=f"/m/poster/{i}?{os.path.getmtime(f):.0f}" if f else None)
     if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else before_me(i, s))
     if not full: return r
-    Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
+    Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(cards=cards(i, Y) if st == "finished" else [], lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
     if st == "failed" or s.get("undone"):
         m = re.search(r"no good take for ([\w, ]+):", s.get("error") or ""); say = {x["id"]: x.get("say") for x in Y["scenes"]}; r.update(why="voice" if m else "disk" if re.search("disk is full|No space left", s.get("error") or "") else "fault", bad=[say.get(x) for x in m[1].split(", ")] if m else [])
     return r
@@ -260,6 +262,32 @@ def line(i, say, new=""):
     try: S.change_line(id=i, line=say, new_words=new.strip() or None)
     except ToolError as e: S.say(e); raise Stop("line_long" if "words; 4 to" in str(e) else "no_line" if "No line has" in str(e) else "in_use" if "This video is" in str(e) else "fault")
     return video(i)
+def cards(i, Y):   # the cards of a finished video and the photo behind each, for the page where they are changed
+    say = {x["id"]: (x.get("say") or "").split() for x in Y["scenes"]}; main = (Y.get("hooks") or [])[1:]; L = []
+    for n, (a, b) in enumerate(zip(Y.get("shots", []), Y.get("shots", [])[1:] + [None])):
+        l, w = a["at"]; p = (Y.get("images", {}).get(a.get("back")) or "") if a.get("back") else ""
+        if a["show"] == "art" and l not in main: L.append(dict(n=n, say=" ".join(say.get(l, [])[w:b["at"][1] if b and b["at"][0] == l else None]), text=a.get("lines") or ([str(a["to"])] if a.get("to") else []), picture=f"/m/art/{i}.{os.path.basename(p)}" if p.startswith("art/") else ""))
+    return L
+def swap(i, change):   # {"3": {"title", "small"}}: other photos in a finished video, an empty title is a plain card.  Voice and mouth stay, only the editing runs again
+    D = folder(i); known(D); s = S.state(i); f = D + "/story.json"; Y = read(f); P = read(D + "/photos.json", {})
+    if s["state"] != "finished": raise Stop("in_use")
+    if not isinstance(change, dict) or not change: raise Stop("fault")
+    can = {str(c["n"]) for c in cards(i, Y)}; same = Y.get("shots") == Y.get("face_made"); todo = []
+    for n, c in change.items():
+        if n not in can or not isinstance(c, dict): raise Stop("fault")
+        t = str(c.get("title") or ""); t = photo_title(t) if t else ""; todo.append((Y["shots"][int(n)], t))
+    for h, t in todo:
+        new = "r" + hashlib.sha1(t.encode()).hexdigest()[:8] if t else ""
+        if t: P[new] = t; Y["images"][new] = next((f"art/{new}.{e}" for e in ("jpg", "png") if os.path.exists(f"{D}/art/{new}.{e}")), new + ".jpg")
+        def put(x):
+            x.pop("icon", None); x.pop("iconl", None); x.pop("back", None)
+            if new: x["back"] = new
+        at = h["at"]; full = Y.get("shots_full") if same else None; own = next((x for x in full or [] if x["at"] == at and x["show"] == "art"), None)
+        if full and not own: old = h.get("back"); Y["spare"] = [x for x in Y.get("spare", []) if x["at"] != at and (not old or x["back"] != old)] + [dict(at=at, back=new)]   # a face moment that became a card: its photo comes from the spare ones
+        if own: put(own)
+        for x in Y["shots"], Y.get("face_made") or []: [put(q) for q in x if q["at"] == at]
+    v = S.keep_before(D); [os.replace(x, v + "/" + os.path.basename(x)) for x in glob.glob(f"{D}/{i}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(x)]
+    write(f, Y); write(D + "/photos.json", P); FINDER.close(); write(D + "/state.json", dict(state="waiting", asked=time.time(), topic=s.get("topic", ""), level=s.get("level", "normal"), guess=120)); S.launch(D); return video(i)
 def moment(i, what, at):
     D = folder(i)
     if what not in ("cover", "redraw"): raise Stop("fault")
@@ -347,12 +375,15 @@ def home():
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
     return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]
     if k == "video": folder(i); return file_of(i)
     if k == "sound": return folder(i) + "/mix.wav"
+    if k == "art":
+        i, _, n = i.partition("."); f = f"{folder(i)}/art/{n}"
+        return f if re.fullmatch(r"[a-z0-9_]{1,24}\.(jpg|png)", n) else None
     if k == "poster":
         D = folder(i); f = D + "/poster.jpg"; v = file_of(i)
         if v and (not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(v)): ffmpeg("-ss", "0.6", "-i", v, "-vf", "scale=360:-2", "-frames:v", "1", f)

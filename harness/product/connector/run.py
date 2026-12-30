@@ -18,7 +18,7 @@ def note(d, **k):
 def photos(d, P):
     """Here and not in the connector: the library can take minutes, and a chat program cuts a call after one."""
     if not P: json.dump({}, open(d + "/art/sources.json", "w")); return
-    here = lambda n: next((f"art/{n}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{n}.{e}")), None); left = list(P)
+    here = lambda n: next((f"art/{n}.{e}" for e in ("jpg", "png") if os.path.exists(f"{d}/art/{n}.{e}")), None); left = [n for n in P if not here(n)]
     for wait in (0, 10):   # one at a time, so that one missing photo does not cost the others
         time.sleep(wait if left else 0)
         for n in list(left):
