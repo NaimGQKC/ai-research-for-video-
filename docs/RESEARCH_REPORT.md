@@ -485,6 +485,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: The editing plans itself from the words by plain rules (doc 108, section 7): what is acted out, where the face is, at most three steps closer. 67 checks on the rules, no test on viewers, so no claim about engagement.
 
+- 2026-12-30: Owner on the first two videos planned by the app (two passes): would post both, finds them more engaging than word cards. n = 2, one viewer, labels known.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
