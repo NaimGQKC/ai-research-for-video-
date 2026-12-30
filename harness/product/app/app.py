@@ -134,6 +134,8 @@ def offline(F):   # said at once, or the person waits half a minute for an empty
 class Finder:
     """The helper that searches our own list of photos and looks at them (social/pack.py).  Started when first needed, leaves by itself after four quiet minutes."""
     p, lock = None, threading.Lock()
+    def close(s):   # its memory goes to the video; a search that is running is finished first
+        if s.lock.acquire(timeout=20): s.p and s.p.kill(); s.p = None; s.lock.release()
     def there(s): return all(os.path.exists(tv_paths.WORK + "small/" + x) for x in ("photos.db", "words/model.safetensors", "look/model.safetensors"))
     def ask(s, A, wait=60, n=18):   # a helper that died is started once more
         t = time.time(); r = s.once(A, wait, n); return s.once(A, wait - (time.time() - t), n) if r is None and s.died and time.time() - t < wait / 2 else r
@@ -147,7 +149,7 @@ class Finder:
         if not s.lock.acquire(timeout=wait): return None
         try:
             if not s.p or s.p.poll() is not None:
-                if writer.free_gb() < 1.6: return None
+                if writer.free_gb() < 2.2: return None   # it takes 1.8 at most
                 os.makedirs(PICS, exist_ok=True); s.p = subprocess.Popen([tv_paths.LIPS_PY, "-W", "ignore", f, PICS], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=open(PICS + "/finder.log", "w", encoding="utf-8"), text=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1", CUDA_VISIBLE_DEVICES="-1"), creationflags=S.HIDE); s.q = queue.Queue(); threading.Thread(target=lambda p, q: [*map(q.put, p.stdout), q.put("")], args=(s.p, s.q), daemon=True).start()
                 if s.q.get(timeout=wait).strip() != "ready": raise ValueError("photo helper")
             s.p.stdin.write(json.dumps(dict(ask=A, n=n)) + "\n"); s.p.stdin.flush(); L = json.loads(s.q.get(timeout=wait))
@@ -197,7 +199,7 @@ def make(k, weight="middle", face=None):
     if face: a["face_seconds"] = max(5, min(60, face))
     busy = any(read(f, {}).get("state") == "making" for f in glob.glob(OUT + "/*/state.json"))   # Windows borrows about 3 GB of disk while a video is made and gives them back
     if shutil.disk_usage(tv_paths.WORK).free < (1.5e9 if busy else 4e9): raise Stop("disk")
-    t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
+    FINDER.close(); t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
 def file_of(i): V = sorted(glob.glob(f"{OUT}/{i}/{i}*.mp4")); return V[0] if V else None
 def versions(D): return sorted((int(x) for x in os.listdir(D + "/before") if x.isdigit() and glob.glob(f"{D}/before/{x}/*.mp4")) if os.path.isdir(D + "/before") else [])
 def before_me(i, s):   # a video that waits: the time of those that come first is part of its own
