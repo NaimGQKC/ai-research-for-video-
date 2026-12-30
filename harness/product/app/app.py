@@ -219,6 +219,7 @@ def video(i, full=True):
     if S.cut_off(D, s): S.wake(D); s = S.state(i); st = s.get("state")
     r = dict(id=i, topic=s.get("topic", ""), state=st, asked=s.get("asked", 0), url=f"/m/video/{i}?{os.path.getmtime(f):.0f}" if f else None, poster=f"/m/poster/{i}?{os.path.getmtime(f):.0f}" if f else None)
     if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else before_me(i, s))
+    r["topic"] = title(D, r["topic"]); r.update(seconds=seconds(D) if st == "finished" else 0, weight=dict(light="feather", normal="middle", best="heavy").get(s.get("level"), ""))
     if not full: return r
     Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(cards=cards(i, Y) if st == "finished" else [], lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
     if st == "failed" or s.get("undone"):
@@ -364,19 +365,31 @@ def phone(on):   # finished videos also go to the person's own OneDrive folder, 
     if on and not cloud(): raise Stop("no_cloud")
     with ONE:
         J = read(S.CF)
-        if on: J["phone"] = J.get("phone_test") or cloud() + "/Videos of you"
+        if on: J["phone"] = J.get("phone_test") or cloud() + ("/Tus vídeos" if J.get("lang") == "es" else "/Videos of you")
         else: J.pop("phone", None)
         write(S.CF, J)
     return dict(phone=bool(on))
+def language(lang):   # messages from Windows and the folder on the phone speak it too
+    if lang not in ("en", "es"): raise Stop("fault")
+    with ONE:
+        J = read(S.CF)
+        if J.get("lang") != lang: J["lang"] = lang; write(S.CF, J)
+    return dict(lang=lang)
+def title(D, topic):   # the kept name is five words long and may stop in the middle: the first sentence says it whole
+    a = next((x["say"] for x in read(D + "/story.json", {}).get("scenes", []) if x.get("say")), ""); b = a if len(a) <= 64 else a[:62].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    low = lambda t: re.findall(r"\w+", t.lower()); return b.rstrip(".") if a and low(a)[:len(low(topic))] == low(topic) else topic
+def seconds(D):   # how long a finished video is; the first characters of its timeline say it
+    try: m = re.match(r'\{"n": (\d+), "fps": (\d+)', open(D + "/tl.json").read(60)); return round(int(m[1]) / int(m[2])) if m else 0
+    except OSError: return 0
 def home():
     V = [x for x in (os.listdir(OUT) if os.path.isdir(OUT) else []) if os.path.isfile(f"{OUT}/{x}/state.json")]; L = []
     for x in V:
         try: L.append(video(x, False))
         except (Stop, OSError, ValueError, KeyError) as e: S.say(f"{x}: {e!r}")   # one broken folder must not empty the list
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
-    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
+    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]

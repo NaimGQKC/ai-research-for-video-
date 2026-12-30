@@ -36,6 +36,11 @@ def without(S, gone):
     for h in [h for k in ("shots", "shots_full", "face_made") for h in S.get(k) or []]:
         if h.get("back") in gone: del h["back"]
         if set(h.get("files") or []) & gone: h["files"] = [f for f in h["files"] if f not in gone]
+ES = {"Please plug in the charger": "Conecta el cargador, por favor", "Your video is ready": "Tu vídeo está listo", "The change did not work": "El cambio no ha funcionado", "Your video stopped": "Tu vídeo se ha parado",
+      "Your video is still there, as it was before.": "Tu vídeo sigue ahí, como estaba antes.", "Not your fault. Open it again and let it go on.": "No es culpa tuya. Ábrelo otra vez y deja que siga."}
+def mine(t):   # in the language the person uses the app in
+    try: return ES.get(t, t) if json.load(open(sys.argv[2], encoding="utf-8")).get("lang") == "es" else t
+    except (OSError, ValueError, IndexError): return t
 def tell(title, text, open_=None):
     """A message from Windows itself, so nobody has to wait or ask."""
     e = lambda x: x.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;"); act = f' activationType="protocol" launch="file:///{e(open_)}"' if open_ else ""
@@ -84,7 +89,7 @@ if __name__ == "__main__":
             lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
         except OSError: time.sleep(3)
     old = json.load(open(d + "/state.json", encoding="utf-8")); note(d, state="making", started=time.time()); awake(True)
-    beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell("Please plug in the charger", f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()
+    beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell(mine("Please plug in the charger"), f"Se está haciendo tu vídeo y queda un {b} % de batería. Se va guardando poco a poco, pero un ordenador apagado no puede seguir." if mine("Your video is ready") != "Your video is ready" else f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()
     try:
         if shutil.disk_usage(d).free < 1.2e9: raise OSError("the disk is full")
         if os.path.exists(d + "/photos.json") and unfetched(d): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
@@ -93,6 +98,6 @@ if __name__ == "__main__":
             if not rc or "no good take" in open(d + "/log_make.txt", encoding="utf-8", errors="replace").read(): break
             shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
-        ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell("Your video is ready" if ok else "The change did not work" if back else "Your video stopped", t if ok else "Your video is still there, as it was before." if back else "Not your fault. Ask your AI to try once more.", out if ok or back else None)
+        ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell(mine("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else mine("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
