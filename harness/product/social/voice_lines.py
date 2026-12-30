@@ -52,6 +52,9 @@ def lively(files, move=None):   # middle pitch (Hz) and pitch span (semitones) o
 def pick(takes, Z, least=.75, own=None):   # takes: (likeness, file); own: middle pitch of the person's sample (a voice that is too high in every take must not pass, doc 79)
     m = sorted(Z[f][0] for _, f in takes); m = own or (m[len(m) // 2] + m[(len(m) - 1) // 2]) / 2; h = [f for l, f in takes if l >= least and abs(Z[f][0] / m - 1) < .15]; return max(h, key=lambda f: Z[f][1]) if h else max(takes)[1]   # none clearly the owner: the one most like them
 sec = lambda f: (lambda w: w.getnframes() / w.getframerate())(wave.open(f))
+class Later:   # a module that is loaded when it is first needed: the checker's code alone holds 0.6 GB while the voice is speaking
+    def __init__(s, name): s.name = name
+    def __getattr__(s, n): import importlib; return getattr(importlib.import_module(s.name), n)
 class Turns:   # no graphics card (LS_CPU): the voice model and the word checker take turns in memory, never both (doc 103)
     def __init__(s, make, leave=None): s.make, s.leave, s.x = make, leave, None
     def get(s): s.x = s.x or s.make(); return s.x
@@ -79,8 +82,10 @@ if __name__ == "__main__":
     with nullcontext() if by == "me" else O.ElevenLabs(voice, lang) if by == "elevenlabs" else Turns(lambda: made().__enter__(), lambda x: x.__exit__()) if low else made() as srv:   # the checker loads while the voice model does
         if "CHECK_DEV" not in os.environ:   # the checks run on the graphics card when there is room (trial 37, doc 87: same verdict on 397 of 398 takes, 3 to 4 times faster)
             import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
-        import voice_take as V; check = lambda: V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); K = K if by == "me" else Turns(check) if low else check(); TH = {}; ear = None
-        if lang == "es" and todo: import p69_accent as A; ear = A.Ear()
+        if low: V = Later("voice_take")
+        else: import voice_take as V
+        check = lambda: V.Check(lang, D + f"ref/{ref}.wav" if lang == "es" and ref else None); K = K if by == "me" else Turns(check) if low else check(); TH = {}; ear = None
+        if lang == "es" and todo: A = Later("p69_accent") if low else __import__("p69_accent"); ear = Turns(lambda: A.Ear()) if low else A.Ear()
         print(f"ready {time.time() - t0:.0f} s", flush=True)
         from concurrent.futures import ThreadPoolExecutor
         near = {}; good, seen, ex = {s["id"]: [] for s in todo}, {s["id"]: 0 for s in todo}, ThreadPoolExecutor(1)
@@ -91,10 +96,11 @@ if __name__ == "__main__":
             if ear: q = A.places(A.letters(s["say"]), ear(V.C.wav(f)))[0]; TH[f] = sum(z[:1] in ("θ", "ð") for z in q) / len(q) if q else 1.
             print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); ok or near.setdefault(s["id"], []).append((difflib.SequenceMatcher(None, K.N(h).split(), K.N(s["say"]).split()).ratio(), like, f, h)); return s["id"], (like, f) if ok and (like >= .6 or by != "ours") else None
         while True:   # rounds: every line that still lacks good takes gets its next ones; the same takes are judged as one after another
-            jobs = []; low and K.stop()
+            jobs = []; low and K.stop(); low and ear and ear.stop()
             for s in todo:
                 i = s["id"]; n = min(a.takes - len(good[i]), max(8, a.takes + 4) - seen[i]) if i not in first else open_takes - seen[i]
                 for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append((lambda *q: q if low else ex.submit(look, *q))(s, k, f, time.time() - t)); seen[i] = k
+                if low and n > 0: srv.stop()   # the voice program holds more memory with every take, so it starts afresh for each line
             if not jobs: break
             low and srv.stop()
             for j in jobs:
