@@ -17,6 +17,7 @@ DAYS = {w: k for t in ("monday tuesday wednesday thursday friday saturday sunday
 COST = r"^(costs?|cost|paid|pays?|charges?|charged|price|worth|asking|for|cuestan?|costó|costaba|pagué|pagó|pagas|cobran?|vale|valen|precio|por)$"
 HUND = {w: (k + 1) * 100 for k, w in enumerate("cien doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split())} | {"ciento": 100}
 NEWS = r"\b(paris|city|country|people|writers|scientists|study|army|government|police|court|judge|law|company|companies|newspapers?|world|history|war|king|queen|president|everyone|nobody|ciudad|país|gente|científicos|estudio|ejército|gobierno|policía|juez|ley|empresa|empresas|periódicos?|mundo|historia|guerra|rey|reina|presidente|todos|nadie|1[5-9]\d\d|20[0-2]\d)\b"
+FREE = r"\b((this|that|it|one|app|tool|all|everything|which|entry) (is|was|are|were|s)( all| completely| totally| still)? free|(it|that)s( all| completely| totally)? free|for free|(es|era|fue|sale|salió|completamente|totalmente|todo) gratis)\b(?! (time|to|from|of|will|kick|fall|speech))"   # costs nothing; not "I was free on Monday"
 PRESS = {r"court|judge|law|ley|juez": "old courthouse with columns", r"army|war|ejército|guerra": "soldiers marching", r"police|policía": "police car at night", r"government|president|presidente|gobierno": "parliament building", r"king|queen|rey|reina": "royal palace", r"scientists|study|científicos|estudio": "scientist in a laboratory", r"company|companies|empresas?": "tall office buildings", r"paris|city|ciudad": "city skyline", r"writers|newspapers?|periódicos?": "stack of newspapers", r"history|historia|\d{4}": "old photographs and letters", r"world|people|everyone|nobody|country|mundo|gente|país|todos|nadie": "crowd of people in a street"}
 def press(say): return next((v for k, v in PRESS.items() if re.search(rf"\b({k})\b", say.lower())), "stack of newspapers")   # what the photo in a newspaper shows when no photo fits the sentence itself
 WHERE = {"in", "at", "from", "of", "near", "en", "de", "desde", "a", "to", "for", "para", "with", "con"}
@@ -104,6 +105,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
             pre, post = sign
         was = best if best and best[2:4] == (pre, post) and k - best[1] <= 5 else None; best = (x[0], x[1], pre, post, k)
     if best: v = best[0]; add(5.4 + 1.2 * bool(was), "tag", to=int(v) if v == int(v) else v, mark=[best[1]], **({"was": int(was[0])} if was else {}), **({"pre": best[2]} if best[2] else {}), **({"post": best[3]} if best[3] else {}))
+    if not best and (m := re.search(FREE, g)) and not re.search(r"\b(not|never|nothing|no|nada|nunca)\b", g): k = b + len(g[:m.end()].split()) - 1; add(5.6, "tag", to=0, word="GRATIS" if es else "FREE", mark=[k], **({"pre": sign[0]} if sign[0] else {}), **({"post": sign[1]} if sign[1] else {}))
     # a list: three or more short things in a row
     P = [(c[0], c[1], c[2]) for c in C if b <= c[0] < e]; I = []
     for n, (a, k, s) in enumerate(P):
@@ -129,4 +131,5 @@ def label(h):   # what the strip in the app writes on a drawing
     if a == "call": return ["📞 " + h["who"]]
     if a == "todo" or a == "list": return [("✕ " if h.get("no") else "") + x for x in h.get("items", [])]
     if h.get("text"): return [h["text"]]
+    if a == "tag" and h.get("word"): return [h["word"]]
     return [h.get("pre", "") + f(h["to"]) + h.get("post", "")] if h.get("to") else []

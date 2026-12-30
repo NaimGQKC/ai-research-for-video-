@@ -69,7 +69,7 @@ for h in SH:   # what an acted scene does, and the sounds of it (scenes.js draws
     if k == "paper": put(thud(), a + .10, -22); [put(swipe(), x - .03, -33) for x in M[::2]]
     if k == "calendar":
         n = 1 if h.get("ring") is not None else h["n"]; z = min(M[0] + (1.6 if n > 7 else 1.1), b - .3); h["ev"] = [float(x) for x in (np.linspace(M[0], max(z, M[0] + .2), n) if n > 1 else [M[0]])]; [put(swipe(), x, -30) for x in h["ev"][::max(1, n // 12)]]
-    if k == "clock": h["ev"] = [M[0], max(M[0] + .3, min(M[0] + 1.5, b - .35))]; [put(tick(), x, -29) for x in np.arange(M[0], h["ev"][1], .075)]; put(thud(), h["ev"][1], -20)
+    if k == "clock": h["ev"] = [max(a + .3, M[0] - 1.3), max(M[0] + .3, min(M[-1] + .05, b - .35))]; [put(tick(), x, -29) for x in np.arange(h["ev"][0], h["ev"][1], .09)]   # it starts to run before the number is said and stops on its unit; put(thud(), h["ev"][1], -20)
     if k == "tag": put(whoosh(.3), a - .05, -26); "was" in h and put(swipe(), M[0] - .22, -25); put(thud(), M[0], -15)
     if k == "todo": [put(swipe(), x, -27) for x in M]
     if k == "email": h["ch"] = letters(h, M, b); h["sent"] = max(h["ch"][-1] + .20, b - .40); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; put(click(), h["sent"], -21); put(whoosh(.40), h["sent"] + .08, -22)

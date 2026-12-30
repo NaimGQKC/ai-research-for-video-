@@ -117,8 +117,11 @@ def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that 
             if h["art"] == "tag" and "was" not in h and re.search(act.AGAIN, " ".join(t[b:e]).lower()):   # "the same cup costs four": the one euro of the opening is struck through first
                 w = [x["to"] for q in [hook, *says[:i], " ".join(t[:b])] if q for _, x in act.scenes(q.split(), clauses(q), 0, len(q.split()), lang, False, sign) if x["art"] == "tag" and (x.get("pre"), x.get("post")) == (h.get("pre"), h.get("post"))]
                 if w and w[-1] != h["to"] and .1 < w[-1] / max(h["to"], .01) < 10: h["was"] = w[-1]
-            if h["art"] == "tag" and h.get("was", 0) > h["to"] and re.search(r"\b(house|home|flat|apartment|car|boat|bike|asking|listed|casa|piso|coche|moto|barco|anuncio)\b", (hook + " " + " ".join(says)).lower()): h.update(art="listing", mark=[b, max(b, h["mark"][0] - 2), h["mark"][0]])   # the advert itself, and its price falls
-            if h["art"] in ("number", "tag", "listing") and (h.get("pre") or h.get("post")): before[h.get("pre"), h.get("post")] = h["to"]
+            if h["art"] == "tag" and h.get("word"):   # free: the price named before is struck through
+                w = [x for q in [hook, *says[:i], " ".join(t[:b])] if q for _, x in act.scenes(q.split(), clauses(q), 0, len(q.split()), lang, False, sign) if x["art"] == "tag" and x["to"]]
+                if w: h.update({"was": w[-1]["to"], **{q: w[-1][q] for q in ("pre", "post") if q in w[-1]}})
+            elif h["art"] == "tag" and h.get("was", 0) > h["to"] and re.search(r"\b(house|home|flat|apartment|car|boat|bike|asking|listed|casa|piso|coche|moto|barco|anuncio)\b", (hook + " " + " ".join(says)).lower()): h.update(art="listing", mark=[b, max(b, h["mark"][0] - 2), h["mark"][0]])   # the advert itself, and its price falls
+            if h["art"] in ("number", "tag", "listing") and h["to"] and (h.get("pre") or h.get("post")): before[h.get("pre"), h.get("post")] = h["to"]
             if h["art"] == "number" and not h.get("pre") and not h.get("post") and h["to"] in money: h.update({k: v for k, v in zip(("pre", "post"), money[h["to"]]) if v})
             B[i]["shots"].append(dict(show="art", at=b, tone=TONES[tone % 5], **h)); tone += 1; p = e
         if p < len(t): B[i]["shots"].append(dict(show="face", at=p))
