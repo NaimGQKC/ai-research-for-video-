@@ -352,6 +352,8 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
         finally: WRITING.release()
     say = [L[n]["say"] for n in C]; es = guess_language(" ".join(x["say"] for x in L)) == "es"; Q = Q or [None] * len(C)   # without the writer the sentence itself is searched
     O = C and FINDER.ask([dict(q=q or x, say=x, about=L[0]["say"], es=("" if q else "q ") + "say about" if es else "") for q, x in zip(Q, say)], 75, 14) or [[]] * len(C)
+    news = [j for j, n in enumerate(C) if n not in free and not O[j] and H["shots"][n].get("art") == "paper"]
+    for j, r in zip(news, news and FINDER.ask([dict(q=(p := S.ACT.press(L[C[j]]["say"])), say=p) for j in news], 30, 14) or []): O[j] = r
     T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o else "") for q, o in zip(Q, O)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
     F = [x.result() if x.done() and not x.cancelled() and not x.exception() else [] for x in J] + [[]] * len(C); F = [o or f for o, f in zip(O, F)]
     extra = []
@@ -359,7 +361,7 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
         r = next((x for x in f if x["title"] not in used), None); S.say(f"{L[n]['say'][:50]} -> {r and r['title']}")
         if n in free: r and (used.add(r["title"]), extra.append((H["shots"][n]["at"], r)))
         elif r: used.add(r["title"]); k = picture(k, n, r["title"], r["small"])["script"]
-        else: k = still(k, n)
+        elif H["shots"][n].get("art") != "paper": k = still(k, n)   # a newspaper without a photo prints its headline larger
     if free:
         K = script(k); K["story"]["spare"] = []
         for at, r in extra: n = "s" + hashlib.sha1(r["title"].encode()).hexdigest()[:8]; K["photos"][n] = r["title"]; K["story"]["images"][n] = n + ".jpg"; K["story"]["spare"].append(dict(at=at, back=n))

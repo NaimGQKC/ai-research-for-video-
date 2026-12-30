@@ -483,6 +483,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: Owner, one pair with known labels: four passes look slightly better than two. Weak evidence, heavyweight stays as a choice. Acted scenes: edit 50 s against 65 s, face seconds 10.7 against 8.3 (doc 109).
 
+- 2026-12-30: The editing plans itself from the words by plain rules (doc 108, section 7): what is acted out, where the face is, at most three steps closer. 67 checks on the rules, no test on viewers, so no claim about engagement.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

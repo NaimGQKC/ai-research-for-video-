@@ -322,6 +322,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
             except (ValueError, KeyError, TypeError, IndexError) as e: say(e)
             k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for h in Y["shots"] if h["at"][0] != i]; Y["shots"][k:k] = mine or [dict(at=[i, 0], show="face", zoom=[1.05, 1.12])]
         elif i not in hooks: k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for q, h in enumerate(Y["shots"]) if h["at"][0] != i or q == k]   # one face shot; later ones point at old word places
+        [h.pop("punch") for h in Y["shots"] if h.get("punch", [""])[0] == i]   # the word on which the face came closer is gone
     else: x["again"] = x.get("again", 0) + 1
     mins = max(5, minutes(dict(scenes=[x], shots=[h for h in Y["shots"] if h["at"][0] == x["id"]]), "normal") - 10) if NOCARD else 5   # only this line's voice and face
     v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
