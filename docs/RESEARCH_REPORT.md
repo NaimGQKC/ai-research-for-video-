@@ -466,6 +466,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: First finished video with the excited recording for the opening line only (the mall story, 29.1 s, 17 s of face, 2 passes and smoothing, graphics card): 654 s although only one line was spoken anew (voice 89 s, lips 401, pasting 224 partly beside it, graphics 79, export 29; page screenshots ran beside it for a minute or two). Two old pauses in other lines were shortened too, so it differs from the earlier version in more than the opening. The owner has not heard it yet.
 
+- 2026-12-30: The mall video with the excited opening line: the owner's mother and brother "said it's my voice, and it sounded good excited"; the owner: "some weird intonations but highkey super strong already so i'm not worried". Three listeners who know the person, one video, not blind, and the question whether the step from the first to the second line sounds natural was not answered in so many words. The app now uses a person's excited recording for the opening line by itself when they have given one (English only so far). Open: odd intonations here and there.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

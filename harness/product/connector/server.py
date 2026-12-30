@@ -206,6 +206,8 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
     if face_seconds: K["story"]["face_seconds"] = face_seconds; mins = round(15 + face_seconds * facetime.SECOND["processor"] / 60) if NOCARD else max(4, round(mins * min(1.5, .4 + .6 * face_seconds / 13)))
     if mouth_passes: K["story"]["passes"] = mouth_passes; usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * mouth_passes / usual; mins = round(15 + (mins - 15) * k) if NOCARD else max(4, round(mins * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
     if smoothing is not None: K["story"]["smooth"] = smoothing
+    hot = next((p.get("opening", {}).get(K["story"].get("lang", "en")) for p in C["people"].values() if K["story"].get("sample") in p["samples"].values()), None)   # their excited recording, for the opening line (owner, 30 December)
+    if hot: K["story"]["opening_sample"] = hot
     if os.path.exists(D + "/state.json"):
         s = state(i)
         if s["state"] != "failed": return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
