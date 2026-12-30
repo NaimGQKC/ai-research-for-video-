@@ -255,3 +255,12 @@ Licences come from the model pages and [audio.cpp's list](https://raw.githubuser
 - **Ear gate:** 3 blind pairs, at most 30 s, the first take per line that passes the checks: livelier in all 3 and none "not me".
 - If the push hardly changes anything (span and pace within the spread between starts), that is a "no", not a reason to turn it up in the same trial.
 - Known weakness, fixed now: two recordings, few pieces. If the two recordings disagree on the direction (cosine under 0.2), the push is mostly noise and I say so.
+
+## 13. Trial 49 = experiment 1, rule written before the run (30 December)
+
+- The owner proposed asking each person for one recording per mood when their voice is set up, and sent an excited one (17.8 s, 16.6 s used). Trial 48 waits.
+- One change: the sample. The app's normal voice (6-bit model, sample read in full), `me_excited` against `me_lively` (17.4 s, the sample of the last videos). Not cut to equal length: 5 % apart.
+- 10 opening lines x 3 starts = 30 takes per arm, `harness/eval/voice_mood.py`.
+- **Number gate:** at most 2 fewer takes with all words right; mean likeness at most 0.05 lower; middle pitch within 15 % of the excited sample's own; mean pace at most 240 words a minute.
+- **Ear gate:** 3 blind pairs, at most 30 s, first take that passes in each arm: the excited one livelier in all 3, none "not me". One listener, 3 pairs: a pass still needs a finished video.
+- Known before the run: by the pitch measure the excited recording is higher (126 against 115 Hz) but not wider (7.3 against 13.2). So the numbers may well say "no livelier"; the ear decides.
