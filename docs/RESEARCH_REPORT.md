@@ -468,6 +468,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-30: The mall video with the excited opening line: the owner's mother and brother "said it's my voice, and it sounded good excited"; the owner: "some weird intonations but highkey super strong already so i'm not worried". Three listeners who know the person, one video, not blind, and the question whether the step from the first to the second line sounds natural was not answered in so many words. The app now uses a person's excited recording for the opening line by itself when they have given one (English only so far). Open: odd intonations here and there.
 
+- 2026-12-30: Five clips of 6.6 s of other people with the app's recipe of today (2 passes, smoothing, grain; harness/eval/people_clips.py), each with their own voice from another moment of their own film, for a private page preview. FAILED: a microphone on a bar in front of the cheek (one woman) disappears and comes back from picture to picture, so that clip was dropped. The other four look right to me on stills; the owner has not judged them. Open fault for the app: a thing close to the mouth must be noticed when the film is handed in. These people have not been asked, so the clips stay private.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).
