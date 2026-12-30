@@ -4,7 +4,7 @@ Every number and claim must come from the notes: the prompt says so, and any num
 Photos: put them into DIR/art first (photos.py); the writer then sees their names and titles from DIR/art/sources.json and uses them as full pictures, behind drawings and above the face in the opening.
 Word positions are given as words, not as numbers, because models count badly; they are looked up here."""
 import argparse, json, os, re, shutil, subprocess, sys
-import sys as _s; _s.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import icons, shots, tv_paths
+import sys as _s; _s.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import act, icons, shots, tv_paths
 import story as TELL   # the story rules of doc 81; the first script written to them is the one the owner would post (v15)
 ARTS = dict(date="month, day, note", number="to (a number), pre, post, note", list="title, items (2 to 4 texts of at most 26 letters), bad (true for mistakes)", versus="a [label, number], b [label, number], pre, post", words="lines (2 to 4 very short texts)", alarm="items (4 to 8 names of at most 12 letters that light up as warnings), note", page="head (2 very short lines of a headline), note (at most 20 letters)", ruling="top (who decides), lines (2 or 3 short lines), stamp (one word)", switch="name, from, to (a switch that is thrown)", tower="share (0 to 1: part of the windows that is lit), all (true: all lights go on), big (text such as 23%), note")
 NEED = dict(number=1, page=1, versus=2, alarm=1, switch=1, tower=1)
@@ -75,6 +75,17 @@ def where(line, q, start=0):   # number of the first word of q in the line
     raise ValueError(f'"{" ".join(q)}" is not in the line "{line}"')
 
 
+TURN = ("but", "then", "now", "so", "until", "pero", "entonces", "ahora", "hasta", "así")
+def punches(S):   # the face comes a step closer on the word that turns the story: in the opening, once in the middle, on the last sentence; never more than three times
+    say = {x["id"]: x["say"].split() for x in S["scenes"]}; hooks = S.get("hooks") or [S["scenes"][0]["id"]]; F = []
+    for h, nx in zip(S["shots"], S["shots"][1:] + [None]):
+        l, a = h["at"]; w = say[l]; e = nx["at"][1] if nx and nx["at"][0] == l else len(w)
+        if h["show"] != "face" or e - a < 5: continue
+        ends = [k + 1 for k in range(a + 1, e - 2) if re.search(r"[.,;:?!]$", w[k])]; turn = [k for k in range(a + 2, e - 1) if w[k].lower().strip("¿¡") in TURN]
+        k = (ends[-1] if ends else e - 3) if l in hooks else (turn or [q for q in ends if re.search(r"[.?!]$", w[q - 1])] or [None])[0]
+        if k: F.append((h, l, k))
+    first = [f for f in F if f[1] in hooks]; rest = [f for f in F if f[1] not in hooks]
+    for h, l, k in first + (rest if len(rest) < 3 else [rest[len(rest) // 2 - (len(rest) % 2 == 0)], rest[-1]]): h["punch"] = [l, k]; h["zoom"] = [1.0, 1.05]
 def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, kind="story"):   # own: the person told the story about themself, so "I sold" is true
     err, used = [], {}; no = lambda x: x in err or err.append(x)   # every problem is collected, so that a draft is repaired in one go
     def pic(k):
@@ -83,7 +94,7 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, 
     def word(l, name, q, start):
         try: return where(l, q, start)
         except ValueError: no(f'{name}: "{q}" is not a word of this line' + (" after the shot before it" if start else "") + f'; the line is "{l}"'); return start
-    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps(d["body"]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes)) | {str(int(q[0])) for t in [notes.split()] for i in range(len(t)) for q in [shots.number(t[i:i + 2])] if q}   # "$29 million" in the facts allows 29,000,000 on a drawing
+    text = " ".join([h["say"] for h in d["hooks"]] + [b["say"] for b in d["body"]]); shown = text + " " + json.dumps([{k: v for k, v in s.items() if k not in ("mark", "k0", "n", "ring", "span", "clock")} for b in d["body"] for s in b["shots"]]); num = lambda t: re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)); have = set(num(notes)) | {str(int(q[0])) for t in [notes.split()] for i in range(len(t)) for q in [shots.number(t[i:i + 2])] if q}   # "$29 million" in the facts allows 29,000,000 on a drawing
     free = kind == "own"; few = kind not in ("story", "hype")   # few: fewer pictures and returns of the face are fine
     for n in [] if free else sorted({n for n in num(shown) if n not in have and int(n) > 10}): no(f"the number {n} is not in the facts: add the fact with its source, or leave the number out")
     for w in ("—", "–", "game changer", "unlock", "dive in", "did you know"): not free and w in text.lower() and no(f'not wanted: "{w}"')
@@ -102,18 +113,19 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, 
     for k, b in enumerate(d["body"]):
         i = chr(98 + k); S["scenes"].append(dict(id=i, say=b["say"])); last = -1
         for j, s in enumerate(b["shots"]):
-            me = f"body line {k + 1}, shot {j + 1}"; p = 0 if not j else word(b["say"], me, s["from"], last + 1); last = p; h = dict(at=[i, p], show=s["show"])
+            me = f"body line {k + 1}, shot {j + 1}"; p = 0 if not j else s["k0"] if isinstance(s.get("k0"), int) else word(b["say"], me, s["from"], last + 1); last = p; h = dict(at=[i, p], show=s["show"])
             if s["show"] == "face": z = 1.0 + .1 * (len(H) % 3); h["zoom"] = [round(z, 2), round(z + .07, 2)]
             elif s["show"] == "pic":
                 pic(s.get("file")); q = len(H) % 2; h.update(files=[s.get("file")], cam=[[.5, .5, 1.0 + .3 * q], [.5, .5, 1.3 - .3 * q]], **({"label": s["label"]} if s.get("label") else {}))
             elif s["show"] == "art":
-                if s.get("art") not in ARTS: no(f'{me}: unknown drawing "{s.get("art")}", known are {", ".join(ARTS)}'); H.append(h); continue
-                h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
-                for q in m: c = word(b["say"], me + ", mark", q, c); h["mark"].append([i, c])
+                if s.get("art") not in ARTS and s.get("art") not in act.KINDS: no(f'{me}: unknown drawing "{s.get("art")}", known are {", ".join(ARTS)}'); H.append(h); continue
+                h.update({q: v for q, v in s.items() if q not in ("from", "show", "mark", "k0")}); m = s.get("mark") or []; m = [m] if isinstance(m, str) else m; h["mark"], c = [], p; s.get("back") and pic(s["back"])
+                for q in m: c = q if isinstance(q, int) else word(b["say"], me + ", mark", q, c); h["mark"].append([i, c])
                 if s.get("icon") and s["art"] in ("words", "number"):   # an illustration above the words; without internet the card stays as it is
                     f = icons.fetch(str(s["icon"]), tv_paths.WORK + "emoji/svg") if re.fullmatch(r"assets/[A-Za-z0-9 -]+/Color/[a-z0-9_-]+_color\.svg", str(s["icon"])) else None
                     if f: h["icon"] = "icon_" + os.path.basename(f)[:-10]; used[h["icon"]] = f
                     else: h.pop("icon")
+                if s["art"] in act.KINDS: s.get("back") and s["art"] in act.PLAIN and h.pop("back"); H.append(h); continue   # planned by the tool, with its own marks
                 need = {**NEED, "list": len(s.get("items", [])), "words": len(s.get("lines", [])), "ruling": len(s.get("lines", [])) + 1}.get(s["art"], 0)
                 if len(h["mark"]) != need: no(f'{me}: the drawing {s["art"]} needs {need} marks (words of the line at which its parts appear), not {len(h["mark"])}')
                 v = [s.get("to")] if s["art"] == "number" else [(s.get(x) or ["", None])[-1] for x in "ab"] if s["art"] == "versus" else []
@@ -121,18 +133,18 @@ def story(d, notes, P={}, lang="en", sample="me_lively", own=False, openings=3, 
             else: no(f'{me}: unknown shot "{s["show"]}"')
             H.append(h)
     if H[-1]["show"] != "face": no("the last shot must be the face")
-    if not free and not (3 if few else 5) <= len(H) <= 11: no(f"{len(H)} shots in the body, {4 if few else 6} to 10 are wanted")
+    if not free and not (3 if few else 5) <= len(H) <= 12: no(f"{len(H)} shots in the body, {4 if few else 6} to 10 are wanted")
     calm = [h for h in H if h["show"] != "face"]; L = {x["id"]: len(x["say"].split()) for x in S["scenes"]}
     long = [L[h["at"][0]] - h["at"][1] if nx["at"][0] != h["at"][0] else nx["at"][1] - h["at"][1] for h, nx in zip(H, H[1:] + [dict(at=[""])])]; first = len(d["hooks"][0]["say"].split()); face = (first + sum(w for h, w in zip(H, long) if h["show"] == "face")) / (first + sum(long))
-    if not free and not .4 <= face <= .58 and not (few and .58 < face <= .75 and face * (first + sum(long)) <= 42): no(f"the face speaks {face:.0%} of the words, about half is wanted, at most 58%: let a drawing or photo {'start earlier, last longer or be added' if face > .5 else 'be shorter'}")   # owner, 29 December: less face, less computing
+    if not free and not .24 <= face <= .58 and not (few and .58 < face <= .75 and face * (first + sum(long)) <= 42): no(f"the face speaks {face:.0%} of the words, a third to a half is wanted, at most 58%: let a drawing or photo {'start earlier, last longer or be added' if face > .4 else 'be shorter'}")   # owner, 29 December: less face, less computing
     if any(w > 13 and h["show"] != "face" for h, w in zip(H, long)): no("a drawing or photo stands for more than 13 words; let the face take over earlier")
-    if not free and not 2 <= len(calm) <= 4: no(f"{len(calm)} drawings and photos in the body, 2 to 4 are wanted")
+    if not free and not 2 <= len(calm) <= 7: no(f"{len(calm)} drawings and photos in the body, 2 to 5 are wanted")
     for h, nx in zip(H, H[1:]):
         w = (nx["at"][1] if nx["at"][0] == h["at"][0] else L[h["at"][0]]) - h["at"][1]
-        if h["show"] != "face" and w < 5: no(f"body line {ord(h['at'][0]) - 97}: the drawing or photo that starts at word {h['at'][1] + 1} is over after {w} words; let it start earlier or last longer, at least 5 words")
-    if not free and sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < (2 if few else 3): no(f"the face must come back at least {'two' if few else 'three'} separate times in the body, with drawings or photos between")
+        if h["show"] != "face" and w < (4 if h.get("art") in act.KINDS else 5): no(f"body line {ord(h['at'][0]) - 97}: the drawing or photo that starts at word {h['at'][1] + 1} is over after {w} words; let it start earlier or last longer, at least 5 words")
+    if not free and sum(h["show"] == "face" and (not i or H[i - 1]["show"] != "face") for i, h in enumerate(H)) < (1 if few else 2): no(f"the face must come back at least {'once' if few else 'two separate times'} in the body, with drawings or photos between")
     if err: raise ValueError("; ".join(err) if len(err) == 1 else f"{len(err)} problems: " + "; ".join(f"({k}) {x}" for k, x in enumerate(err, 1)))
-    S["shots"] += H; S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {}); S.update({"kind": kind} if kind != "story" else {})
+    S["shots"] += H; punches(S); S["images"] = used; S["sample"] = sample; S.update({"lang": lang} if lang != "en" else {}); S.update({"kind": kind} if kind != "story" else {})
     if len(S["hooks"]) == 1: del S["hooks"]   # one opening is one video
     return S
 

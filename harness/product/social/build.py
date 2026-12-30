@@ -47,6 +47,7 @@ def click(): return np.concatenate([key(), np.zeros(int(.05 * SR), np.float32), 
 def bell(): u = np.arange(int(.7 * SR)) / SR; return sum(np.sin(2 * np.pi * f * u) * np.exp(-u * d) * k for f, d, k in ((880, 7, 1), (1318.5, 9, .7), (2637, 16, .25))) * np.minimum(1, u / .003)
 def buzz(): u = np.arange(int(.40 * SR)) / SR; return np.sign(np.sin(2 * np.pi * 88 * u)) * (np.sin(2 * np.pi * 176 * u) * .5 + .5) * np.minimum(1, u / .02) * np.minimum(1, (.40 - u) / .05)
 def ring(): u = np.arange(int(.62 * SR)) / SR; return (np.sin(2 * np.pi * 440 * u) + np.sin(2 * np.pi * 554.4 * u) + .5 * np.sin(2 * np.pi * 1108.7 * u)) * (.6 + .4 * np.sin(2 * np.pi * 17 * u)) * np.minimum(1, u / .01) * np.minimum(1, (.62 - u) / .08)
+def swipe(): m = int(.13 * SR); x = np.convolve(rng.standard_normal(m), [.25, .5, .25], "same"); return x * np.sin(np.pi * np.linspace(0, 1, m)) ** 2   # a marker or a pen on paper
 def pop(): u = np.arange(int(.09 * SR)) / SR; return np.sin(2 * np.pi * (420 * u + 2600 * u * u)) * np.exp(-u * 45) * np.minimum(1, u / .002)
 FX = dict(thud=(thud, -17), boom=(boom, -9), pop=(pop, -19)); turn = 0   # the same whoosh at every cut is the best known mark of a template: three lengths in turn, at every second change of picture kind only, or what the shot asks for
 for p, h in zip([None] + SH, SH):
@@ -61,10 +62,21 @@ def letters(h, M, end):   # the time of every letter of a typed text: a word is 
     return T[:-1]
 for h in SH:   # what an acted scene does, and the sounds of it (scenes.js draws it)
     M = [at(q) for q in h.get("mark", [])]; a, b = h["f0"] / FPS, h["f1"] / FPS; k = h.get("art")
+    if k in ("search", "note"): h["ch"] = letters(h, M, b - (.1 if k == "search" else -.35)); h["sent"] = max(h["ch"][-1] + .15, b - .35); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; k == "search" and put(click(), h["sent"], -21)
+    if k == "chat":
+        q = 0
+        for x in h["lines"]: put(pop() if x["me"] else bell(), M[q] - .06, -23 if x["me"] else -22); x["me"] and [put(key(), y + .03, -31) for y in M[q + 1:q + x["n"]]]; q += x["n"]
+    if k == "paper": put(thud(), a + .10, -22); [put(swipe(), x - .03, -33) for x in M[::2]]
+    if k == "calendar":
+        n = 1 if h.get("ring") is not None else h["n"]; z = min(M[0] + (1.6 if n > 7 else 1.1), b - .3); h["ev"] = [float(x) for x in (np.linspace(M[0], max(z, M[0] + .2), n) if n > 1 else [M[0]])]; [put(swipe(), x, -30) for x in h["ev"][::max(1, n // 12)]]
+    if k == "clock": h["ev"] = [M[0], max(M[0] + .3, min(M[0] + 1.5, b - .35))]; [put(tick(), x, -29) for x in np.arange(M[0], h["ev"][1], .075)]; put(thud(), h["ev"][1], -20)
+    if k == "tag": put(whoosh(.3), a - .05, -26); "was" in h and put(swipe(), M[0] - .22, -25); put(thud(), M[0], -15)
+    if k == "todo": [put(swipe(), x, -27) for x in M]
     if k == "email": h["ch"] = letters(h, M, b); h["sent"] = max(h["ch"][-1] + .20, b - .40); [put(key(), x, -29 + rng.uniform(-3, 2)) for x in h["ch"]]; put(click(), h["sent"], -21); put(whoosh(.40), h["sent"] + .08, -22)
     if k == "notice": put(buzz(), M[-2], -23); put(bell(), M[-2], -21); [put(tick(), x, -27) for x in M[:-2]]
     if k == "listing": [put(tick(), x, -28) for x in np.arange(M[1], M[2], .055)]; put(thud(), M[2], -15)
     if k == "call": yes = M[1] if len(M) > 1 else b; [put(ring(), x, -25) for x in np.arange(a - .15, yes - .4, 1.0)]; yes < b and put(click(), yes, -20)
+    if h["show"] == "face" and h.get("punch") and h["f0"] + 12 <= at(h["punch"]) * FPS <= h["f1"] - 12: put(thud(), at(h["punch"]) - .04, -20)
 WS = [dict(line=l, i=i, w=w, a=LN[l]["f0"] / FPS + LEAD + a, b=LN[l]["f0"] / FPS + LEAD + b) for l in LN for i, (w, a, b) in enumerate(WT[l])]
 ck = {tuple(x) for x in ST.get("strike", [])}; hot = {tuple(x) for x in ST.get("hot", [])}
 for w in WS:
@@ -99,9 +111,9 @@ def out(o): enc.stdin.write(o if isinstance(o, bytes) else o.tobytes())
 for h in SH:
     n = h["f1"] - h["f0"]; k = h["show"]; off = h["off"]; ex = {}
     if k == "face":
-        F, L, _ = clip(h["clip"]); C = smooth(L[:len(F), 30]); z0, z1 = h.get("zoom", [1, 1.04])
+        F, L, _ = clip(h["clip"]); C = smooth(L[:len(F), 30]); z0, z1 = h.get("zoom", [1, 1.04]); pz = int(round((at(h["punch"]) - .04) * FPS)) - h["f0"] if h.get("punch") else None; pz = pz if pz and 12 <= pz <= n - 12 else None   # a step closer on the word that turns the story; never a flash
         for i in range(n if DRAW else 0):
-            j = min(off + i, len(F) - 1); u = i / max(1, n - 1); z = (z0 + (z1 - z0) * u) * (1 + .035 * (1 - ease(i / 5)) * (h["f0"] > 0)); out(crop(F[j], *C[j], 720 / z, OW, OH, ay=.44)[0])
+            j = min(off + i, len(F) - 1); u = i / max(1, n - 1); z = (z0 + (z1 - z0) * u + (.15 if pz is not None and i >= pz else 0)) * (1 + .035 * (1 - ease(i / 5)) * (h["f0"] > 0)); out(crop(F[j], *C[j], 720 / z, OW, OH, ay=.44)[0])
     elif k == "split":
         F, L, _ = clip(h["clip"]); C = smooth(L[:len(F), 30]); z0, z1 = h.get("zoom", [1, 1.05]); top = np.zeros((OH // 2, OW, 3), np.uint8)
         for i in range(n if DRAW else 0): j = min(off + i, len(F) - 1); z = z0 + (z1 - z0) * i / max(1, n - 1); out(np.vstack([top, crop(F[j], *C[j], 720 / z, OW, OH // 2, ay=.52)[0]]))

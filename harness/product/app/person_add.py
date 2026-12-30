@@ -37,6 +37,11 @@ def sdr(V):   # phones film in a brighter kind of colour (HLG or PQ); shown as i
     X = X @ np.array([[1.6605, -.5876, -.0728], [-.1246, 1.1329, -.0083], [-.0182, -.1006, 1.1187]]).T; X = np.maximum(X * 1000 / 203, 0)   # 203 = the brightness of white paper in such films
     m = np.maximum(X.max(1, keepdims=True), 1e-6); t = np.where(m <= .7, m, .7 + .3 * (1 - np.exp(-(m - .7) / .3))); X = X * t / m; X = np.where(X < .018, 4.5 * X, 1.099 * np.maximum(X, 1e-9) ** .45 - .099).clip(0, 1)
     open(f, "w").write(f"LUT_3D_SIZE {n}\n" + "\n".join("%.5f %.5f %.5f" % tuple(x) for x in X)); return "lut3d=file='" + f.replace(":", "\\:") + "',"
+def bars(ims):   # black strips round a film (a camera that sends another shape, a film out of an editing app): the part that holds a picture, as (x0, x1, y0, y1)
+    M = np.max([im.max(2) for im in ims], 0); h, w = M.shape; out = []
+    for n, v in ((w, np.percentile(M, 98, 0)), (h, np.percentile(M, 98, 1))):
+        lit = np.flatnonzero(v > 24); a, b = (int(lit[0]), int(lit[-1]) + 1) if len(lit) else (0, n); a, b = (a + 2 if a else 0), (b - 2 if b < n else n); out += [a, b] if b - a > .3 * n else [0, n]
+    return out
 def picture(film, V):
     """Upright, 720 x 1280, 25 pictures a second, cut to the longest stretch in which the face is seen."""
     import cv2; sys.path.insert(0, R + "product"); from landmarks_mp import LandmarksMP
@@ -46,7 +51,7 @@ def picture(film, V):
         for x in F: im = cv2.imread(f"{D}/{x}"); P.append((im, det(im)))
     [os.remove(f"{D}/{x}") for x in F]; ok = [(im, p) for im, p in P if p is not None]; print("face in", len(ok), "of", len(P), "looks")
     if len(ok) < max(10, .3 * len(P)): raise No("no_face")
-    h, w = ok[0][0].shape[:2]; wide = np.median([np.linalg.norm(p[0] - p[16]) for _, p in ok]); cx, cy = np.median([p[:, 0].mean() for _, p in ok]), np.median([p[:, 1].mean() for _, p in ok])
+    H, W0 = ok[0][0].shape[:2]; l, r_, t_, b_ = bars([im for im, _ in P]); w, h = r_ - l, b_ - t_; (l, t_) != (0, 0) or (w, h) != (W0, H) and print("black strips cut off:", l, W0 - r_, t_, H - b_); wide = np.median([np.linalg.norm(p[0] - p[16]) for _, p in ok]); cx, cy = np.median([p[:, 0].mean() for _, p in ok]), np.median([p[:, 1].mean() for _, p in ok])
     light = np.median([im[max(0, int(p[:, 1].min())):int(p[:, 1].max()), max(0, int(p[:, 0].min())):int(p[:, 0].max())].mean() for im, p in ok]); cw, ch = (h * 9 / 16, h) if w / h > 9 / 16 else (w, w * 16 / 9)
     if light < 45: raise No("dark")
     if light < 75: tips.append("dark")
@@ -54,9 +59,9 @@ def picture(film, V):
     if wide / cw > .85: raise No("near")   # ear to ear hardly fits into an upright picture
     if wide / cw > .65: tips.append("near")
     if wide / cw < .24: tips.append("far")
-    x0, y0 = min(max(cx - cw / 2, 0), w - cw) / w, min(max(cy - ch * .42, 0), h - ch) / h; print("light", round(light), "face", round(wide / cw, 2), "of the width; cut at", round(x0, 2), round(y0, 2))
+    x0, y0 = min(max(cx - cw / 2, l), r_ - cw) / W0, min(max(cy - ch * .42, t_), b_ - ch) / H; print("light", round(light), "face", round(wide / cw, 2), "of the width; cut at", round(x0, 2), round(y0, 2))
     state(step="picture"); c = f"{W}store/{I}_all.mp4"; os.makedirs(W + "store", exist_ok=True)
-    r = ff("-t", "120", "-i", film, "-map", "0:v:0", "-vf", f"{col}crop=iw*{cw / w:.5f}:ih*{ch / h:.5f}:iw*{x0:.5f}:ih*{y0:.5f},scale=720:1280:flags=lanczos,setsar=1,fps=25,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "10", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", c)
+    r = ff("-t", "120", "-i", film, "-map", "0:v:0", "-vf", f"{col}crop=iw*{cw / W0:.5f}:ih*{ch / H:.5f}:iw*{x0:.5f}:ih*{y0:.5f},scale=720:1280:flags=lanczos,setsar=1,fps=25,format=yuv420p", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "10", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", c)
     if r.returncode: print(r.stderr[-800:]); raise No("not_a_film")
     state(step="face"); cap = cv2.VideoCapture(c); L, t = [], time.time()
     with LandmarksMP() as det:

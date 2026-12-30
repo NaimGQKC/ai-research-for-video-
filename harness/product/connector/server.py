@@ -3,12 +3,13 @@ The person types one sentence.  Their AI finds the facts and writes the script; 
 Python 3.10+ with the package "mcp" (MIT).  Settings: ai-video-work/connector.json (python, folders, the people whose clip is stored).   Doc 93."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile, threading, time; import night
+from concurrent import futures
 from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 HERE = os.path.dirname(os.path.abspath(__file__)); SOC = os.path.dirname(HERE) + "/social/"; sys.path.insert(0, SOC)
-import shots as SH, write as WR   # the script rules and the checker, the same as without an AI
+import act as ACT, shots as SH, write as WR   # the script rules and the checker, the same as without an AI
 import facetime
 CF = os.environ.get("TALKING_VIDEO_CONFIG", tv_paths.WORK + "connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = subprocess.CREATE_NO_WINDOW
 say = lambda x: print(x, file=sys.stderr, flush=True)   # stdout belongs to the protocol
@@ -131,11 +132,11 @@ def find_photos(search: Annotated[str, Field(description="the name of a person, 
 
 def behind(cards, photos):
     """Which card gets which photo, in order. With three cards or more the last stays on the user's own blurred scene: the owner liked that look and wanted photos as well (30 December)."""
-    return list(zip(cards if len(cards) < 3 else cards[:-1], photos))
+    return list(zip(cards if len(cards) < 3 or cards[-1]["art"] in ACT.KINDS else cards[:-1], photos))
 
 def shown(S, none=False):   # for the AI: what stands behind which card
     if none: return ""
-    c = [(x.get("back"), " ".join(x["lines"]) if x.get("lines") else x.get("art")) for x in S["shots"] if x["show"] == "art"]
+    c = [(x.get("back"), " ".join(ACT.label(x)) or x.get("art")) for x in S["shots"] if x["show"] == "art" and x.get("art") not in ACT.PLAIN]
     if not any(b for b, _ in c): return "\n\nThis video has no photos yet, so it will look plainer. Unless you already looked and found nothing good, call find_photos and send it again with 'photos'."
     return "\n\nPhotos (for you, not for the user): " + "; ".join(f"card '{w}' shows {b or 'their own scene, blurred'}" for b, w in c) + ". If one does not fit its card, send the photos again in the order of the cards."
 
@@ -145,15 +146,30 @@ def keep(S, p, topic, photos, facts, viewer=""):
     json.dump(dict(viewer=viewer, story=S, photos={q: v for q, v in photos.items() if q in S["images"]}, topic=topic, facts=[f.model_dump() for f in facts]), open(f"{KEEP}/{k}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); return k
 NOCARD = tv_paths.no_card()
 def when(m): return f"about {m} minutes" if m < 90 else f"about {m / 60:.0f} hours (this computer has no strong graphics card, so it draws slowly; leave it on and plugged in, for example overnight. Fewer face seconds make it much faster)"
+def machine():   # this computer: memory in GB, and how much longer its processor takes than the laptop on which the times were measured (1: as long, 2: twice).  A third of a second, once
+    if not machine.known:
+        import ctypes; b = (ctypes.c_ubyte * 64)(); ctypes.c_uint32.from_buffer(b, 0).value = 64; ctypes.windll.kernel32.GlobalMemoryStatusEx(b); x = bytes(4 << 20); n = os.cpu_count() or 4
+        def work(q):
+            e = time.perf_counter() + .3; k = 0
+            while time.perf_counter() < e: hashlib.blake2b(x).digest(); k += 1
+            return k
+        with futures.ThreadPoolExecutor(n) as P: k = sum(P.map(work, range(n)))
+        machine.known = (round(ctypes.c_uint64.from_buffer(b, 8).value / 2**30), min(6., max(.6, BENCH / max(k, 1))))
+    return machine.known
+machine.known = None; BENCH = 0
+def pace():   # how this computer really does: the middle of its last videos against the times given for them; before the first one, its processor
+    try: L = json.load(open(OUT + "/pace.json", encoding="utf-8"))["nocard" if NOCARD else "card"][-5:]
+    except (OSError, ValueError, KeyError): L = []
+    return min(8., max(.4, sorted(L)[len(L) // 2])) if L else machine()[1] if NOCARD else 1.
 def minutes(S, level):   # most of the time goes into the face: 11 minutes were measured for about 42 words of it
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; f = sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split"))
     if NOCARD: return round(12 + f / 3.3 * facetime.SLOW())   # 12: voice, word cards and cutting
     return max(4, round({"light": 8, "normal": 11, "best": 16}[level] * (.4 + .6 * f / 42)))
-def estimate(S, quality="normal", face_seconds=None, passes=None):   # minutes for this video on this computer
+def estimate(S, quality="normal", face_seconds=None, passes=None, own=True):   # minutes for this video on this computer; own=False: on the laptop on which the times were measured
     m = minutes(S, quality)
     if face_seconds: m = round(12 + face_seconds * facetime.SLOW()) if NOCARD else max(4, round(m * min(1.5, .4 + .6 * face_seconds / 13)))
     if passes: usual = 4 if quality == "best" and not NOCARD else 2; k = .22 + .78 * passes / usual; m = round(12 + (m - 12) * facetime.SLOW(passes) / facetime.SLOW()) if NOCARD else max(4, round(m * (.4 + .6 * k)))   # drawing was 78 % of the mouth step (doc 103)
-    return m
+    return max(3, round(m * pace())) if own else m
 def face_time(S):   # seconds of face in the script as planned, by its words
     W = {x["id"]: len(x["say"].split()) for x in S["scenes"] if x.get("say")}; H = S["shots"]; return sum((b["at"][1] if b and b["at"][0] == a["at"][0] else W[a["at"][0]]) - a["at"][1] for a, b in zip(H, H[1:] + [None]) if a["show"] in ("face", "split")) / 3.3
 def progress(D, s):
@@ -192,13 +208,13 @@ def my_script(text: Annotated[str, Field(description="the user's own words, comp
     if n < 8: raise ToolError(f"{n} words are too short for a video; 8 is the least.")
     if n > 160: raise ToolError(f"{n} words are about {n / 3.3:.0f} seconds. The tool makes up to 50 seconds (160 words) in one video today. Ask the user: shorten it, or make {-(-n // 160)} videos of it?")
     if bad := [k for k in photos if not re.fullmatch(r"[a-z0-9_]{1,20}", k)]: raise ToolError(f"Photo names must be short, only small letters and digits: {', '.join(bad)}")
-    hook, L = pieces(text); B = pictures(hook, L, language); h = dict(say=hook, headline=(headline or "").strip()); free = list(photos); cards = [s for b in B for s in b["shots"] if s["show"] == "art"]
+    hook, L = pieces(text); B = pictures(hook, L, language); h = dict(say=hook, headline=(headline or "").strip()); free = list(photos); cards = [s for b in B for s in b["shots"] if s["show"] == "art" and s["art"] not in ACT.PLAIN]
     if len(free) > len(cards): h["photo"] = free.pop(0)
     for s, q in behind(cards, free): s["back"] = q; s.pop("icon", None); s.pop("iconl", None)
     try: S = WR.story(dict(hooks=[h], body=B, post=post or hook), "", {k: (k + ".jpg", v) for k, v in photos.items()}, language, p["samples"][language], True, 1, "own")
     except (ValueError, KeyError, TypeError, IndexError) as e: say(repr(e)); raise ToolError("The pictures could not be planned: a fault in the tool, not in the text. Tell the user.")
     k = keep(S, p, " ".join(re.findall(r"\w+", headline or hook)[:5]), photos, [])
-    return f"Good, their words are kept exactly. script_id: {k}. About {n / 3.3:.0f} seconds, ready {when(minutes(S, 'normal'))} after the start. If they said to make it, call make_video now." + shown(S, no_photos)
+    return f"Good, their words are kept exactly. script_id: {k}. About {n / 3.3:.0f} seconds, ready {when(estimate(S))} after the start. If they said to make it, call make_video now." + shown(S, no_photos)
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
 def check_script(topic: Annotated[str, Field(description="a few words, used as the name")], facts: Annotated[list[Fact], Field(min_length=1, description="every fact, number and name the script uses. Numbers that are not here are refused")], draft: Draft, kind: Annotated[Literal["story", "hype", "opinion", "explain", "news", "answer", "area", "announce"], Field(description="the kind of post, see script_guide")], viewer: Annotated[str, Field(min_length=12, description="ONE kind of person this video is for and what worries them, for example: people about to sell their first home, afraid to ask the wrong price. If the user did not say it, propose one and ask")],
@@ -217,7 +233,7 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
     known = " ".join(f.fact for f in facts)
     def build(body): return WR.story(dict(d, body=body), known + " " + topic, {k: (k + ".jpg", v) for k, v in photos.items()}, language, p["samples"][language], own_story, len(d["hooks"]), kind)
     tries, S = ([d["body"]] if all(b.get("shots") for b in d["body"]) else []) + [SH.plan(spoken[0], spoken[len(d["hooks"]):], language) or (SH.plan(spoken[0], spoken[len(d["hooks"]):], language, 1) if kind not in ("story", "hype") else None)], None
-    free = [q for q in photos if q not in json.dumps(d)]; cards = [s for b in tries[-1] or [] for s in b["shots"] if s["show"] == "art"]   # photos that the draft gives no place: behind the cards that the tool planned, one that is left over above the first sentence
+    free = [q for q in photos if q not in json.dumps(d)]; cards = [s for b in tries[-1] or [] for s in b["shots"] if s["show"] == "art" and s.get("art") not in ACT.PLAIN]   # photos that the draft gives no place: behind the cards that the tool planned, one that is left over above the first sentence
     if len(free) > len(cards) and not d["hooks"][0].get("photo"): d["hooks"][0]["photo"] = free.pop(0)
     for s, q in behind(cards, free): s["back"] = q; s.pop("icon", None); s.pop("iconl", None)
     for body in tries:   # a picture plan that breaks a rule is not worth a round trip: the tool makes its own; only the words go back to the AI
@@ -257,7 +273,7 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
         if s["state"] not in ("failed", "stopped"): return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
     os.makedirs(D + "/art", exist_ok=True); n = sum(state(x)["state"] in ("waiting", "making") for x in os.listdir(OUT) if x != i and os.path.exists(f"{OUT}/{x}/state.json"))
     json.dump(dict(K["story"], level=quality), open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["facts"], open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["photos"], open(D + "/photos.json", "w", encoding="utf-8"), ensure_ascii=False)
-    put_state(D, dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60)); launch(D)
+    put_state(D, dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60, base=estimate(K["story"], quality, face_seconds, mouth_passes, False) * 60)); launch(D)
     return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in {when(mins)}. The user can close this program; Windows tells them when it is finished." + (f" Tell the user: the computer runs on battery ({b} %), it must be plugged in for this." if (b := night.battery()) is not None else "")
 
 @mcp.tool(annotations={"readOnlyHint": True})

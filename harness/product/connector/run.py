@@ -5,6 +5,12 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__))); import night
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 ONE = threading.Lock()
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
+def learn(folder, r):   # real time against the time on the laptop where it was measured: the next video on this computer gets an honest time (server.py pace)
+    try: P = json.load(open(folder + "/pace.json", encoding="utf-8"))
+    except (OSError, ValueError): P = {}
+    k = "nocard" if tv_paths.no_card() else "card"; P[k] = (P.get(k, []) + [round(r, 2)])[-20:] if .05 < r < 40 else P.get(k, [])
+    try: open(folder + "/pace.tmp", "w", encoding="utf-8").write(json.dumps(P)); os.replace(folder + "/pace.tmp", folder + "/pace.json")
+    except OSError: pass
 def note(d, **k):
     with ONE:
         f = d + "/state.json"; s = {}
@@ -99,6 +105,7 @@ if __name__ == "__main__":
             if not rc or "no good take" in open(d + "/log_make.txt", encoding="utf-8", errors="replace").read(): break
             shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
+        ok and old.get("base") and learn(os.path.dirname(d), (old.get("worked", 0) + time.time() - json.load(open(d + "/state.json", encoding="utf-8"))["started"]) / old["base"])
         ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)

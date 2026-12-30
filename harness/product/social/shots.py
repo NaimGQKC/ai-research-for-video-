@@ -16,6 +16,7 @@ def clauses(say):   # (first word, number of words, text) of every piece between
     return out
 def number(words):   # the largest amount of money, percentage or count in these words, and at which word it lands
     best = None; low = [x.strip(".,;:?!¡¿").lower() for x in words]
+    import act
     for i, w in enumerate(words):
         m = re.fullmatch(r"([$€£]?)(\d[\d.,]*?)([%€]?)[.,;:?!]*", w); nx = words[i + 1].strip(".,;:?!¡¿").lower() if i + 1 < len(words) else ""
         if m:
@@ -26,7 +27,7 @@ def number(words):   # the largest amount of money, percentage or count in these
         elif spelled(w) and low[i + 1:i + 4] == ["and", "a", "half"] and i + 4 < len(low) and low[i + 4] in MULT: v, at, pre, post = (spelled(w) + .5) * MULT[low[i + 4]], i + 4, "", ""   # "nine and a half million"
         elif spelled(w) and nx in MULT and low[i + 2:i + 4] == ["y", "medio"]: v, at, pre, post = (spelled(w) + .5) * MULT[nx], i + 3, "", ""   # "nueve millones y medio"
         elif w.lower() in ("a", "one", "un") and nx in MULT: v, at, pre, post = MULT[nx], i + 1, "", ""
-        elif spelled(w) and (nx in MULT or spelled(w) >= 10): v = spelled(w); at = i + (nx in MULT); v *= MULT.get(nx, 1); pre = post = ""
+        elif (x := act.amount(words, i)) and (x[1] > i or x[0] >= 10): v, at = x; pre = post = ""   # "four hundred thousand" is one amount
         else: continue
         after = " ".join(words[at + 1:at + 2]).strip(".,;:?!¡¿").lower()
         if after in ("dollars", "dollar", "dólares"): pre = "$"
@@ -57,34 +58,51 @@ def lines_of(cl, cap=22):   # the few words that stand on the drawing: one or tw
         else: return None
         out += [((x[0].upper() + x[1:]) if not q else x, at + best[2][q]) for q, x in enumerate(best[1])]
     return out if 1 <= len(out) <= 4 else None
-def candidates(i, say, last, lang="en"):
-    C = clauses(say); t = say.split(); out = []
+JOIN = r"(and|but|because|until|when|while|so|y|pero|porque|cuando|mientras|hasta)$"
+def pieces(say):   # clauses, and a long one also parted before "and", "but", "when": a cut on the breath
+    out = []
+    for b, n, _ in clauses(say):
+        t = say.split()[b:b + n]; cut = [0] + [k for k in range(4, n - 3) if re.match(JOIN, t[k].lower())][:1] + [n]
+        out += [(b + x, y - x, " ".join(t[x:y])) for x, y in zip(cut, cut[1:])]
+    return out
+def candidates(i, say, last, lang="en", sign=("", ""), known=""):
+    import act
+    C = pieces(say); t = say.split(); out = []; A = clauses(say)
     for a in range(len(C)):
         for z in range(a, len(C)):
             b, e = C[a][0], C[z][0] + C[z][1]; n = e - b
-            if not 5 <= n <= 13 or (last and e == len(t)): continue
+            if not 4 <= n <= 13 or (last and e == len(t)): continue
             if not (re.search(r"[.?!;:]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
-            full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e])
+            full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e]); out += [(s + .5 * bool(full), i, b, e, h) for s, h in act.scenes(t, A, b, e, lang, last, sign, known)]
+            if n < 5: continue
             if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}), **unit(t[b:e], at), icons=[(p, 0) for _, p in icons.find(t[b:e], lang)] + [(icons.path(x), 0) for x in counted(t[b:e][at:], pre + post)])))
             L = lines_of(C[a:z + 1])
             if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))
     return out
+FACE = ((.38, .26, .48, 2), (.42, .24, .58, 1), (.46, .2, .85, 1))   # share of the words said by the face: wanted, least, most; times it comes back.  Owner, 30 December: most of the video without the face
 def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that is not a story; 2: somebody's own script, which is never sent back, so more face if need be
+    import act
     money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:])] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
-    n = [len(s.split()) for s in says]; first = len(hook.split()); total = first + sum(n); off = [sum(n[:i]) for i in range(len(n))]; best = None
-    K = sorted((c for i, s in enumerate(says) for c in candidates(i, s, i == len(says) - 1, lang)), key=lambda c: -c[0])[:26]
-    for r in (3, 4, 2) + ((1,) if loose > 1 else ()):
-        for cs in itertools.combinations(K, r):
-            S = sorted((off[c[1]] + c[2], off[c[1]] + c[3], c) for c in cs); g = [S[0][0] + first] + [b[0] - a[1] for a, b in zip(S, S[1:])] + [sum(n) - S[-1][1]]
-            if min(g[1:]) < (4, 3, 2)[loose]: continue   # the face needs a sentence, not a flash, between two drawings
-            face = 1 - sum(b - a for a, b, _ in S) / total
-            if not ((.42, .4, .3)[loose] <= face <= (.58, .58, .8)[loose] or loose == 1 and .4 <= face <= .75 and face * total <= 42): continue   # a short post may show more face: 42 words of it is what a normal video has, so it takes no more computing
-            back = sum(x > 0 for x in ([S[0][0]] + g[1:]))
-            if back < (3, 2, 1)[loose]: continue
-            v = sum(c[0] for _, _, c in S) - 8 * abs(face - .5) - sum(a[2][4]["art"] == b[2][4]["art"] for a, b in zip(S, S[1:])) * .5 - .15 * max(g)
-            if not best or v > best[0]: best = (v, S)
-        if best: break
+    sign = next(((h.get("pre", ""), h.get("post", "")) for s in [hook, *says] for k in [len(s.split())] for _, h in act.scenes(s.split(), clauses(s), 0, k, lang) if h["art"] == "tag"), ("", ""))   # "the same cup costs four": euros, as in the line before
+    n = [len(s.split()) for s in says]; first = len(hook.split()); total = first + sum(n); off = [sum(n[:i]) for i in range(len(n))]; best = None; want, lo, hi, returns = FACE[loose]
+    who = [""]   # the person the story spoke of last, before each line
+    for s in [hook, *says]: who.append(act.person(s.split(), 0, len(s.split()), lang) or who[-1])
+    K = sorted((c for i, s in enumerate(says) for c in candidates(i, s, i == len(says) - 1, lang, sign, who[i + 1])), key=lambda c: -c[0])[:44]; K = sorted((off[c[1]] + c[2], off[c[1]] + c[3], k, c) for k, c in enumerate(K))
+    def score(S):
+        g = [S[0][0] + first] + [b[0] - a[1] for a, b in zip(S, S[1:])] + [sum(n) - S[-1][1]]; face = 1 - sum(x[1] - x[0] for x in S) / total
+        if not (lo <= face <= hi or loose == 1 and face <= .75 and face * total <= 42) or g[-1] < 2: return None   # a short post may show more face: 42 words of it is what a normal video has, so it takes no more computing
+        if sum(x > 0 for x in [S[0][0]] + g[1:]) < returns: return None
+        kinds = [x[3][4]["art"] for x in S]; return sum(x[3][0] for x in S) - 14 * abs(face - want) - sum(1.2 if k in ("words", "photo") else 2.5 for x, k in enumerate(kinds) if k in kinds[:x]) - 1.5 * sum(a == b for a, b in zip(kinds, kinds[1:])) - .15 * max(g) - .4 * sum(x == 0 for x in g[1:-1])
+    def grow(S, k):   # every set of drawings that do not overlap; between two of them no face at all or a sentence of it, never a flash
+        nonlocal best
+        if S and (v := score(S)) is not None and (not best or v > best[0]): best = (v, list(S))
+        if len(S) == 5: return
+        for j in range(k, len(K)):
+            gap = K[j][0] - S[-1][1] if S else 9
+            if gap == 0 or gap >= 4: grow(S + [K[j]], j + 1)
+    grow([], 0)
     if not best: return None
+    best = (best[0], [(a, b, c) for a, b, _, c in best[1]])
     B = [dict(say=s, shots=[]) for s in says]; tone = 0; before = {}; cards = [h for _, _, c in best[1] for h in [c[4]] if h["art"] in ("words", "number")]; shown = {}
     if cards and not cards[0]["icons"]: cards[0]["icons"] = [(p, 0) for _, p in icons.find(hook.split(), lang)]   # the first card without a thing of its own shows what the opening was about
     for h in sorted(cards, key=lambda h: len(h["icons"])):   # the card with the fewest choices chooses first, and no picture comes twice
@@ -95,16 +113,20 @@ def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that 
         for b, e, h in mine:
             if b > p: B[i]["shots"].append(dict(show="face", at=p))
             x = shown.get(id(h)); h = dict(h); h.pop("at", None); h.pop("icons", None); x and h.update(icon=x[0], iconl=x[1])
-            if h["art"] == "number" and .1 * before.get((h.get("pre"), h.get("post")), 0) < h["to"] < before.get((h.get("pre"), h.get("post")), 0): h["was"] = before[h.get("pre"), h.get("post")]   # a price that falls must be seen falling, not counting up from nothing (Jordan's house); far smaller amounts are most likely about something else
-            if h["art"] == "number" and (h.get("pre") or h.get("post")): before[h.get("pre"), h.get("post")] = h["to"]
+            if h["art"] in ("number", "tag") and .1 * before.get((h.get("pre"), h.get("post")), 0) < h["to"] < before.get((h.get("pre"), h.get("post")), 0) and "was" not in h: h["was"] = before[h.get("pre"), h.get("post")]   # a price that falls must be seen falling, not counting up from nothing (Jordan's house); far smaller amounts are most likely about something else
+            if h["art"] == "tag" and "was" not in h and re.search(act.AGAIN, " ".join(t[b:e]).lower()):   # "the same cup costs four": the one euro of the opening is struck through first
+                w = [x["to"] for q in [hook, *says[:i], " ".join(t[:b])] if q for _, x in act.scenes(q.split(), clauses(q), 0, len(q.split()), lang, False, sign) if x["art"] == "tag" and (x.get("pre"), x.get("post")) == (h.get("pre"), h.get("post"))]
+                if w and w[-1] != h["to"] and .1 < w[-1] / max(h["to"], .01) < 10: h["was"] = w[-1]
+            if h["art"] == "tag" and h.get("was", 0) > h["to"] and re.search(r"\b(house|home|flat|apartment|car|boat|bike|asking|listed|casa|piso|coche|moto|barco|anuncio)\b", (hook + " " + " ".join(says)).lower()): h.update(art="listing", mark=[b, max(b, h["mark"][0] - 2), h["mark"][0]])   # the advert itself, and its price falls
+            if h["art"] in ("number", "tag", "listing") and (h.get("pre") or h.get("post")): before[h.get("pre"), h.get("post")] = h["to"]
             if h["art"] == "number" and not h.get("pre") and not h.get("post") and h["to"] in money: h.update({k: v for k, v in zip(("pre", "post"), money[h["to"]]) if v})
             B[i]["shots"].append(dict(show="art", at=b, tone=TONES[tone % 5], **h)); tone += 1; p = e
         if p < len(t): B[i]["shots"].append(dict(show="face", at=p))
-        for h in B[i]["shots"]: k = h.pop("at"); h["from"] = " ".join(t[k:k + 3])   # three words, so that a repeated "the" is not mistaken
+        for h in B[i]["shots"]: k = h["k0"] = h.pop("at"); h["from"] = " ".join(t[k:k + 3])   # three words, so that a repeated "the" is not mistaken
     return B
+def acted(B):   # for looking at a plan
+    import act
+    return "\n".join("  " + " | ".join((h["show"] if h["show"] == "face" else f"[{h['art'].upper()} {' / '.join(act.label(h))}]") + " " + h["from"] for h in b["shots"]) for b in B or []) or "  none"
 if __name__ == "__main__":
     import json, sys
-    for f in sys.argv[1:]:
-        d = json.load(open(f, encoding="utf-8")); d = d.get("draft", d); B = plan(d["hooks"][0]["say"], [b["say"] for b in d["body"]]); print(f)
-        for b in B or []: print("  ", " | ".join((h["show"] if h["show"] == "face" else f"[{h['art']}: {h.get('lines') or h.get('pre', '') + str(h['to']) + h.get('post', '')}]") + " " + h["from"] for h in b["shots"]))
-        print("   none" if not B else "")
+    for f in sys.argv[1:]: d = json.load(open(f, encoding="utf-8")); d = d.get("draft", d); print(f); print(acted(plan(d["hooks"][0]["say"], [b["say"] for b in d["body"]])))
