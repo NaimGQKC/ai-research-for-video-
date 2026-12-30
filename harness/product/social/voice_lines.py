@@ -80,6 +80,7 @@ if __name__ == "__main__":
     from contextlib import nullcontext
     low = bool(os.environ.get("LS_CPU")) and by == "ours"; made = lambda: Happy(lang) if mood == "happy" else Server(lang, ref)
     with nullcontext() if by == "me" else O.ElevenLabs(voice, lang) if by == "elevenlabs" else Turns(lambda: made().__enter__(), lambda x: x.__exit__()) if low else made() as srv:   # the checker loads while the voice model does
+        if low: os.environ.setdefault("CHECK_DEV", "cpu")   # no card: known already, and only asking for it loads 0.4 GB
         if "CHECK_DEV" not in os.environ:   # the checks run on the graphics card when there is room (trial 37, doc 87: same verdict on 397 of 398 takes, 3 to 4 times faster)
             import torch; os.environ["CHECK_DEV"] = "cuda" if torch.cuda.is_available() and torch.cuda.mem_get_info()[0] > 2.5 * 2 ** 30 else "cpu"; print("checks on", os.environ["CHECK_DEV"], flush=True)
         if low: V = Later("voice_take")
@@ -99,8 +100,8 @@ if __name__ == "__main__":
             jobs = []; low and K.stop(); low and ear and ear.stop()
             for s in todo:
                 i = s["id"]; n = min(a.takes - len(good[i]), max(8, a.takes + 4) - seen[i]) if i not in first else open_takes - seen[i]
-                for k in range(seen[i] + 1, seen[i] + n + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append((lambda *q: q if low else ex.submit(look, *q))(s, k, f, time.time() - t)); seen[i] = k
-                if low and n > 0: srv.stop()   # the voice program holds more memory with every take, so it starts afresh for each line
+                seen_to = seen[i] + n
+                for k in range(seen[i] + 1, seen_to + 1): f = f"{a.dir}/takes/{i}_{k}.wav"; t = time.time(); srv((RUN if i in first and k % 2 == 0 else "") + (s.get("say_as", s["say"]) if by == "elevenlabs" else s["say"]), f, k + 1000 * s.get("again", 0)); jobs.append((lambda *q: q if low else ex.submit(look, *q))(s, k, f, time.time() - t)); seen[i] = k; low and (k % 4 == 0 or k == seen_to) and srv.stop()   # the voice program holds more memory with every take, so it starts afresh after four, and for each line
             if not jobs: break
             low and srv.stop()
             for j in jobs:
