@@ -90,3 +90,23 @@ Name the files A and B by coin toss; keep the key private. Watch once each, on a
 - No test of acted-out scenes in 15 to 30 s social videos was found.
 - No independent source for stream-clip sizes or timings.
 - Items marked [S].
+
+## 7. Built (30 December, night)
+Owner's order: the strongest editing that keeps people watching, chosen by the tool itself, most of the video without the face.
+
+| The words | What is seen |
+|---|---|
+| "I wrote: ..." / "Le escribí: ..." | an email being typed, then sent |
+| "She said, ..." / "Me dijo: ..." | a chat: dots, then the message |
+| "Eighteen minutes later, she texted: ..." | the clock runs, the phone buzzes |
+| "He called me" / "Me llamó" | a call; without a name an unknown number |
+| "I googled ...", a question in the middle | a search being typed |
+| "for three weeks", "by Friday" | days crossed off, a ring round the day |
+| "forty five minutes" | the hands of a clock run |
+| "costs four euros", "from 440 to 400" | a price tag, the old price struck through; an advert for a house, flat or car |
+| three short things in a row | a list, ticked; "no this, no that" crossed out |
+| city, law, army, year ... | a newspaper, the marker follows the voice |
+| anything else | a photo filling the screen, word cards, big numbers, a note |
+
+Rules in the code: face wanted for 38 % of the words (26 to 48 %), first and last shot always the face; no kind of scene twice if it can be avoided; a step closer (x 1.15) at most three times, on the turning word. Files: `act.py`, `shots.py`, `scenes.js`, `build.py`; checks `harness/eval/p96_scenes.py`.
+Not built from the shortlist: hold before the payoff, sound that starts before its picture, before and after, match cut, map, review stars. Not tested on viewers.

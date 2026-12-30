@@ -18,3 +18,9 @@ Sources: heygen.com/pricing; help.heygen.com articles 18966997, 9824740, 9655503
 # Cost of acted scenes (edit A against edit B, same sentence)
 Edit alone, one run each on this laptop: A 65 s, B 50 s. No new model, no more memory. Seconds with the face visible: A 8.3; B 10.7, of which 4.7 with the face below a scene. Without a card (formula in facetime.SLOW, two passes): A about 1 h 40, B about 2 h 10, B without the face below about 1 h 15.
 Owner: likes B's editing; D (four passes) looks slightly better than C (two passes). Known labels, one pair.
+
+# Signed in (30 December, only looked)
+- Home asks "What will you make today?" and shows kinds of video as playing examples (answer a question, list of advice, myth or fact, news, terms explained). A click opens the example on the left and one box on the right: a topic, or a finished script.
+- New video: "Guided creation" is the default ("no experience needed"), next to "Prompt to video". Guided has three steps; the first is the look (one of your pictures, or change outfit and background), the second the script. Big live picture left, one button.
+- New avatar: a photo, a film for the movement and a voice are three separate things.
+To take over: kinds of video as playing examples on our first page; one box; three steps shown as "1 of 3".

@@ -95,6 +95,7 @@ if __name__ == "__main__":
         def look(s, k, f, m):
             t = time.time()
             if s["id"] in first and k % 2 == 0: cut_run(K, f, s["say"])
+            if sec(f) < .35: print(s["id"], k, "WRONG: empty", flush=True); return s["id"], None   # nothing was said: a bad take, no reason to stop (30 December)
             V.fade(f); ok, like, h = K(f, s["say"], *([D + f"ref/{hot}.wav"] if hot and s["id"] in first else []))
             if ear: q = A.places(A.letters(s["say"]), ear(V.C.wav(f)))[0]; TH[f] = sum(z[:1] in ("θ", "ð") for z in q) / len(q) if q else 1.
             print(s["id"], k, f"made {m:.1f} s, checked {time.time() - t:.1f} s, {sec(f):.2f} s long", "right" if ok else "WRONG: " + h, f"{like:.2f}", *([f"Spain {TH[f]:.2f}"] if ear else []), flush=True); ok or near.setdefault(s["id"], []).append((difflib.SequenceMatcher(None, K.N(h).split(), K.N(s["say"]).split()).ratio(), like, f, h)); return s["id"], (like, f) if ok and (like >= (.6 if sec(f) > 1.6 else .3) or by != "ours") else None   # about a second of voice says little about whose it is: the same voice gave 0.33 to 0.54
