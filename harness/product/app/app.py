@@ -47,12 +47,18 @@ def poster(k, p):   # one still of the person, made once
 def add(D, ask): write(D + "/ask.json", dict(ask, path=S.C["path"])); write(D + "/state.json", dict(state="working", step="open", t=time.time())); go_person(D)
 def go_person(D, *a): return DRY or S.start(tv_paths.LIPS_PY, "-X", "utf8", H + "/person_add.py", D, *a)   # it goes on when the app is closed
 def take(f, body, n):
-    with open(f, "wb") as o:
-        while n > 0:
-            b = body.read(min(n, 1 << 20))
-            if not b: break
-            o.write(b); n -= len(b)
-    if n: os.remove(f); raise Stop("film_broken")   # our own half file of a moment ago
+    try:
+        with open(f, "wb") as o:
+            while n > 0:
+                b = body.read(min(n, 1 << 20))
+                if not b: break
+                o.write(b); n -= len(b)
+    except OSError: pass   # the page was closed or refreshed
+    if n:   # our own half file of a moment ago; nothing of a face stays behind, not even an empty folder
+        os.remove(f)
+        try: os.rmdir(os.path.dirname(f))
+        except OSError: pass
+        raise Stop("film_broken")
 def film_in(q, body, n):
     if q.get("yes") != "1": raise Stop("no_consent")
     if not 0 < n < 3e9: raise Stop("film_size")
