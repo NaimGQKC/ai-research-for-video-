@@ -349,8 +349,12 @@ def _dec_cut(self, latents):
         if "tiny" not in CUR:
             from diffusers import AutoencoderTiny
             CUR["tiny"] = AutoencoderTiny.from_pretrained(os.environ["LS_TINY"], torch_dtype=self.vae.dtype).to(latents.device).eval(); print("PROFILE tiny picture maker", flush=True)
-        out = [CUR["tiny"].decode(rearrange(latents[:, :, q:q + 16], "b c f h w -> (b f) c h w")).sample for q in range(0, latents.shape[2], 16)]
-        return torch.cat([d.half().cpu() for d in out]) if CUR.get("windows") else torch.cat(out)
+        n = latents.shape[2]; tiny = lambda i: CUR["tiny"].decode(rearrange(latents[:, :, i], "b c f h w -> (b f) c h w")).sample.float()
+        pick = sorted({round(i * (n - 1) / 7) for i in range(8)}); box = (slice(None), slice(None), slice(230, 475), slice(86, 426))   # on its own it makes lips pinker (lip colour 6.5 off): 8 pictures are made both ways and the colour difference of this person in this light is taken out of all (1.2 off; doc 103)
+        flat = lambda x: x[box].permute(0, 2, 3, 1).reshape(-1, 3).float().cpu()[::7]; X = torch.cat([flat(tiny([i])) for i in pick]); Y = torch.cat([flat(_dec(self, latents[:, :, i:i + 1])) for i in pick]); C = torch.linalg.lstsq(torch.cat([X, torch.ones(len(X), 1)], 1), Y).solution; print("PROFILE tiny picture maker, colour off before", round(float((X - Y).abs().mean() * 127.5), 2), "after", round(float((torch.cat([X, torch.ones(len(X), 1)], 1) @ C - Y).abs().mean() * 127.5), 2), flush=True)
+        def one(i): x = tiny(i); k = C.to(x.device); return (torch.einsum("bchw,cd->bdhw", x, k[:3]) + k[3].view(1, 3, 1, 1)).clamp(-1, 1)
+        out = [one(list(range(q, min(q + 4, n)))) for q in range(0, n, 4)]
+        return torch.cat([d.half().cpu() for d in out]) if CUR.get("windows") else torch.cat(out).to(latents.dtype)
     if CUR.get("cut_decode") and CUR.get("windows"):   # P85b: only the pasted rows, with the decoder's averages kept fixed
         if "cutter" not in CUR: import fixed_norm; CUR["cutter"] = fixed_norm.Cut(self.vae.decoder)
         G = CUR.get("progress"); K = CUR["cutter"]

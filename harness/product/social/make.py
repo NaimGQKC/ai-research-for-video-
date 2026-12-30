@@ -8,6 +8,7 @@ LOW = tv_paths.no_card()   # no graphics card (found by itself; LS_CPU=1 or 0 de
 R = tv_paths.REPO; W = tv_paths.WORK; H = R + "harness/product/social/"; D = os.path.abspath(sys.argv[1]).replace("\\", "/"); LP = tv_paths.LIPS_PY; ME = sys.executable; T0 = time.time(); LOG = []
 E = dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", LS_FACE=os.environ.get("LS_FACE", "free")); NULL = subprocess.DEVNULL
 if LOW: E["CUDA_VISIBLE_DEVICES"] = "-1"
+if LOW and "LS_TINY" not in E and os.path.isdir(W + "small/taesd"): E["LS_TINY"] = W + "small/taesd"   # turning the drawing into pictures with the tiny picture maker, colour-matched to the normal one: 1 s a picture instead of 10 (doc 103); LS_TINY= (empty) turns it off
 def start(name, cmd, log, **k):
     j = dict(name=name, t=time.time(), log=log, p=subprocess.Popen(cmd, stdin=NULL, stdout=open(log, "w", encoding="utf-8"), stderr=subprocess.STDOUT, **{"env": E, **k}))
     j["w"] = threading.Thread(target=lambda: (j["p"].wait(), j.update(e=time.time())), daemon=True); j["w"].start(); return j   # notes the real end, also when nobody is waiting for it yet
