@@ -168,6 +168,10 @@ class Finder:
         except (OSError, ValueError, queue.Empty) as e: S.say(f"photo helper: {e!r}"); s.died = bool(s.p) and not isinstance(e, queue.Empty); s.p and s.p.kill(); s.p = None; return None
         finally: s.lock.release()
 FINDER = Finder()
+def warm():   # they are typing: the photo helper needs about 20 seconds to start, so it starts now
+    busy = any((read(f) or {}).get("state") == "making" for f in glob.glob(OUT + "/*/state.json"))   # a video that is being made needs the memory
+    if FINDER.there() and not busy and not (FINDER.p and FINDER.p.poll() is None) and not FINDER.lock.locked(): threading.Thread(target=FINDER.ask, args=([dict(q="coffee", say="coffee", n=1)], 60, 1), daemon=True).start()
+    return {}
 def names(q):   # words of a name in the search.  A capital letter at the start counts only if the next word has one too
     W = re.findall(r"\w+", q); N = [w.lower() for i, w in enumerate(W) if w[0].isupper() and (i or len(W) > 1 and W[1][0].isupper())]; return N if len(N) > 1 else []
 def right(q, L):   # a photo for a name must be of that name: the description says it
@@ -354,7 +358,7 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
     O = C and FINDER.ask([dict(q=q or x, say=x, about=L[0]["say"], es=("" if q else "q ") + "say about" if es else "", **(dict(n=5) if n in free else {})) for q, x, n in zip(Q, say, C)], 75, 14) or [[]] * len(C)
     news = [j for j, n in enumerate(C) if n not in free and not O[j] and H["shots"][n].get("art") == "paper"]
     for j, r in zip(news, news and FINDER.ask([dict(q=(p := S.ACT.press(L[C[j]]["say"])), say=p) for j in news], 30, 14) or []): O[j] = r
-    T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o else "") for q, o in zip(Q, O)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
+    T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o and n not in free else "") for q, o, n in zip(Q, O, C)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one
     F = [x.result() if x.done() and not x.cancelled() and not x.exception() else [] for x in J] + [[]] * len(C); F = [o or f for o, f in zip(O, F)]
     extra = []
     for n, f in zip(C, F):
@@ -396,7 +400,7 @@ def home():
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
     return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(warm=warm, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]
