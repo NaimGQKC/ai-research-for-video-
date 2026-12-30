@@ -44,14 +44,29 @@ def to_phone(d, out):
         p = json.load(open(sys.argv[2], encoding="utf-8")).get("phone")
         if p: os.makedirs(p, exist_ok=True); shutil.copy2(out, p)
     except (OSError, ValueError): pass   # the video itself is fine
+def my_turn(d, mine):
+    """Several videos are waiting: the one asked for first goes first.  One whose program is gone does not hold up the others."""
+    up = os.path.dirname(d)
+    for x in os.listdir(up):
+        try: s = json.load(open(f"{up}/{x}/state.json", encoding="utf-8")); earlier = s.get("state") == "waiting" and (s.get("asked", 0), x) < (mine, os.path.basename(d))
+        except (OSError, ValueError, AttributeError): continue
+        if not earlier: continue
+        try:
+            with open(f"{up}/{x}/run.lock", "a+") as f: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError: return False   # its program lives
+    return True
 if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
-    try: msvcrt.locking(me.fileno(), msvcrt.LK_NBLCK, 1)   # says "alive"; a second runner for the same video leaves at once
-    except OSError: sys.exit()
-    lock = open(os.path.dirname(d) + "/card.lock", "a+"); note(d, state="waiting", asked=time.time(), pid=os.getpid(), error=None)
+    for n in range(8):   # says "alive"; a second runner for the same video leaves.  Tried a few times, because the others look at this lock for a moment
+        try: msvcrt.locking(me.fileno(), msvcrt.LK_NBLCK, 1); break
+        except OSError: time.sleep(.2)
+    else: sys.exit()
+    lock = open(os.path.dirname(d) + "/card.lock", "a+"); mine = json.load(open(d + "/state.json", encoding="utf-8")).get("asked") or time.time(); note(d, state="waiting", asked=mine, pid=os.getpid(), error=None)
     while True:
-        try: lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
+        try:
+            if not my_turn(d, mine): raise OSError
+            lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
         except OSError: time.sleep(3)
     old = json.load(open(d + "/state.json", encoding="utf-8")); note(d, state="making", started=time.time()); awake(True)
     beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell("Please plug in the charger", f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()

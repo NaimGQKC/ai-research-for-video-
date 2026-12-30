@@ -1,6 +1,7 @@
 """Where things are on this computer; every other file of the tool asks here.   Python:  tv_paths.py  prints them and says what is missing
 Defaults: this repository, ~/ai-video-work and two conda environments under ~/anaconda3.  To change one, set the environment variable with its name, or write it in talking-video.json next to README.md: {"TV_WORK": "D:/video"}"""
 import json, os, shutil, subprocess
+os.environ["NO_PROXY"] = ",".join(filter(None, [os.environ.get("NO_PROXY"), "127.0.0.1,localhost"]))   # our own parts talk to each other on this computer: never through a company proxy
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace("\\", "/") + "/"
 _f = REPO + "talking-video.json"; _own = json.load(open(_f, encoding="utf-8")) if os.path.exists(_f) else {}
 def _get(name, default): return os.path.expanduser(os.environ.get(name) or _own.get(name) or default).replace("\\", "/")

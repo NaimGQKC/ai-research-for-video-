@@ -122,9 +122,14 @@ def words(text, who="", title="", like=""):
     t = S.my_script(text=text, headline=" ".join(title.split()[:5]) or None, language=lang, who=who); k = re.search(r"script_id: ([a-z0-9-]+)", t)[1]; return plan(carry(k, like) if like and os.path.isfile(f"{S.KEEP}/{os.path.basename(like)}.json") else k)
 ES = set("el la los las un una que de y en es por con para se lo le te me mi tu su no si sí más pero como esto esta este ya muy hay al del".split()); EN = set("the a an that of and in is for with to it i you my your his her not if but this be are was have has on at so they we he she".split())
 def guess_language(t): w = re.findall(r"\w+", t.lower()); return "es" if 3 * bool(re.search("[¿¡]", t)) + ("ñ" in t.lower()) + sum(x in ES for x in w) > sum(x in EN for x in w) else "en"   # a name such as Señor Peña does not make a text Spanish
+def offline():   # said at once, or the person waits half a minute for an empty list
+    import urllib.request
+    try: return not urllib.request.getproxies() and not socket.create_connection(("commons.wikimedia.org", 443), 3).close() and False
+    except OSError: return True
 def pictures(q, named=True):   # named: a place, a building, a person; those have a page in the encyclopedia.  Everyday things are better in the photo library
     sys.path.insert(0, S.SOC); import photos as F; F.WAIT = (4, 0); q = " ".join(q.split())[:60]
     if not q: return dict(list=[])
+    if offline(): raise Stop("no_internet")
     try: L = F.about(q) if named else None
     except (SystemExit, AssertionError, OSError): L = None
     if not L or len(L) < 4: L = (L or []) + F.everyday(q)
@@ -156,11 +161,14 @@ def make(k, weight="middle", face=None):
     t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
 def file_of(i): V = sorted(glob.glob(f"{OUT}/{i}/{i}*.mp4")); return V[0] if V else None
 def versions(D): return sorted((int(x) for x in os.listdir(D + "/before") if x.isdigit() and glob.glob(f"{D}/before/{x}/*.mp4")) if os.path.isdir(D + "/before") else [])
+def before_me(i, s):   # a video that waits: the time of those that come first is part of its own
+    L = [(x, read(f"{OUT}/{x}/state.json", {})) for x in os.listdir(OUT) if x != i]; L = [(x, y) for x, y in L if y.get("state") == "making" or y.get("state") == "waiting" and (y.get("asked", 0), x) < (s.get("asked", 0), i)]
+    return dict(step="waiting", worked=0, ahead=len(L), left=s.get("guess", 0) + sum(max(0, S.progress(f"{OUT}/{x}", y)["left"]) if y["state"] == "making" else y.get("guess", 0) for x, y in L))
 def video(i, full=True):
     D = folder(i); s = read(D + "/state.json", {}); f = file_of(i); st = s.get("state")
     if S.cut_off(D, s): S.wake(D); s = read(D + "/state.json", {}); st = s.get("state")
     r = dict(id=i, topic=s.get("topic", ""), state=st, asked=s.get("asked", 0), url=f"/m/video/{i}?{os.path.getmtime(f):.0f}" if f else None, poster=f"/m/poster/{i}?{os.path.getmtime(f):.0f}" if f else None)
-    if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else dict(step="waiting", left=s.get("guess", 0), worked=0, ahead=sum(read(f"{OUT}/{x}/state.json", {}).get("state") == "making" for x in os.listdir(OUT) if x != i)))
+    if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else before_me(i, s))
     if not full: return r
     Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
     if st == "failed" or s.get("undone"):
