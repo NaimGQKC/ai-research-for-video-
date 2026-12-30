@@ -2,7 +2,7 @@
 The person types one sentence.  Their AI finds the facts and writes the script; this program checks it, sends it back with the reason when it is not good enough, and makes the video.  No key, no file, no second language model.
 Python 3.10+ with the package "mcp" (MIT).  Settings: ai-video-work/connector.json (python, folders, the people whose clip is stored).   Doc 93."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-import hashlib, json, os, re, subprocess, sys, tempfile, time
+import hashlib, json, os, re, subprocess, sys, tempfile, threading, time; import night
 from typing import Annotated, Literal
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
@@ -62,6 +62,19 @@ def launch(D):
     ps = "$s=New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}; (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$env:TV_CMD;ProcessStartupInformation=$s}).ReturnValue"
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True, env=dict(ENV, TV_CMD=subprocess.list2cmdline([C["python"], HERE + "/run.py", D, CF])), stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
     if r.stdout.strip() != "0": say(r.stdout + r.stderr); raise ToolError("The video could not be started: a fault in the tool, not in the script. Tell the user.")
+def wake(D):
+    """Goes on with a video that was cut off.  False: it stops at the same place again and again, that is a fault."""
+    s = json.load(open(D + "/state.json", encoding="utf-8")); ok, k = night.may_go_on(s); s.update(k, asked=time.time(), state="waiting") if ok else s.update(state="failed", error="stopped three times")
+    with open(D + "/state.json", "w", encoding="utf-8") as f: json.dump(s, f, ensure_ascii=False)
+    if ok: launch(D)
+    return ok
+def cut_off(D, s): return s["state"] in ("waiting", "making") and time.time() - s["asked"] > 30 and not C.get("dry") and not alive(D)
+def wake_all():   # when the AI program opens: nobody has to ask how the video is doing for it to go on
+    for x in os.listdir(OUT) if os.path.isdir(OUT) else []:
+        try:
+            D = f"{OUT}/{x}"; s = json.load(open(D + "/state.json", encoding="utf-8"))
+            if cut_off(D, s) and time.time() - s["asked"] < 4 * 86400: wake(D); say("goes on: " + x)
+        except Exception as e: say(f"{x}: {e!r}")   # one broken folder must not stop the tool from opening
 def alive(D):
     """run.py holds a lock on DIR/run.lock as long as it lives; no lock = it was killed or the computer was restarted."""
     import msvcrt
@@ -195,7 +208,7 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
     os.makedirs(D + "/art", exist_ok=True); n = sum(state(x)["state"] in ("waiting", "making") for x in os.listdir(OUT) if x != i and os.path.exists(f"{OUT}/{x}/state.json"))
     json.dump(dict(K["story"], level=quality), open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["facts"], open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["photos"], open(D + "/photos.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
-    return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in {when(mins)}. The user can close this program; Windows tells them when it is finished."
+    return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in {when(mins)}. The user can close this program; Windows tells them when it is finished." + (f" Tell the user: the computer runs on battery ({b} %), it must be plugged in for this." if (b := night.battery()) is not None else "")
 
 @mcp.tool(annotations={"readOnlyHint": True})
 def video_status(id: Annotated[str | None, Field(description="empty: list the latest videos")] = None) -> list:
@@ -203,9 +216,9 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
     if not id:
         L = sorted((x for x in os.listdir(OUT) if os.path.exists(f"{OUT}/{x}/state.json")), key=lambda x: -state(x)["asked"])[:10]; return ["\n".join(f"{x}: {state(x)['state']} ({state(x).get('topic', '')})" for x in L) or "No videos yet."]
     D = folder(id); s = state(id)
-    if s["state"] in ("waiting", "making") and time.time() - s["asked"] > 30 and not C.get("dry") and not alive(D):   # killed, or the computer was switched off: go on where it stopped, twice at most
-        if s.get("again", 0) >= 2: s.update(state="failed", error="stopped three times")
-        else: s.update(again=s.get("again", 0) + 1, asked=time.time(), state="waiting"); json.dump(s, open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D); return ["It had been interrupted, for example by a restart of the computer. It goes on now from where it stopped; ask again in a few minutes."]
+    if cut_off(D, s):   # killed, or the computer was switched off: go on where it stopped
+        if not wake(D): s = state(id)
+        else: return ["It had been interrupted, for example by a restart of the computer. It goes on now from where it stopped; ask again in a few minutes."]
     if s["state"] == "waiting": return ["Waiting for its turn, another video is being made."]
     if s["state"] == "failed" or s.get("undone"):
         say(s.get("error")); m = re.search(r"no good take for ([\w, ]+):", s.get("error") or "")
@@ -213,8 +226,9 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
         if s.get("undone"): return ["The change did not work, because of a fault in the tool. The video is still there, as it was before the change. Call change_line once more; if it stops again, tell the user."]
         return ["It stopped because of a fault in the tool, not in the script. Call make_video again with the same draft once; if it stops again, tell the user."]
     if s["state"] == "making":
-        t = time.time() - s["started"]; log = open(D + "/log_make.txt", encoding="utf-8", errors="replace").read() if os.path.exists(D + "/log_make.txt") else ""; n = len(json.load(open(D + "/lips.json"))) if os.path.exists(D + "/lips.json") else 0; done = sum(os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4") for c in json.load(open(D + "/lips.json"))) if n else 0; step = "finishing" if n and done == n else f"drawing the lips, part {min(done + 1, n)} of {n}" if n else "speaking the words"
-        left = max(1, round((s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t) / 60)); return [f"Working: {step}. {t / 60:.0f} minutes so far, about {left} to go."]
+        t = night.worked(s); log = open(D + "/log_make.txt", encoding="utf-8", errors="replace").read() if os.path.exists(D + "/log_make.txt") else ""; n = len(json.load(open(D + "/lips.json"))) if os.path.exists(D + "/lips.json") else 0; done = sum(os.path.exists(f"{D}/{c['name'].rsplit('_', 1)[1]}_face.mp4") for c in json.load(open(D + "/lips.json"))) if n else 0; step = "finishing" if n and done == n else f"drawing the lips, part {min(done + 1, n)} of {n}" if n else "speaking the words"
+        rest = night.left(D, tv_paths.WORK + "runs") if NOCARD and n else None; rest = rest if rest is not None else s.get("guess", {"light": 480, "normal": 660, "best": 960}[s.get("level", "normal")]) - t
+        say_ = lambda q: f"{q / 60:.0f} minutes" if q < 5400 else f"{q / 3600:.1f} hours"; b = night.battery(); return [f"Working: {step}. {say_(t)} so far, " + (f"about {say_(rest)} to go." if rest > 60 else "it should be done soon, it takes longer than expected.") + (f" The computer runs on battery ({b} %): ask the user to plug it in." if b is not None else "")]
     import glob; V = sorted(glob.glob(f"{D}/{id}*.mp4")); post = "\n\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(D + "/post*.txt"))[:1]); f = D + "/pictures.jpg"
     if not os.path.exists(f): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", V[0], "-vf", "fps=1/6,scale=270:-2,tile=4x1", "-frames:v", "1", f], env=ENV, stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
     un = json.load(open(D + "/unsure.json", encoding="utf-8")) if os.path.exists(D + "/unsure.json") else {}; L = {x["id"]: x["say"] for x in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]}
@@ -267,4 +281,4 @@ def fix_moment(id: Annotated[str, Field(description="the finished video")], what
 
 @mcp.prompt(title="Make a video of me")
 def video(about: str) -> str: return f"Make a short video of me talking about: {about}. Write the script first and show me only the words."
-if __name__ == "__main__": mcp.run()
+if __name__ == "__main__": threading.Thread(target=wake_all, daemon=True).start(); mcp.run()
