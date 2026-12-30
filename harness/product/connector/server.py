@@ -61,11 +61,23 @@ def folder(i):
     return f"{OUT}/{i}"
 def state(i):   # a file that a power cut damaged must not hide a finished video, nor stop new ones
     f = f"{OUT}/{i}/state.json"; s = {}
-    with open(f, encoding="utf-8") as x:
-        try: s = json.load(x)
-        except ValueError: pass
+    for k in range(6):   # somebody may be writing it this moment
+        try:
+            with open(f, encoding="utf-8") as x: s = json.load(x); break
+        except (ValueError, PermissionError):
+            if k == 5 and not os.access(f, os.R_OK): raise
+            time.sleep(.05)
     if isinstance(s, dict) and "state" in s and "asked" in s: return s
     return dict(dict(state="finished" if os.path.exists(f"{OUT}/{i}/{i}.mp4") else "failed", asked=os.path.getmtime(f), topic=i.replace("-", " "), error="damaged"), **(s if isinstance(s, dict) else {}))
+def put_state(D, s):   # whole or not at all: read in the middle of a plain write, a waiting video looked damaged and could be started twice or thrown away (30 December)
+    f = D + "/state.json"; t = f"{f}.{os.getpid()}-{threading.get_ident()}.tmp"
+    with open(t, "w", encoding="utf-8") as o: json.dump(s, o, ensure_ascii=False); o.flush(); os.fsync(o.fileno())
+    for k in range(40):
+        try: return os.replace(t, f)
+        except PermissionError:
+            if k == 39: raise
+            time.sleep(.05)
+STARTING = threading.RLock()   # one start at a time: two clicks are one video
 def launch(D): return C.get("dry") or start(C["python"], HERE + "/run.py", D, CF)
 def start(*cmd):
     """Start a program as a child of Windows itself.  A plain Popen dies with the AI program: the MCP package puts this server and all its children in a group that is killed when the chat closes (seen on 29 December)."""
@@ -75,7 +87,7 @@ def start(*cmd):
 def wake(D):
     """Goes on with a video that was cut off.  False: it stops at the same place again and again, that is a fault."""
     s = json.load(open(D + "/state.json", encoding="utf-8")); ok, k = night.may_go_on(s); s.update(k, asked=time.time(), state="waiting") if ok else s.update(state="failed", error="stopped three times")
-    with open(D + "/state.json", "w", encoding="utf-8") as f: json.dump(s, f, ensure_ascii=False)
+    put_state(D, s)
     if ok: launch(D)
     return ok
 def cut_off(D, s): return s["state"] in ("waiting", "making") and time.time() - s["asked"] > 30 and not C.get("dry") and not alive(D)
@@ -245,7 +257,7 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
         if s["state"] not in ("failed", "stopped"): return f"This script is already {'finished' if s['state'] == 'finished' else 'being made'}. id: {i}. Use video_status."
     os.makedirs(D + "/art", exist_ok=True); n = sum(state(x)["state"] in ("waiting", "making") for x in os.listdir(OUT) if x != i and os.path.exists(f"{OUT}/{x}/state.json"))
     json.dump(dict(K["story"], level=quality), open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["facts"], open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(K["photos"], open(D + "/photos.json", "w", encoding="utf-8"), ensure_ascii=False)
-    json.dump(dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
+    put_state(D, dict(state="waiting", asked=time.time(), topic=K["topic"], level=quality, guess=mins * 60)); launch(D)
     return f"Started. id: {i}. " + (f"{n} other video(s) come first. " if n else "") + f"Ready in {when(mins)}. The user can close this program; Windows tells them when it is finished." + (f" Tell the user: the computer runs on battery ({b} %), it must be plugged in for this." if (b := night.battery()) is not None else "")
 
 @mcp.tool(annotations={"readOnlyHint": True})
@@ -298,7 +310,7 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
     mins = max(5, minutes(dict(scenes=[x], shots=[h for h in Y["shots"] if h["at"][0] == x["id"]]), "normal") - 10) if NOCARD else 5   # only this line's voice and face
     v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
+    put_state(D, dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60)); launch(D)
     return f"Started. Only this line is made again: \"{x['say']}\". id stays {id}. Ready in {when(mins)}. Use video_status."
 
 @mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
@@ -315,7 +327,7 @@ def fix_moment(id: Annotated[str, Field(description="the finished video")], what
         for f in os.listdir(v): shutil.move(f"{v}/{f}", f"{D}/{f}")
         os.rmdir(v); say(r.stderr); raise ToolError("Nothing was changed: " + (r.stderr.strip().splitlines() or ["a fault in the tool"])[-1])
     mins = round(3 + (max(1.3, to_second - from_second) + .7) * facetime.SLOW()) if NOCARD and what == "redraw" else 3
-    json.dump(dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60), open(D + "/state.json", "w", encoding="utf-8"), ensure_ascii=False); launch(D)
+    put_state(D, dict(state="waiting", asked=time.time(), topic=s["topic"], level=s.get("level", "normal"), guess=mins * 60)); launch(D)
     return f"Started. id stays {id}. Ready in {when(mins)}. Use video_status.\n{r.stdout.strip()}"
 
 @mcp.prompt(title="Make a video of me")

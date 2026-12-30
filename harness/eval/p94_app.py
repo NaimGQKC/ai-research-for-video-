@@ -50,6 +50,11 @@ code("make an unknown script", "no_script", "make", k="nope-nope"); code("make w
 with cf.ThreadPoolExecutor(6) as X: L = list(X.map(lambda _: api("make", k=k, weight="feather"), range(6)))
 ok("six clicks on Make at once: one video", all(s == 200 for s, _ in L) and len({r["id"] for _, r in L}) == 1, L); i = L[0][1].get("id")
 for f in ("0", "5", "9999", "-3", "abc", "7.5", "", None): s, r = api("make", k=r3["script"], weight="middle", face=f); ok(f"seconds of face = {f!r}", s == 200, (s, r))
+seen_ = []   # a status read while it is written once looked damaged, one time in six (30 December)
+for _ in range(10):
+    with cf.ThreadPoolExecutor(6) as X: [*X.map(lambda q: api("make", k=k, weight="heavy") if q % 2 else api("home"), range(6))]
+    q = api("make", k=k, weight="heavy")[1]["id"]; seen_.append(api("video", i=q)[1].get("state")); api("stop", i=q)
+ok("ten times start, stop and look, all at once: never damaged", seen_ == ["waiting"] * 10, seen_)
 s, r = api("make", k=k, weight="giant"); ok("unknown weight becomes the middle one", s == 200, r)
 if i: code("waiting video cannot be deleted", "in_use", "away", i=i); r = fine("stop it", "stop", i=i); ok("  stopped", r.get("state") == "stopped", r); code("stop twice", "not_running", "stop", i=i); r = fine("go on", "go_on", i=i); code("go on twice", "not_stopped", "go_on", i=i); api("stop", i=i); fine("delete it", "away", i=i); code("delete twice", "no_video", "away", i=i)
 # --- a finished video

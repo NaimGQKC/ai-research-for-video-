@@ -8,8 +8,9 @@ H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
 def note(d, **k):
     with ONE:
         f = d + "/state.json"; s = {}
-        try: s = json.load(open(f, encoding="utf-8"))
-        except (OSError, ValueError): pass
+        for i in range(6):
+            try: s = json.load(open(f, encoding="utf-8")); break
+            except (OSError, ValueError): time.sleep(.05)
         s.update(k)
         with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(s, o, ensure_ascii=False); o.flush(); os.fsync(o.fileno())   # on the disk before it takes the old one's place: a power cut leaves the old or the new, not half
         for i in range(20):   # somebody may be reading it at this moment

@@ -17,9 +17,10 @@ def read(f, other=None):
     except (OSError, ValueError): return other
 def write(f, x):
     os.makedirs(os.path.dirname(f), exist_ok=True)
-    with open(f + ".tmp", "w", encoding="utf-8") as o: json.dump(x, o, indent=1, ensure_ascii=False); o.flush(); os.fsync(o.fileno())
+    t = f"{f}.{threading.get_ident()}.tmp"
+    with open(t, "w", encoding="utf-8") as o: json.dump(x, o, indent=1, ensure_ascii=False); o.flush(); os.fsync(o.fileno())
     for _ in range(20):
-        try: return os.replace(f + ".tmp", f)
+        try: return os.replace(t, f)
         except PermissionError: time.sleep(.1)
     raise OSError("busy: " + f)
 def folder(i):
@@ -208,7 +209,9 @@ def make(k, weight="middle", face=None):
     if face: a["face_seconds"] = max(5, min(60, face))
     busy = any(read(f, {}).get("state") == "making" for f in glob.glob(OUT + "/*/state.json"))   # Windows borrows about 3 GB of disk while a video is made and gives them back
     if shutil.disk_usage(tv_paths.WORK).free < (1.5e9 if busy else 4e9): raise Stop("disk")
-    FINDER.close(); t = S.make_video(script_id=k, **a); return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
+    FINDER.close()
+    with S.STARTING: t = S.make_video(script_id=k, **a)
+    return dict(id=re.search(r"\bid: ([a-z0-9-]+)", t)[1])
 def file_of(i): V = sorted(glob.glob(f"{OUT}/{i}/{i}*.mp4")); return V[0] if V else None
 def versions(D): return sorted((int(x) for x in os.listdir(D + "/before") if x.isdigit() and glob.glob(f"{D}/before/{x}/*.mp4")) if os.path.isdir(D + "/before") else [])
 def before_me(i, s):   # a video that waits: the time of those that come first is part of its own
