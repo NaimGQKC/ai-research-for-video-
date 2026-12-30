@@ -72,7 +72,8 @@ def candidates(i, say, last, lang="en", sign=("", ""), known=""):
         for z in range(a, len(C)):
             b, e = C[a][0], C[z][0] + C[z][1]; n = e - b
             if not 4 <= n <= 13 or (last and e == len(t)): continue
-            if not (re.search(r"[.?!;:]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
+            if re.search(r":$", t[e - 1]): continue   # "my boss wrote:" and a cut before what the boss wrote
+            if not (re.search(r"[.?!;]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
             full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e]); out += [(s + .5 * bool(full), i, b, e, h) for s, h in act.scenes(t, A, b, e, lang, last, sign, known)]
             if n < 5: continue
             if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}), **unit(t[b:e], at), icons=[(p, 0) for _, p in icons.find(t[b:e], lang)] + [(icons.path(x), 0) for x in counted(t[b:e][at:], pre + post)])))
@@ -97,7 +98,7 @@ def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that 
     def grow(S, k):   # every set of drawings that do not overlap; between two of them no face at all or a sentence of it, never a flash
         nonlocal best
         if S and (v := score(S)) is not None and (not best or v > best[0]): best = (v, list(S))
-        if len(S) == 5: return
+        if len(S) == (6 if total >= 60 else 5): return
         for j in range(k, len(K)):
             gap = K[j][0] - S[-1][1] if S else 9
             if gap == 0 or gap >= 4: grow(S + [K[j]], j + 1)

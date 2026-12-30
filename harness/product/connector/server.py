@@ -156,7 +156,7 @@ def machine():   # this computer: memory in GB, and how much longer its processo
         with futures.ThreadPoolExecutor(n) as P: k = sum(P.map(work, range(n)))
         machine.known = (round(ctypes.c_uint64.from_buffer(b, 8).value / 2**30), min(6., max(.6, BENCH / max(k, 1))))
     return machine.known
-machine.known = None; BENCH = 0
+machine.known = None; BENCH = 515   # what the work above gives on the laptop on which the times were measured (i7-10875H, resting)
 def pace():   # how this computer really does: the middle of its last videos against the times given for them; before the first one, its processor
     try: L = json.load(open(OUT + "/pace.json", encoding="utf-8"))["nocard" if NOCARD else "card"][-5:]
     except (OSError, ValueError, KeyError): L = []

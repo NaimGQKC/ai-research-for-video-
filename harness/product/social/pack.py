@@ -74,11 +74,11 @@ class Pack:
         T = [(a, k) for a in A for k in a.get("es", "").split() if a.get(k)]
         if T:
             for (a, k), x in zip(T, s.english([a[k] for a, k in T])): a[k] = x
-        out = s.found(A, n); no = [i for i, o in enumerate(out) if not o["list"] and A[i].get("about")]   # nothing for these words: a photo of what the video is about is better than none
+        out = s.found(A, n); no = [i for i, o in enumerate(out) if not o["list"] and A[i].get("about") and "n" not in A[i]]   # nothing for these words: a photo of what the video is about is better than none
         for i, o in zip(no, s.found([dict(A[i], q=A[i]["about"]) for i in no], n)): out[i] = o
         return out
     def found(s, A, n):
-        L = [s.by_words(a["q"], a.get("say"), n, a.get("about")) for a in A]
+        L = [s.by_words(a["q"], a.get("say"), min(n, a.get("n", n)), a.get("about")) for a in A]
         with cf.ThreadPoolExecutor(24) as x: F = [[(i, w, x.submit(peek, i, s.folder)) for i, w in l] for l in L]; F = [[(i, w, f.result()) for i, w, f in l] for l in F]
         out = []
         for a, l in zip(A, F):

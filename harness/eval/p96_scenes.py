@@ -1,5 +1,5 @@
 """Acted scenes: is the right thing acted out for a sentence, and nothing for a trap?  No voice, no graphics card, a few seconds.   p96_scenes.py"""
-import json, os, random, sys, time
+import json, os, random, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + "/../product/social"); import act, shots, write
 n = [0, []]
 def ok(name, good, note=""): n[0] += good; good or n[1].append(name); print("ok   " if good else "WRONG", name, "" if good else "| " + str(note)[:300])
@@ -17,8 +17,8 @@ for lang, s, a, want in S:
     h = best(s, lang)
     if want is None: ok(f"{lang}: {s} -> no wrong number", h["art"] != "clock" or h["n"] == 25, h); continue
     ok(f"{lang}: {s} -> {a}", h["art"] == a and all(h.get(k) == v for k, v in want.items()), h)
-S += [("en", "This one was free.", "tag", dict(to=0, word="FREE")), ("en", "And the best part, it is free.", "tag", dict(word="FREE")), ("es", "Y esto era gratis para todos.", "tag", dict(word="GRATIS"))]
-for lang, s, a, want in S[-3:]: h = best(s, lang); ok(f"{lang}: {s} -> {a}", h["art"] == a and all(h.get(q) == v for q, v in want.items()), h)
+S += [("en", "My boss wrote: don't come in today, or ever.", "chat", dict(name="Boss")), ("en", "Monday, eight in the morning. My boss wrote: don't come in today, or ever.", "chat", {}), ("en", "Last week my boss sent me an email: we want you back.", "notice", dict(text="We want you back.", who="Boss")), ("es", "Mi jefe me mandó un correo: te queremos de vuelta.", "notice", dict(who="Jefe")), ("en", "This one was free.", "tag", dict(to=0, word="FREE")), ("en", "And the best part, it is free.", "tag", dict(word="FREE")), ("es", "Y esto era gratis para todos.", "tag", dict(word="GRATIS"))]
+for lang, s, a, want in S[-7:]: h = best(s, lang); ok(f"{lang}: {s} -> {a}", h["art"] == a and all(h.get(q) == v for q, v in want.items()), h)
 T = [("en", "It was her. She said, come back.", "todo"), ("en", "I was free on Monday and Tuesday.", "tag"), ("en", "He walked free after twenty years.", "tag"), ("en", "It is free time that people want.", "tag"), ("en", "Nothing in life is ever for free.", "tag"), ("en", "There is a street called Baker Street here.", "call"), ("en", "They called it the iron monster back then.", "call"), ("en", "As I said, it works every single time.", "chat"), ("en", "She said that I was completely crazy.", "chat"), ("en", "He is thirty years old and lives here.", "calendar"), ("en", "It was built in 1889 for a fair.", "tag"),
      ("en", "You touch your phone two hundred times a day.", "calendar"), ("en", "Seven million people climb it every year.", "tag"), ("es", "Me llamo Ana y vivo en Madrid.", "call"), ("es", "Se llama Torre Eiffel desde hace mucho.", "call"), ("es", "Dijo que estaba completamente loco por hacerlo.", "chat"), ("en", "Yes, well, today we start with the basics.", "todo")]
 for lang, s, a in T: h = best(s, lang); ok(f"{lang}: {s} -> no {a}", h["art"] != a, h)
@@ -67,6 +67,8 @@ G = dict(json=json, os=os, tv_paths=q(True)); exec(src[src.index("def learn("):s
 ok("before the first video the processor decides", P["pace"]() == 2); [G["learn"](F, x) for x in (3, 3.2, 90, 2.9)]; ok("then the real times, without the absurd one", P["pace"]() == 3 and json.load(open(F + "/pace.json"))["nocard"] == [3, 3.2, 2.9], P["pace"]()); P["NOCARD"] = False; ok("with and without a card are kept apart", P["pace"]() == 1); open(F + "/pace.json", "w").write("{broken"); P["NOCARD"] = True; ok("a damaged file does no harm", P["pace"]() == 2); G["learn"](F, 1.5); ok("  and is written anew", P["pace"]() == 1.5)
 def opening(Y): W = {x["id"]: len(x["say"].split()) for x in Y["scenes"]}; ids = [x["id"] for x in Y["scenes"]]; h = next(h for h in Y["shots"] if h["show"] == "art"); return sum(W[i] for i in ids[:ids.index(h["at"][0])]) + h["at"][1], sum(W.values()), W[ids[0]]
 for lang, L in V: at, all_, first = opening(whole(L, lang)); ok(f"{L[0]} -> the first scene does not come late", at <= max(first, .15 * all_) + 5, (at, all_, first))
+t_ = "He said, how much do you charge?".split(); ok("what somebody asks aloud is no search", not any(h["art"] == "search" for _, h in act.scenes(t_, shots.clauses(" ".join(t_)), 2, 7, "en")))
+ok("no cut between 'wrote:' and the message", all(not c[4] or not re.search(r":$", "My boss wrote: do not come in today, or ever.".split()[c[3] - 1]) for c in shots.candidates(0, "My boss wrote: do not come in today, or ever.", False)))
 # somebody set up by hand has a film with another name than their own (that crashed the pictures, 30 December)
 src = open(HP + "../app/app.py", encoding="utf-8").read(); two = dict(anna=dict(clip="film7"), ben=dict(clip="ben", film="b.mp4")); G = dict(S=type("s", (), dict(fresh=staticmethod(lambda: two))), tv_paths=type("t", (), dict(WORK="w/"))); exec(src[src.index("def whose("):src.index("def plan(k)")], G)
 ok("the person behind a film", [G["whose"](x) for x in ("film7", "anna", "ben", "nobody", "")] == ["anna", "anna", "ben", "", ""]); ok("the film of a person", (G["film_of"](two["anna"]), G["film_of"](two["ben"])) == ("w/store/film7_learn.mp4", "b.mp4"))

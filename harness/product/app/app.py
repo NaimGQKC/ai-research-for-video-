@@ -351,7 +351,7 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
         except (OSError, RuntimeError, ValueError, KeyError) as e: S.say(f"dress: {e!r}")
         finally: WRITING.release()
     say = [L[n]["say"] for n in C]; es = guess_language(" ".join(x["say"] for x in L)) == "es"; Q = Q or [None] * len(C)   # without the writer the sentence itself is searched
-    O = C and FINDER.ask([dict(q=q or x, say=x, about=L[0]["say"], es=("" if q else "q ") + "say about" if es else "") for q, x in zip(Q, say)], 75, 14) or [[]] * len(C)
+    O = C and FINDER.ask([dict(q=q or x, say=x, about=L[0]["say"], es=("" if q else "q ") + "say about" if es else "", **(dict(n=5) if n in free else {})) for q, x, n in zip(Q, say, C)], 75, 14) or [[]] * len(C)
     news = [j for j, n in enumerate(C) if n not in free and not O[j] and H["shots"][n].get("art") == "paper"]
     for j, r in zip(news, news and FINDER.ask([dict(q=(p := S.ACT.press(L[C[j]]["say"])), say=p) for j in news], 30, 14) or []): O[j] = r
     T = futures.ThreadPoolExecutor(2); J = [T.submit(find, q if not o else "") for q, o in zip(Q, O)]; futures.wait(J, 25); T.shutdown(wait=False, cancel_futures=True)   # the libraries are asked gently, and nobody waits for a slow one

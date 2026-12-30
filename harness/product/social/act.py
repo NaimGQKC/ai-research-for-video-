@@ -9,7 +9,7 @@ KINDS = PLAIN | {"photo", "paper", "tag", "listing", "calendar", "clock", "todo"
 ROLE = {"en": "client customer boss manager mom mum mother dad father wife husband girlfriend boyfriend friend sister brother son daughter grandma grandmother grandpa agent buyer seller owner landlord tenant neighbour neighbor doctor dentist vet lawyer banker bank teacher coach trainer partner colleague roommate accountant mechanic waiter nurse".split(),
         "es": "cliente clienta jefe jefa madre mamá padre papá mujer marido novia novio amigo amiga hermana hermano hijo hija abuela abuelo agente comprador compradora vendedor vendedora dueño dueña casero inquilino vecino vecina médico médica doctor doctora dentista veterinario veterinaria abogado abogada banco profesor profesora entrenador entrenadora socio socia compañero compañera gestor gestora mecánico camarero camarera".split()}
 ME = r"(i|we|yo|dije|escribí|pregunté|respondí|contesté|mandé|envié|puse|dijimos|escribimos)"
-SAY = {"said": 0, "says": 0, "asked": 0, "asks": 0, "replied": 0, "answered": 0, "texted": 0, "wrote": 1, "emailed": 1, "told": 0, "messaged": 0, "typed": 1, "dije": 0, "dijo": 0, "dice": 0, "dijeron": 0, "preguntó": 0, "pregunté": 0, "respondió": 0, "respondí": 0, "contestó": 0, "contesté": 0, "escribió": 1, "escribí": 1, "mandé": 1, "envié": 1, "puse": 1}   # 1: a longer text, typed as an email when the speaker writes it
+SAY = {"said": 0, "says": 0, "asked": 0, "asks": 0, "replied": 0, "answered": 0, "texted": 0, "wrote": 1, "sent": 1, "mandó": 1, "envió": 1, "emailed": 1, "told": 0, "messaged": 0, "typed": 1, "dije": 0, "dijo": 0, "dice": 0, "dijeron": 0, "preguntó": 0, "pregunté": 0, "respondió": 0, "respondí": 0, "contestó": 0, "contesté": 0, "escribió": 1, "escribí": 1, "mandé": 1, "envié": 1, "puse": 1}   # 1: a longer text, typed as an email when the speaker writes it
 NOT_BEFORE = r"\b(as|when|after|if|once|before|like|como|cuando|si|después|antes)\b"   # "as I said, it works" is no message
 UNIT = {**dict.fromkeys("day days night nights día días noche noches".split(), "days"), **dict.fromkeys("week weeks semana semanas".split(), "weeks"), **dict.fromkeys("month months mes meses".split(), "months"), **dict.fromkeys("year years año años".split(), "years"),
         **dict.fromkeys("hour hours hora horas".split(), "hours"), **dict.fromkeys("minute minutes minuto minutos".split(), "minutes"), **dict.fromkeys("second seconds segundo segundos".split(), "seconds")}
@@ -50,6 +50,7 @@ def quotes(t, b, e):   # what somebody says word for word: [(who speaks: True fo
     for n, v in enumerate(vs):
         q = next((k for k in range(v, min(v + 5, e)) if re.search(r"[,:]$", t[k])), None)
         if q is None or t[q][-1] == "," and (bare(t[v]) == "told" and v != q and False or re.search(NOT_BEFORE, " ".join(t[max(b, v - 3):v]).lower())): continue
+        if bare(t[v]) in ("sent", "mandó", "envió") and t[q][-1] == ",": continue   # "I sent it to him, and ..." is no message
         if re.search(r"[.?!;]$", " ".join(t[v:q])): continue
         end = vs[n + 1] if n + 1 < len(vs) else e
         while end < e and end > q + 1 and not re.search(r"[.?!]$", t[end - 1]): end -= 1   # up to the sentence that brings the next speaker
@@ -66,7 +67,8 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
         me, long, a, z, v = Q[0]; span = next((x for k in range(b, v) for x in [amount(t, k)] if x and x[1] + 1 < len(t) and UNIT.get(bare(t[x[1] + 1])) in ("minutes", "hours") and 2 <= x[0] <= 59), None)
         if len(Q) == 1 and me and long and 2 <= z - a <= 11: add(7, "email", **({"to": who or known} if who or known else {}), **typed(t, a, z))
         elif len(Q) == 1 and not me and span and z - a <= 7: add(7.5, "notice", clock=[9, 42], span=int(span[0] * (60 if UNIT[bare(t[span[1] + 1])] == "hours" else 1)), text=cap(" ".join(t[a:z])), mark=[b, a, a], who=who or ("Mensaje nuevo" if es else "New message"))
-        elif all(z - a <= 11 for _, _, a, z, _ in Q): add(6.8 + .4 * (len(Q) > 1), "chat", name=who, lines=[dict(me=m, text=cap(" ".join(t[a:z])), n=z - a) for m, _, a, z, _ in Q[:3]], mark=[k for _, _, a, z, _ in Q[:3] for k in range(a, z)])
+        elif len(Q) == 1 and not me and re.search(r"\b(an|the|un|el) (email|mail|letter|correo)$", " ".join(bare(x) for x in t[v:a])) and z - a <= 9: add(7, "notice", clock=[9, 42], span=1, text=cap(" ".join(t[a:z])), mark=[b, a, a], who=who or ("Correo nuevo" if es else "New email"))
+        elif all(z - a <= 11 for _, _, a, z, _ in Q): add(6.8 + .4 * (len(Q) > 1) + 1.2 * any(SAY[bare(t[x[4]])] or bare(t[x[4]]) in ("texted", "messaged") for x in Q), "chat", name=who, lines=[dict(me=m, text=cap(" ".join(t[a:z])), n=z - a) for m, _, a, z, _ in Q[:3]], mark=[k for _, _, a, z, _ in Q[:3] for k in range(a, z)])
     # a call
     m = re.search(r"\b(?:called|phoned|rang) (?:me|us|him|her|them|back|my|the|her|his|a|[a-z]+ back)\b|\b(?:phone|telephone|teléfono)\b.{0,12}\b(?:rang|rings|sonó|suena)\b|\b(?:rang|sonó)\b.{0,12}\b(?:phone|teléfono)\b|\b(?:he|she|they|who|and|then|client|boss|[a-z]+er) (?:called|phoned|rang)$|\b(?:me|te|nos|le) (?:llamó|llamaron|llama|llaman)\b|\bllamé a\b|\bvolvió a llamar\b", g)
     if m and not re.search(r"\b(it|them|this|lo|la) (?:called|llamó) (?:the|a|un|una)\b|\bcalled (?:it|the|a)\b(?! (?:bank|doctor|police|office|agent|owner|client|boss|vet|seller|buyer|landlord))", g):
@@ -77,7 +79,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
     if m:
         a = b + len(g[:m.end()].split()); z = next((k + 1 for k in range(a, e) if re.search(r"[.,;:?!]$", t[k])), e)
         if 2 <= z - a <= 9: add(6.4, "search", **typed(t, a, z))
-    elif raw.endswith("?") and not re.search(r"[.!?].*[.!?]$", raw[:-1]) and not last:
+    elif raw.endswith("?") and not re.search(r"[.!?].*[.!?]$", raw[:-1]) and not last and not (b and t[b - 1][-1] in ",:" and any(bare(x) in SAY for x in t[max(0, b - 4):b])):   # "he said, how much?" is not typed into a search
         a = b + (len(t[b:e]) - len(re.sub(shots.LEAD, "", raw, flags=re.I).split()))
         if 4 <= e - a <= 11 and re.match(r"[¿]?(how|what|why|where|when|who|which|is|are|can|does|do|should|cómo|qué|por|dónde|cuándo|quién|cuál|cuánto|cuánta|es|se|puedo|hay)\b", " ".join(t[a:e]).lower()): add(5.2, "search", **typed(t, a, e))
     # time that passes
@@ -112,7 +114,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
         w = s.split(); j = next((q for q in range(1, len(w) - 1 + (len(w) > 1)) if bare(w[q]) in ("and", "or", "y", "o")), None) if n == len(P) - 1 or re.search(r"[.!?]$", s) else None
         I += [(a, w)] if j is None else ([(a, w[:j]), (a + j + 1, w[j + 1:])] if j else [(a + 1, w[1:])])
     I = [(a + (bare(w[0]) in ("and", "y", "or", "o")), w[bare(w[0]) in ("and", "y", "or", "o"):]) for a, w in I if w]; I = [x for x in I if x[1]]
-    if 3 <= len(I) <= 5 and all(len(w) <= 4 for _, w in I) and sum(len(w) == 1 and bare(w[0]) in ("yes", "no", "sí", "so", "then", "now", "but", "pero", "today", "hoy", "well", "bueno") for _, w in I) == 0 and not re.search(r"\b(i|he|she|we|they|it|me|le|nos) (asked|said|told|wrote|texted|called|was|is|dijo|dije|preguntó|contestó|escribió)\b", g):   # talk is no list
+    if 3 <= len(I) <= 5 and all(len(w) <= 4 for _, w in I) and sum(len(w) == 1 and bare(w[0]) in ("yes", "no", "sí", "so", "then", "now", "but", "pero", "today", "hoy", "well", "bueno") for _, w in I) == 0 and not re.search(r"\b(asked|said|told|wrote|texted|called|dijo|dije|preguntó|contestó|escribió|(i|he|she|we|they|it) (was|is))\b", g):   # talk is no list
         no = sum(bare(w[0]) in ("no", "sin", "without", "ni", "zero") for _, w in I) >= 2; add(6, "todo", items=[cap(" ".join(w[no and len(w) > 1 and bare(w[0]) in ("no", "sin", "without", "ni", "zero"):]).strip(".,;:?!")) for _, w in I], mark=[a for a, _ in I], **({"no": 1} if no else {}))
     # anything else: a newspaper with a marker for what happened in the world, a note for what the speaker did or advises, or the picture alone
     a = b + len(t[b:e]) - len(re.sub(shots.LEAD, "", raw, flags=re.I).split()); w = [bare(x) for x in t[a:e]]
