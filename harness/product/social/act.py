@@ -58,7 +58,7 @@ def quotes(t, b, e):   # what somebody says word for word: [(who speaks: True fo
     return out
 def typed(t, a, z): return dict(text=cap(" ".join(t[a:z])), mark=list(range(a, z)))
 def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # known: who the story was about just before, for "she texted"
-    out = []; two = 1.4 * bool(re.search(r"[.!?] ", " ".join(t[b:e]))); add = lambda s, art, **k: out.append((s - two * (art in ("call", "calendar", "clock", "tag")), dict(art=art, **k))); G = [bare(w) for w in t[b:e]]; g = " ".join(G); raw = " ".join(t[b:e]); es = lang == "es"   # one event for one sentence
+    out = []; two = 1.4 * bool(re.search(r"[.!?] ", " ".join(t[b:e]))); add = lambda s, art, **k: out.append((s - two * (art in ("call", "calendar", "clock", "tag")) - 1.5 * (art == "chat" and min(k.get("mark") or [b]) - b >= 5), dict(art=art, **k))); G = [bare(w) for w in t[b:e]]; g = " ".join(G); raw = " ".join(t[b:e]); es = lang == "es"   # one event for one sentence
     known = person(t, 0, b, lang) or known
     # somebody says or writes something
     she = known if es or re.search(r"\b(he|she|her|him)\b", g) else ""; Q = quotes(t, b, e); who = person(t, b, e, lang) or she
@@ -112,7 +112,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
         w = s.split(); j = next((q for q in range(1, len(w) - 1 + (len(w) > 1)) if bare(w[q]) in ("and", "or", "y", "o")), None) if n == len(P) - 1 or re.search(r"[.!?]$", s) else None
         I += [(a, w)] if j is None else ([(a, w[:j]), (a + j + 1, w[j + 1:])] if j else [(a + 1, w[1:])])
     I = [(a + (bare(w[0]) in ("and", "y", "or", "o")), w[bare(w[0]) in ("and", "y", "or", "o"):]) for a, w in I if w]; I = [x for x in I if x[1]]
-    if 3 <= len(I) <= 5 and all(len(w) <= 4 for _, w in I) and sum(len(w) == 1 and bare(w[0]) in ("yes", "no", "sí", "so", "then", "now", "but", "pero", "today", "hoy", "well", "bueno") for _, w in I) == 0:
+    if 3 <= len(I) <= 5 and all(len(w) <= 4 for _, w in I) and sum(len(w) == 1 and bare(w[0]) in ("yes", "no", "sí", "so", "then", "now", "but", "pero", "today", "hoy", "well", "bueno") for _, w in I) == 0 and not re.search(r"\b(i|he|she|we|they|it|me|le|nos) (asked|said|told|wrote|texted|called|was|is|dijo|dije|preguntó|contestó|escribió)\b", g):   # talk is no list
         no = sum(bare(w[0]) in ("no", "sin", "without", "ni", "zero") for _, w in I) >= 2; add(6, "todo", items=[cap(" ".join(w[no and len(w) > 1 and bare(w[0]) in ("no", "sin", "without", "ni", "zero"):]).strip(".,;:?!")) for _, w in I], mark=[a for a, _ in I], **({"no": 1} if no else {}))
     # anything else: a newspaper with a marker for what happened in the world, a note for what the speaker did or advises, or the picture alone
     a = b + len(t[b:e]) - len(re.sub(shots.LEAD, "", raw, flags=re.I).split()); w = [bare(x) for x in t[a:e]]

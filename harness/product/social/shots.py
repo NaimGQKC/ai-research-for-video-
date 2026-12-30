@@ -80,6 +80,7 @@ def candidates(i, say, last, lang="en", sign=("", ""), known=""):
             if L: h = icons.find(t[b:e], lang); out.append((2 + bool(full) - (0, 0, .5, 1.5)[len(L) - 1] + .8 * bool(h), i, b, e, dict(art="words", lines=[x for x, _ in L], mark=[t[k] for _, k in L], at=[k for _, k in L], icons=[(p, max([q for q, (_, k) in enumerate(L) if k <= b + x], default=0)) for x, p in h])))
     return out
 FACE = ((.38, .26, .48, 2), (.42, .24, .58, 1), (.46, .2, .85, 1))   # share of the words said by the face: wanted, least, most; times it comes back.  Owner, 30 December: most of the video without the face
+OPEN = .15   # the first scene comes after this share of the words, or right after the opening sentence: second 2 or 3 of a short video, 5 or later of a long one (owner, 30 December)
 def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that is not a story; 2: somebody's own script, which is never sent back, so more face if need be
     import act
     money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:])] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
@@ -92,7 +93,7 @@ def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that 
         g = [S[0][0] + first] + [b[0] - a[1] for a, b in zip(S, S[1:])] + [sum(n) - S[-1][1]]; face = 1 - sum(x[1] - x[0] for x in S) / total
         if not (lo <= face <= hi or loose == 1 and face <= .75 and face * total <= 42) or g[-1] < 2: return None   # a short post may show more face: 42 words of it is what a normal video has, so it takes no more computing
         if sum(x > 0 for x in [S[0][0]] + g[1:]) < returns: return None
-        kinds = [x[3][4]["art"] for x in S]; return sum(x[3][0] for x in S) - 14 * abs(face - want) - sum(1.2 if k in ("words", "photo") else 2.5 for x, k in enumerate(kinds) if k in kinds[:x]) - 1.5 * sum(a == b for a, b in zip(kinds, kinds[1:])) - .15 * max(g) - .4 * sum(x == 0 for x in g[1:-1])
+        kinds = [x[3][4]["art"] for x in S]; return sum(x[3][0] for x in S) - 14 * abs(face - want) - sum(1.2 if k in ("words", "photo") else 2.5 for x, k in enumerate(kinds) if k in kinds[:x]) - 1.5 * sum(a == b for a, b in zip(kinds, kinds[1:])) - 1.5 * max(0, sum(k in ("email", "search", "note") for k in kinds) - 2) - 1.8 * max(0, g[0] - max(first, OPEN * total)) - .15 * max(g) - .4 * sum(x == 0 for x in g[1:-1])
     def grow(S, k):   # every set of drawings that do not overlap; between two of them no face at all or a sentence of it, never a flash
         nonlocal best
         if S and (v := score(S)) is not None and (not best or v > best[0]): best = (v, list(S))
