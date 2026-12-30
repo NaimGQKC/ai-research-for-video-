@@ -82,6 +82,9 @@ elif cmd == "splice":   # the redrawn frames go into their clip, eased over 4 fr
     json.dump(PL, open(D + "/plan.json", "w")); json.dump(C, open(D + "/lips.json", "w"))
 else:
     l = sys.argv[3]; P = json.load(open(D + "/plan.json"))[l]; r = np.load(p.W + f"runs/soc_{os.path.basename(D)}_{l}/raw.npz"); F, M = r["faces"], r["mats"]; c = cv2.VideoCapture(f"{D}/{l}_in.mp4"); n = P["need"]; src = [c.read()[1] for _ in range(n)]; H, w0 = src[0].shape[:2]; assert len(F) >= n; import fast_paste
+    J = [c for c in json.load(open(D + "/lips.json")) if c["name"] == f"soc_{os.path.basename(D)}_{l}"]
+    if os.environ.get("LS_STEADY", "1") == "1" and J and J[0]["steps"] <= 2:   # 2 passes twitch more than 4 (30 clips); with this smoothing the owner saw no difference to 4 on 6 people, order hidden (30 Dec, doc 103)
+        import importlib.util; q = importlib.util.spec_from_file_location("steady_pictures", R + "product/steady.py"); S = importlib.util.module_from_spec(q); q.loader.exec_module(S); F = S.steady(F[:n]); print("smoothed", l, n)   # product/seam has another steady.py
     V = fast_paste.paste(src, F[:n], M[:n], z["real_lm"][P["a"]:P["a"] + n], p.REGION, p.face_only)
     import occluders   # a microphone, hair or a hand in front of the mouth stays as filmed; the drawing model, shown the mouth from another moment, would rub it out
     if os.path.exists(occluders.MODEL):

@@ -1,6 +1,6 @@
 """Take the small shimmer out of drawn faces without slowing the lips.  Each picture is averaged with the one before and after, moved onto it along the optical flow
 (how each point moved), and only where the moved neighbour nearly agrees: a redrawn moustache hair or freckle that blinks gets averaged, lips opening or closing do not.
-A known video clean-up trick (motion-compensated temporal filtering).  Nothing is specific to a person or a face part.  Not yet in the app."""
+A known video clean-up trick (motion-compensated temporal filtering).  Nothing is specific to a person or a face part.  In the app for 2 passes or fewer (lips.py paste)."""
 import cv2, numpy as np
 
 
