@@ -32,10 +32,11 @@ class Check:
         s.lang, s.dev = lang, dev
         s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt"); s.M = s.M.float() if dev == "cpu" else s.M.half().to(dev); s.N = (lambda t, n=EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer): n(re.sub(r"\ba (?=(hundred|thousand|million)\b)", "one ", t, flags=re.I))) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
         if own: s.me = C.mean(C.parts(C.wav(own)))
-    def __call__(s, f, text):
+    def __call__(s, f, text, own=None):   # own: the recording this one take is compared with
+        s.other = getattr(s, "other", {}); own and own not in s.other and s.other.update({own: C.mean(C.parts(C.wav(own)))})
         y = C.wav(f)
         with torch.no_grad(): h = s.P.batch_decode(s.M.generate(s.P(y, sampling_rate=16000, return_tensors="pt").input_features.to(s.M.device, s.M.dtype), task="transcribe", language=s.lang), skip_special_tokens=True)[0].strip()
-        return same(s.N, h, text), float(C.embed(y) @ s.me), h
+        return same(s.N, h, text), float(C.embed(y) @ (s.other[own] if own else s.me)), h
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("out"); a.add_argument("text"); a.add_argument("--seed", type=int, default=1); a.add_argument("--tries", type=int, default=6); a.add_argument("--slim", action="store_true"); a = a.parse_args(); t = time.time(); K = Check(); print(f"checker ready {time.time() - t:.0f} s", flush=True)
     for s in range(a.seed, a.seed + a.tries):
