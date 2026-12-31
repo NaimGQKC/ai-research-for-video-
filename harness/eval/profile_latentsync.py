@@ -18,7 +18,7 @@ from latentsync.models.unet import UNet3DConditionModel
 from latentsync.pipelines.lipsync_pipeline import LipsyncPipeline
 from latentsync.whisper.audio2feature import Audio2Feature
 
-W = pathlib.Path(os.environ["USERPROFILE"]) / "ai-video-work"
+W = pathlib.Path(os.environ.get("TV_WORK") or os.path.expanduser("~/ai-video-work"))   # not USERPROFILE: that is Windows only
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pass_plan import Plan
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); from person_store import Store
 T = collections.defaultdict(float)
