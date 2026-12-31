@@ -1,0 +1,20 @@
+"""voice_time.py SERVER MODEL REF.wav OUTDIR : starts the voice program as the app does and says 30 lines, timed.  Standard library only, Windows and Linux."""
+import json, os, socket, subprocess, sys, time, urllib.request, wave
+exe, model, ref, out = sys.argv[1:5]; os.makedirs(out, exist_ok=True)   # REF must say TEXT below
+TEXT = "Good morning. Today I want to show you how we bake bread in our small shop, from the first mix to the last loaf of the day."
+LINES = ['Come and try a loaf before nine, because after that there is nothing left on the shelf.', 'Our oven is older than I am, and it still works every single day.', 'Every morning we start with flour, water, salt and a lot of patience.', 'The crust should sound hollow when you tap it with your finger.', 'People drive across town just to buy our dark rye bread.', 'My father taught me to shape the dough before I could read.', 'We never add sugar to make the bread brown faster.', 'A good loaf needs time, and you cannot hurry the yeast.', 'On Saturdays the queue reaches the end of the street.', 'If it rains, we still open the door at seven sharp.', 'You can freeze it sliced and toast it straight from the freezer.', 'The secret is a cold night in the fridge before baking.', 'Children love the small rolls with seeds on top.', 'I burned my first hundred loaves and learned from each one.', 'Ask us anything, we are happy to show you the kitchen.', 'This week we are trying a new loaf with olives and thyme.', 'Do not put fresh bread in a plastic bag.', 'We buy our flour from a mill less than an hour away.', 'The smell alone is worth getting out of bed for.', 'Nobody leaves without tasting something warm.', 'Three ingredients, two hands and one very patient baker.', 'Please order your holiday bread by Thursday evening.', 'When the dough doubles, it is ready for the next step.', "We give yesterday's bread to the school next door.", 'Thank you for keeping a small shop alive.', 'The first batch comes out while the town is still asleep.', 'Cut it with a long knife and a gentle hand.', 'Our youngest customer is four and knows exactly what she wants.', 'Some days the weather changes how the dough behaves.', 'See you tomorrow, and bring a friend who likes good bread.']
+q = socket.socket(); q.bind(("127.0.0.1", 0)); port = q.getsockname()[1]; q.close(); t = time.time()
+env = dict(os.environ, LD_LIBRARY_PATH=os.path.dirname(os.path.abspath(exe)) + os.pathsep + os.environ.get("LD_LIBRARY_PATH", ""))
+p = subprocess.Popen([exe, "--no-ui", "--host", "127.0.0.1", "--port", str(port), "--backend", "cuda", "--threads", "8", "--model", model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful", "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12"], stdout=open(out + "/server.log", "w"), stderr=subprocess.STDOUT, env=env)
+try:
+    for _ in range(600):
+        if p.poll() is not None: sys.exit("server stopped: " + open(out + "/server.log", errors="replace").read()[-600:])
+        try: urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2); break
+        except OSError: time.sleep(.25)
+    print(f"ready in {time.time() - t:.1f} s", flush=True)
+    for n, line in enumerate(LINES):
+        b = json.dumps({"model": "me", "input": line, "language": "English", "voice_ref": os.path.abspath(ref), "reference_text": TEXT, "seed": 7 + n, "response_format": "pcm", "stream_format": "audio"}).encode(); t = time.time()
+        r = urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/v1/audio/speech", b, {"Content-Type": "application/json"}), timeout=600); x = r.read(); rate = int(r.headers.get("X-Audio-Sample-Rate", 24000))
+        w = wave.open(f"{out}/line{n + 1}.wav", "wb"); w.setparams((1, 2, rate, 0, "NONE", "")); w.writeframes(x); w.close()
+        print(f"line {n + 1}: {time.time() - t:5.1f} s for {len(x) / 2 / rate:4.1f} s of speech", flush=True)
+finally: p.terminate(); p.wait(30)
