@@ -745,3 +745,12 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 - **New:** name the file, choose the folder, the Windows share window (mail, phone), buttons that save the video, copy the text and open TikTok, Instagram, YouTube or LinkedIn. Posting by program needs each platform's approval, so it waits (doc 93e).
 - **Voice:** our own stress measure passes its first test (doc 110).
 - **Disk:** our work folder had grown to 273 GB, mostly leftovers. A finished video now removes its own drawing leftovers and keeps only the last three older versions.
+
+## 31 December 2026, later: the owner's second round on the app
+
+- **Change folder "did nothing".** The Windows folder window opened behind the app, four times over. It now opens on top, only once. Checked with the real window on the real app. My earlier test had swapped the window for a fixed answer, so it could not see this.
+- **Posting buttons removed.** The owner did not like them.
+- **Look:** pill shapes replaced by one small corner; choices in one bar; the finished-video page in three blocks. A chosen speed now shows (it was remembered but hidden).
+- **Email when a video is ready:** new, from the person's own address to themselves with an app password (Gmail, iCloud, Yahoo), locked to the Windows account. Films under 18 MB are attached. Tested with a pretend post office only: no real letter has been sent.
+- **Not tested:** the Windows Share window (needs the app in front on the owner's screen).
+- **Disk:** about 130 GB removed (old raw drawings, unused training steps, the dropped outfit swap, voice models that lost, LatentSync 1.5 and its setup, leftovers). Kept: the last three days of raw drawings, every training step a result points to, the scoring models, finished videos, recordings.

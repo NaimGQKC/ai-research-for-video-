@@ -3,9 +3,9 @@ It is a small web page served to this computer only (127.0.0.1).  All the work i
 People: SETTINGS.json (the same file as the connector's).  A film being checked: VIDEOS/people/ID/state.json."""
 import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H), os.path.dirname(H) + "/connector"]; import tv_paths
 from concurrent import futures
-import difflib, filecmp, glob, hashlib, json, mimetypes, re, secrets, shutil, socket, subprocess, threading, time, urllib.parse, webbrowser
+import difflib, filecmp, glob, hashlib, json, mimetypes, re, secrets, shutil, smtplib, socket, subprocess, threading, time, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import night, server as S, writer; facetime = S.facetime
+import mail, night, server as S, writer; facetime = S.facetime
 os.environ["PATH"] = S.ENV["PATH"]   # Windows looks for ffmpeg on our own path, not on the one handed to the child
 from mcp.server.fastmcp.exceptions import ToolError
 OUT = S.OUT; PEOPLE = OUT + "/people"; PICS = OUT + "/pictures"; TOKEN = secrets.token_urlsafe(16); DRY = S.C.get("dry"); ONE = threading.RLock()
@@ -383,20 +383,35 @@ def save(i, name=""):
         shutil.copy2(f, o)
     except OSError: raise Stop("no_folder")
     return dict(file=os.path.basename(o), folder=os.path.basename(d.rstrip("/\\")) or d)
+def mail_set(address, password):   # a test letter goes out first: a wrong password is found now, not after an hour of waiting
+    to = str(address or "").strip(); pw = "".join(str(password or "").split()); J = read(S.CF)
+    if not mail.host(to) or len(to) > 120: raise Stop("mail_who")
+    if not 8 <= len(pw) <= 80: raise Stop("mail_pw")
+    es = J.get("lang") == "es"
+    try: mail.send(to, pw, "Videos of you: funciona" if es else "Videos of you: it works", "Te escribiremos aquí cuando un vídeo esté listo." if es else "We will write to you here when a video is ready.", dry=os.path.dirname(os.path.abspath(S.CF)) + "/mail.eml" if J.get("dry") else None)
+    except smtplib.SMTPAuthenticationError: raise Stop("mail_no")
+    except (OSError, smtplib.SMTPException): raise Stop("mail_fail")
+    with ONE: J = read(S.CF); J["mail"] = dict(to=to, secret=mail.lock(pw)); write(S.CF, J)
+    return dict(mail=to)
+def mail_off():
+    with ONE: J = read(S.CF); J.pop("mail", None); write(S.CF, J)
+    return dict(mail=None)
+def mail_where(address):   # the page shows the right link for making an app password
+    x = mail.host(address); return dict(url=x[2] if x else None)
+PICKING = threading.Lock()
 def choose_folder():   # the folder window of Windows; nothing chosen: nothing changes
-    J = read(S.CF); d = J.get("folder_test")
-    if not d:
-        ps = "Add-Type -AssemblyName System.Windows.Forms; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.SelectedPath = $env:TV_D; $o = New-Object System.Windows.Forms.Form -Property @{TopMost = $true}; if ($d.ShowDialog($o) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }"
-        d = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], env=dict(os.environ, TV_D=os.path.normpath(settled())), capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=600).stdout.decode("utf-8", "replace").strip()
-    if d:
-        with ONE: J = read(S.CF); J["downloads"] = d.replace("\\", "/"); write(S.CF, J)
-    return dict(folder=os.path.basename(settled().rstrip("/\\")) or settled())
-UPLOAD = dict(tiktok="https://www.tiktok.com/tiktokstudio/upload", instagram="https://www.instagram.com/", youtube="https://www.youtube.com/upload", linkedin="https://www.linkedin.com/feed/?shareActive=true")
-def post_to(i, where, name=""):   # the file is saved and the site's own upload page opens, in the person's usual browser where they are signed in; they post it themselves
-    if where not in UPLOAD: raise Stop("fault")
-    r = save(i, name)
-    if not read(S.CF).get("dry"): webbrowser.open(UPLOAD[where])
-    return dict(r, opened=UPLOAD[where])
+    if not PICKING.acquire(blocking=False): raise Stop("folder_open")
+    try:
+        J = read(S.CF); d = J.get("folder_test")
+        if not d:
+            # without an owner that is itself on top, the window opens BEHIND the app and the button looks dead (31 December)
+            ps = "Add-Type -AssemblyName System.Windows.Forms; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $o = New-Object System.Windows.Forms.Form -Property @{TopMost = $true; ShowInTaskbar = $false; Opacity = 0; FormBorderStyle = 'None'; StartPosition = 'CenterScreen'; Width = 1; Height = 1}; $o.Show(); $o.Activate(); $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = $env:TV_Q; $d.SelectedPath = $env:TV_D; if ($d.ShowDialog($o) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }; $o.Close()"
+            try: d = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], env=dict(os.environ, TV_D=os.path.normpath(settled()), TV_Q="Videos of you"), capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=900).stdout.decode("utf-8", "replace").strip()
+            except subprocess.TimeoutExpired: d = ""
+        if d:
+            with ONE: J = read(S.CF); J["downloads"] = d.replace("\\", "/"); write(S.CF, J)
+        return dict(folder=os.path.basename(settled().rstrip("/\\")) or settled())
+    finally: PICKING.release()
 def show(i): folder(i); f = file_of(i); f and subprocess.Popen(["explorer", "/select,", os.path.normpath(f)]); return {}
 def for_the_post(t):   # without our notes to ourselves, and without the codes of pictures that need no credit
     t = re.split(r"\n+--- not for the post", t)[0]; t = re.sub(r"(?m)^(Photos|Fotos): (?:pd:\S+ \([^)]*\)(?:, )?)+\n?", "", t); return re.sub(r"pd:\S+ \([^)]*\), |, pd:\S+ \([^)]*\)", "", t).strip()
@@ -480,9 +495,9 @@ def home():
         try: L.append(video(x, False))
         except (Stop, OSError, ValueError, KeyError) as e: S.say(f"{x}: {e!r}")   # one broken folder must not empty the list
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
-    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), folder=os.path.basename(settled().rstrip("/\\")) or settled(), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
+    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), mail=(read(S.CF).get("mail") or {}).get("to"), folder=os.path.basename(settled().rstrip("/\\")) or settled(), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(warm=warm, choose_folder=choose_folder, post_to=post_to, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(warm=warm, choose_folder=choose_folder, mail_set=mail_set, mail_off=mail_off, mail_where=mail_where, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]

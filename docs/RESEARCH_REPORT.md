@@ -492,6 +492,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **31 December, voice stress (doc 110, A):** our own measure (pitch, loudness, length per syllable) tells which word was stressed in 99.2 % of 133 pairs of an actor's readings (95 % 97.5 to 100; pass rule 85 %). Not yet shown: that picking among our own tries by it makes a better voice.
 - **31 December, app:** words are typed directly on the change page and all changes are made in one go; 215 of 215 app checks pass. Two bugs found by use: the picture search took no typing, and a chosen picture moved when its sentence was reworded. Both fixed.
 
+- **31 December, app and disk:** 392 checks pass; folder window, shapes, email-when-ready (not yet tried with a real mailbox); about 130 GB of rebuildable files removed, so LatentSync 1.5 and the losing voice models must be downloaded again before any rerun of those arms.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

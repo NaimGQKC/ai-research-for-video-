@@ -36,7 +36,7 @@ Copy the behaviour of `harness/product/app/index.html`. All texts are in `harnes
 | 4. Write | chooses who is in the video (or films a new look), types 8 to 160 words |
 | 5. This is your video | sees all scenes; taps a picture to change it; chooses one of three weights; opens More choices (talking speed, seconds of face, times the mouth is drawn, big words) |
 | 6. Making | progress, time left, listens to the voice early. **Online: "We'll email you when it's ready."** |
-| 7. Watch | names the file, downloads it, shares it, edits the text for the post, presses TikTok / Instagram / YouTube / LinkedIn (saves, copies the text, opens that site's upload page), or changes something |
+| 7. Watch | names the file, saves it, shares it, chooses to be told when videos are ready (phone, email), copies the text for the post, or changes something. No posting buttons: the owner tried them and did not want them |
 | 8. What should change? | taps any scene for another picture; types directly in the sentences; one button makes all changes at once |
 | 9. My videos | all videos and people; delete a video; forget a person |
 
@@ -61,7 +61,8 @@ Every call is `POST /api/NAME` with a JSON body, and on the laptop an `X-App` he
 | `change` | `i, pictures: {scene: {title, small}}, lines: [{say, new}]` | all changes in one job; an empty `new` means: say it again |
 | `moment` | `i, what: "redraw", at, to` | draws the mouth of one scene again |
 | `back`, `stop`, `go_on`, `away` | `i` | the version before, stop, continue, delete |
-| `save`, `post_to`, `to_phone`, `choose_folder`, `phone`, `show`, `lid`, `warm`, `idea` | | laptop only (files, folders, OneDrive, local writer). Online: a download, a share button and the upload links instead |
+| `mail_set`, `mail_off`, `mail_where` | | laptop only: email a finished video to the person's own address with their app password. Online: the server sends the "your video is ready" email itself, no password needed |
+| `save`, `to_phone`, `choose_folder`, `phone`, `show`, `lid`, `warm`, `idea` | | laptop only (files, folders, OneDrive, local writer). Online: a download, a share button and the upload links instead |
 
 States of a video: `waiting`, `making`, `finished`, `failed`, `stopped`. Steps while making: `waiting`, `voice`, `face`, `finish`.
 

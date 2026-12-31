@@ -1,7 +1,7 @@
 """Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
 import ctypes, glob, json, msvcrt, os, shutil, subprocess, sys, threading, time
-sys.path.append(os.path.dirname(os.path.abspath(__file__))); import night
+sys.path.append(os.path.dirname(os.path.abspath(__file__))); import mail, night
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 ONE = threading.Lock()
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/social/"
@@ -71,6 +71,17 @@ def to_phone(d, out):
         p = json.load(open(sys.argv[2], encoding="utf-8")).get("phone")
         if p: os.makedirs(p, exist_ok=True); shutil.copy2(out, p)
     except (OSError, ValueError): pass   # the video itself is fine
+def email_it(d, out, ok, C, topic):
+    """When the person set it up: a letter to themselves, with the film in it if it is small enough."""
+    try:
+        J = json.load(open(C, encoding="utf-8")); m = J.get("mail")
+        if not m: return
+        es = json.load(open(d + "/story.json", encoding="utf-8")).get("lang") == "es"
+        subject = ("Tu vídeo está listo" if es else "Your video is ready") if ok else ("Tu vídeo se ha parado" if es else "Your video stopped")
+        text = (topic + "\n\n" if topic else "") + (("Ábrelo en Videos of you." if es else "Open Videos of you to watch it.") if ok else ("Abre Videos of you para ver qué ha pasado." if es else "Open Videos of you to see what happened."))
+        mail.send(m["to"], None if J.get("dry") else mail.unlock(m["secret"]), subject, text, out if ok else None, dry=os.path.dirname(os.path.abspath(C)) + "/mail.eml" if J.get("dry") else None)
+        note(d, mail="sent")
+    except Exception as e: note(d, mail="failed: " + type(e).__name__)   # the video itself is fine
 def my_turn(d, mine):
     """Several videos are waiting: the one asked for first goes first.  One whose program is gone does not hold up the others."""
     up = os.path.dirname(d)
@@ -112,6 +123,6 @@ if __name__ == "__main__":
             shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
         ok and old.get("base") and learn(os.path.dirname(d), (old.get("worked", 0) + time.time() - json.load(open(d + "/state.json", encoding="utf-8"))["started"]) / old["base"])
-        ok and tidy(d); ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
+        ok and tidy(d); ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); email_it(d, out, ok, sys.argv[2], t) if not back else None; tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
