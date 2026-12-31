@@ -2,6 +2,20 @@
 
 Read this first if you work on the web version. You need nothing from the owner's laptop. Written 31 December 2026.
 
+## Two ways to use it (decided by the owner, 31 December; this comes before anything below that disagrees)
+
+| | Only on your own computer | From your phone and the website |
+|---|---|---|
+| What they give | their job and email | an account: email and password |
+| Why | to know who uses it | it is online, so others must not get in |
+| Who does the work | their computer | still their computer, signed in to the same account |
+
+- From the phone they write, press make, watch, ask for fixes and get told when a video is ready; the computer does the work and sends the result back. The computer must be on and awake.
+- The website sends the "your video is ready" email or notification. No app passwords: the Google-style app password box in today's laptop app goes away once the website can send that email.
+- The filmed clip stays on their computer. The finished video passes through the website so the phone can play it.
+- Collecting job and email needs a short plain note saying why, and a way to be deleted. Confirm an address with a code before emailing it.
+- It has to be very simple for someone who is not technical.
+
 ## What it is
 A free tool that makes short vertical videos of **you** talking. You film yourself once (45 seconds). From then on you type what you want to say and get a finished video: your face, your voice, pictures, captions. In English and in Spanish.
 
