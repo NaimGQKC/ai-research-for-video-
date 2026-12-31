@@ -10,12 +10,23 @@ Read this first if you work on the web version. You need nothing from the owner'
 | Why | to know who uses it | it is online, so others must not get in |
 | Who does the work | their computer | still their computer, signed in to the same account |
 
-- **Third way, paid, later:** someone who does not want their computer to do the work rents ours on the cloud. Then their filmed clip has to be uploaded, so ask them first. No payments in the first version.
+- **Third way, on our cloud:** see the next part. Then their filmed clip has to be uploaded, so ask them first. No payments in the first version.
 - From the phone they write, press make, watch, ask for fixes and get told when a video is ready; the computer does the work and sends the result back. The computer must be on and awake.
 - The website sends the "your video is ready" email or notification. No app passwords: the Google-style app password box in today's laptop app goes away once the website can send that email.
 - The filmed clip stays on their computer. The finished video passes through the website so the phone can play it.
 - Collecting job and email needs a short plain note saying why, and a way to be deleted. Confirm an address with a code before emailing it.
 - It has to be very simple for someone who is not technical.
+
+## Making videos on our cloud (decided by the owner, later on 31 December; newer than the table above)
+
+For people who do not want their own computer to do the work, or have none that can. Same engine, same screens, same ways to fix a video. The address will be `app.` in front of the owner's consulting domain; the existing website stays as it is.
+
+- **Free first try:** they film on the page, get one short video of themselves (about 8 seconds), then may get the app. Proposed, to stop people uploading somebody else's face: record there, reading a line shown on screen, no file upload for the free try.
+- **Their face and voice are kept** so they never film twice, on the web and after getting the app (with their account). Only to make their own videos, never to train anything. A button deletes everything. A free try without an account is deleted after 7 days.
+- **Prices:** not decided yet; the owner will say. Build no payments yet. One cheaper plan will put a small logo on the video. The app on their own computer stays free.
+- **Marketing emails** only with a separate box, unticked, that the person ticks themselves.
+- **Photos** may come from Pixabay: the server asks with the owner's key (never in the page or the repository), shows that they come from Pixabay, keeps answers for 24 hours and stores the chosen photos itself.
+- The cheapest rented graphics card that does the job is enough: people are told by email when it is ready.
 
 ## Problem reports and how people use it (asked by the owner, 31 December)
 
