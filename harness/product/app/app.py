@@ -330,17 +330,19 @@ def stays(Y, line, k, back):   # the photo goes to the scene of that line that s
     else: Y["shots"].insert(Y["shots"].index(next((q for q in own if q["at"][1] > k), own[-1])) + (not any(q["at"][1] > k for q in own)), dict(at=[line, k], **photo))
 def offering(D):   # the line of this video that is being said three ways right now, if any
     return any((x := read(f, {})).get("state") == "working" and time.time() - x.get("t", 0) < 900 for f in glob.glob(D + "/offer/*/now.json"))
+ASKING = threading.Lock()
 def line_tries(i, say, more=False):   # hear one line in new ways before anything is remade
     D = folder(i); known(D); Y = read(D + "/story.json"); flat = lambda t: " ".join(str(t).split())
     if S.state(i).get("state") != "finished": raise Stop("in_use")
     if (Y.get("voice") or {}).get("by") == "me": raise Stop("own_voice")
     x = next((x for x in Y["scenes"] if flat(x.get("say") or "") == flat(say) and x.get("say")), None)
     if not x: raise Stop("no_line")
-    O = f"{D}/offer/{x['id']}"; now = read(O + "/now.json", {}); fresh = now.get("state") == "working" and time.time() - now.get("t", 0) < 900
-    if not fresh and (more or now.get("say") != flat(say) or now.get("state") != "ready"):
-        if any(S.alive(d) or read(d + "/state.json", {}).get("state") in ("waiting", "making") or offering(d) for d in glob.glob(S.OUT + "/*") if os.path.isfile(d + "/state.json")): raise Stop("gpu_busy")
-        os.makedirs(O, exist_ok=True); now = dict(state="working", say=flat(say), t=time.time()); write(O + "/now.json", now)
-        S.C.get("dry") or S.start(tv_paths.LIPS_PY, "-X", "utf8", os.path.dirname(os.path.abspath(S.__file__)) + "/offer.py", D, x["id"], S.CF)
+    with ASKING:   # two presses at the same moment must not start two
+        O = f"{D}/offer/{x['id']}"; now = read(O + "/now.json", {}); fresh = now.get("state") == "working" and time.time() - now.get("t", 0) < 900
+        if not fresh and (more or now.get("say") != flat(say) or now.get("state") != "ready"):
+            if any(S.alive(d) or read(d + "/state.json", {}).get("state") in ("waiting", "making") or offering(d) for d in glob.glob(S.OUT + "/*") if os.path.isfile(d + "/state.json")): raise Stop("gpu_busy")
+            os.makedirs(O, exist_ok=True); now = dict(state="working", say=flat(say), t=time.time()); write(O + "/now.json", now)
+            S.C.get("dry") or S.start(tv_paths.LIPS_PY, "-X", "utf8", os.path.dirname(os.path.abspath(S.__file__)) + "/offer.py", D, x["id"], S.CF)
     return dict(state=now["state"], line=x["id"], now=f"/m/offer/{i}.{x['id']}.now.wav" if os.path.isfile(f"{D}/{x['id']}.wav") else None, takes=[dict(file=f, url=f"/m/offer/{i}.{x['id']}.{f}") for f in now.get("files", [])] if now["state"] == "ready" else [])
 def change(i, pictures=None, lines=None):   # everything the person changed on the page, in one go.  lines: [{"say": as it is now, "new": other words, or empty to hear it said again}]
     D = folder(i); known(D); s = S.state(i); f = D + "/story.json"; Y = read(f); P = read(D + "/photos.json", {}); J = read(D + "/said.json"); lines = lines or []
