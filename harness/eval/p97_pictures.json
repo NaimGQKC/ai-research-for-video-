@@ -1,0 +1,21 @@
+{
+ "_": "Made-up short videos. Each part in 'show' gets a photo. 'dev' is for finding the fault and tuning; 'test' is not looked at before the final comparison (doc 111).",
+ "dev": [
+  {"lang": "en", "hook": "I spent three years baking bread that nobody wanted.", "show": ["The dough never rose in my cold little kitchen.", "So I started waking up at four to feed the starter.", "My neighbor tried a slice and asked to pay for it.", "Now there is a line outside on Saturday mornings."]},
+  {"lang": "en", "hook": "Your house is not selling and it is not the price.", "show": ["The listing photos were taken on a cloudy day.", "Buyers walk into the hallway and smell the dog.", "Nobody can picture a family at that cluttered table.", "We cleared it out and had two offers in a week."]},
+  {"lang": "en", "hook": "Michael Jordan was cut from the team as a teenager.", "show": ["He went home and cried in his room.", "Then he practiced in the gym before school every day.", "The Chicago Bulls picked him third in the draft.", "He won six championships and changed basketball."]},
+  {"lang": "es", "hook": "Dejé mi trabajo en la oficina para arreglar bicicletas.", "show": ["Mi jefe pensó que estaba loco.", "El primer mes solo entraron tres clientes.", "Aprendí a cambiar frenos en el garaje de mi padre.", "Hoy tengo un taller pequeño en el centro del pueblo."]}
+ ],
+ "test": [
+  {"lang": "en", "hook": "I ran my first marathon at fifty two.", "show": ["My knees hurt just climbing the stairs at home.", "I bought cheap running shoes and walked around the park.", "Rain or snow, I went out before my grandchildren woke up.", "Crossing the finish line, I could not stop crying."]},
+  {"lang": "en", "hook": "This garden fed our family for a whole summer.", "show": ["It was a patch of dry dirt behind the garage.", "The kids planted tomato seeds in old yogurt cups.", "Snails ate every single lettuce in the first week.", "By August we were giving away zucchini to strangers."]},
+  {"lang": "en", "hook": "Nobody warns you what a first flat really costs.", "show": ["The deposit emptied my savings account in one click.", "The boiler broke on the coldest night of January.", "I ate pasta at a folding table for two months.", "Still, turning my own key felt incredible."]},
+  {"lang": "en", "hook": "The Eiffel Tower was supposed to be torn down.", "show": ["Artists in Paris called it an ugly iron monster.", "The city only gave it a permit for twenty years.", "Radio antennas on the top saved its life.", "Today millions of tourists queue to go up."]},
+  {"lang": "en", "hook": "My dog was scared of everything when we adopted him.", "show": ["He hid under the bed for three days.", "A passing truck made him shake all over.", "We sat on the kitchen floor and waited.", "Now he sleeps on his back on the sofa."]},
+  {"lang": "en", "hook": "I lost a big client because of one email.", "show": ["I wrote it angry, late at night, on my phone.", "The next morning my stomach dropped.", "I drove to their office with two coffees.", "An honest apology in person kept the door open."]},
+  {"lang": "en", "hook": "Most people clean their windows the wrong way.", "show": ["They wash them in the middle of a sunny afternoon.", "Paper towels leave lint all over the glass.", "A bucket of warm water and a drop of soap is enough.", "Pull the squeegee from top to bottom."]},
+  {"lang": "es", "hook": "Mi abuela hacía el mejor arroz de la familia.", "show": ["Cocinaba en una paellera negra sobre fuego de leña.", "Compraba las verduras en el mercado de los sábados.", "Nunca escribió la receta en ningún papel.", "Ahora la preparo con mis hijos cada domingo."]},
+  {"lang": "es", "hook": "Viajé sola por primera vez a los sesenta años.", "show": ["Hice la maleta tres veces la noche anterior.", "En el aeropuerto casi me doy la vuelta.", "Me perdí por las calles estrechas de Lisboa.", "Volví con amigas nuevas de medio mundo."]},
+  {"lang": "es", "hook": "Tu coche gasta más gasolina de la que debería.", "show": ["Las ruedas van casi siempre con poco aire.", "Llevas en el maletero cosas que no usas nunca.", "Aceleras fuerte justo antes de un semáforo en rojo.", "Con tres cambios ahorras dinero cada mes."]}
+ ]
+}

@@ -498,6 +498,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - **31 December, product:** the person now chooses a line's delivery by ear (three versions in about 30 s, rebuild about 3.5 min). One hand-checked round on the real app; the owner has not tried it yet.
 - 2026-12-31: product fault fixed: in an English script the word "once" was read as Spanish 11 and drawn as a big "11" (and Spanish "ten" as 10). Number words are now read in the script's language. Scene checks 93/0.
+- **2026-12-31, automatic pictures** (doc 111). 40 new sentences, one judge (Claude), mixed and unlabelled: today's choice 17 good, 14 loose, 7 bad, 2 none. Looking at every candidate (before, 82 of 212 were skipped on the first 16) and refusing black and white photos and portraits: 18, 15, 6, 1. Failed its pass rule, not shipped. The writer's picture reading as chooser was no better on the first 16. Misses that remain: figures of speech searched literally, lost names, things the free list lacks. A stock library is the untried lever (Pexels has stopped new keys; Pixabay has not).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

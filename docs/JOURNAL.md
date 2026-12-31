@@ -771,3 +771,7 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 ## 2026-12-31, example videos for the website
 
 Eight examples rendered in the owner's own face and voice. First batch had blank scenes because the queue script skipped the picture step (my mistake). Second batch showed an "11" on the English word "once": fixed. Automatic pictures are still the weak part: some are off-topic (a page of text, a child for "surprised me") and were swapped by hand.
+
+## 2026-12-31, why the automatic pictures miss
+
+Measured the three steps (search words, search, choice). Two clear faults: many candidates are never looked at, and black and white photos or strangers' portraits get through. Fixing both looked good on 16 sentences and did nothing on 40 new ones, so the change was taken out again. The free photo list is the limit more than the choosing is. Test set and script stay (`harness/eval/p97_pictures.py`), doc 111.
