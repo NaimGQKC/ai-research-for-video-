@@ -1,6 +1,6 @@
 """Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
-import ctypes, json, msvcrt, os, shutil, subprocess, sys, threading, time
+import ctypes, glob, json, msvcrt, os, shutil, subprocess, sys, threading, time
 sys.path.append(os.path.dirname(os.path.abspath(__file__))); import night
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 ONE = threading.Lock()
@@ -82,6 +82,12 @@ def my_turn(d, mine):
             with open(f"{up}/{x}/run.lock", "a+") as f: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
         except OSError: return False   # its program lives
     return True
+def tidy(d):   # a finished video leaves about 0.3 GB behind that nothing reads again: the mouth as it was drawn, before it was pasted.  And of the older versions the last three stay (31 December: 66 GB of drawings had piled up)
+    for f in glob.glob(f"{tv_paths.WORK}runs/soc_{os.path.basename(d)}_*/raw.npz"):
+        try: os.remove(f)
+        except OSError: pass
+    V = sorted((x for x in os.listdir(d + "/before") if x.isdigit()), key=int) if os.path.isdir(d + "/before") else []
+    for x in V[:-3]: shutil.rmtree(f"{d}/before/{x}", ignore_errors=True)
 if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
@@ -106,6 +112,6 @@ if __name__ == "__main__":
             shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
         ok and old.get("base") and learn(os.path.dirname(d), (old.get("worked", 0) + time.time() - json.load(open(d + "/state.json", encoding="utf-8"))["started"]) / old["base"])
-        ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
+        ok and tidy(d); ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
     finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)

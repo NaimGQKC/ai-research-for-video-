@@ -1,0 +1,96 @@
+# Web version: what to build
+
+Read this first if you work on the web version. You need nothing from the owner's laptop. Written 31 December 2026.
+
+## What it is
+A free tool that makes short vertical videos of **you** talking. You film yourself once (45 seconds). From then on you type what you want to say and get a finished video: your face, your voice, pictures, captions. In English and in Spanish.
+
+The promise: what HeyGen makes you pay for, free and as often as you want, for people who are not technical. Any subject, any trade. The person's own words are used word for word.
+
+There are two ways to run it:
+
+| | Status |
+|---|---|
+| On your own Windows computer | works, code in `harness/product/app` (screens) and `harness/product/connector` + `harness/product/social` (the engine) |
+| **In the browser, on a server with a graphics card** | **to be built: this brief** |
+
+The engine needs a graphics card. **It cannot run on Vercel or in your chat.** So build everything around it, with a pretend engine, until a real one is connected.
+
+## Build this, in this order
+1. **The screens, as a web app**, clickable from start to end with the pretend engine.
+2. **The server part**: sign-in, storage, a queue of jobs, and the calls listed below.
+3. **The pretend engine**: takes a job, reports its steps for about a minute, returns a sample video without a real person in it (an animated drawing is fine).
+4. **A door for the real engine**: one worker takes one job at a time (`next job`, `progress`, `done`, `failed`), signed with a secret key. The owner's laptop or a rented card can be that worker later.
+5. Phone size as well as desktop. Most people will film with their phone.
+
+Not now: payments, teams, an editor with a timeline, posting to social networks, an ideas feed.
+
+## The screens
+Copy the behaviour of `harness/product/app/index.html`. All texts are in `harness/product/app/words.js`, English and Spanish: reuse them, and change only what is about "this computer" or "Windows".
+
+| Screen | What the person does |
+|---|---|
+| 1. Film yourself | records 45 seconds or chooses a file, gives a name, ticks that it is them |
+| 2. Now excited (can be skipped) | 15 seconds, used for the first sentence of each video |
+| 3. Is this you? | hears the copied voice: "That's me" or "That's not me" |
+| 4. Write | chooses who is in the video (or films a new look), types 8 to 160 words |
+| 5. This is your video | sees all scenes; taps a picture to change it; chooses one of three weights; opens More choices (talking speed, seconds of face, times the mouth is drawn, big words) |
+| 6. Making | progress, time left, listens to the voice early. **Online: "We'll email you when it's ready."** |
+| 7. Watch | downloads it, copies the text for the post, or changes something |
+| 8. What should change? | taps any scene for another picture; types directly in the sentences; one button makes all changes at once |
+| 9. My videos | all videos and people; delete a video; forget a person |
+
+## The calls
+Every call is `POST /api/NAME` with a JSON body. An error is `{"error": "code"}`; the sentences for the codes are under `err` in `words.js`. The working versions are in `harness/product/app/app.py`.
+
+| Call | Sends | Gets back |
+|---|---|---|
+| `home` | nothing | `people: [{id, name, langs, energy, poster}]`, `videos: [{id, topic, state, seconds, weight, url, poster}]` |
+| `film?yes=1&name=…` | the film itself | `{id}`; add `of` (a person) for another language, `energy` for the excited film |
+| `person` | `i` | `{state: working, ready or failed, step}` |
+| `person_yes`, `person_again`, `person_away` | `i` | keep the voice, try another one, forget the person |
+| `words` | `text, who` | a plan: `{script, seconds, minutes: {feather, middle, heavy}, shots: [{show, say, text, picture, can, acted}]}` |
+| `plan` | `k` (the script) | the same plan again |
+| `dress` | `k` | the plan with pictures found for it |
+| `pictures` | `q` | `{list: [{title, small, words}]}` |
+| `picture` | `k, shot, title, small` | the plan with another picture |
+| `own_picture` | the image itself | `{title, small}` |
+| `minutes` | `k, face, passes` | `{feather, middle, heavy}` in minutes |
+| `make` | `k, weight, face, speed, passes` | `{id}` |
+| `video` | `i` | `{state, step, worked, left, ahead, sound, url, poster, post, lines: [{say, unsure}], cards: [{n, kind, at, to, still, say, picture}]}` |
+| `change` | `i, pictures: {scene: {title, small}}, lines: [{say, new}]` | all changes in one job; an empty `new` means: say it again |
+| `moment` | `i, what: "redraw", at, to` | draws the mouth of one scene again |
+| `back`, `stop`, `go_on`, `away` | `i` | the version before, stop, continue, delete |
+
+States of a video: `waiting`, `making`, `finished`, `failed`, `stopped`. Steps while making: `waiting`, `voice`, `face`, `finish`.
+
+Weights: feather = 1 pass, about 6 seconds of face; middle = 2 passes (the normal choice); heavy = 4 passes, more tries of the voice. A 20-second video takes about 5 to 11 minutes on one graphics card like an RTX 2080, so it is **always a job in a queue, never a waiting web request**.
+
+## Rules that are decided
+- **Simple before everything.** Somebody of 50 does it alone, with nothing to learn. Few words, no technical words, no English on the Spanish pages.
+- **Look:** black, big type, real video as the main thing, yellow `#ffd60a` for the one main button. No blocks of flat colour, no template look.
+- **Never limit what people write.** Their own text is used word for word. Our writing help is only an offer.
+- No "made with AI" label on the video. A line on the watch screen recommends switching on the app's own AI setting.
+- **Faces and voices are the most private thing there is.** They are stored privately, never behind an open link, and links run out. "Forget this person" really deletes the film, the face and the voice. Nothing is used to train anything. Only your own face, or somebody who said yes.
+- No real person's face, name or voice on public pages, in tests or in this repository without that person's yes. **The owner has not yet agreed to a public video of themselves: ask first.** No invented customers, numbers or reviews.
+- Budget: 0 euros. Free plans only. Do not rent anything, enter a card, or put anything live without the owner's yes.
+- This repository is **public**: no keys, no films, no voices, no email addresses.
+
+## Choices left open: suggest one, briefly, before building
+- Where it lives. The owner has the site thecompasslabs.com and wanted this project under `/research` there.
+- Which service for sign-in, storage and queue (free plan, private files, data in Europe).
+- How much a visitor may make for free online. A card costs roughly 2 to 3 cents a video when rented (`docs/research/74-cheapest-cloud.md`, calculated, never tried).
+
+## Where to look
+| For | Read |
+|---|---|
+| The screens and texts | `harness/product/app/index.html`, `words.js`, `app.py` |
+| What HeyGen's screens do well and badly | `docs/research/109-heygen-walkthrough.md` |
+| What to build into the app, and why | `docs/research/105-what-to-build-into-the-app.md` |
+| Why people want this | `docs/research/95-why-people-want-this.md` |
+| All results, with what was withdrawn | `docs/RESEARCH_REPORT.md` |
+
+`CLAUDE.md` in the root is about the research on the laptop (graphics card, Windows). Its rules on how to talk to the owner also count here: short answers, simple words, one question at a time. The rest does not concern the web version.
+
+## Done means
+Somebody who has never seen it goes from filming to a finished sample video on a phone, in both languages, without asking anything; every button was really pressed; closing the page in the middle loses nothing.

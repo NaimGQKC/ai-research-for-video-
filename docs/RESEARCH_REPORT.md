@@ -489,6 +489,9 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - 2026-12-31: One 20 s video through the real app, two passes, on the graphics card: 404 s (estimate 480 s); changing two pictures afterwards 62 s. n = 1.
 
+- **31 December, voice stress (doc 110, A):** our own measure (pitch, loudness, length per syllable) tells which word was stressed in 99.2 % of 133 pairs of an actor's readings (95 % 97.5 to 100; pass rule 85 %). Not yet shown: that picking among our own tries by it makes a better voice.
+- **31 December, app:** words are typed directly on the change page and all changes are made in one go; 215 of 215 app checks pass. Two bugs found by use: the picture search took no typing, and a chosen picture moved when its sentence was reworded. Both fixed.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

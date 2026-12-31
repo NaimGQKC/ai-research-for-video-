@@ -3,9 +3,9 @@ It is a small web page served to this computer only (127.0.0.1).  All the work i
 People: SETTINGS.json (the same file as the connector's).  A film being checked: VIDEOS/people/ID/state.json."""
 import os, sys; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H), os.path.dirname(H) + "/connector"]; import tv_paths
 from concurrent import futures
-import glob, hashlib, json, mimetypes, re, secrets, shutil, socket, subprocess, threading, time, urllib.parse, webbrowser
+import difflib, filecmp, glob, hashlib, json, mimetypes, re, secrets, shutil, socket, subprocess, threading, time, urllib.parse, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-import night, server as S, writer
+import night, server as S, writer; facetime = S.facetime
 os.environ["PATH"] = S.ENV["PATH"]   # Windows looks for ffmpeg on our own path, not on the one handed to the child
 from mcp.server.fastmcp.exceptions import ToolError
 OUT = S.OUT; PEOPLE = OUT + "/people"; PICS = OUT + "/pictures"; TOKEN = secrets.token_urlsafe(16); DRY = S.C.get("dry"); ONE = threading.RLock()
@@ -207,12 +207,18 @@ def picture(k, shot, title, small=""):   # title empty: back to the plain card
         sys.path.insert(0, S.SOC); import pack; threading.Thread(target=pack.fetch, args=(title[3:], PICS), daemon=True).start()
     return plan(save_script(K))
 
+def minutes(k, face=None, passes=None):   # the same three times as in plan(), for the person's own numbers
+    Y = script(k)["story"]; face, passes = number(face, 5, 60), number(passes, 1, 4); return {w: S.estimate(Y, a["quality"], face or a.get("face_seconds"), passes or a.get("mouth_passes")) for w, a in WEIGHTS.items()}
+def number(v, lo, hi):
+    try: n = int(float(v)) if v else 0
+    except (TypeError, ValueError): return 0
+    return max(lo, min(hi, n)) if n else 0
 # ---- videos
-def make(k, weight="middle", face=None):
+def make(k, weight="middle", face=None, speed="same", passes=None):
     a = dict(WEIGHTS.get(weight) or WEIGHTS["middle"]); script(k)
-    try: face = int(float(face)) if face else 0
-    except ValueError: face = 0
-    if face: a["face_seconds"] = max(5, min(60, face))
+    if n := number(face, 5, 60): a["face_seconds"] = n
+    if n := number(passes, 1, 4): a["mouth_passes"] = n
+    if speed in ("calmer", "faster"): a["talking_speed"] = speed
     busy = any(read(f, {}).get("state") == "making" for f in glob.glob(OUT + "/*/state.json"))   # Windows borrows about 3 GB of disk while a video is made and gives them back
     if shutil.disk_usage(tv_paths.WORK).free < (1.5e9 if busy else 4e9): raise Stop("disk")
     FINDER.close()
@@ -230,7 +236,7 @@ def video(i, full=True):
     if st in ("making", "waiting"): r.update(S.progress(D, s) if st == "making" else before_me(i, s))
     r["topic"] = title(D, r["topic"]); r.update(seconds=seconds(D) if st == "finished" else 0, weight=dict(light="feather", normal="middle", best="heavy").get(s.get("level"), ""))
     if not full: return r
-    Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(cards=cards(i, Y) if st == "finished" else [], lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=open(P[0], encoding="utf-8").read().strip() if P else Y.get("post", ""), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
+    Y = read(D + "/story.json", dict(scenes=[])); un = read(D + "/unsure.json", {}); P = sorted(glob.glob(D + "/post*.txt")); r.update(cards=cards(i, Y) if st == "finished" else [], lines=[dict(say=x["say"], unsure=x["id"] in un) for x in Y["scenes"] if x.get("say")], person=next((k for k, p in S.fresh().items() if p["clip"] == Y.get("person")), None), post=for_the_post(open(P[0], encoding="utf-8").read() if P else Y.get("post", "")), name=plain_name(i), before=len(versions(D)), battery=night.battery(), undone=bool(s.get("undone")), sound=f"/m/sound/{i}?{os.path.getmtime(D + '/mix.wav'):.0f}" if st == "making" and os.path.exists(D + "/mix.wav") and os.path.getmtime(D + "/mix.wav") > s.get("started", 0) else None)
     if st == "failed" or s.get("undone"):
         m = re.search(r"no good take for ([\w, ]+):", s.get("error") or ""); say = {x["id"]: x.get("say") for x in Y["scenes"]}; r.update(why="voice" if m else "disk" if re.search("disk is full|No space left", s.get("error") or "") else "fault", bad=[say.get(x) for x in m[1].split(", ")] if m else [])
     return r
@@ -273,20 +279,33 @@ def line(i, say, new=""):
     try: S.change_line(id=i, line=say, new_words=new.strip() or None)
     except ToolError as e: S.say(e); raise Stop("line_long" if "words; 4 to" in str(e) else "no_line" if "No line has" in str(e) else "in_use" if "This video is" in str(e) else "fault")
     return video(i)
-def cards(i, Y):   # the cards of a finished video and the photo behind each, for the page where they are changed
+def cards(i, Y):   # every scene of a finished video, for the page where they are changed.  kind "photo": a photo stands in it or behind it; "acted" (a chat, a call) and "face" can become a photo
+    try: t = facetime.spoken(f"{OUT}/{i}", Y)
+    except (OSError, ValueError, KeyError): t = None
+    skip = set((Y.get("hooks") or [])[1:]); at0, f = {}, 0
+    for x in Y["scenes"] if t else []:
+        if x["id"] not in skip: at0[x["id"]] = f; f += t[1][x["id"]]
+    when = lambda h: round((at0[h["at"][0]] + facetime.frame(t[0], *h["at"])) / 25, 2) if t and h["at"][0] in at0 and h["at"][1] < len(t[0][h["at"][0]]) else None
     say = {x["id"]: (x.get("say") or "").split() for x in Y["scenes"]}; main = (Y.get("hooks") or [])[1:]; L = []
     for n, (a, b) in enumerate(zip(Y.get("shots", []), Y.get("shots", [])[1:] + [None])):
         l, w = a["at"]; p = (Y.get("images", {}).get(a.get("back")) or "") if a.get("back") else ""
-        if a["show"] == "art" and a["art"] not in S.ACT.PLAIN and l not in main: L.append(dict(n=n, say=" ".join(say.get(l, [])[w:b["at"][1] if b and b["at"][0] == l else None]), text=S.ACT.label(a), picture=f"/m/art/{i}.{os.path.basename(p)}" if p.startswith("art/") else ""))
+        if l in main: continue
+        kind = "photo" if a["show"] == "art" and a["art"] not in S.ACT.PLAIN else "acted" if a["show"] == "art" else "face"; T0 = when(a); T1 = (when(b) if b else f / 25) if T0 is not None else None
+        if T0 is not None and T1 is None: T1 = T0 + 1
+        L.append(dict(n=n, kind=kind, at=T0, to=T1, still=f"/m/scene/{i}.{int(1000 * (T0 + .7 * (T1 - T0)))}" if T0 is not None and T1 > T0 else "", say=" ".join(say.get(l, [])[w:b["at"][1] if b and b["at"][0] == l else None]), text=S.ACT.label(a) if kind != "face" else [], picture=f"/m/art/{i}.{os.path.basename(p)}" if p.startswith("art/") else ""))
     return L
-def swap(i, change):   # {"3": {"title", "small"}}: other photos in a finished video, an empty title is a plain card.  Voice and mouth stay, only the editing runs again
-    D = folder(i); known(D); s = S.state(i); f = D + "/story.json"; Y = read(f); P = read(D + "/photos.json", {})
-    if s["state"] != "finished": raise Stop("in_use")
+def put_photos(D, i, Y, P, change):   # {"3": {"title", "small"}}: other photos in the scenes, an empty title is a plain card.  True: a face or a drawing became a photo
     if not isinstance(change, dict) or not change: raise Stop("fault")
-    can = {str(c["n"]) for c in cards(i, Y)}; same = Y.get("shots") == Y.get("face_made"); todo = []
+    can = {str(c["n"]): c["kind"] for c in cards(i, Y)}; other = [n for n in change if can.get(n) in ("acted", "face")]; frozen = bool(other); same = Y.get("shots") == Y.get("face_made"); todo = []
     for n, c in change.items():
         if n not in can or not isinstance(c, dict): raise Stop("fault")
         t = str(c.get("title") or ""); t = photo_title(t) if t else ""; todo.append((Y["shots"][int(n)], t))
+        if n in other and not t: raise Stop("fault")
+    if other and not any(h["show"] in facetime.FACE and str(n) not in change for n, h in enumerate(Y["shots"])): raise Stop("keep_face")
+    if frozen:   # a face or a drawing becomes a photo: the scenes as they are on screen now are the plan from here on
+        for k in ("shots_full", "face_made", "face_seconds", "cover"): Y.pop(k, None)
+        same = False
+        for n in other: h = Y["shots"][int(n)]; at = h["at"]; h.clear(); h.update(at=at, show="art", art="photo", tone="paper", mark=[])
     for h, t in todo:
         new = "r" + hashlib.sha1(t.encode()).hexdigest()[:8] if t else ""
         if t: P[new] = t; Y["images"][new] = next((f"art/{new}.{e}" for e in ("jpg", "png") if os.path.exists(f"{D}/art/{new}.{e}")), new + ".jpg")
@@ -297,15 +316,47 @@ def swap(i, change):   # {"3": {"title", "small"}}: other photos in a finished v
         if full and not own: old = h.get("back"); Y["spare"] = [x for x in Y.get("spare", []) if x["at"] != at and (not old or x["back"] != old)] + [dict(at=at, back=new)]   # a face moment that became a card: its photo comes from the spare ones
         if own: put(own)
         for x in Y["shots"], Y.get("face_made") or []: [put(q) for q in x if q["at"] == at]
+    return frozen
+def moved(old, new, k):   # where word k of the old sentence is in the new one
+    a, b = ([w.strip(".,;:!?").lower() for w in t.split()] for t in (old, new))
+    for tag, i, i2, j, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if i <= k < i2: return min(j + k - i, max(j, j2 - 1), len(b) - 1)
+    return min(k, len(b) - 1)
+def stays(Y, line, k, back):   # the photo goes to the scene of that line that starts nearest to word k, or gets a scene of its own there
+    own = [h for h in Y["shots"] if h["at"][0] == line]
+    if any(h.get("back") == back for h in own): return
+    photo = dict(show="art", art="photo", tone="paper", mark=[], back=back); h = min(own, key=lambda h: abs(h["at"][1] - k))
+    if abs(h["at"][1] - k) <= 2: at = h["at"]; h.clear(); h.update(at=at, **photo)
+    else: Y["shots"].insert(Y["shots"].index(next((q for q in own if q["at"][1] > k), own[-1])) + (not any(q["at"][1] > k for q in own)), dict(at=[line, k], **photo))
+def change(i, pictures=None, lines=None):   # everything the person changed on the page, in one go.  lines: [{"say": as it is now, "new": other words, or empty to hear it said again}]
+    D = folder(i); known(D); s = S.state(i); f = D + "/story.json"; Y = read(f); P = read(D + "/photos.json", {}); J = read(D + "/said.json"); lines = lines or []
+    if s["state"] != "finished": raise Stop("in_use")
+    if not pictures and not lines or not isinstance(lines, list) or not all(isinstance(x, dict) and str(x.get("say") or "").strip() for x in lines): raise Stop("fault")
+    facts = read(D + "/facts.json", []); mine = [(Y["shots"][int(n)]["at"], n) for n in pictures] if isinstance(pictures, dict) and all(re.fullmatch(r"\d{1,2}", n) and int(n) < len(Y["shots"]) for n in pictures) else []
+    if pictures and put_photos(D, i, Y, P, pictures) and J: J["_faces"] = json.dumps([[h["at"], h["show"] in facetime.FACE] for h in facetime.written(Y)])   # less face than before: everything needed is drawn already
+    chosen = {tuple(at): next((h.get("back") for h in Y["shots"] if h["at"] == at), None) for at, _ in mine}; said = {" ".join(x["say"].split()): x["id"] for x in Y["scenes"] if x.get("say")}
+    for x in lines:
+        new = " ".join(str(x.get("new") or "").split()); old = " ".join(str(x["say"]).split())
+        if new and len(new.split()) < 4: raise Stop("line_short")
+        if old not in said: raise Stop("no_line")
+        try: S.edit_line(Y, facts, s.get("topic", ""), old, new or None)
+        except ToolError as e: S.say(e); raise Stop("line_long" if "words; 4 to" in str(e) else "no_line" if "No line has" in str(e) or "More than one" in str(e) else "fault")
+        for (l, k), b in chosen.items():
+            if l == said[old] and b: stays(Y, l, moved(old, new or old, k), b)   # they chose a photo for this line and gave it other words: the photo stays where they put it
+    if not any(h["show"] in facetime.FACE for h in Y["shots"]): raise Stop("keep_face")
     v = S.keep_before(D); [os.replace(x, v + "/" + os.path.basename(x)) for x in glob.glob(f"{D}/{i}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(x)]
-    write(f, Y); write(D + "/photos.json", P); FINDER.close(); write(D + "/state.json", dict(state="waiting", asked=time.time(), topic=s.get("topic", ""), level=s.get("level", "normal"), guess=120)); S.launch(D); return video(i)
-def moment(i, what, at):
+    ids = {x["id"] for x in Y["scenes"] if " ".join((x.get("say") or "").split()) in {" ".join(str(q.get("new") or q["say"]).split()) for q in lines}}
+    mins = 0 if not lines else 4 + len(lines) if not S.NOCARD else max(5, S.minutes(dict(scenes=[x for x in Y["scenes"] if x["id"] in ids], shots=[h for h in Y["shots"] if h["at"][0] in ids]), "normal") - 10)
+    if J: write(D + "/said.json", J)
+    write(f, Y); write(D + "/photos.json", P); write(D + "/facts.json", facts); FINDER.close(); write(D + "/state.json", dict(state="waiting", asked=time.time(), topic=s.get("topic", ""), level=s.get("level", "normal"), guess=mins * 60 or 120)); S.launch(D); return video(i)
+def swap(i, change): return globals()["change"](i, pictures=change)
+def moment(i, what, at, to=None):
     D = folder(i)
     if what not in ("cover", "redraw"): raise Stop("fault")
     known(D)
-    try: at = float(at)
+    try: at = float(at); to = float(to) if to is not None else None
     except (TypeError, ValueError): raise Stop("no_face_there")
-    try: S.fix_moment(id=i, what=what, from_second=max(0, at - .7), to_second=at + .7)
+    try: S.fix_moment(id=i, what=what, from_second=max(0, at - .7) if to is None else at + .04, to_second=at + .7 if to is None else max(at + .1, to - .04))
     except ToolError as e: S.say(e); raise Stop("in_use" if "This video is" in str(e) else "no_face_there" if re.search("no face|nothing is on screen", str(e)) else "fault")
     return video(i)
 def away(i):
@@ -317,13 +368,38 @@ def downloads():
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k: return os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0])
     except OSError: return os.path.expanduser("~/Downloads")
-def save(i):
+def settled(): return read(S.CF).get("downloads") or downloads()
+def clean(name):   # what a person typed as the name of a file
+    n = " ".join(re.sub(r'[<>:"/\\|?*\x00-\x1f]', " ", str(name or "")).split())[:80].strip(" .")
+    return "video " + n if re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", n) else n[:-4].strip(" .") if n.lower().endswith(".mp4") else n
+def plain_name(i): return re.sub(r"-[0-9a-f]{5}(-.*)?$", "", i)
+def save(i, name=""):
     folder(i); f = file_of(i)
     if not f: raise Stop("no_video")
-    d = S.C.get("downloads") or downloads(); os.makedirs(d, exist_ok=True); n = re.sub(r"-[0-9a-f]{5}(-.*)?$", "", i); o = f"{d}/{n}.mp4"; k = 2
-    while os.path.exists(o) and os.path.getsize(o) != os.path.getsize(f): o = f"{d}/{n}-{k}.mp4"; k += 1
-    shutil.copy2(f, o); return dict(file=os.path.basename(o), folder=os.path.basename(d))
+    d = settled(); n = clean(name) or plain_name(i); o = f"{d}/{n}.mp4"; k = 2
+    try:
+        os.makedirs(d, exist_ok=True)
+        while os.path.exists(o) and not filecmp.cmp(o, f, shallow=False): o = f"{d}/{n}-{k}.mp4"; k += 1
+        shutil.copy2(f, o)
+    except OSError: raise Stop("no_folder")
+    return dict(file=os.path.basename(o), folder=os.path.basename(d.rstrip("/\\")) or d)
+def choose_folder():   # the folder window of Windows; nothing chosen: nothing changes
+    J = read(S.CF); d = J.get("folder_test")
+    if not d:
+        ps = "Add-Type -AssemblyName System.Windows.Forms; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.SelectedPath = $env:TV_D; $o = New-Object System.Windows.Forms.Form -Property @{TopMost = $true}; if ($d.ShowDialog($o) -eq 'OK') { [Console]::Out.Write($d.SelectedPath) }"
+        d = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], env=dict(os.environ, TV_D=os.path.normpath(settled())), capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=600).stdout.decode("utf-8", "replace").strip()
+    if d:
+        with ONE: J = read(S.CF); J["downloads"] = d.replace("\\", "/"); write(S.CF, J)
+    return dict(folder=os.path.basename(settled().rstrip("/\\")) or settled())
+UPLOAD = dict(tiktok="https://www.tiktok.com/tiktokstudio/upload", instagram="https://www.instagram.com/", youtube="https://www.youtube.com/upload", linkedin="https://www.linkedin.com/feed/?shareActive=true")
+def post_to(i, where, name=""):   # the file is saved and the site's own upload page opens, in the person's usual browser where they are signed in; they post it themselves
+    if where not in UPLOAD: raise Stop("fault")
+    r = save(i, name)
+    if not read(S.CF).get("dry"): webbrowser.open(UPLOAD[where])
+    return dict(r, opened=UPLOAD[where])
 def show(i): folder(i); f = file_of(i); f and subprocess.Popen(["explorer", "/select,", os.path.normpath(f)]); return {}
+def for_the_post(t):   # without our notes to ourselves, and without the codes of pictures that need no credit
+    t = re.split(r"\n+--- not for the post", t)[0]; t = re.sub(r"(?m)^(Photos|Fotos): (?:pd:\S+ \([^)]*\)(?:, )?)+\n?", "", t); return re.sub(r"pd:\S+ \([^)]*\), |, pd:\S+ \([^)]*\)", "", t).strip()
 def lid(): subprocess.Popen(["control.exe", "/name", "Microsoft.PowerOptions", "/page", "pageGlobalSettings"]); return {}   # only opens the page of Windows; the person decides
 def idea(text, lang="en"):   # a first draft, written on this computer
     text = " ".join(text.split())[:600]
@@ -373,6 +449,11 @@ def dress(k):   # every card without a picture gets one by itself; the person ca
         k = save_script(K)
     return plan(k)
 def cloud(): d = os.environ.get("OneDriveConsumer") or os.environ.get("OneDrive"); return d if d and os.path.isdir(d) else None
+def to_phone(i, name=""):   # one finished video into the person's own OneDrive folder; it opens there on their phone
+    folder(i); f = file_of(i); J = read(S.CF)
+    if not f: raise Stop("no_video")
+    if not cloud(): raise Stop("no_cloud")
+    d = J.get("phone") or J.get("phone_test") or cloud() + ("/Tus vídeos" if J.get("lang") == "es" else "/Videos of you"); os.makedirs(d, exist_ok=True); shutil.copy2(f, f"{d}/{clean(name) or plain_name(i)}.mp4"); return dict(folder=os.path.basename(d))
 def phone(on):   # finished videos also go to the person's own OneDrive folder, so they open on their phone; run.py does the copying
     if on and not cloud(): raise Stop("no_cloud")
     with ONE:
@@ -399,9 +480,9 @@ def home():
         try: L.append(video(x, False))
         except (Stop, OSError, ValueError, KeyError) as e: S.say(f"{x}: {e!r}")   # one broken folder must not empty the list
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
-    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
+    return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), folder=os.path.basename(settled().rstrip("/\\")) or settled(), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(warm=warm, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(warm=warm, choose_folder=choose_folder, post_to=post_to, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]
@@ -410,6 +491,12 @@ def media(p):   # address -> file
     if k == "art":
         i, _, n = i.partition("."); f = f"{folder(i)}/art/{n}"
         return f if re.fullmatch(r"[a-z0-9_]{1,24}\.(jpg|png)", n) else None
+    if k == "scene":   # one picture out of the finished video, at a thousandth of a second
+        i, _, n = i.partition("."); D = folder(i); v = file_of(i)
+        if not v or not re.fullmatch(r"\d{1,6}", n): return None
+        d = f"{D}/stills/{int(os.path.getmtime(v))}"; f = f"{d}/{n}.jpg"
+        if not os.path.exists(f): os.makedirs(d, exist_ok=True); [shutil.rmtree(x, ignore_errors=True) for x in glob.glob(D + "/stills/*") if os.path.basename(x) != os.path.basename(d)]; ffmpeg("-ss", str(int(n) / 1000), "-i", v, "-vf", "scale=216:-2", "-frames:v", "1", f)
+        return f
     if k == "poster":
         D = folder(i); f = D + "/poster.jpg"; v = file_of(i)
         if v and (not os.path.exists(f) or os.path.getmtime(f) < os.path.getmtime(v)): ffmpeg("-ss", "0.6", "-i", v, "-vf", "scale=360:-2", "-frames:v", "1", f)

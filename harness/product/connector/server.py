@@ -255,10 +255,11 @@ def check_script(topic: Annotated[str, Field(description="a few words, used as t
 def make_video(script_id: Annotated[str, Field(description="from my_script or check_script")], quality: Annotated[Literal["light", "normal", "best"], Field(description="light: quickest, normal: the usual, best: slowest")] = "normal",
                face_seconds: Annotated[int | None, Field(ge=5, description="only if the user asks: how many seconds of the video show their face (at least 5); the rest is cards and photos. Less face is made much faster, more face is more personal. Leave out for about half")] = None,
                mouth_passes: Annotated[Literal[1, 2, 3, 4] | None, Field(description="only if the user asks to set it: how often the mouth is drawn over; more takes longer and is steadier. Leave out: 2, or 4 for best with a strong graphics card")] = None,
-               smoothing: Annotated[bool | None, Field(description="only if the user asks to set it: calms small twitches of the mouth, a little softer. Leave out: on up to 2 passes, off above")] = None) -> str:
+               smoothing: Annotated[bool | None, Field(description="only if the user asks to set it: calms small twitches of the mouth, a little softer. Leave out: on up to 2 passes, off above")] = None,
+               talking_speed: Annotated[Literal["calmer", "faster"] | None, Field(description="only if the user asks: a little slower or faster than their own way of talking")] = None) -> str:
     """Makes the video from a script that my_script or check_script accepted. Use it after the user agreed to the words. It takes about ten minutes with a strong graphics card and hours without one; the answer comes at once, with an id and the time it needs on this computer. Asking twice for the same script does not make a second video. It never posts anything."""
     if not re.fullmatch(r"[a-z0-9-]{3,60}", script_id) or not os.path.isfile(f"{KEEP}/{script_id}.json"): raise ToolError(f"The script '{script_id}' is unknown or older than 7 days. Call check_script with the draft again.")
-    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else "") + (f"-p{mouth_passes}" if mouth_passes else "") + ("" if smoothing is None else "-smooth" if smoothing else "-raw"); D = f"{OUT}/{i}"; mins = estimate(K["story"], quality, face_seconds, mouth_passes)
+    K = json.load(open(f"{KEEP}/{script_id}.json", encoding="utf-8")); i = script_id + ("" if quality == "normal" else "-" + quality) + (f"-f{face_seconds}" if face_seconds else "") + (f"-p{mouth_passes}" if mouth_passes else "") + ("" if smoothing is None else "-smooth" if smoothing else "-raw") + (f"-{talking_speed}" if talking_speed else ""); D = f"{OUT}/{i}"; mins = estimate(K["story"], quality, face_seconds, mouth_passes)
     film = next((p.get("seconds") for p in fresh().values() if p["clip"] == K["story"].get("person")), None)   # a short film cannot fill a long video with face
     if film and (face_seconds or face_time(K["story"])) > film - 3: face_seconds = max(5, int(film - 3)); mins = estimate(K["story"], quality, face_seconds, mouth_passes)
     if face_seconds: K["story"]["face_seconds"] = face_seconds
@@ -266,6 +267,7 @@ def make_video(script_id: Annotated[str, Field(description="from my_script or ch
         for x in K["story"].pop("spare", []): K["photos"].pop(x["back"], None); K["story"]["images"].pop(x["back"], None)
     if mouth_passes: K["story"]["passes"] = mouth_passes
     if smoothing is not None: K["story"]["smooth"] = smoothing
+    if talking_speed: K["story"]["speed"] = dict(calmer=.92, faster=1.1)[talking_speed]
     hot = next((p.get("opening", {}).get(K["story"].get("lang", "en")) for p in C["people"].values() if K["story"].get("sample") in p["samples"].values()), None)   # their excited recording, for the opening line (owner, 30 December)
     if hot: K["story"]["opening_sample"] = hot
     if os.path.exists(D + "/state.json"):
@@ -300,21 +302,17 @@ def video_status(id: Annotated[str | None, Field(description="empty: list the la
     un = json.load(open(D + "/unsure.json", encoding="utf-8")) if os.path.exists(D + "/unsure.json") else {}; L = {x["id"]: x["say"] for x in json.load(open(D + "/story.json", encoding="utf-8"))["scenes"]}
     return ["Finished:\n" + "\n".join(V) + ("\n\nAsk the user to listen to this line, the tool is not sure that every word is clear: " + " / ".join(L[i] for i in un if i in L) + "\nIf it is wrong: change_line." if un else "") + "\n\nText for the post:\n" + post] + ([Image(path=f)] if os.path.exists(f) else [])
 
-@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
-def change_line(id: Annotated[str, Field(description="the finished video")], line: Annotated[str, Field(description="the sentence as it is now, or its first words")], new_words: Annotated[str | None, Field(description="leave empty to have the same words said again in another way")] = None, new_fact: Annotated[Fact | None, Field(description="needed when the new words contain a new number")] = None) -> str:
-    """Changes ONE line of a finished video: other words, or the same words said again. Everything else stays exactly as it was, so it is quicker than a new video. The version before is kept."""
-    D = folder(id); s = state(id); Y = json.load(open(D + "/story.json", encoding="utf-8")); L = [x for x in Y["scenes"] if x.get("say")]; flat = lambda t: " ".join(re.findall(r"\w+", t.lower()))
-    if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. A line can be changed when it is finished.")
+def edit_line(Y, facts, topic, line, new_words=None):   # one line of a story: other words, or the same said again.  The story is changed in place, nothing is started
+    L = [x for x in Y["scenes"] if x.get("say")]; flat = lambda t: " ".join(re.findall(r"\w+", t.lower()))
     hit = [x for x in L if flat(line) and flat(line) in flat(x["say"])]
     hit = ([x for x in hit if flat(x["say"]) == flat(line)] or hit)[:1] if any(flat(x["say"]) == flat(line) for x in hit) else hit   # the whole line was given: no doubt
     if len(hit) != 1: raise ToolError(("More than one line fits" if hit else "No line has these words") + ". The lines are:\n" + "\n".join(x["say"] for x in L))
     x = hit[0]; Y["shots"] = facetime.written(Y); Y.pop("shots_full", None); Y.pop("face_made", None)   # the face-time choice is applied again when the video is made
     if new_words and flat(new_words) != flat(x["say"]) and Y.get("cover"): Y["cover"] = [c for c in Y["cover"] if c[0] != x["id"]]   # its word places are gone
-    facts = json.load(open(D + "/facts.json", encoding="utf-8")) + ([new_fact.model_dump()] if new_fact else [])
     if new_words and flat(new_words) != flat(x["say"]):
         n = len(new_words.split()); old = len(x["say"].split()); num = lambda t: set(re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", t)))
         if not 4 <= n <= max(22, old + 4): raise ToolError(f"The new line has {n} words; 4 to {max(22, old + 4)} fit here.")
-        if Y.get("kind") != "own" and (bad := sorted(q for q in num(new_words) - num(" ".join(q["fact"] for q in facts) + x["say"] + " " + s["topic"]) if int(q) > 10)): raise ToolError(f"The number {bad[0]} is not in the facts. Ask the user, then give it in new_fact.")
+        if Y.get("kind") != "own" and (bad := sorted(q for q in num(new_words) - num(" ".join(q["fact"] for q in facts) + x["say"] + " " + topic) if int(q) > 10)): raise ToolError(f"The number {bad[0]} is not in the facts. Ask the user, then give it in new_fact.")
         x["say"] = new_words.strip(); x.pop("again", None); hooks = set(Y.get("hooks") or [L[0]["id"]]); i = x["id"]
         if i not in hooks and any(h["at"][0] == i and h["show"] != "face" for h in Y["shots"]):   # its pictures belong to the old words: new ones are planned for this line only.  A line that was all face stays so: a new card could stand right behind the card of the line before (seen on 29 December)
             body = (pictures if Y.get("kind") == "own" else SH.plan)(L[0]["say"], [q["say"] for q in L if q["id"] not in hooks], Y.get("lang", "en")); mine = []
@@ -324,6 +322,13 @@ def change_line(id: Annotated[str, Field(description="the finished video")], lin
         elif i not in hooks: k = next(k for k, h in enumerate(Y["shots"]) if h["at"][0] == i); Y["shots"] = [h for q, h in enumerate(Y["shots"]) if h["at"][0] != i or q == k]   # one face shot; later ones point at old word places
         [h.pop("punch") for h in Y["shots"] if h.get("punch", [""])[0] == i]   # the word on which the face came closer is gone
     else: x["again"] = x.get("again", 0) + 1
+    return x
+@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False})
+def change_line(id: Annotated[str, Field(description="the finished video")], line: Annotated[str, Field(description="the sentence as it is now, or its first words")], new_words: Annotated[str | None, Field(description="leave empty to have the same words said again in another way")] = None, new_fact: Annotated[Fact | None, Field(description="needed when the new words contain a new number")] = None) -> str:
+    """Changes ONE line of a finished video: other words, or the same words said again. Everything else stays exactly as it was, so it is quicker than a new video. The version before is kept."""
+    D = folder(id); s = state(id); Y = json.load(open(D + "/story.json", encoding="utf-8"))
+    if s["state"] != "finished": raise ToolError(f"This video is {s['state']}. A line can be changed when it is finished.")
+    facts = json.load(open(D + "/facts.json", encoding="utf-8")) + ([new_fact.model_dump()] if new_fact else []); x = edit_line(Y, facts, s["topic"], line, new_words)
     mins = max(5, minutes(dict(scenes=[x], shots=[h for h in Y["shots"] if h["at"][0] == x["id"]]), "normal") - 10) if NOCARD else 5   # only this line's voice and face
     v = keep_before(D); [os.replace(f, v + "/" + os.path.basename(f)) for f in glob.glob(f"{D}/{id}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(f)]
     json.dump(Y, open(D + "/story.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); json.dump(facts, open(D + "/facts.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)

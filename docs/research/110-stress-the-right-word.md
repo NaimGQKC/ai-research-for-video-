@@ -23,3 +23,16 @@ Control: the same count for a random other content word of the line. If that ris
 **C. Can the voice be steered?** Only if B says so. Ways without training: capitals, commas around the word, a split line, a recording that stresses strongly as the sample, the lift by hand of trial 34.
 
 **Then the ear.** The owner decides: at most 30 s of sound, same words, picked as now against picked by stress, order hidden.
+
+## Result A (31 December 2026): passes
+
+218 recordings of 101 sentences from StressTest, 133 pairs where the same words are stressed differently. "Right" = our measure says which of the two recordings stressed which word. Run: `harness/eval/p97_stress.py`.
+
+| Measure | Pairs right (95 %) | The word that stands out most is a stressed one |
+|---|---|---|
+| pitch, loudness and length together | 99.2 % (97.5 to 100) | 56 % (chance 19 %, always the last word 24 %) |
+| loudness only | 97.0 % (93.7 to 99.3) | 67 % |
+| length only | 95.5 % (91.6 to 98.5) | 48 % |
+| pitch only | 78.9 % (71.3 to 86.2) | 34 % |
+
+The pass rule was 85 % with the lower limit at 75 %. **Passed.** Two limits: these are an actor's clear readings, so our own takes will differ less; and picking the stressed word out of a single recording is much weaker (56 to 67 %) than telling two readings apart. Next: B.

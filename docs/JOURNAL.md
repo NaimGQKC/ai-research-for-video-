@@ -735,3 +735,13 @@ First two videos planned entirely by the app, the owner's face and voice, middle
 The owner would post both videos. Lips and small sounds are good, the stories we wrote are bad, the voice sometimes misses which word matters, there is a little too much typing. New rule from the owner: how long the face opens the video depends on its length (second 2 to 3 in a short one, 5 or later in a long one). Next: the owner tries the real app.
 
 **31 December, the real app from start to finish.** We typed a new story (69 words) into the real app and pressed the same buttons a person would. The video took 404 seconds; the app had promised 480. Faults found and fixed on the way: a message cut in half, a call the speaker makes shown as an incoming one, an empty screen for three seconds before an email, a picture search of more than a minute (17 seconds for a shorter story now; longer ones still take over 30). Changing a picture afterwards works with a searched and with an uploaded one, and took 62 seconds. The search offered a clock with a swastika whose description did not mention it; the model that looks at photos now rejects such pictures (.110 against at most .068 for 149 others, one example only). Limit: only photo scenes can be changed afterwards, not the acted ones.
+
+## 31 December 2026, night: the owner used the app
+
+- **The picture search did not let you type.** One line of code threw away every key except Enter. The test robot had pasted text instead of typing it, so every test passed. The robot now presses real keys.
+- **Change page rebuilt:** type straight into the sentences, tap any scene (also a chat or your face) to put a picture there, then one button makes all changes. A real run of three changes took 5 minutes.
+- **A second bug found on the way:** a chosen picture landed on another scene when its sentence also got new words. Fixed, with a check.
+- **The text for the post contained picture ID codes and our own notes.** Removed.
+- **New:** name the file, choose the folder, the Windows share window (mail, phone), buttons that save the video, copy the text and open TikTok, Instagram, YouTube or LinkedIn. Posting by program needs each platform's approval, so it waits (doc 93e).
+- **Voice:** our own stress measure passes its first test (doc 110).
+- **Disk:** our work folder had grown to 273 GB, mostly leftovers. A finished video now removes its own drawing leftovers and keeps only the last three older versions.
