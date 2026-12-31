@@ -496,6 +496,8 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - **31 December, stressing the right word (doc 110):** picking among tries by "named word stands out most" fails (best of 8: 23 %). Capitals, commas and a pause each move the named word's score (+0.18, +0.41, +0.24; commas not enough alone, bar +0.48). Commas plus best of 4 reaches +0.92 against an actor's 0.96, exploratory; owner's blind ear test: one win each and a tie, one steered take sounded weird; not adopted.
 
+- **31 December, product:** the person now chooses a line's delivery by ear (three versions in about 30 s, rebuild about 3.5 min). One hand-checked round on the real app; the owner has not tried it yet.
+
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
 2. At least 4 faces, mixed mouth sizes and both languages (now one presenter plus a stock face).

@@ -17,6 +17,16 @@ Read this first if you work on the web version. You need nothing from the owner'
 - Collecting job and email needs a short plain note saying why, and a way to be deleted. Confirm an address with a code before emailing it.
 - It has to be very simple for someone who is not technical.
 
+## Problem reports and how people use it (asked by the owner, 31 December)
+
+**Automatic, after one yes.** Asked once, at sign-up or first start, in plain words ("Help us fix things: the app tells us when something breaks and which buttons you use. Never your face, voice or words."), with a switch to turn it off. No yes, nothing is sent. Europe requires the question.
+
+- **Problems** are sent the moment they happen: a failed step, a page error, a video much slower than promised, the same button pressed again and again, leaving halfway. Step, error, app version, kind of computer. Grouped, limited per computer, and the owner is emailed (the address is a server setting, never in the code).
+- **Movement,** website and laptop app alike: screens opened, buttons tapped, how long, where people give up; on the website also click and scroll heatmaps. Use a free tool with a European server and every text and video masked.
+- **Never:** film, face, voice, words, file names or paths, names, the email address inside an event.
+- A list of open faults that a daily scheduled check can read, so they get picked up and fixed.
+- Say all of this on the privacy page.
+
 ## What it is
 A free tool that makes short vertical videos of **you** talking. You film yourself once (45 seconds). From then on you type what you want to say and get a finished video: your face, your voice, pictures, captions. In English and in Spanish.
 
@@ -77,6 +87,7 @@ Every call is `POST /api/NAME` with a JSON body, and on the laptop an `X-App` he
 | `moment` | `i, what: "redraw", at, to` | draws the mouth of one scene again |
 | `back`, `stop`, `go_on`, `away` | `i` | the version before, stop, continue, delete |
 | `mail_set`, `mail_off`, `mail_where` | | laptop only: email a finished video to the person's own address with their app password. Online: the server sends the "your video is ready" email itself, no password needed |
+| `line_tries` | `i`, `say`, `more` | one line said three new ways without touching the video: `state` working / ready / failed, then `takes` (files with addresses) and `now` (the line as it is). The chosen file goes to `change` as `lines: [{say, new: "", take}]`. Refused as `gpu_busy` while a video is being made |
 | `save`, `to_phone`, `choose_folder`, `phone`, `show`, `lid`, `warm`, `idea` | | laptop only (files, folders, OneDrive, local writer). Online: a download, a share button and the upload links instead |
 
 States of a video: `waiting`, `making`, `finished`, `failed`, `stopped`. Steps while making: `waiting`, `voice`, `face`, `finish`.

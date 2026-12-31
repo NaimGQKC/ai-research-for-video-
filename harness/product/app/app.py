@@ -328,21 +328,41 @@ def stays(Y, line, k, back):   # the photo goes to the scene of that line that s
     photo = dict(show="art", art="photo", tone="paper", mark=[], back=back); h = min(own, key=lambda h: abs(h["at"][1] - k))
     if abs(h["at"][1] - k) <= 2: at = h["at"]; h.clear(); h.update(at=at, **photo)
     else: Y["shots"].insert(Y["shots"].index(next((q for q in own if q["at"][1] > k), own[-1])) + (not any(q["at"][1] > k for q in own)), dict(at=[line, k], **photo))
+def offering(D):   # the line of this video that is being said three ways right now, if any
+    return any((x := read(f, {})).get("state") == "working" and time.time() - x.get("t", 0) < 900 for f in glob.glob(D + "/offer/*/now.json"))
+def line_tries(i, say, more=False):   # hear one line in new ways before anything is remade
+    D = folder(i); known(D); Y = read(D + "/story.json"); flat = lambda t: " ".join(str(t).split())
+    if S.state(i).get("state") != "finished": raise Stop("in_use")
+    if (Y.get("voice") or {}).get("by") == "me": raise Stop("own_voice")
+    x = next((x for x in Y["scenes"] if flat(x.get("say") or "") == flat(say) and x.get("say")), None)
+    if not x: raise Stop("no_line")
+    O = f"{D}/offer/{x['id']}"; now = read(O + "/now.json", {}); fresh = now.get("state") == "working" and time.time() - now.get("t", 0) < 900
+    if not fresh and (more or now.get("say") != flat(say) or now.get("state") != "ready"):
+        if any(S.alive(d) or read(d + "/state.json", {}).get("state") in ("waiting", "making") or offering(d) for d in glob.glob(S.OUT + "/*") if os.path.isfile(d + "/state.json")): raise Stop("gpu_busy")
+        os.makedirs(O, exist_ok=True); now = dict(state="working", say=flat(say), t=time.time()); write(O + "/now.json", now)
+        S.C.get("dry") or S.start(tv_paths.LIPS_PY, "-X", "utf8", os.path.dirname(os.path.abspath(S.__file__)) + "/offer.py", D, x["id"], S.CF)
+    return dict(state=now["state"], line=x["id"], now=f"/m/offer/{i}.{x['id']}.now.wav" if os.path.isfile(f"{D}/{x['id']}.wav") else None, takes=[dict(file=f, url=f"/m/offer/{i}.{x['id']}.{f}") for f in now.get("files", [])] if now["state"] == "ready" else [])
 def change(i, pictures=None, lines=None):   # everything the person changed on the page, in one go.  lines: [{"say": as it is now, "new": other words, or empty to hear it said again}]
     D = folder(i); known(D); s = S.state(i); f = D + "/story.json"; Y = read(f); P = read(D + "/photos.json", {}); J = read(D + "/said.json"); lines = lines or []
-    if s["state"] != "finished": raise Stop("in_use")
+    if s["state"] != "finished" or offering(D): raise Stop("in_use")
     if not pictures and not lines or not isinstance(lines, list) or not all(isinstance(x, dict) and str(x.get("say") or "").strip() for x in lines): raise Stop("fault")
     facts = read(D + "/facts.json", []); mine = [(Y["shots"][int(n)]["at"], n) for n in pictures] if isinstance(pictures, dict) and all(re.fullmatch(r"\d{1,2}", n) and int(n) < len(Y["shots"]) for n in pictures) else []
     if pictures and put_photos(D, i, Y, P, pictures) and J: J["_faces"] = json.dumps([[h["at"], h["show"] in facetime.FACE] for h in facetime.written(Y)])   # less face than before: everything needed is drawn already
     chosen = {tuple(at): next((h.get("back") for h in Y["shots"] if h["at"] == at), None) for at, _ in mine}; said = {" ".join(x["say"].split()): x["id"] for x in Y["scenes"] if x.get("say")}
+    picked = {}
     for x in lines:
         new = " ".join(str(x.get("new") or "").split()); old = " ".join(str(x["say"]).split())
+        if x.get("take") and not new:   # a way of saying it that they heard and chose
+            if old not in said or not re.fullmatch(r"\d+-[1-3]\.wav", str(x["take"])) or not os.path.isfile(f"{D}/offer/{said[old]}/{x['take']}"): raise Stop("no_line")
+            picked[said[old]] = f"offer/{said[old]}/{x['take']}"
         if new and len(new.split()) < 4: raise Stop("line_short")
         if old not in said: raise Stop("no_line")
         try: S.edit_line(Y, facts, s.get("topic", ""), old, new or None)
         except ToolError as e: S.say(e); raise Stop("line_long" if "words; 4 to" in str(e) else "no_line" if "No line has" in str(e) or "More than one" in str(e) else "fault")
         for (l, k), b in chosen.items():
             if l == said[old] and b: stays(Y, l, moved(old, new or old, k), b)   # they chose a photo for this line and gave it other words: the photo stays where they put it
+    for x in Y["scenes"]:
+        if x["id"] in picked: x["take"] = picked[x["id"]]
     if not any(h["show"] in facetime.FACE for h in Y["shots"]): raise Stop("keep_face")
     v = S.keep_before(D); [os.replace(x, v + "/" + os.path.basename(x)) for x in glob.glob(f"{D}/{i}*.mp4") + [D + "/pictures.jpg"] if os.path.exists(x)]
     ids = {x["id"] for x in Y["scenes"] if " ".join((x.get("say") or "").split()) in {" ".join(str(q.get("new") or q["say"]).split()) for q in lines}}
@@ -497,12 +517,14 @@ def home():
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
     return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), mail=(read(S.CF).get("mail") or {}).get("to"), folder=os.path.basename(settled().rstrip("/\\")) or settled(), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
 def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
-API = dict(warm=warm, choose_folder=choose_folder, mail_set=mail_set, mail_off=mail_off, mail_where=mail_where, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
+API = dict(line_tries=line_tries, warm=warm, choose_folder=choose_folder, mail_set=mail_set, mail_off=mail_off, mail_where=mail_where, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
     k, i = (p.split("/") + [""])[2:4]
     if k == "video": folder(i); return file_of(i)
     if k == "sound": return folder(i) + "/mix.wav"
+    if k == "offer":   # one way of saying one line
+        m = re.fullmatch(r"(.+)\.([A-Za-z0-9_]{1,12})\.(\d+-[1-3]\.wav|now\.wav)", i); return (f"{folder(m[1])}/{m[2]}.wav" if m[3] == "now.wav" else f"{folder(m[1])}/offer/{m[2]}/{m[3]}") if m else None
     if k == "art":
         i, _, n = i.partition("."); f = f"{folder(i)}/art/{n}"
         return f if re.fullmatch(r"[a-z0-9_]{1,24}\.(jpg|png)", n) else None
@@ -547,9 +569,13 @@ class Page(BaseHTTPRequestHandler):
         if a > b: s.send_response(416); s.send_header("Content-Range", f"bytes */{n}"); s.send_header("Content-Length", "0"); return s.end_headers()
         s.send_response(206 if r else 200); r and s.send_header("Content-Range", f"bytes {a}-{b}/{n}"); [s.send_header(*x) for x in (("Content-Type", mimetypes.guess_type(f)[0] or "application/octet-stream"), ("Content-Length", b - a + 1), ("Accept-Ranges", "bytes"), ("Cache-Control", "no-cache"), ("Cross-Origin-Resource-Policy", "same-origin"))]; s.end_headers()
         if s.command == "HEAD": return
-        with open(f, "rb") as x:
-            x.seek(a); left = b - a + 1
-            while left and (c := x.read(min(left, 1 << 18))): s.wfile.write(c); left -= len(c)
+        at = a
+        while at <= b:   # open only while a piece is read: a player that waits must not stop the video from being moved or remade
+            try:
+                with open(f, "rb") as x: x.seek(at); c = x.read(min(b - at + 1, 1 << 18))
+            except OSError: c = b""
+            if not c: s.close_connection = True; return   # it was put away meanwhile
+            s.wfile.write(c); at += len(c)
     def do_POST(s):
         u = urllib.parse.urlparse(s.path); q = dict(urllib.parse.parse_qsl(u.query)); n = int(s.headers.get("Content-Length") or 0); s.close_connection = True
         if not s.ours() or s.headers.get("X-App") != TOKEN: return s.out(403, dict(error="reload"))

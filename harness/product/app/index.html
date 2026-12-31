@@ -195,15 +195,30 @@ PG.watch = async id => {
 };
 
 // 6  fix
+async function hear(id, say, chosen, film, pick) {   // the line is said three new ways; the person listens and picks, and only then is anything remade
+  const sound = new Audio(), body = h("div"), alive = () => box.open && body.isConnected; film.pause(); box.onclose = () => sound.pause();
+  const show_ = (...k) => body.replaceChildren(...k), done = () => act(T.close, "link", () => box.close());
+  box.replaceChildren(h("h2", {}, T.hearTitle), h("p.soft", {}, say), body); box.showModal();
+  const load = async more => {
+    show_(h("p", {}, T.hearWait), h(".row", {}, done()));
+    try { let r = await api("line_tries", { i: id, say, more });
+      while (r.state == "working" && alive()) { await new Promise(k => setTimeout(k, 3000)); if (!alive()) return; r = await api("line_tries", { i: id, say }) }
+      if (!alive()) return; if (r.state != "ready") return show_(h("p", {}, T.hearFail), h(".row", {}, act(T.tryAgain, "go", () => load(true)), done()));
+      show_(r.now && h(".row", {}, act(T.hearNow, "no", () => { sound.src = r.now; sound.play() })), ...r.takes.map((k, n) => h(".row", {}, act(fill(T.hearPlay, { n: n + 1 }), "no", () => { sound.src = k.url; sound.play() }), act(chosen == k.file ? T.taken : T.useThat, "go", () => { pick(k.file); box.close() }))),
+        h(".row", {}, act(T.hearMore, "link", () => load(true)), chosen && act(T.asItWas, "link", () => { pick(null); box.close() }), done())) }
+    catch (e) { if (alive()) show_(h("p", {}, said(e)), h(".row", {}, done())) }
+  };
+  load(false);
+}
 PG.fix = async id => {   // everything is changed in place; one button at the end makes it
-  const v = await api("video", { i: id }); if (v.state != "finished") return go("make", id); const f = player(v), pictures = {}, again = new Set(), L = []; api("warm").catch(() => {});
-  const todo = () => L.filter(x => x.t.value.split(/\s+/).filter(Boolean).join(" ") != x.say.split(/\s+/).filter(Boolean).join(" ") || again.has(x)), n = () => todo().length + Object.keys(pictures).length;
-  const bar = h(".row", { id: "changes" }), mk = act("", "go", async () => { const lines = todo().map(x => ({ say: x.say, new: x.t.value.trim() == x.say.trim() ? "" : x.t.value.trim() })); if (lines.some((l, i) => l.new.split(/\s+/).length < 4 && !again.has(todo()[i]))) return note(T.err.line_short); await api("change", { i: id, pictures, lines }); go("make", id) }); bar.append(mk);
+  const v = await api("video", { i: id }); if (v.state != "finished") return go("make", id); const f = player(v), pictures = {}, L = []; api("warm").catch(() => {});
+  const todo = () => L.filter(x => x.t.value.split(/\s+/).filter(Boolean).join(" ") != x.say.split(/\s+/).filter(Boolean).join(" ") || x.take), n = () => todo().length + Object.keys(pictures).length;
+  const bar = h(".row", { id: "changes" }), mk = act("", "go", async () => { const lines = todo().map(x => ({ say: x.say, new: x.t.value.trim() == x.say.trim() ? "" : x.t.value.trim(), take: x.take })); if (lines.some((l, i) => l.new.split(/\s+/).length < 4 && !todo()[i].take)) return note(T.err.line_short); await api("change", { i: id, pictures, lines }); go("make", id) }); bar.append(mk);
   const put = () => { bar.hidden = !n(); mk.textContent = n() == 1 ? T.change1 : fill(T.changeN, { n: n() }) }; put();
   const strip = h(".strip", {}, (v.cards || []).map(c => { const t = h("span", {}, c.kind == "photo" ? c.text.join(" ") : ""), b = h("button.shot", { type: "button" }, t, c.say.length > 46 ? c.say.slice(0, 44) + "…" : c.say), pic = u => t.style.backgroundImage = u ? `url("${u}")` : ""; const was = (c.kind == "photo" ? c.picture : "") || c.still; pic(was); if (c.kind == "photo" && !c.picture) t.textContent = ""; let has = c.kind == "photo" && c.picture;
     b.onclick = () => { if (c.at != null) { f.pause(); f.currentTime = c.at + .7 * (c.to - c.at) } choose(c.say, has, async (title, small) => { pictures[c.n] = { title, small }; pic(has = small); b.classList.add("on"); box.close(); put() }, [pictures[c.n] && act(T.asItWas, "no", () => { delete pictures[c.n]; has = c.kind == "photo" && c.picture; pic(was); b.classList.remove("on"); box.close(); put() }), c.kind == "face" && !pictures[c.n] && act(T.redraw, "no", async () => { if (n()) return note(T.firstThese); await api("moment", { i: id, what: "redraw", at: c.at, to: c.to }); box.close(); go("make", id) })]) }; return b }));
-  const lines = h(".lines", {}, v.lines.map(l => { const x = { say: l.say }, t = x.t = h("textarea", { value: l.say, rows: 1, spellcheck: true, "aria-label": l.say }), g = h("button.link.small", { type: "button" }, T.sayAgain), row = h(".line", {}, t, g); const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; const other = t.value.trim() != l.say; if (other) again.delete(x); g.textContent = other ? T.asItWas : again.has(x) ? T.willSay : T.sayAgain; row.classList.toggle("on", other || again.has(x)); put() };
-    t.addEventListener("input", () => { clear(); fit() }); t.addEventListener("keydown", e => { if (e.key == "Enter") { e.preventDefault(); t.blur() } }); g.onclick = () => { if (t.value.trim() != l.say) t.value = l.say; else again.has(x) ? again.delete(x) : again.add(x); fit() }; x.fit = fit; L.push(x); return row }));
+  const lines = h(".lines", {}, v.lines.map(l => { const x = { say: l.say }, t = x.t = h("textarea", { value: l.say, rows: 1, spellcheck: true, "aria-label": l.say }), g = h("button.link.small", { type: "button" }, T.sayAgain), row = h(".line", {}, t, g); const fit = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; const other = t.value.trim() != l.say; if (other) x.take = null; g.textContent = other ? T.asItWas : x.take ? T.taken : T.sayAgain; row.classList.toggle("on", other || !!x.take); put() };
+    t.addEventListener("input", () => { clear(); fit() }); t.addEventListener("keydown", e => { if (e.key == "Enter") { e.preventDefault(); t.blur() } }); g.onclick = () => { if (t.value.trim() != l.say) { t.value = l.say; return fit() } hear(id, l.say, x.take, f, file => { x.take = file; fit() }) }; x.fit = fit; L.push(x); return row }));
   show([f], [h("h1", {}, T.fixTitle), v.cards?.length ? h("b", {}, T.fixPics) : null, v.cards?.length ? h("p.soft.small", {}, T.fixPicsText) : null, v.cards?.length ? strip : null, h("b", {}, T.fixWords), h("p.soft.small", {}, T.fixWordsText), lines, h(".row", {}, v.before > 0 && act(T.back, "link", async () => { await api("back", { i: id }); go("watch", id) }), act(T.cancel, "link", () => go("watch", id))), bar]); L.forEach(x => x.fit());
 };
 

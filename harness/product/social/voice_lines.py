@@ -9,7 +9,7 @@ Every take is compared with the person whose sample is used: ref/NAME_full.wav, 
 "lang": "es" in the story: Spanish from Spain (doc 72).  Sample ref/me_es.wav, made once per person by p69_make.py boot2; of the takes with all words right and at least 0.7 of the th sounds of Spain (or the best share there is) the liveliest is kept, as in English; the owner found the first voice sad (27 December).  With "sample": NAME the person's own Spanish recording is used and every take is compared with that one (doc 86).
 No graphics card (LS_CPU): the light voice (voice print only, doc 103) in English (the owner picked it, one line, 29 December); in Spanish only on a laptop with under 12 GB of memory (the owner: slow, fine as the low-memory option; played faster it sounded wrong).  VOICE_LIGHT=1 or 0 forces it.
 "level": "light" | "normal" | "best" in the story: 1, 4 or 8 good takes per line (light: 4 for the opening).  "voice": {"by": ...}: another voice than ours, see voice_other.py."""
-import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
+import glob, os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 import argparse, difflib, json, os, shutil, socket, subprocess, sys, time, urllib.request, wave
 R = tv_paths.REPO + "harness/"; sys.path[:0] = [R + "eval", R + "product", R + "product/social"]; D = tv_paths.WORK + "voice/"; LANG = {"en": ("English", "me_both"), "es": ("Spanish", "me_es")}
 HAPPY = "请非常开心地说一句话。"   # "say a sentence very happily", word for word as in CosyVoice's own training: obeyed far better than our wording (doc 68)
@@ -24,12 +24,19 @@ class Happy:   # "mood": "happy" in the story: the owner's voice, excited, by Co
     def __exit__(s, *a): s.S.__exit__(*a)
     def __call__(s, text, out, seed):
         s.S({"input": text, "seed": seed, **s.me}, out + ".raw.wav"); faster(out + ".raw.wav", out, text, 200)
+def dies_with_me(p):   # if this program is killed or crashes, Windows ends the voice server too: left alone it keeps the graphics card
+    import ctypes; from ctypes import wintypes as w
+    class B(ctypes.Structure): _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("flags", w.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t), ("e", w.DWORD), ("f", ctypes.c_size_t), ("g", w.DWORD), ("h", w.DWORD)]
+    class E(ctypes.Structure): _fields_ = [("basic", B), ("io", ctypes.c_uint64 * 6), ("memory", ctypes.c_size_t * 4)]
+    k = ctypes.WinDLL("kernel32"); k.CreateJobObjectW.restype = w.HANDLE; k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]; k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+    j = k.CreateJobObjectW(None, None); e = E(); e.basic.flags = 0x2000; k.SetInformationJobObject(j, 9, ctypes.byref(e), ctypes.sizeof(e)); k.AssignProcessToJobObject(j, int(p._handle)); return j   # the handle stays open as long as this program runs
 class Server:
     def __init__(s, lang="en", ref=None, model=None): s.lang, s.ref = LANG[lang]; s.ref = ref or s.ref; own = D + f"models/tuned-{s.ref}.gguf"; s.light = os.environ.get("VOICE_LIGHT", "1" if os.environ.get("LS_CPU") and (lang == "en" or small_memory()) else "") == "1"; s.model = model or (own if os.path.exists(own) else D + f"models/qwen3-tts-q{4 if s.light else 6}k.gguf")   # trained once on this person (trials 41 and 43, doc 90): helps in Spanish, not in English
     def __enter__(s):
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.t = time.time()
         s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cpu" if os.environ.get("LS_CPU") else "cuda", "--threads", "8", "--model", s.model, "--family", "qwen3_tts", "--model-id", "me", "--task", "clon", "--mode", "streaming", "--session-option", "qwen3_tts.stream_decoder=stateful",
             "--request-option", "stream_chunk_policy=fixed", "--request-option", "stream_frames_per_event=12", *(["--request-option", "x_vector_only_mode=true"] if os.environ.get("VOICE_PRINT") or s.light else []), *([y for k in ("kv_cache_type", "speech_decoder_weight_type", "speech_encoder_weight_type", "conv_weight_type") for y in ("--session-option", f"qwen3_tts.{k}=f16")] if s.light else [])], stdin=subprocess.DEVNULL, stdout=open(D + "server.log", "w"), stderr=subprocess.STDOUT); s.text = open(D + f"ref/{s.ref}.txt", encoding="utf-8").read().strip()
+        s.job = dies_with_me(s.p)
         for _ in range(240):
             if s.p.poll() is not None: sys.exit("voice server stopped: " + open(D + "server.log", errors="replace").read()[-800:])
             try: urllib.request.urlopen(f"http://127.0.0.1:{s.port}/health", timeout=2); return s
@@ -68,12 +75,18 @@ class Turns:   # no graphics card (LS_CPU): the voice model and the word checker
     def __enter__(s): return s
     def __exit__(s, *_): s.stop()
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); level = S.get("level", "normal"); voice = S.get("voice") or {"by": "ours"}; by = voice["by"]
+    a = argparse.ArgumentParser(); a.add_argument("dir"); a.add_argument("--takes", type=int); a.add_argument("--offer"); a = a.parse_args(); t0 = time.time(); S = json.load(open(a.dir + "/story.json", encoding="utf-8")); level = S.get("level", "normal"); voice = S.get("voice") or {"by": "ours"}; by = voice["by"]
     if by not in ("ours", "elevenlabs", "me"): sys.exit(f"unknown voice: {by}")
     a.takes = a.takes or (int(voice.get("takes", 2)) if by == "elevenlabs" else {"light": 1, "normal": 4, "best": 8}[level]); open_takes = 4 if level == "light" else 12; lang = S.get("lang", "en"); ref = S.get("sample"); mood = S.get("mood"); st = S; S = S["scenes"]; mv = D + "ref/me_move.json"; first = set(st.get("hooks") or [S[0]["id"]]) if lang == "en" and mood != "happy" and os.path.exists(mv) and by == "ours" else set(); hot = st.get("opening_sample") if first else None; os.makedirs(a.dir + "/takes", exist_ok=True)
     for s in S:
         if s.get("voice") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(s["voice"], f"{a.dir}/{s['id']}.wav")
+        if s.get("take") and os.path.exists(f"{a.dir}/{s['take']}") and not os.path.exists(f"{a.dir}/{s['id']}.wav"): shutil.copy(f"{a.dir}/{s['take']}", f"{a.dir}/{s['id']}.wav")   # the person chose this one by ear
     todo = [s for s in S if s.get("say") and not os.path.exists(f"{a.dir}/{s['id']}.wav")]
+    offer = None
+    if a.offer:   # three new ways of saying one line, for the person to choose from: nothing of the video is touched
+        if by == "me": sys.exit("their own recording: nothing to choose from")
+        offer = a.dir + "/offer/" + a.offer; os.makedirs(offer, exist_ok=True); rnd = len(glob.glob(offer + "/*-1.wav")) + 1
+        todo = [dict(s, again=s.get("again", 0) + 100 + rnd) for s in S if s["id"] == a.offer and s.get("say")]; a.takes, open_takes = 3, 5; a.dir = offer; os.makedirs(offer + "/takes", exist_ok=True)
     if not todo: sys.exit(0)
     new = {s["id"] for s in todo}
     if by == "me":
@@ -116,6 +129,12 @@ if __name__ == "__main__":
                 q = sorted((x for x in near.get(i, []) if x[1] >= .6 or by != "ours"), reverse=True)
                 if not g and q and q[0][0] >= .5: g.append((q[0][1], q[0][2])); sure[i] = q[0][3]; print(i, f"not sure, best of {len(q)}: heard '{q[0][3]}'", flush=True)
             json.dump(sure, open(a.dir + "/unsure.json", "w", encoding="utf-8"), ensure_ascii=False)
+        if offer:
+            names = []
+            for k, (like, f) in enumerate(sorted(good[a.offer], reverse=True)[:3], 1):
+                q = f"{offer}/{rnd}-{k}.wav"; v = float(st.get("speed") or 1); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, *(["-af", f"atempo={v:.3f}"] if v != 1 else []), q], check=True, stdin=subprocess.DEVNULL); names.append(os.path.basename(q))
+            if not names: sys.exit("no good take")
+            json.dump(names, open(offer + "/takes.json", "w")); print(f"offered {len(names)} in {time.time() - t0:.0f} s", flush=True); sys.exit(0)
         t1 = time.time(); mine = D + f"ref/{ref or LANG[lang][1]}.wav"; Z = lively([mine] + ([D + f"ref/{hot}.wav"] if hot else []) + [f for i, g in good.items() for _, f in g if i not in first]) if (a.takes > 1 or first) and any(good.values()) else {}; Z.update(lively([f for i in first if i in good for _, f in good[i]], json.load(open(mv))) if any(good.get(i) for i in first) else {}); slow = lambda q, s: len(s['say'].split()) / sec(q[1]) * 60 <= 240   # faster than this sounds rushed
         import ending   # the last line of the video must come to rest (owner, 30 December)
         for s in todo:

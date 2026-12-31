@@ -761,3 +761,9 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 - Making many tries and keeping one does not work when the rule is "the named word stands out most".
 - Commas around the word help most (not enough by the rule set beforehand); together with keeping the best of 4 the measure gets close to an actor. Whether it sounds right is for the owner's ear: a 23-second blind test.
 - **Owner's ear (3 blind pairs):** one for the new way, one for the normal try, one tie; one new take sounded weird. Not adopted. My score rose but the ear did not follow.
+
+## 31 December 2026, night: hear a line three ways and pick
+
+- Built into the change screen, because no score picks the right stress (doc 110): tap "Say it another way", hear how it is now and three new versions, pick one, and only then is the video remade, for that line only.
+- Checked with the real voice on a copy of one video: three versions in about 30 s; rebuilt with the picked one in about 3.5 minutes; the sound in the video is the picked file.
+- Found and fixed on the way: "Make this change" failed if the video was still loading in the page (Windows will not move an open file); a crashed voice step left the voice program holding the graphics card; one unexplained crash of the voice step (retried once now).
