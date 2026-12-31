@@ -760,3 +760,4 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 
 - Making many tries and keeping one does not work when the rule is "the named word stands out most".
 - Commas around the word help most (not enough by the rule set beforehand); together with keeping the best of 4 the measure gets close to an actor. Whether it sounds right is for the owner's ear: a 23-second blind test.
+- **Owner's ear (3 blind pairs):** one for the new way, one for the normal try, one tie; one new take sounded weird. Not adopted. My score rose but the ear did not follow.

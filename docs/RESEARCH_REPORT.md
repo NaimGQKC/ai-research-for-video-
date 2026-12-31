@@ -494,7 +494,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 
 - **31 December, app and disk:** 392 checks pass; folder window, shapes, email-when-ready (not yet tried with a real mailbox); about 130 GB of rebuildable files removed, so LatentSync 1.5 and the losing voice models must be downloaded again before any rerun of those arms.
 
-- **31 December, stressing the right word (doc 110):** picking among tries by "named word stands out most" fails (best of 8: 23 %). Capitals, commas and a pause each move the named word's score (+0.18, +0.41, +0.24; commas not enough alone, bar +0.48). Commas plus best of 4 reaches +0.92 against an actor's 0.96, exploratory; blind ear test with the owner pending.
+- **31 December, stressing the right word (doc 110):** picking among tries by "named word stands out most" fails (best of 8: 23 %). Capitals, commas and a pause each move the named word's score (+0.18, +0.41, +0.24; commas not enough alone, bar +0.48). Commas plus best of 4 reaches +0.92 against an actor's 0.96, exploratory; owner's blind ear test: one win each and a tie, one steered take sounded weird; not adopted.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

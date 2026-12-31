@@ -70,3 +70,7 @@ The pass rule was +0.48. **All three fail it.** All three act on the named word 
 Looked at afterwards: commas **and** keeping the best of 4 by the named word's score gives +0.92, near the actor's 0.96. That is selected on the same measure that judges it, so it is not proof. Blind ear test made: 3 random English sentences, a normal try against commas and best of 4, 23 s, order hidden. Waiting for the owner.
 
 Also seen: the local writer's program stopped by itself after a few dozen questions in a row (no message in its log). The app asks only a few at a time; not looked into.
+
+## The ear (31 December 2026): no real gain
+
+Owner, blind, 3 pairs: pair 1 the normal try was better (the steered one "stressed it in a weird way"), pair 2 little difference, pair 3 the steered one was better. One each and a tie. **Not built into the app.** Three pairs is weak evidence, but a way that can sound weird must win clearly to go in by itself. The measure rose and the ear did not agree: do not use this score to judge stress on its own.
