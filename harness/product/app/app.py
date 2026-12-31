@@ -544,6 +544,7 @@ def media(p):   # address -> file
     if k == "draft": return person_dir(i) + "/still.jpg"
     if k == "try": return person_dir(i) + "/try/a.wav"
     if k == "own" and re.fullmatch(r"[0-9a-f]{16}", i): return next((f for f in (f"{PICS}/{i}.jpg", f"{PICS}/{i}_s.jpg") if os.path.exists(f)), f"{PICS}/{i}.jpg")
+SCREENS = os.path.realpath(sys.argv[sys.argv.index("--screens") + 1]) if "--screens" in sys.argv else None
 class Page(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(s, *a): pass
@@ -554,6 +555,11 @@ class Page(BaseHTTPRequestHandler):
         if not s.ours(): return s.out(403, {})
         p = urllib.parse.urlparse(s.path).path
         try:
+            if SCREENS and p == "/studio/engine.js": return s.out(200, open(H + "/web_engine.js", encoding="utf-8").read().replace("@TOKEN@", TOKEN).encode(), "text/javascript; charset=utf-8")   # the real engine in place of the pretend one
+            if SCREENS and not p.startswith(("/m/", "/api/")) and p != "/alive":   # the website's own screens, from a copy of its public folder
+                f = os.path.realpath(SCREENS + (urllib.parse.unquote(p) if p != "/" else "/studio.html"))
+                if not f.startswith(SCREENS + os.sep) or not os.path.isfile(f): return s.out(404, {})
+                return s.file(f)
             if p == "/": return s.out(200, open(H + "/index.html", encoding="utf-8").read().replace("@TOKEN@", TOKEN).encode(), "text/html; charset=utf-8", X_Frame_Options="DENY")
             if p == "/alive": return s.out(200, dict(app="talking-video", of=OUT))
             if p == "/words.js": return s.out(200, open(H + "/words.js", "rb").read(), "text/javascript; charset=utf-8")

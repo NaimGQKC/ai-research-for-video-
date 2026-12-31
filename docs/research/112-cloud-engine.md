@@ -33,6 +33,12 @@ The same 4 s of face (102 frames), the app's own drawing program, 4 passes, no s
 - One change in the code: the drawing program looked for its work folder through a Windows-only variable.
 - Not run on Linux: pasting the mouth back, learning a new person, the stored cache, the lighter settings.
 
+## Captions and graphics: works
+`harness/cloud/setup_captions.sh`: Google's headless browser, three system libraries unpacked into our own folder, and a ready-made ffmpeg. One change: `overlay.mjs` takes the browser's path from `TV_BROWSER`. The same 399-frame caption layer: same by eye (two frames compared, mean difference under 0.4 of 255); 38 s on Linux, 47 s on Windows while the card was busy, so no speed claim.
+
+## The website's screens on the real engine (on the laptop)
+`app.py --screens <the website's public folder>` serves those screens with `web_engine.js` in place of the pretend engine. Through them, one 8 s video was written, given pictures, made and watched. Not tried: filming a new person, a change made from there, the Spanish page. No accounts yet: whoever uses the computer counts as signed in, so this is not for the internet.
+
 ## Still to do
 1. Face finding for a new person, pasting, pictures, captions (node, ffmpeg).
 2. The writer (llama.cpp for Linux) and picture search.
