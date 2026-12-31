@@ -10,6 +10,7 @@ Read this first if you work on the web version. You need nothing from the owner'
 | Why | to know who uses it | it is online, so others must not get in |
 | Who does the work | their computer | still their computer, signed in to the same account |
 
+- **Third way, paid, later:** someone who does not want their computer to do the work rents ours on the cloud. Then their filmed clip has to be uploaded, so ask them first. No payments in the first version.
 - From the phone they write, press make, watch, ask for fixes and get told when a video is ready; the computer does the work and sends the result back. The computer must be on and awake.
 - The website sends the "your video is ready" email or notification. No app passwords: the Google-style app password box in today's laptop app goes away once the website can send that email.
 - The filmed clip stays on their computer. The finished video passes through the website so the phone can play it.
