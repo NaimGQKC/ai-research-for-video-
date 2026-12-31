@@ -6,15 +6,17 @@ W = lambda s: re.findall(r"[\w'’$€%.,-]*\w[\w'’%]*", s); TONES = ["paper",
 LEAD = r"^(?:and|but|so|then|that(?! (?:was|is|were|are|had|has|will|would|can|makes?|made)\b)|because|until|who|which|when|while|y|pero|así que|entonces|que|porque|hasta que|cuando|mientras)\s+"
 WEAK = r"\b(the|a|an|of|to|in|on|at|for|and|but|its|his|her|your|el|la|los|las|un|una|de|del|en|y|tu|su|que|con|por)$"
 MULT = {"hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9, "mil": 1000, "millón": 10**6, "millones": 10**6}
-NUM = {w: v for t in ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", "_ dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve") for v, w in enumerate(t.split(), 1)} | {w: v * 10 for t in ("twenty thirty forty fifty sixty seventy eighty ninety", "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa") for v, w in enumerate(t.split(), 2)}
-def spelled(w):   # "ninety-eight" -> 98, "treinta" -> 30, no number -> None
-    v = [NUM.get(x) for x in w.lower().strip(".,;:?!¡¿").split("-")]; return None if None in v or len(v) > 2 or (len(v) == 2 and not (v[0] >= 20 and v[1] < 10)) else sum(v)
+NUM = {lang: {w: v for v, w in enumerate(ones.split(), 1)} | {w: v * 10 for v, w in enumerate(tens.split(), 2)} for lang, ones, tens in (
+    ("en", "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", "twenty thirty forty fifty sixty seventy eighty ninety"),
+    ("es", "_ dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve", "veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa"))}
+def spelled(w, lang=None):   # "ninety-eight" -> 98, "treinta" -> 30, no number -> None.  lang: "once" is eleven in Spanish only, "ten" in English only; None reads both
+    d = NUM[lang] if lang else NUM["en"] | NUM["es"]; v = [d.get(x) for x in w.lower().strip(".,;:?!¡¿").split("-")]; return None if None in v or len(v) > 2 or (len(v) == 2 and not (v[0] >= 20 and v[1] < 10)) else sum(v)
 def clauses(say):   # (first word, number of words, text) of every piece between commas and full stops; tokens as split() gives them, as in write.where
     t = say.split(); out, b = [], 0
     for i, w in enumerate(t):
         if re.search(r"[,.;:?!]$", w) or i == len(t) - 1: out.append((b, i + 1 - b, " ".join(t[b:i + 1]))); b = i + 1
     return out
-def number(words):   # the largest amount of money, percentage or count in these words, and at which word it lands
+def number(words, lang=None):   # the largest amount of money, percentage or count in these words, and at which word it lands
     best = None; low = [x.strip(".,;:?!¡¿").lower() for x in words]
     import act
     for i, w in enumerate(words):
@@ -24,10 +26,10 @@ def number(words):   # the largest amount of money, percentage or count in these
             if nx in MULT: v *= MULT[nx]; at = i + 1
             if 1900 <= v <= 2100 and not m[1] and not m[3]: continue   # a year
             pre, post = m[1], m[3]
-        elif spelled(w) and low[i + 1:i + 4] == ["and", "a", "half"] and i + 4 < len(low) and low[i + 4] in MULT: v, at, pre, post = (spelled(w) + .5) * MULT[low[i + 4]], i + 4, "", ""   # "nine and a half million"
-        elif spelled(w) and nx in MULT and low[i + 2:i + 4] == ["y", "medio"]: v, at, pre, post = (spelled(w) + .5) * MULT[nx], i + 3, "", ""   # "nueve millones y medio"
+        elif spelled(w, lang) and low[i + 1:i + 4] == ["and", "a", "half"] and i + 4 < len(low) and low[i + 4] in MULT: v, at, pre, post = (spelled(w, lang) + .5) * MULT[low[i + 4]], i + 4, "", ""   # "nine and a half million"
+        elif spelled(w, lang) and nx in MULT and low[i + 2:i + 4] == ["y", "medio"]: v, at, pre, post = (spelled(w, lang) + .5) * MULT[nx], i + 3, "", ""   # "nueve millones y medio"
         elif w.lower() in ("a", "one", "un") and nx in MULT: v, at, pre, post = MULT[nx], i + 1, "", ""
-        elif (x := act.amount(words, i)) and (x[1] > i or x[0] >= 10): v, at = x; pre = post = ""   # "four hundred thousand" is one amount
+        elif (x := act.amount(words, i, lang)) and (x[1] > i or x[0] >= 10): v, at = x; pre = post = ""   # "four hundred thousand" is one amount
         else: continue
         after = " ".join(words[at + 1:at + 2]).strip(".,;:?!¡¿").lower()
         if after in ("dollars", "dollar", "dólares"): pre = "$"
@@ -74,7 +76,7 @@ def candidates(i, say, last, lang="en", sign=("", ""), known=""):
             if not 4 <= n <= 13 or (last and e == len(t)): continue
             if re.search(r":$", t[e - 1]): continue   # "my boss wrote:" and a cut before what the boss wrote
             if not (re.search(r"[.?!;]$", C[z][2]) or (e < len(t) and re.match(LEAD, " ".join(t[e:e + 3]) + " ", re.I))): continue   # never hand over in the middle of a thought
-            full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e]); out += [(s + .5 * bool(full), i, b, e, h) for s, h in act.scenes(t, A, b, e, lang, last, sign, known)]
+            full = a == 0 or re.search(r"[.?!;:]$", C[a - 1][2]); q = number(t[b:e], lang); out += [(s + .5 * bool(full), i, b, e, h) for s, h in act.scenes(t, A, b, e, lang, last, sign, known)]
             if n < 5: continue
             if q: v, at, pre, post = q; out.append((3 + bool(full), i, b, e, dict(art="number", to=int(v) if v == int(v) else v, mark=[t[b + at]], **({"pre": pre} if pre else {}), **({"post": post} if post else {}), **unit(t[b:e], at), icons=[(p, 0) for _, p in icons.find(t[b:e], lang)] + [(icons.path(x), 0) for x in counted(t[b:e][at:], pre + post)])))
             L = lines_of(C[a:z + 1])
@@ -84,7 +86,7 @@ FACE = ((.38, .26, .48, 2), (.42, .24, .58, 1), (.46, .2, .85, 1))   # share of 
 OPEN = .15   # the first scene comes after this share of the words, or right after the opening sentence: second 2 or 3 of a short video, 5 or later of a long one (owner, 30 December)
 def plan(hook, says, lang="en", loose=0):   # loose 1: a short post or one that is not a story; 2: somebody's own script, which is never sent back, so more face if need be
     import act
-    money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:])] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
+    money = {v: (pre, post) for s in [hook, *says] for a in range(len(s.split())) for q in [number(s.split()[a:], lang)] if q for v, _, pre, post in [q] if pre or post}   # "a million dollars" in one line, "a million" in another: the same sign on the drawing
     sign = next(((h.get("pre", ""), h.get("post", "")) for s in [hook, *says] for k in [len(s.split())] for _, h in act.scenes(s.split(), clauses(s), 0, k, lang) if h["art"] == "tag"), ("", ""))   # "the same cup costs four": euros, as in the line before
     n = [len(s.split()) for s in says]; first = len(hook.split()); total = first + sum(n); off = [sum(n[:i]) for i in range(len(n))]; best = None; want, lo, hi, returns = FACE[loose]
     who = [""]   # the person the story spoke of last, before each line

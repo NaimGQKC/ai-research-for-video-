@@ -767,3 +767,7 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 - Built into the change screen, because no score picks the right stress (doc 110): tap "Say it another way", hear how it is now and three new versions, pick one, and only then is the video remade, for that line only.
 - Checked with the real voice on a copy of one video: three versions in about 30 s; rebuilt with the picked one in about 3.5 minutes; the sound in the video is the picked file.
 - Found and fixed on the way: "Make this change" failed if the video was still loading in the page (Windows will not move an open file); a crashed voice step left the voice program holding the graphics card; one unexplained crash of the voice step (retried once now).
+
+## 2026-12-31, example videos for the website
+
+Eight examples rendered in the owner's own face and voice. First batch had blank scenes because the queue script skipped the picture step (my mistake). Second batch showed an "11" on the English word "once": fixed. Automatic pictures are still the weak part: some are off-topic (a page of text, a child for "surprised me") and were swapped by hand.

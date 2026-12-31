@@ -21,17 +21,17 @@ FREE = r"\b((this|that|it|one|app|tool|all|everything|which|entry) (is|was|are|w
 PRESS = {r"court|judge|law|ley|juez": "old courthouse with columns", r"army|war|ejército|guerra": "soldiers marching", r"police|policía": "police car at night", r"government|president|presidente|gobierno": "parliament building", r"king|queen|rey|reina": "royal palace", r"scientists|study|científicos|estudio": "scientist in a laboratory", r"company|companies|empresas?": "tall office buildings", r"paris|city|ciudad": "city skyline", r"writers|newspapers?|periódicos?": "stack of newspapers", r"history|historia|\d{4}": "old photographs and letters", r"world|people|everyone|nobody|country|mundo|gente|país|todos|nadie": "crowd of people in a street"}
 def press(say): return next((v for k, v in PRESS.items() if re.search(rf"\b({k})\b", say.lower())), "stack of newspapers")   # what the photo in a newspaper shows when no photo fits the sentence itself
 WHERE = {"in", "at", "from", "of", "near", "en", "de", "desde", "a", "to", "for", "para", "with", "con"}
-def amount(words, i):   # an amount written in words or digits that starts at word i -> (value, last word), or None: "four hundred thousand" -> 400000
+def amount(words, i, lang=None):   # an amount written in words or digits that starts at word i -> (value, last word), or None: "four hundred thousand" -> 400000
     m = re.fullmatch(r"[$€£]?(\d[\d.,]*?)[%€]?[.,;:?!]*", words[i])
     if m:
         v = float(re.sub(r"[.,](?=\d{3}\b)", "", m[1]).replace(",", ".")); nx = bare(words[i + 1]) if i + 1 < len(words) and not re.search(r"[.,;:?!]$", words[i]) else ""
         return (v * shots.MULT[nx], i + 1) if nx in shots.MULT else (v, i)
     total = part = 0; k = i; last = None
     while k < len(words):
-        w = bare(words[k]); s = shots.spelled(w); s = HUND.get(w) if s is None else s
+        w = bare(words[k]); s = shots.spelled(w, lang); s = HUND.get(w) if s is None else s
         if s is not None: part += s
         elif w in shots.MULT and (part or w in ("mil",) or last is not None): f = shots.MULT[w]; part = max(part, 1) * f; (total, part) = (total + part, 0) if f >= 1000 else (total, part)
-        elif w in ("and", "y") and last is not None and k + 1 < len(words) and (shots.spelled(bare(words[k + 1])) or bare(words[k + 1]) in HUND) and bare(words[k - 1]) not in ("one", "uno"): k += 1; continue
+        elif w in ("and", "y") and last is not None and k + 1 < len(words) and (shots.spelled(bare(words[k + 1]), lang) or bare(words[k + 1]) in HUND) and bare(words[k - 1]) not in ("one", "uno"): k += 1; continue
         else: break
         last = k; k += 1
         if re.search(r"[.,;:?!]$", words[last]): break
@@ -64,7 +64,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
     # somebody says or writes something
     she = known if es or re.search(r"\b(he|she|her|him)\b", g) else ""; Q = quotes(t, b, e); who = person(t, b, e, lang) or she
     if Q:
-        me, long, a, z, v = Q[0]; span = next((x for k in range(b, v) for x in [amount(t, k)] if x and x[1] + 1 < len(t) and UNIT.get(bare(t[x[1] + 1])) in ("minutes", "hours") and 2 <= x[0] <= 59), None)
+        me, long, a, z, v = Q[0]; span = next((x for k in range(b, v) for x in [amount(t, k, lang)] if x and x[1] + 1 < len(t) and UNIT.get(bare(t[x[1] + 1])) in ("minutes", "hours") and 2 <= x[0] <= 59), None)
         if len(Q) == 1 and me and long and 2 <= z - a <= 11: add(7, "email", **({"to": who or known} if who or known else {}), **typed(t, a, z))
         elif len(Q) == 1 and not me and span and z - a <= 7: add(7.5, "notice", clock=[9, 42], span=int(span[0] * (60 if UNIT[bare(t[span[1] + 1])] == "hours" else 1)), text=cap(" ".join(t[a:z])), mark=[b, a, a], who=who or ("Mensaje nuevo" if es else "New message"))
         elif len(Q) == 1 and not me and re.search(r"\b(an|the|un|el) (email|mail|letter|correo)$", " ".join(bare(x) for x in t[v:a])) and z - a <= 9: add(7, "notice", clock=[9, 42], span=1, text=cap(" ".join(t[a:z])), mark=[b, max(b + 1, v), a], who=who or ("Correo nuevo" if es else "New email"))
@@ -84,10 +84,10 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
         if 4 <= e - a <= 11 and re.match(r"[¿]?(how|what|why|where|when|who|which|is|are|can|does|do|should|cómo|qué|por|dónde|cuándo|quién|cuál|cuánto|cuánta|es|se|puedo|hay)\b", " ".join(t[a:e]).lower()): add(5.2, "search", **typed(t, a, e))
     # time that passes
     for k in range(b, e - 1):
-        one = bare(t[k]) in ("a", "an", "one", "un", "una", "whole", "entera", "entero") and UNIT.get(bare(t[k + 1])) in ("weeks", "months") and k > b and bare(t[k - 1]) in ("for", "in", "after", "within", "durante", "en", "a", "one"); x = (1, k) if one else amount(t, k)
+        one = bare(t[k]) in ("a", "an", "one", "un", "una", "whole", "entera", "entero") and UNIT.get(bare(t[k + 1])) in ("weeks", "months") and k > b and bare(t[k - 1]) in ("for", "in", "after", "within", "durante", "en", "a", "one"); x = (1, k) if one else amount(t, k, lang)
         every = bare(t[k]) in ("every", "each", "cada") and UNIT.get(bare(t[k + 1])) == "days" or bare(t[k]) == "todos" and "días" in G
         if every: add(5, "calendar", n=31, unit="days", every=1, mark=[k, e - 1]); break
-        if not x or x[1] + 1 >= e or k > b and amount(t, k - 1) and amount(t, k - 1)[1] >= k: continue
+        if not x or x[1] + 1 >= e or k > b and amount(t, k - 1, lang) and amount(t, k - 1, lang)[1] >= k: continue
         u = UNIT.get(bare(t[x[1] + 1])); n = int(x[0]); of = bare(t[x[1] + 2]) if x[1] + 2 < len(t) else ""
         if not u or of == "old": continue
         if u == "days" and 2 <= n <= 31 or u == "weeks" and n <= 5 or u == "months" and 1 <= n <= 12 or u == "years" and 2 <= n <= 99: add(5.6, "calendar", n=n * 7 if u == "weeks" else 30 if u == "months" and n == 1 else n, unit="days" if u == "weeks" or n == 1 else u, mark=[k, e - 1])
@@ -99,7 +99,7 @@ def scenes(t, C, b, e, lang="en", last=False, sign=("", ""), known=""):   # know
     # money
     best = was = None
     for k in range(b, e):
-        x = amount(t, k)
+        x = amount(t, k, lang)
         if not x or x[1] >= e or best and x[1] <= best[1]: continue
         w = t[k]; nx = bare(t[x[1] + 1]) if x[1] + 1 < len(t) and not re.search(r"[.;:?!]$", t[x[1]]) else ""; pre = w[0] if w[0] in "$€£" else ""; post = "€" if "€" in w[1:] or nx in ("euro", "euros") else ""; pre = pre or ("$" if nx in ("dollar", "dollars", "dólar", "dólares", "bucks") else "£" if nx in ("pounds", "libras") else "")
         if not pre and not post:

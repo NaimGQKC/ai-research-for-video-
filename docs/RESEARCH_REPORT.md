@@ -497,6 +497,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **31 December, stressing the right word (doc 110):** picking among tries by "named word stands out most" fails (best of 8: 23 %). Capitals, commas and a pause each move the named word's score (+0.18, +0.41, +0.24; commas not enough alone, bar +0.48). Commas plus best of 4 reaches +0.92 against an actor's 0.96, exploratory; owner's blind ear test: one win each and a tie, one steered take sounded weird; not adopted.
 
 - **31 December, product:** the person now chooses a line's delivery by ear (three versions in about 30 s, rebuild about 3.5 min). One hand-checked round on the real app; the owner has not tried it yet.
+- 2026-12-31: product fault fixed: in an English script the word "once" was read as Spanish 11 and drawn as a big "11" (and Spanish "ten" as 10). Number words are now read in the script's language. Scene checks 93/0.
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).
