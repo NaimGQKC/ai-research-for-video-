@@ -1,7 +1,7 @@
 """Tells a person by email that their video is ready.  Sent from their own address to themselves, signed in with an
 "app password" they make at their mail company (their normal password is never asked for).  Kept on this computer only,
 locked to their Windows account.  Nothing else is sent anywhere."""
-import base64, ctypes, os, smtplib, ssl
+import base64, ctypes, os, re, smtplib, ssl
 from ctypes import wintypes
 from email.message import EmailMessage
 # address ending -> (server, port, where the app password is made).  Outlook and Hotmail stopped letting programs sign in this way.
@@ -11,7 +11,8 @@ YAHOO = ("smtp.mail.yahoo.com", 465, "https://login.yahoo.com/account/security")
 HOSTS = {"gmail.com": GOOGLE, "googlemail.com": GOOGLE, "icloud.com": APPLE, "me.com": APPLE, "mac.com": APPLE, "yahoo.com": YAHOO, "yahoo.es": YAHOO}
 BIG = 18_000_000   # a bigger film is not attached: mail companies refuse about 25 MB, and sending it adds a third
 
-def host(address): return HOSTS.get(str(address).strip().lower().rpartition("@")[2]) if "@" in str(address) else None
+def host(address):   # one plain address and nothing else: no second receiver, no letters a mail server cannot take
+    a = str(address).strip(); return HOSTS.get(a.lower().rpartition("@")[2]) if re.fullmatch(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", a) else None
 
 class _Blob(ctypes.Structure): _fields_ = [("n", wintypes.DWORD), ("p", ctypes.c_void_p)]
 def _windows(f, data):   # Windows' own safe: only this Windows account can open it again

@@ -103,6 +103,8 @@ ok("  saved twice, one file", api("save", i="swap-one", name="My bakery Sundays 
 ok("posting buttons are gone", api("post_to", i="swap-one", where="youtube")[0] != 200)
 ok("email: a company it cannot use", api("mail_set", address="me@outlook.com", password="abcdefghijkl") == (400, {"error": "mail_who"}))
 ok("email: a password too short", api("mail_set", address="a@gmail.com", password="x")[1] == {"error": "mail_pw"})
+ok("email: a password with an accent is refused and not echoed", api("mail_set", address="a@gmail.com", password="contrase\u00f1a123") == (400, {"error": "mail_pw"}))
+ok("email: two receivers are refused", api("mail_set", address="x@other.com, me@gmail.com", password="abcdefghijkl")[1] == {"error": "mail_who"}); ok("email: an address with an accent", api("mail_set", address="jos\u00e9@gmail.com", password="abcdefghijkl")[1] == {"error": "mail_who"})
 r = fine("email set up", "mail_set", address=" Someone@gmail.com ", password="abcd efgh ijkl mnop"); K = open(C, encoding="utf-8").read()
 ok("  kept locked, not as typed", json.loads(K).get("mail", {}).get("to") == "Someone@gmail.com" and "abcdefgh" not in K and "abcd efgh" not in K, r)
 ok("  a test letter was written", os.path.isfile(T + "/mail.eml") and b"Someone@gmail.com" in open(T + "/mail.eml", "rb").read())

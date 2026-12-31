@@ -386,11 +386,11 @@ def save(i, name=""):
 def mail_set(address, password):   # a test letter goes out first: a wrong password is found now, not after an hour of waiting
     to = str(address or "").strip(); pw = "".join(str(password or "").split()); J = read(S.CF)
     if not mail.host(to) or len(to) > 120: raise Stop("mail_who")
-    if not 8 <= len(pw) <= 80: raise Stop("mail_pw")
+    if not (8 <= len(pw) <= 80 and pw.isascii() and pw.isprintable()): raise Stop("mail_pw")
     es = J.get("lang") == "es"
     try: mail.send(to, pw, "Videos of you: funciona" if es else "Videos of you: it works", "Te escribiremos aquí cuando un vídeo esté listo." if es else "We will write to you here when a video is ready.", dry=os.path.dirname(os.path.abspath(S.CF)) + "/mail.eml" if J.get("dry") else None)
     except smtplib.SMTPAuthenticationError: raise Stop("mail_no")
-    except (OSError, smtplib.SMTPException): raise Stop("mail_fail")
+    except Exception: raise Stop("mail_fail")   # never pass an error text on: it could hold the password
     with ONE: J = read(S.CF); J["mail"] = dict(to=to, secret=mail.lock(pw)); write(S.CF, J)
     return dict(mail=to)
 def mail_off():
@@ -567,7 +567,7 @@ class Page(BaseHTTPRequestHandler):
         except ToolError as e: S.say(e); s.out(400, dict(error="fault", text=str(e)))
         except (ConnectionError, TimeoutError): pass
         except (TypeError, json.JSONDecodeError) as e: S.say(repr(e)); s.out(400, dict(error="fault"))
-        except Exception as e: import traceback; traceback.print_exc(); s.out(500, dict(error="fault", text=repr(e)[:200]))
+        except Exception as e: import traceback; traceback.print_exc(); s.out(500, dict(error="fault", text=type(e).__name__))
 def window(u):
     for f in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
         if os.path.exists(f): return subprocess.Popen([f, "--app=" + u, "--window-size=1180,860"])

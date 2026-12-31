@@ -752,5 +752,6 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 - **Posting buttons removed.** The owner did not like them.
 - **Look:** pill shapes replaced by one small corner; choices in one bar; the finished-video page in three blocks. A chosen speed now shows (it was remembered but hidden).
 - **Email when a video is ready:** new, from the person's own address to themselves with an app password (Gmail, iCloud, Yahoo), locked to the Windows account. Films under 18 MB are attached. Tested with a pretend post office only: no real letter has been sent.
+- **Found by the second agent before publishing:** a password with a letter like ñ came back inside an error text. Refused now, and no error text is passed on.
 - **Not tested:** the Windows Share window (needs the app in front on the owner's screen).
 - **Disk:** about 130 GB removed (old raw drawings, unused training steps, the dropped outfit swap, voice models that lost, LatentSync 1.5 and its setup, leftovers). Kept: the last three days of raw drawings, every training step a result points to, the scoring models, finished videos, recordings.
