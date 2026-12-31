@@ -779,3 +779,6 @@ Measured the three steps (search words, search, choice). Two clear faults: many 
 ## 2026-12-31, a stock library for the pictures
 
 The owner made a free Pixabay key. On the same 40 sentences its photos were wrong half as often (3 against 7) and good a little more often (20 against 17). That is short of the rule set before the run, so it is the owner's call.
+
+## 2026-12-31: the engine on Linux, before renting anything
+Tried in the laptop's own Linux (WSL) with the same graphics card. The voice and the mouth drawing both run; speed is about the same and the pictures look the same. The rest of the engine (pasting, pictures, captions, writer, the link to the website) is not ported yet. Details: docs/research/112-cloud-engine.md.
