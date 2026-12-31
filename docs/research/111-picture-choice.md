@@ -59,3 +59,18 @@ Changing how photos are chosen from this list does little. Left to try:
 - **A stock library.** Checked on 31 December 2026: [Pexels](https://www.pexels.com/api/) hands out no new keys. [Pixabay](https://pixabay.com/api/docs/) does, one per person with an account, 100 requests a minute, the source has to be shown, and it says the key is for requests made by real people, not mass automatic ones.
 - **Better search words** for figures of speech, judged on a fresh set of sentences.
 
+## Pixabay, the same 40 sentences (written before the run)
+Same search words as today's arm. Pixabay (`image_type=photo`, `safesearch=true`), its first 14 hits, then the app's chooser as it stands (`look.py`). No fallback when Pixabay finds nothing. Both arms mixed and rated again, one judge. Same pass rule: good +8 or more, bad halved, Spanish not worse.
+
+### Result
+| 40 sentences | good | loose | bad | no photo | Spanish (12): good / bad |
+|---|---|---|---|---|---|
+| today (free list) | 17 | 14 | 7 | 2 | 6 / 3 |
+| Pixabay | 20 | 14 | 3 | 3 | 8 / 1 |
+
+- **Fails the pass rule on "good" (+3, asked +8).** It passes on wrong photos (7 to 3, under half) and on Spanish.
+- Looked at afterwards, not planned: taking today's photo where Pixabay had none usable (3 sentences) would give 22 good, 15 loose, 3 bad, 0 without.
+- One judge, who could probably tell the two sources apart by their look, so only half blind. The same judge's earlier ratings of today's photos came out the same again (17 / 14 / 7 / 2).
+- Downloads are limited: fetching 14 640 px photos per sentence was refused (HTTP 429). The small previews are not, so the choice is made from previews and one photo is fetched per sentence. Whole run 193 s for 40 sentences.
+- The key is per person and sits in the address of each call. It must stay on a server or on that person's computer, never in the app or the repository.
+

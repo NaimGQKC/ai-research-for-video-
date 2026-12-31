@@ -49,7 +49,31 @@ def new(P, a):   # the app's own code as it stands now (pack.py and look.py of t
     return dict(q=o["q"], say=a["say"], about=a["about"], found=[dict(id=x["title"][3:], words=x["words"], file=f) for x, f in zip(o["list"], F)], order=list(range(len(F))))
 
 
-ARMS = {"new": new, "today": today, "seen": lambda P, a: today(P, a, whole)}
+def pixabay(P, a):   # a stock library with the person's own free key (PIXABAY_API_KEY); the key is in the address, so no address or error text is ever printed
+    import urllib.error, urllib.parse, urllib.request
+    a = dict(a); T = [k for k in a.get("es", "").split() if a.get(k)]
+    if T:
+        for k, v in zip(T, P.english([a[k] for k in T])): a[k] = v
+    def get(url):   # Pixabay answers 429 when photos are fetched too fast: wait as long as it says and try again
+        for n in range(6):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "picture-test"}), timeout=30) as r: return r.read()
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or n == 5: raise
+                wait = int(e.headers.get("Retry-After") or e.headers.get("X-RateLimit-Reset") or 10 * (n + 1)); print("too fast, waiting", wait, "s", flush=True); time.sleep(min(max(wait, 5 * (n + 1)), 120))
+    try: hits = json.loads(get("https://pixabay.com/api/?" + urllib.parse.urlencode(dict(key=os.environ["PIXABAY_API_KEY"], q=a["q"][:100], image_type="photo", safesearch="true", per_page=N))))["hits"]
+    except Exception as e: print("search failed", type(e).__name__, flush=True); hits = []
+    def one(h, key="previewURL", end=""):   # chosen from the small previews; only the winner is fetched larger (those downloads are limited)
+        f = f"{P.folder}/px{h['id']}{end}.jpg"
+        if not os.path.exists(f) or not os.path.getsize(f): b = get(h[key]); open(f, "wb").write(b)   # fetched first: a failed fetch leaves no empty file
+        return f
+    with cf.ThreadPoolExecutor(2) as x: F = list(x.map(one, hits))
+    order = P.eye.order(a["q"], a.get("say"), F, a.get("about"))
+    if order: F[order[0]] = one(hits[order[0]], "webformatURL", "_big")
+    return dict(q=a["q"], say=a["say"], about=a["about"], found=[dict(id=f"px{h['id']}", words=h["tags"], file=f, page=h["pageURL"]) for h, f in zip(hits, F)], order=order)
+
+
+ARMS = {"new": new, "pixabay": pixabay, "today": today, "seen": lambda P, a: today(P, a, whole)}
 
 
 def run(name, arm, out):

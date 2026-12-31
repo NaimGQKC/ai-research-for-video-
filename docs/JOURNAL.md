@@ -775,3 +775,7 @@ Eight examples rendered in the owner's own face and voice. First batch had blank
 ## 2026-12-31, why the automatic pictures miss
 
 Measured the three steps (search words, search, choice). Two clear faults: many candidates are never looked at, and black and white photos or strangers' portraits get through. Fixing both looked good on 16 sentences and did nothing on 40 new ones, so the change was taken out again. The free photo list is the limit more than the choosing is. Test set and script stay (`harness/eval/p97_pictures.py`), doc 111.
+
+## 2026-12-31, a stock library for the pictures
+
+The owner made a free Pixabay key. On the same 40 sentences its photos were wrong half as often (3 against 7) and good a little more often (20 against 17). That is short of the rule set before the run, so it is the owner's call.
