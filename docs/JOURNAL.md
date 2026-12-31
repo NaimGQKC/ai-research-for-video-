@@ -755,3 +755,8 @@ The owner would post both videos. Lips and small sounds are good, the stories we
 - **Found by the second agent before publishing:** a password with a letter like ñ came back inside an error text. Refused now, and no error text is passed on.
 - **Not tested:** the Windows Share window (needs the app in front on the owner's screen).
 - **Disk:** about 130 GB removed (old raw drawings, unused training steps, the dropped outfit swap, voice models that lost, LatentSync 1.5 and its setup, leftovers). Kept: the last three days of raw drawings, every training step a result points to, the scoring models, finished videos, recordings.
+
+## 31 December 2026, night: can the voice stress the right word?
+
+- Making many tries and keeping one does not work when the rule is "the named word stands out most".
+- Commas around the word help most (not enough by the rule set beforehand); together with keeping the best of 4 the measure gets close to an actor. Whether it sounds right is for the owner's ear: a 23-second blind test.
