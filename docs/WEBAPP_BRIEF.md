@@ -36,31 +36,32 @@ Copy the behaviour of `harness/product/app/index.html`. All texts are in `harnes
 | 4. Write | chooses who is in the video (or films a new look), types 8 to 160 words |
 | 5. This is your video | sees all scenes; taps a picture to change it; chooses one of three weights; opens More choices (talking speed, seconds of face, times the mouth is drawn, big words) |
 | 6. Making | progress, time left, listens to the voice early. **Online: "We'll email you when it's ready."** |
-| 7. Watch | downloads it, copies the text for the post, or changes something |
+| 7. Watch | names the file, downloads it, shares it, edits the text for the post, presses TikTok / Instagram / YouTube / LinkedIn (saves, copies the text, opens that site's upload page), or changes something |
 | 8. What should change? | taps any scene for another picture; types directly in the sentences; one button makes all changes at once |
 | 9. My videos | all videos and people; delete a video; forget a person |
 
 ## The calls
-Every call is `POST /api/NAME` with a JSON body. An error is `{"error": "code"}`; the sentences for the codes are under `err` in `words.js`. The working versions are in `harness/product/app/app.py`.
+Every call is `POST /api/NAME` with a JSON body, and on the laptop an `X-App` header with the page's token (online, sign-in replaces it). An error is `{"error": "code"}`; the sentences for the codes are under `err` in `words.js`. The working versions are in `harness/product/app/app.py`.
 
 | Call | Sends | Gets back |
 |---|---|---|
 | `home` | nothing | `people: [{id, name, langs, energy, poster}]`, `videos: [{id, topic, state, seconds, weight, url, poster}]` |
 | `film?yes=1&name=…` | the film itself | `{id}`; add `of` (a person) for another language, `energy` for the excited film |
-| `person` | `i` | `{state: working, ready or failed, step}` |
+| `person` | `i` | `{id, name, state: working, ready, stored or failed, step, sound (the copied voice to listen to), left (tries left), why, tips, energy: {state, why}}`; `stored` means they said "that's me" |
 | `person_yes`, `person_again`, `person_away` | `i` | keep the voice, try another one, forget the person |
 | `words` | `text, who` | a plan: `{script, seconds, minutes: {feather, middle, heavy}, shots: [{show, say, text, picture, can, acted}]}` |
 | `plan` | `k` (the script) | the same plan again |
-| `dress` | `k` | the plan with pictures found for it |
-| `pictures` | `q` | `{list: [{title, small, words}]}` |
-| `picture` | `k, shot, title, small` | the plan with another picture |
+| `dress` | `k` | the plan with pictures found for it, under a **new `script` id**: use that one from then on |
+| `pictures` | `q, lang` | `{list: [{title, small, words}]}` |
+| `picture` | `k, shot, title, small` | the plan with another picture, again under a new `script` id |
 | `own_picture` | the image itself | `{title, small}` |
 | `minutes` | `k, face, passes` | `{feather, middle, heavy}` in minutes |
-| `make` | `k, weight, face, speed, passes` | `{id}` |
-| `video` | `i` | `{state, step, worked, left, ahead, sound, url, poster, post, lines: [{say, unsure}], cards: [{n, kind, at, to, still, say, picture}]}` |
+| `make` | `k, weight, face, speed (calmer, same or faster), passes` | `{id}` |
+| `video` | `i` | `{state, step, worked, left, ahead, sound, url, poster, post, name, person, before, undone, why, bad, lines: [{say, unsure}], cards: [{n, kind, at, to, still, say, text, picture}]}` (kind: photo, acted or face) |
 | `change` | `i, pictures: {scene: {title, small}}, lines: [{say, new}]` | all changes in one job; an empty `new` means: say it again |
 | `moment` | `i, what: "redraw", at, to` | draws the mouth of one scene again |
 | `back`, `stop`, `go_on`, `away` | `i` | the version before, stop, continue, delete |
+| `save`, `post_to`, `to_phone`, `choose_folder`, `phone`, `show`, `lid`, `warm`, `idea` | | laptop only (files, folders, OneDrive, local writer). Online: a download, a share button and the upload links instead |
 
 States of a video: `waiting`, `making`, `finished`, `failed`, `stopped`. Steps while making: `waiting`, `voice`, `face`, `finish`.
 
@@ -71,13 +72,13 @@ Weights: feather = 1 pass, about 6 seconds of face; middle = 2 passes (the norma
 - **Look:** black, big type, real video as the main thing, yellow `#ffd60a` for the one main button. No blocks of flat colour, no template look.
 - **Never limit what people write.** Their own text is used word for word. Our writing help is only an offer.
 - No "made with AI" label on the video. A line on the watch screen recommends switching on the app's own AI setting.
-- **Faces and voices are the most private thing there is.** They are stored privately, never behind an open link, and links run out. "Forget this person" really deletes the film, the face and the voice. Nothing is used to train anything. Only your own face, or somebody who said yes.
+- **Faces and voices are the most private thing there is.** They are stored privately, never behind an open link, and links run out. "Forget this person" must really delete the film, the face and the voice, with no bin (the laptop app only moves them to the Windows bin and keeps the finished videos: online, ask the person what should happen to their videos). Nothing is used to train anything. Only your own face, or somebody who said yes.
 - No real person's face, name or voice on public pages, in tests or in this repository without that person's yes. **The owner has not yet agreed to a public video of themselves: ask first.** No invented customers, numbers or reviews.
 - Budget: 0 euros. Free plans only. Do not rent anything, enter a card, or put anything live without the owner's yes.
 - This repository is **public**: no keys, no films, no voices, no email addresses.
 
 ## Choices left open: suggest one, briefly, before building
-- Where it lives. The owner has the site thecompasslabs.com and wanted this project under `/research` there.
+- Where it lives. The owner has a consulting site and wanted this project under `/research` there: ask for it.
 - Which service for sign-in, storage and queue (free plan, private files, data in Europe).
 - How much a visitor may make for free online. A card costs roughly 2 to 3 cents a video when rented (`docs/research/74-cheapest-cloud.md`, calculated, never tried).
 
@@ -90,7 +91,7 @@ Weights: feather = 1 pass, about 6 seconds of face; middle = 2 passes (the norma
 | Why people want this | `docs/research/95-why-people-want-this.md` |
 | All results, with what was withdrawn | `docs/RESEARCH_REPORT.md` |
 
-`CLAUDE.md` in the root is about the research on the laptop (graphics card, Windows). Its rules on how to talk to the owner also count here: short answers, simple words, one question at a time. The rest does not concern the web version.
+`CLAUDE.md` in the root is about the research on the laptop (graphics card, Windows). The owner wants short answers in simple words, and one question at a time. The rest of that file does not concern the web version.
 
 ## Done means
 Somebody who has never seen it goes from filming to a finished sample video on a phone, in both languages, without asking anything; every button was really pressed; closing the page in the middle loses nothing.
