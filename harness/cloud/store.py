@@ -7,7 +7,7 @@ store.py list        who is stored, and how big
 Where: TV_STORE = a folder, or s3://BUCKET for Cloudflare R2 and others that speak S3 (TV_STORE_URL = its address; the keys
 AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY come from the environment and are never written down or printed here)."""
 import os, sys; sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "product")); import tv_paths
-import glob, json, re, shutil
+import contextlib, glob, json, re, shutil, time
 
 W = tv_paths.WORK
 SETTINGS = os.environ.get("TALKING_VIDEO_CONFIG") or W + "connector.json"
@@ -17,6 +17,22 @@ def check(i):
     """An empty or odd name must never reach a delete: it would cover everybody."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,60}", i or ""): raise SystemExit("not a person's name: " + repr(i))
     return i
+
+
+@contextlib.contextmanager
+def alone(i):
+    """One thing at a time for one person: a save that is still running must not put back what a delete has just removed.  (One server; more would need this in the store itself.)"""
+    os.makedirs(W + "store_locks", exist_ok=True)
+    with open(W + "store_locks/" + i, "a+") as f:
+        for _ in range(3600):
+            try: tv_paths.lock(f); break
+            except OSError: time.sleep(.5)
+        else: raise SystemExit("still busy with " + i)
+        try: yield
+        finally: tv_paths.unlock(f)
+
+
+def forgotten(i): return W + "store_locks/" + i + ".forgotten"   # names are never used twice, so this stays for good
 
 
 class Folder:
@@ -84,8 +100,14 @@ def local_path(name):
 
 
 def keep(i):
-    s = where(); P = settings().get("people", {})
-    if check(i) not in P: raise SystemExit("nobody by that name here")
+    s = where()
+    with alone(check(i)): return keep_now(s, i)
+
+
+def keep_now(s, i):
+    if os.path.exists(forgotten(i)): raise SystemExit(i + " was forgotten: not saved again")
+    P = settings().get("people", {})
+    if i not in P: raise SystemExit("nobody by that name here")
     p = dict(P[i]); base = f"people/{i}/"; have = s.sizes(base)
     if p.get("film"): p["film"] = p["film"].replace("\\", "/").replace(W, "{W}")
     sent = 0
@@ -127,12 +149,17 @@ def fetch(i):
 
 
 def forget(i):
-    s = where(); keys = list(s.sizes(f"people/{check(i)}/")); s.delete(keys); return len(keys)
+    s = where()
+    with alone(check(i)):
+        open(forgotten(i), "w").close()   # first: whatever happens next, nothing saves them again
+        keys = list(s.sizes(f"people/{i}/")); s.delete(keys); return len(keys)
 
 
 def drop(i, video):
     """One video deleted by the person."""
-    s = where(); keys = list(s.sizes(f"people/{check(i)}/files/videos/{check_video(video)}/")); s.delete(keys); return len(keys)
+    s = where()
+    with alone(check(i)):
+        keys = list(s.sizes(f"people/{i}/files/videos/{check_video(video)}/")); s.delete(keys); return len(keys)
 
 
 def check_video(v):
