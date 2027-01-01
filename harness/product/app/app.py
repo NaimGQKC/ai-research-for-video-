@@ -30,6 +30,7 @@ def ffmpeg(*a): return subprocess.run(["ffmpeg", "-y", "-v", "error", *a], env=S
 def bin_(*paths):   # to the Windows bin, never deleted for good
     P = [p for p in paths if os.path.exists(p)]
     if not P: return
+    if not tv_paths.WIN: return [shutil.rmtree(p) if os.path.isdir(p) else os.remove(p) for p in P]   # a server has no bin: "forget me" means gone
     ps = "Add-Type -AssemblyName Microsoft.VisualBasic; foreach ($p in ($env:TV_P -split '\\|')) { if (Test-Path -LiteralPath $p -PathType Container) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($p,'OnlyErrorDialogs','SendToRecycleBin') } elseif (Test-Path -LiteralPath $p) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p,'OnlyErrorDialogs','SendToRecycleBin') } }"
     subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=dict(os.environ, TV_P="|".join(p.replace("/", "\\") for p in P)), stdin=subprocess.DEVNULL, capture_output=True, creationflags=S.HIDE, timeout=120)
     if any(os.path.exists(p) for p in P): raise Stop("in_use")
@@ -88,7 +89,7 @@ def person_yes(i):
     def put(P):
         if a["of"]: P[a["of"]]["samples"][s["lang"]] = s["sample"]
         else: P[i] = dict(clip=i, samples={s["lang"]: s["sample"]}, name=a["name"], seconds=s["seconds"], film=s["film"])
-    settings(put); write(D + "/state.json", dict(s, state="stored")); person_state(i); return dict(id=a["of"] or i, lang=s["lang"])
+    settings(put); write(D + "/state.json", dict(s, state="stored")); person_state(i); threading.Thread(target=tv_paths.in_store, args=("keep", a["of"] or i), daemon=True).start(); return dict(id=a["of"] or i, lang=s["lang"])
 def person_again(i):   # "that's not me": the voice from another part of the film
     D = person_dir(i); s = read(D + "/state.json", {})
     if s.get("state") != "ready" or s.get("left", 0) < 1: raise Stop("no_more")
@@ -98,6 +99,7 @@ def person_away(i):   # forget somebody: film, face points, voice
     D = person_dir(i); W = tv_paths.WORK; more = [x for x in os.listdir(PEOPLE) if x.startswith("p-") and read(f"{PEOPLE}/{x}/ask.json", {}).get("of") == i]   # the films for another language have a folder and a voice of their own
     if any(read(f"{PEOPLE}/{x}/{e}state.json", {}).get("state") == "working" and time.time() - read(f"{PEOPLE}/{x}/{e}state.json", {}).get("t", 0) < 90 for x in [i, *more] for e in ("", "energy/")): raise Stop("in_use_person")
     if any(read(f"{OUT}/{v}/state.json", {}).get("state") in ("waiting", "making") and read(f"{OUT}/{v}/story.json", {}).get("person") in (i, S.fresh().get(i, {}).get("clip")) for v in os.listdir(OUT)): raise Stop("in_use")
+    if not tv_paths.in_store("forget", i): raise Stop("fault")   # the cloud copy goes first: if that fails, nothing here is deleted and they can press again
     settings(lambda P: P.pop(i, None)); bin_(*[f"{PEOPLE}/{x}" for x in [i, *more]], f"{PEOPLE}/{i}.jpg", *glob.glob(f"{W}seam/dump/{i}.npz"), *glob.glob(f"{W}store/{i}[._]*"), *[f for x in [i, *more] for f in glob.glob(f"{W}voice/ref/{x}_*")]); return {}
 
 # ---- words and pictures
@@ -247,7 +249,8 @@ def stop(i):
         for _ in range(20):
             if s.get("pid"): break
             time.sleep(.25); s = S.state(i)
-        subprocess.run(["taskkill", "/T", "/F", "/PID", str(int(s["pid"]))], capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=30)
+        if tv_paths.WIN: subprocess.run(["taskkill", "/T", "/F", "/PID", str(int(s["pid"]))], capture_output=True, stdin=subprocess.DEVNULL, creationflags=S.HIDE, timeout=30)
+        else: os.killpg(int(s["pid"]), 9)
         for _ in range(40):
             if not S.alive(D): break
             time.sleep(.25)
@@ -384,8 +387,11 @@ def moment(i, what, at, to=None):
 def away(i):
     D = folder(i)
     if S.alive(D) or S.state(i).get("state") in ("waiting", "making"): raise Stop("in_use")
+    who = whose(read(D + "/story.json", {}).get("person"))
+    if who and not tv_paths.in_store("drop", who, i): raise Stop("fault")
     bin_(D, *glob.glob(f"{tv_paths.WORK}runs/soc_{i}_*")); return {}
 def downloads():
+    if not tv_paths.WIN: return os.path.expanduser("~/Downloads")
     import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k: return os.path.expandvars(winreg.QueryValueEx(k, "{374DE290-123F-4565-9164-39C4925E467B}")[0])
@@ -518,7 +524,7 @@ def home():
         except (Stop, OSError, ValueError, KeyError) as e: S.say(f"{x}: {e!r}")   # one broken folder must not empty the list
     P = [dict(id=k, name=p.get("name") or ("Me" if k == "me" else k), langs=sorted(p["samples"]), energy=bool(p.get("opening")), poster=f"/m/person/{k}", own=k.startswith("p-")) for k, p in S.fresh().items()]
     return dict(writer=writer.there(), photos=writer.there() or FINDER.there(), cloud=bool(cloud()), mail=(read(S.CF).get("mail") or {}).get("to"), folder=os.path.basename(settled().rstrip("/\\")) or settled(), phone=bool(read(S.CF).get("phone")), lang=read(S.CF).get("lang", ""), people=P, videos=sorted(L, key=lambda v: -v["asked"]), card=not S.NOCARD, memory=S.machine()[0], weight="feather" if S.NOCARD else "middle", battery=night.battery(), free=round(shutil.disk_usage(tv_paths.WORK).free / 1e9), ready=not missing())
-def missing(): return [n for n, f in dict(voice=tv_paths.WORK + "voice/bin/cuda/audiocpp_server.exe", lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
+def missing(): return [n for n, f in dict(voice=tv_paths.WORK + tv_paths.exe("voice/bin/cuda/audiocpp_server"), lips=tv_paths.WORK + "small/unet_q8.pt", lips_python=tv_paths.LIPS_PY, edit_python=tv_paths.PY).items() if not os.path.exists(f)]
 API = dict(line_tries=line_tries, warm=warm, choose_folder=choose_folder, mail_set=mail_set, mail_off=mail_off, mail_where=mail_where, change=change, minutes=minutes, to_phone=to_phone, home=home, person=person_state, person_yes=person_yes, person_again=person_again, person_away=person_away, words=words, plan=plan, pictures=pictures, picture=picture, make=make, video=video, stop=stop, go_on=go_on, back=back, line=line, moment=moment, swap=swap, language=language, away=away, save=save, show=show, lid=lid, idea=idea, phone=phone, dress=dress)
 
 def media(p):   # address -> file
@@ -611,7 +617,7 @@ if __name__ == "__main__":
     import urllib.request; quiet = "--no-window" in sys.argv; first = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8717
     class Door(ThreadingHTTPServer):
         allow_reuse_address = False; daemon_threads = True   # Windows would let two programs share one door
-        def server_bind(s): s.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1); super().server_bind()
+        def server_bind(s): s.socket.setsockopt(socket.SOL_SOCKET, getattr(socket, "SO_EXCLUSIVEADDRUSE", socket.SO_REUSEADDR), 1); super().server_bind()
     def ours(u):
         try: x = json.load(urllib.request.urlopen(u + "alive", timeout=2)); return x.get("app") == "talking-video" and x.get("of", OUT) == OUT
         except (OSError, ValueError, AttributeError): return False

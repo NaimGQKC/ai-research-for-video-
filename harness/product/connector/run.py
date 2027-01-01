@@ -1,6 +1,6 @@
 """Makes one video in the background and keeps DIR/state.json up to date.  Started by server.py; goes on when the AI program is closed.   run.py DIR SETTINGS.json
 One video at a time: the graphics card is locked by a file; the next one waits in line."""
-import ctypes, glob, json, msvcrt, os, shutil, subprocess, sys, threading, time
+import ctypes, glob, json, os, shutil, subprocess, sys, threading, time
 sys.path.append(os.path.dirname(os.path.abspath(__file__))); import mail, night
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
 ONE = threading.Lock()
@@ -29,7 +29,7 @@ def photos(d, P):
     for wait in (0, 10):   # one at a time, so that one missing photo does not cost the others
         time.sleep(wait if left else 0)
         for n in list(left):
-            try: subprocess.run([sys.executable, H + "photos.py", "get", d, f"{n}={P[n]}"], stdin=subprocess.DEVNULL, capture_output=True, timeout=150, creationflags=subprocess.CREATE_NO_WINDOW)
+            try: subprocess.run([sys.executable, H + "photos.py", "get", d, f"{n}={P[n]}"], stdin=subprocess.DEVNULL, capture_output=True, timeout=150, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             except subprocess.TimeoutExpired: pass
             here(n) and left.remove(n)
     S = json.load(open(d + "/story.json", encoding="utf-8")); S["images"] = {k: v if k.startswith("icon_") else here(k) for k, v in S["images"].items() if k.startswith("icon_") or here(k)}
@@ -52,8 +52,9 @@ def tell(title, text, open_=None):
     """A message from Windows itself, so nobody has to wait or ask."""
     e = lambda x: x.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;"); act = f' activationType="protocol" launch="file:///{e(open_)}"' if open_ else ""
     x = f"<toast{act}><visual><binding template='ToastGeneric'><text>{e(title)}</text><text>{e(text)}</text></binding></visual></toast>"
+    if not tv_paths.WIN: return
     ps = "[void][Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime];[void][Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom,ContentType=WindowsRuntime];$x=New-Object Windows.Data.Xml.Dom.XmlDocument;$x.LoadXml($env:TV_X);[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))"
-    try: subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=dict(os.environ, TV_X=x), stdin=subprocess.DEVNULL, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=30)
+    try: subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], env=dict(os.environ, TV_X=x), stdin=subprocess.DEVNULL, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=30)
     except Exception: pass   # a missing message must not spoil a finished video
 def undo(d):
     """A change that failed must not leave the person without the video they had: the version before comes back."""
@@ -64,6 +65,7 @@ def undo(d):
     return True
 def awake(on):
     """Asks Windows not to fall asleep while a video is made, as a film player does; the screen may go dark. Ends by itself with this program; no setting is changed."""
+    if not tv_paths.WIN: return
     return ctypes.windll.kernel32.SetThreadExecutionState(ctypes.c_uint(0x80000001 if on else 0x80000000))
 def to_phone(d, out):
     """When the person asked for it: a copy in their own OneDrive folder, which their phone shows.  Read now, because they may have changed it while the video was made."""
@@ -90,7 +92,7 @@ def my_turn(d, mine):
         except (OSError, ValueError, AttributeError): continue
         if not earlier: continue
         try:
-            with open(f"{up}/{x}/run.lock", "a+") as f: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            with open(f"{up}/{x}/run.lock", "a+") as f: tv_paths.lock(f); tv_paths.unlock(f)
         except OSError: return False   # its program lives
     return True
 def tidy(d):   # a finished video leaves about 0.3 GB behind that nothing reads again: the mouth as it was drawn, before it was pasted.  And of the older versions the last three stay (31 December: 66 GB of drawings had piled up)
@@ -103,14 +105,14 @@ if __name__ == "__main__":
     d = os.path.abspath(sys.argv[1]).replace("\\", "/"); C = json.load(open(sys.argv[2], encoding="utf-8")); os.environ["PATH"] = C["path"] + os.pathsep + os.environ["PATH"]
     me = open(d + "/run.lock", "a+"); me.seek(0)
     for n in range(8):   # says "alive"; a second runner for the same video leaves.  Tried a few times, because the others look at this lock for a moment
-        try: msvcrt.locking(me.fileno(), msvcrt.LK_NBLCK, 1); break
+        try: tv_paths.lock(me); break
         except OSError: time.sleep(.2)
     else: sys.exit()
     lock = open(os.path.dirname(d) + "/card.lock", "a+"); mine = json.load(open(d + "/state.json", encoding="utf-8")).get("asked") or time.time(); note(d, state="waiting", asked=mine, pid=os.getpid(), error=None)
     while True:
         try:
             if not my_turn(d, mine): raise OSError
-            lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1); break
+            tv_paths.lock(lock); break
         except OSError: time.sleep(3)
     old = json.load(open(d + "/state.json", encoding="utf-8")); note(d, state="making", started=time.time()); awake(True)
     beat = night.Beat(lambda **k: note(d, **k), old.get("worked", 0), lambda b: tell(worded("Please plug in the charger"), f"Se está haciendo tu vídeo y queda un {b} % de batería. Se va guardando poco a poco, pero un ordenador apagado no puede seguir." if worded("Your video is ready") != "Your video is ready" else f"Your video is being made and the battery has {b} % left. It is saved bit by bit, but a computer that switches off cannot go on.")); beat.start()
@@ -118,11 +120,13 @@ if __name__ == "__main__":
         if shutil.disk_usage(d).free < 1.2e9: raise OSError("the disk is full")
         if os.path.exists(d + "/photos.json") and unfetched(d): photos(d, json.load(open(d + "/photos.json", encoding="utf-8")))
         for low in ("", "1"):   # a crash (the card was full, a driver fault) gets one more try, one step at a time; what is done is kept
-            with open(d + "/log_make.txt", "w", encoding="utf-8") as log, tv_paths.Family() as f: rc = f.add(subprocess.Popen([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", **({"TV_LOW": low} if low else {})), creationflags=subprocess.CREATE_NO_WINDOW)).wait()
+            with open(d + "/log_make.txt", "w", encoding="utf-8") as log, tv_paths.Family() as f: rc = f.add(subprocess.Popen([sys.executable, "-u", H + "make.py", d], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore", **({"TV_LOW": low} if low else {})), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **tv_paths.tied())).wait()
             if not rc or "no good take" in open(d + "/log_make.txt", encoding="utf-8", errors="replace").read(): break
             shutil.copy(d + "/log_make.txt", d + "/log_make_first.txt")
         out = f"{d}/{os.path.basename(d)}.mp4"; ok = rc == 0 and os.path.exists(out); back = not ok and undo(d)
         ok and old.get("base") and learn(os.path.dirname(d), (old.get("worked", 0) + time.time() - json.load(open(d + "/state.json", encoding="utf-8"))["started"]) / old["base"])
         ok and tidy(d); ok and to_phone(d, out); note(d, state="finished" if ok or back else "failed", undone=back, ended=time.time(), error=None if ok else open(d + "/log_make.txt", encoding="utf-8", errors="replace").read()[-600:]); t = json.load(open(d + "/state.json", encoding="utf-8")).get("topic", ""); email_it(d, out, ok, sys.argv[2], t) if not back else None; tell(worded("Your video is ready" if ok else "The change did not work" if back else "Your video stopped"), t if ok else worded("Your video is still there, as it was before." if back else "Not your fault. Open it again and let it go on."), out if ok or back else None)
+        if ok or back:   # the finished video goes to cloud storage, if there is one.  After the state says finished: the stored copy must say so too
+            clip = json.load(open(d + "/story.json", encoding="utf-8")).get("person"); who = next((k for k, p in C.get("people", {}).items() if clip in (k, p.get("clip"))), None); who and tv_paths.in_store("keep", who)
     except BaseException as e: note(d, state="failed", ended=time.time(), error=repr(e)); raise
-    finally: beat.stop(); awake(False); lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+    finally: beat.stop(); awake(False); tv_paths.unlock(lock)

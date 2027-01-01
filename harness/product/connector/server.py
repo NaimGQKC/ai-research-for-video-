@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 HERE = os.path.dirname(os.path.abspath(__file__)); SOC = os.path.dirname(HERE) + "/social/"; sys.path.insert(0, SOC)
 import act as ACT, shots as SH, write as WR   # the script rules and the checker, the same as without an AI
 import facetime
-CF = os.environ.get("TALKING_VIDEO_CONFIG", tv_paths.WORK + "connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = subprocess.CREATE_NO_WINDOW
+CF = os.environ.get("TALKING_VIDEO_CONFIG", tv_paths.WORK + "connector.json"); C = json.load(open(CF, encoding="utf-8")); OUT = C["videos"]; KEEP = OUT + "/scripts"; ENV = dict(os.environ, PATH=C["path"] + os.pathsep + os.environ["PATH"], PYTHONUTF8="1"); HIDE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 say = lambda x: print(x, file=sys.stderr, flush=True)   # stdout belongs to the protocol
 ES = """
 This video is in SPANISH FROM SPAIN. Everything above holds, with these changes: say "tú", never "usted" or "ustedes"; words as in Spain (piso, móvil, vale). Turns are "pero", "así que", "entonces", "hasta que", "aunque"; at least one "pero". Sentences of 10 words on average, never more than 18. No "¡" or "!". Headline, labels and post in Spanish too."""
@@ -82,6 +82,8 @@ STARTING = threading.RLock()   # one start at a time: two clicks are one video
 def launch(D): return C.get("dry") or start(C["python"], HERE + "/run.py", D, CF)
 def start(*cmd):
     """Start a program as a child of Windows itself.  A plain Popen dies with the AI program: the MCP package puts this server and all its children in a group that is killed when the chat closes (seen on 29 December)."""
+    if not tv_paths.WIN:   # a group of its own: it goes on when the server is restarted, and stop can end it with everything it started
+        p = subprocess.Popen(cmd, env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); threading.Thread(target=p.wait, daemon=True).start(); return
     ps = "$s=New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}; (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$env:TV_CMD;ProcessStartupInformation=$s}).ReturnValue"
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, text=True, env=dict(ENV, TV_CMD=subprocess.list2cmdline(cmd)), stdin=subprocess.DEVNULL, creationflags=HIDE, timeout=60)
     if r.stdout.strip() != "0": say(r.stdout + r.stderr); raise ToolError("The video could not be started: a fault in the tool, not in the script. Tell the user.")
@@ -100,9 +102,8 @@ def wake_all():   # when the AI program opens: nobody has to ask how the video i
         except Exception as e: say(f"{x}: {e!r}")   # one broken folder must not stop the tool from opening
 def alive(D):
     """run.py holds a lock on DIR/run.lock as long as it lives; no lock = it was killed or the computer was restarted."""
-    import msvcrt
     try:
-        with open(D + "/run.lock", "a+") as f: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        with open(D + "/run.lock", "a+") as f: tv_paths.lock(f); tv_paths.unlock(f)
         return False
     except OSError: return True
 
@@ -146,15 +147,18 @@ def keep(S, p, topic, photos, facts, viewer=""):
     json.dump(dict(viewer=viewer, story=S, photos={q: v for q, v in photos.items() if q in S["images"]}, topic=topic, facts=[f.model_dump() for f in facts]), open(f"{KEEP}/{k}.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); return k
 NOCARD = tv_paths.no_card()
 def when(m): return f"about {m} minutes" if m < 90 else f"about {m / 60:.0f} hours (this computer has no strong graphics card, so it draws slowly; leave it on and plugged in, for example overnight. Fewer face seconds make it much faster)"
+def ram():
+    if not tv_paths.WIN: return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    import ctypes; b = (ctypes.c_ubyte * 64)(); ctypes.c_uint32.from_buffer(b, 0).value = 64; ctypes.windll.kernel32.GlobalMemoryStatusEx(b); return ctypes.c_uint64.from_buffer(b, 8).value
 def machine():   # this computer: memory in GB, and how much longer its processor takes than the laptop on which the times were measured (1: as long, 2: twice).  A third of a second, once
     if not machine.known:
-        import ctypes; b = (ctypes.c_ubyte * 64)(); ctypes.c_uint32.from_buffer(b, 0).value = 64; ctypes.windll.kernel32.GlobalMemoryStatusEx(b); x = bytes(4 << 20); n = os.cpu_count() or 4
+        x = bytes(4 << 20); n = os.cpu_count() or 4
         def work(q):
             e = time.perf_counter() + .3; k = 0
             while time.perf_counter() < e: hashlib.blake2b(x).digest(); k += 1
             return k
         with futures.ThreadPoolExecutor(n) as P: k = sum(P.map(work, range(n)))
-        machine.known = (round(ctypes.c_uint64.from_buffer(b, 8).value / 2**30), min(6., max(.6, BENCH / max(k, 1))))
+        machine.known = (round(ram() / 2**30), min(6., max(.6, BENCH / max(k, 1))))
     return machine.known
 machine.known = None; BENCH = 515   # what the work above gives on the laptop on which the times were measured (i7-10875H, resting)
 def pace():   # how this computer really does: the middle of its last videos against the times given for them; before the first one, its processor

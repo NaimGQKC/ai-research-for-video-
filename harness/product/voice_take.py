@@ -30,8 +30,7 @@ def same(N, heard, text):
 class Check:
     def __init__(s, lang="en", own=None, dev=os.environ.get("CHECK_DEV", "cpu")):   # own: the recording to compare with, for a person whose sample is in the language of the video (doc 86)
         s.lang, s.dev = lang, dev
-        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt"); s.M = s.M.float() if dev == "cpu" else s.M.half().to(dev); s.N = (lambda t, n=EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer): n(re.sub(r"\ba (?=(hundred|thousand|million)\b)", "one ", t, flags=re.I))) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(D + "ref/full24.wav")))   # on the processor: no graphics memory
-        if own: s.me = C.mean(C.parts(C.wav(own)))
+        s.P = WhisperProcessor.from_pretrained(S.SRC); s.M = S.load(W + "small/whisper_small_q8.pt"); s.M = s.M.float() if dev == "cpu" else s.M.half().to(dev); s.N = (lambda t, n=EnglishTextNormalizer(s.P.tokenizer.english_spelling_normalizer): n(re.sub(r"\ba (?=(hundred|thousand|million)\b)", "one ", t, flags=re.I))) if lang == "en" else (lambda t, n=BasicTextNormalizer(remove_diacritics=True): n(number_es.words(t))); s.me = C.mean(C.parts(C.wav(own or D + "ref/full24.wav")))   # on the processor: no graphics memory.  full24 is the recording of the person the tool was built with; nobody else has it
     def __call__(s, f, text, own=None):   # own: the recording this one take is compared with
         s.other = getattr(s, "other", {}); own and own not in s.other and s.other.update({own: C.mean(C.parts(C.wav(own)))})
         y = C.wav(f)

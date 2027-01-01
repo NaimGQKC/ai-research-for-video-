@@ -502,6 +502,7 @@ Three other AIs answered a prompt we wrote (`docs/research/11-prompt-for-other-a
 - **2026-12-31, Pixabay photos** (doc 111). Same 40 sentences and search words: good 17 to 20, bad 7 to 3, no photo 2 to 3; Spanish good 6 to 8, bad 3 to 1. Fails the planned rule (wanted 8 more good ones), halves the wrong ones. One half-blind judge. Needs a key per person or our website in between.
 - 2026-12-31: cloud engine, on Linux (WSL, same card): voice about the same as Windows (30 lines, 64 vs 58 s; checker disagreed on 6 vs 4 lines); mouth drawing 4 s of face 132 vs 157 s, same memory, same by eye, face crop up to 6 px different on 36 of 102 frames. One run each; no rented card yet (doc 112).
 - 2026-12-31: caption drawing on Linux, same by eye as Windows (399 frames). The website's screens now drive the real engine on the laptop: one 8 s video made end to end through them; filming through them not yet tried (doc 112).
+- 2027-01-01: the whole engine runs on Linux (new person, voice check, video, delete) and is driven by the website's screens; people and videos can be kept in S3-style storage (folder and local stand-in tested, no real service). Found and fixed: the voice checker depended on a recording only the first user has (doc 112).
 
 ## 10. Gaps before a paper
 1. Blind ratings by several people (now one rater).

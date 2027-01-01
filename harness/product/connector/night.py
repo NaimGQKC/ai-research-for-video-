@@ -5,6 +5,7 @@ import ctypes, glob, json, os, threading, time
 
 def battery():
     """Percent left if the computer runs on battery, None if it is plugged in or has none."""
+    if os.name != "nt": return None   # a server
     class S(ctypes.Structure): _fields_ = [("ac", ctypes.c_byte), ("flag", ctypes.c_byte), ("percent", ctypes.c_ubyte), ("saver", ctypes.c_byte), ("life", ctypes.c_ulong), ("full", ctypes.c_ulong)]
     s = S(); return s.percent if ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(s)) and s.ac == 0 else None
 
@@ -48,10 +49,10 @@ class Beat(threading.Thread):
 import contextlib
 @contextlib.contextmanager
 def once(f):   # one program at a time in here; the lock goes with the program, also when it crashes
-    import msvcrt, os, time
+    import os, time, tv_paths
     os.makedirs(os.path.dirname(f), exist_ok=True); o = open(f, "a+"); o.seek(0)
     for _ in range(300):
-        try: msvcrt.locking(o.fileno(), msvcrt.LK_NBLCK, 1); break
+        try: tv_paths.lock(o); break
         except OSError: time.sleep(.1)
     try: yield
     finally: o.close()

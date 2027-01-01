@@ -782,3 +782,6 @@ The owner made a free Pixabay key. On the same 40 sentences its photos were wron
 
 ## 2026-12-31: the engine on Linux, before renting anything
 Tried in the laptop's own Linux (WSL) with the same graphics card. The voice and the mouth drawing both run; speed is about the same and the pictures look the same. The rest of the engine (pasting, pictures, captions, writer, the link to the website) is not ported yet. Details: docs/research/112-cloud-engine.md.
+
+## 2027-01-01: the engine on Linux, driven by the website, with storage
+The owner asked for a proper place to keep people's things instead of the laptop. Done: the website's screens drive the real engine; the whole engine now runs on Linux; a storage tool saves and deletes people and videos. Two of my own mistakes on the way: the first test film had no sound (the screens said so correctly), and I first saved a finished video before its state said "finished". A real fault found: the voice checker needed the first user's own recording, so it would have failed for anyone else. Nothing was rented, no account was made.

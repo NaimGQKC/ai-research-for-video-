@@ -4,7 +4,7 @@ person_add.py DIR            with "energy": true in ask.json: a short second rec
 person_add.py DIR again      "that's not me": the voice from the next best part of the film
 DIR/state.json: {"state": "working" | "ready" | "failed", "step": ..., "why": code of the reason, "tips": [codes]}.  A reason stops it, a tip does not.  The person hears the result and says yes before anything is stored as theirs (app.py)."""
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-import contextlib, json, msvcrt, shutil, subprocess, threading, time, wave, numpy as np
+import contextlib, json, shutil, subprocess, threading, time, wave, numpy as np
 D = os.path.abspath(sys.argv[1]).replace("\\", "/"); W = tv_paths.WORK; R = tv_paths.REPO + "harness/"; ASK = json.load(open(D + "/ask.json", encoding="utf-8")); I = ASK["id"]; SR = 24000
 if ASK.get("path"): os.environ["PATH"] = ASK["path"] + os.pathsep + os.environ["PATH"]; os.environ["PYTHONWARNINGS"] = "ignore"; L = open(D + "/log.txt", "a", encoding="utf-8", buffering=1); os.dup2(L.fileno(), 1); os.dup2(L.fileno(), 2); sys.stdout = sys.stderr = L   # started by the app: no window, no PATH of its own
 TEST = dict(en="Hi, this is my copy talking. I never said these words out loud.", es="Hola, esta es mi copia. Yo nunca he dicho estas palabras en voz alta.")
@@ -123,10 +123,10 @@ def card():
     """One thing at a time on the graphics card: the lock of connector/run.py.  A video that is being made goes first."""
     with open(os.path.dirname(os.path.dirname(D)) + "/card.lock", "a+") as f:
         while True:
-            try: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1); break
+            try: tv_paths.lock(f); break
             except OSError: state(step="queue"); time.sleep(3)
         try: yield
-        finally: f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        finally: tv_paths.unlock(f)
 def speak(lang, parts):
     x = D + "/energy/state.json"; hot = {}
     for _ in range(120):   # the excited recording is being read at the same time by another run of this program
@@ -141,7 +141,7 @@ def speak_now(lang, parts, hot):
         state(step="voice"); ref = f"{I}_{lang}"; shutil.copy(f"{D}/part{p['part']}.wav", f"{W}voice/ref/{ref}.wav"); open(f"{W}voice/ref/{ref}.txt", "w", encoding="utf-8").write(p["text"]); os.path.exists(f"{W}voice/ref/{I}_all.wav") and shutil.copy(f"{W}voice/ref/{I}_all.wav", f"{W}voice/ref/{ref}_full.wav"); t = D + "/try"
         if os.path.isdir(t): shutil.rmtree(t)   # the test sentence of the part before, made by this program
         os.makedirs(t); json.dump(dict(scenes=[dict(id="a", say=TEST[lang])], sample=ref, lang=lang, level="light", kind="own", **hot), open(t + "/story.json", "w", encoding="utf-8")); tv_paths.no_card()
-        fam = tv_paths.Family().__enter__(); go = fam.add(subprocess.Popen([sys.executable, R + "product/social/voice_lines.py", t], stdin=subprocess.DEVNULL, stdout=open(t + "/log.txt", "w", encoding="utf-8"), stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))); s = time.time()
+        fam = tv_paths.Family().__enter__(); go = fam.add(subprocess.Popen([sys.executable, R + "product/social/voice_lines.py", t], stdin=subprocess.DEVNULL, stdout=open(t + "/log.txt", "w", encoding="utf-8"), stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONUTF8="1", PYTHONWARNINGS="ignore"), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **tv_paths.tied())); s = time.time()
         while go.poll() is None:
             time.sleep(1)
             if int(time.time() - s) % 20 == 0: state(step="voice")

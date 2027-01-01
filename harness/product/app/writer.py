@@ -2,7 +2,7 @@
 The person brings the subject; the rules below are what our research found about posts that get watched (docs/research/100b, 96)."""
 import contextlib, ctypes, json, os, re, socket, subprocess, sys, time, urllib.request
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import tv_paths
-BIN, MODEL = tv_paths.WORK + "writer/bin/llama-server.exe", tv_paths.WORK + "writer/qwen3.5-4b-q4.gguf"
+BIN, MODEL = tv_paths.WORK + tv_paths.exe("writer/bin/llama-server"), tv_paths.WORK + "writer/qwen3.5-4b-q4.gguf"
 RULES = dict(
 en="""You write what one real person will say out loud in a short vertical video. Write it the way they would tell a friend at a bar.
 
@@ -33,6 +33,7 @@ es=[("arreglamos bicis en Gràcia, en abril viene todo el mundo a la vez y esper
  "Mira hacia arriba la próxima vez que compres leche en mi calle. Ese supermercado era nuestro cine. Quitaron las butacas, la pantalla, todo. Pero dejaron el techo, y sigue siendo precioso. Nadie se da cuenta, porque nadie mira arriba en un supermercado. ¿Qué ha perdido tu calle que todavía echas de menos?")])
 def there(): return os.path.exists(BIN) and os.path.exists(MODEL)
 def free_gb():
+    if not tv_paths.WIN: return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_AVPHYS_PAGES") / 2**30
     class M(ctypes.Structure): _fields_ = [("n", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in "total avail tp ap tv av ae".split()]
     m = M(n=ctypes.sizeof(M)); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.avail / 2**30
 def clean(t):
@@ -40,7 +41,7 @@ def clean(t):
 @contextlib.contextmanager
 def talk():
     with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
-    p = subprocess.Popen([BIN, "-m", MODEL, "--host", "127.0.0.1", "--port", str(port), "-c", "2048", "-t", str(max(2, (os.cpu_count() or 4) // 2)), "--parallel", "1", "--reasoning-budget", "0", "--no-webui"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+    p = subprocess.Popen([BIN, "-m", MODEL, "--host", "127.0.0.1", "--port", str(port), "-c", "2048", "-t", str(max(2, (os.cpu_count() or 4) // 2)), "--parallel", "1", "--reasoning-budget", "0", "--no-webui"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     def ask(rules, text, heat=.4, most=260, before=()):
         q = dict(messages=[dict(role="system", content=rules), *(dict(role=w, content=c) for q, a in before for w, c in (("user", q), ("assistant", a))), dict(role="user", content=text)], temperature=heat, top_p=.95, max_tokens=most, chat_template_kwargs=dict(enable_thinking=False))
         with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(q).encode(), {"Content-Type": "application/json"}), timeout=180) as a: return json.load(a)["choices"][0]["message"]["content"]

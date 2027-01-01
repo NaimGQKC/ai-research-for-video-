@@ -31,7 +31,7 @@ class Server:
     def __init__(s, model, family, task, *extra):
         import socket
         q = socket.socket(); q.bind(("127.0.0.1", 0)); s.port = q.getsockname()[1]; q.close(); s.log = T + "server.log"
-        s.p = subprocess.Popen([D + "bin/cuda/audiocpp_server.exe", "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cuda", "--threads", "8", "--model", model, "--family", family, "--model-id", "me", "--task", task, *extra], stdin=subprocess.DEVNULL, stdout=open(s.log, "w"), stderr=subprocess.STDOUT)
+        s.p = subprocess.Popen([D + tv_paths.exe("bin/cuda/audiocpp_server"), "--no-ui", "--host", "127.0.0.1", "--port", str(s.port), "--backend", "cuda", "--threads", "8", "--model", model, "--family", family, "--model-id", "me", "--task", task, *extra], stdin=subprocess.DEVNULL, stdout=open(s.log, "w"), stderr=subprocess.STDOUT, **tv_paths.beside(D + "bin/cuda/x"))
     def __enter__(s):
         for _ in range(240):
             if s.p.poll() is not None: sys.exit(open(s.log, errors="replace").read()[-1500:])
